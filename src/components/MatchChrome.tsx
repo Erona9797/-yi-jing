@@ -330,15 +330,53 @@ export function MatchResultModal({
       ? outgoingRematch.status
       : 'idle';
 
+  const [animProgress, setAnimProgress] = useState(0);
+
+  // player.elo is already updated by recordFinishedMatch before this modal opens; never add eloDelta twice.
+  const newElo = Math.max(MIN_ELO_FLOOR, Math.round(postMatchElo ?? player?.elo ?? 600));
+  const oldElo = Math.max(MIN_ELO_FLOOR, Math.round(newElo - eloDelta));
+
   useEffect(() => {
     setLocalRequested(friendRequested);
     if (!open) setFriendNotice(null);
   }, [friendRequested, open]);
 
+  useEffect(() => {
+    if (!open) {
+      setAnimProgress(0);
+      return;
+    }
+    if (eloDelta === 0) {
+      setAnimProgress(1);
+      return;
+    }
+
+    setAnimProgress(0);
+    let rafId = 0;
+    const delayMs = 420;
+    const durationMs = 900;
+
+    const timerId = window.setTimeout(() => {
+      const startTime = performance.now();
+      const tick = (now: number) => {
+        const raw = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - raw, 3);
+        setAnimProgress(eased);
+        if (raw < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+      rafId = window.requestAnimationFrame(tick);
+    }, delayMs);
+
+    return () => {
+      window.clearTimeout(timerId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [open, newElo, eloDelta]);
+
   if (!open) return null;
 
-  // player.elo is already updated by recordFinishedMatch before this modal opens; never add eloDelta twice.
-  const newElo = Math.max(MIN_ELO_FLOOR, Math.round(postMatchElo ?? player?.elo ?? 600));
   const ladder = gameType ? GAME_RANK_LADDERS[gameType] : null;
   let tierMin = Math.floor(newElo / 100) * 100;
   let tierMax = tierMin + 99;
@@ -348,10 +386,31 @@ export function MatchResultModal({
     tierMin = curTier.minElo;
     tierMax = nextTier ? nextTier.minElo - 1 : Math.max(curTier.minElo + 99, newElo);
   }
-  const progressPct = Math.max(
-    4,
-    Math.min(100, Math.round(((newElo - tierMin) / Math.max(1, tierMax - tierMin)) * 100))
-  );
+  const tierSpan = Math.max(1, tierMax - tierMin);
+  const toTierPct = (score: number) =>
+    Math.max(0, Math.min(100, ((score - tierMin) / tierSpan) * 100));
+  const oldPct = toTierPct(oldElo);
+  const newPct = toTierPct(newElo);
+  const targetGoldPct = eloDelta > 0 ? oldPct : newPct;
+  const rawDeltaPct =
+    eloDelta > 0
+      ? Math.max(0, newPct - oldPct)
+      : eloDelta < 0
+      ? Math.max(0, oldPct - newPct)
+      : 0;
+  const targetDeltaPct =
+    rawDeltaPct > 0
+      ? Math.min(100 - targetGoldPct, Math.max(2, rawDeltaPct))
+      : 0;
+
+  const animatedGoldPct =
+    eloDelta < 0
+      ? targetGoldPct + targetDeltaPct * (1 - animProgress)
+      : targetGoldPct;
+  const animatedDeltaPct = targetDeltaPct * animProgress;
+  const displayedElo =
+    eloDelta === 0 ? newElo : Math.round(oldElo + (newElo - oldElo) * animProgress);
+  const isAnimatingScore = eloDelta !== 0 && animProgress > 0 && animProgress < 1;
 
   const playerOutcomeLabel =
     result === 'win'
@@ -568,11 +627,13 @@ export function MatchResultModal({
                   {t('common.score')}
                 </span>
                 <span className="px-3 py-0.5 rounded-lg bg-surface border border-line shadow-2xs font-headline text-[15px] font-bold text-ink tabular-nums">
-                  {newElo}
+                  {displayedElo}
                 </span>
               </div>
               <span
-                className={`font-headline text-[15px] font-bold tabular-nums ${
+                className={`font-headline text-[15px] font-bold tabular-nums transition-transform duration-300 ${
+                  isAnimatingScore ? 'scale-110' : 'scale-100'
+                } ${
                   eloDelta > 0
                     ? 'text-success'
                     : eloDelta < 0
@@ -584,15 +645,29 @@ export function MatchResultModal({
               </span>
             </div>
 
-            <div className="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden border border-line/60">
-              <div
-                className={`h-full rounded-full transition-[width] duration-500 ${
-                  eloDelta >= 0
-                    ? 'bg-gradient-to-r from-[#C89340] via-[#E8C472] to-[#B57E28]'
-                    : 'bg-danger'
-                }`}
-                style={{ width: `${progressPct}%` }}
-              />
+            <div className="w-full h-3 rounded-full bg-surface-2 overflow-hidden border border-line/60 flex items-stretch">
+              {animatedGoldPct > 0 && (
+                <div
+                  className={`h-full bg-gradient-to-r from-[#C89340] via-[#E8C472] to-[#B57E28] ${
+                    animatedDeltaPct > 0.05 ? 'rounded-l-full' : 'rounded-full'
+                  }`}
+                  style={{ width: `${animatedGoldPct}%` }}
+                />
+              )}
+              {animatedDeltaPct > 0.05 && (
+                <div
+                  className={`h-full ${
+                    eloDelta > 0
+                      ? 'bg-gradient-to-r from-[#22C55E] to-[#16A34A]'
+                      : 'bg-gradient-to-r from-[#EF4444] to-[#DC2626]'
+                  } ${
+                    animatedGoldPct > 0
+                      ? 'rounded-r-full border-l border-white/75'
+                      : 'rounded-full'
+                  }`}
+                  style={{ width: `${animatedDeltaPct}%` }}
+                />
+              )}
             </div>
 
             <div className="flex items-center justify-between font-mono text-[12px] text-ink-2 tabular-nums">
