@@ -1,0 +1,1527 @@
+{
+  "common": {
+    "brandDefault": "弈境",
+    "brandTagline": "八芸対局",
+    "notifications": "通知",
+    "settings": "設定",
+    "back": "戻る",
+    "backToLobby": "ロビーへ戻る",
+    "close": "閉じる",
+    "cancel": "キャンセル",
+    "save": "変更を保存",
+    "all": "すべて",
+    "on": "オン",
+    "off": "オフ",
+    "unread": "未読",
+    "markAllRead": "すべて既読",
+    "systemNotifications": "お知らせ",
+    "signIn": "ログイン",
+    "signOut": "ログアウト",
+    "signedIn": "ログイン中",
+    "signedInPlayer": "対局者",
+    "admin": "管理者",
+    "processing": "処理中...",
+    "elo": "Elo",
+    "winRate": "勝率",
+    "totalGames": "総対局",
+    "rank": "段位",
+    "score": "レート",
+    "win": "勝",
+    "loss": "敗",
+    "draw": "引分",
+    "opponent": "対局相手",
+    "movesCount": "全 {{count}} 手",
+    "closeWindow": "ウィンドウを閉じる",
+    "listSeparator": "・",
+    "noNotifications": "お知らせはありません。"
+  },
+  "brand": {
+    "siteSubtitle": "片手で執る駒、寸土の攻防・古今八芸の盤上対局と棋譜検討",
+    "sidebarTagline": "八芸対局・盤上論道",
+    "defaultPlayerTitle": "八芸の宗師",
+    "seasonRules": [
+      "八種すべてに統一ELOレーティングを採用。実力差に応じて増減し、棋種ごとに段位とレートを独立集計します。",
+      "段位は下から順に「初窺・布網・鎖局・破陣・奪帥・鬼才・塚虎・執棋者」の八階級、各階級は一段〜三段（100 Eloごとに昇段）に分かれます。",
+      "対局棋譜は棋種ごとに自動保存され、各対局館やマイページからいつでも検討できます。"
+    ]
+  },
+  "ranks": {
+    "format": "{{group}}{{level}}",
+    "levels": {
+      "1": "一段",
+      "2": "二段",
+      "3": "三段"
+    },
+    "status": {
+      "cleared": "突破済",
+      "locked": "未到達",
+      "start": "起点",
+      "max": "最高位"
+    },
+    "groups": {
+      "chukui": {
+        "name": "初窺",
+        "crest": "窺",
+        "motto": "盤門を叩き、初めて棋理の奥を窺う"
+      },
+      "buwang": {
+        "name": "布網",
+        "crest": "網",
+        "motto": "盤面に罠を張り巡らせ、敵を包囲す"
+      },
+      "suoju": {
+        "name": "鎖局",
+        "crest": "鎖",
+        "motto": "要所を封じ込め、相手の反撃を断つ"
+      },
+      "pozhen": {
+        "name": "破陣",
+        "crest": "陣",
+        "motto": "鋭鋒一閃、堅牢なる敵陣を突き破る"
+      },
+      "duoshuai": {
+        "name": "奪帥",
+        "crest": "帥",
+        "motto": "万軍を割って入り、敵大将の首を取る"
+      },
+      "guicai": {
+        "name": "鬼才",
+        "crest": "鬼",
+        "motto": "鬼神も読めぬ奇手妙手で盤上を翻弄す"
+      },
+      "zhonghu": {
+        "name": "塚虎",
+        "crest": "虎",
+        "motto": "深く潜み機を待ち、一撃で天下を呑む"
+      },
+      "zhiqizhe": {
+        "name": "執棋者",
+        "crest": "執",
+        "motto": "盤外に超然と立ち、万象を掌中に操る"
+      }
+    }
+  },
+  "badges": {
+    "tiers": {
+      "locked": "未獲得",
+      "bronze": "銅階",
+      "silver": "銀階",
+      "gold": "金階",
+      "lost": "喪失"
+    },
+    "categories": {
+      "combat": "実戦武功",
+      "milestone": "偉業と極み",
+      "habit": "棋風と精進"
+    },
+    "darkChessExclusive": "暗棋限定",
+    "unlockedDate": "達成日 {{date}}",
+    "progress": {
+      "goldReached": "金階達成 ({{value}} {{unit}})",
+      "ratio": "{{value}} / {{target}} {{unit}}",
+      "allRounderGold": "金階達成 ({{total}} / {{total}} 棋種)",
+      "allRounderSilver": "{{current}} / {{total}} 種で10勝達成",
+      "allRounderBronze": "{{current}} / {{target}} 種で5勝達成",
+      "allRounderLocked": "{{current}} / {{target}} 種で3勝達成"
+    },
+    "items": {
+      "badge-fast-blade": {
+        "title": "快刀乱麻",
+        "desc": "電光石火の読みで速攻勝利を収める",
+        "bronze": "1局平均1手5秒以内で勝利（累計3回）",
+        "silver": "累計15回達成",
+        "gold": "累計50回達成",
+        "unit": "回"
+      },
+      "badge-giant-slayer": {
+        "title": "下剋上",
+        "desc": "格上の段位・高レート強豪を打ち破る",
+        "bronze": "1階級以上格上の相手に1勝",
+        "silver": "累計5勝（または2階級格上に1勝）",
+        "gold": "累計15勝（または最高段位に勝利）",
+        "unit": "回"
+      },
+      "badge-unyielding": {
+        "title": "不屈不撓",
+        "desc": "連敗や苦境にも折れず戦い抜き勝利を掴む",
+        "bronze": "3連敗の直後に勝利を挙げる（累計1回）",
+        "silver": "累計5回達成",
+        "gold": "累計15回達成",
+        "unit": "回"
+      },
+      "badge-comeback": {
+        "title": "起死回生",
+        "desc": "絶望的な駒損・大劣勢から盤面を覆す",
+        "bronze": "明らかな劣勢局面から逆転勝利1回",
+        "silver": "累計5回達成",
+        "gold": "累計15回達成",
+        "unit": "回"
+      },
+      "badge-win-streak": {
+        "title": "連戦連勝",
+        "desc": "破竹の勢いで白星を重ね続ける連勝記録",
+        "bronze": "3連勝を達成",
+        "silver": "6連勝を達成",
+        "gold": "10連勝を達成",
+        "unit": "連勝"
+      },
+      "badge-flawless": {
+        "title": "完全無欠",
+        "desc": "致命的な悪手なく相手を完封する圧勝劇",
+        "bronze": "主力大駒（車・クイーン・飛車等）を失わず勝利1回",
+        "silver": "累計5回達成",
+        "gold": "累計15回達成",
+        "unit": "回"
+      },
+      "badge-all-rounder": {
+        "title": "万能棋士",
+        "desc": "数多の盤上競技を制覇する博識の使い手",
+        "bronze": "2種以上の棋種で各3勝",
+        "silver": "4種以上の棋種で各5勝",
+        "gold": "全8棋種で各10勝",
+        "unit": "棋種"
+      },
+      "badge-ever-victorious": {
+        "title": "常勝将軍",
+        "desc": "幾多の戦場を駆け抜けた累計白星の証",
+        "bronze": "累計10勝を達成",
+        "silver": "累計50勝を達成",
+        "gold": "累計200勝を達成",
+        "unit": "勝"
+      },
+      "badge-endgame-master": {
+        "title": "破局の達人",
+        "desc": "難解な終盤戦や上位棋士との対局を制する極み",
+        "bronze": "上位棋士（1500+点）に1勝",
+        "silver": "累計5勝（または1800+点の上位棋士に1勝）",
+        "gold": "累計10勝（または2100+点の頂点棋士に1勝）",
+        "unit": "回"
+      },
+      "badge-dark-chess-god": {
+        "title": "暗棋の勝負師",
+        "desc": "暗棋ならではの神がかった豪運を宿す証",
+        "bronze": "序盤に自軍の大駒（帥/将/仕/士/相/象）を3連続でめくる",
+        "silver": "累計5回達成",
+        "gold": "累計15回達成",
+        "unit": "回"
+      },
+      "badge-perseverance": {
+        "title": "不断の精進",
+        "desc": "一日も欠かさず盤に向かい続ける修練の証",
+        "bronze": "3日連続で1局以上完走",
+        "silver": "14日連続で1局以上完走",
+        "gold": "30日連続で1局以上完走",
+        "unit": "日"
+      },
+      "badge-indomitable": {
+        "title": "百折不撓",
+        "desc": "勝敗を超え、幾度敗れても盤上に挑み続ける魂",
+        "bronze": "累計20局を完走（勝敗不問）",
+        "silver": "累計100局を完走",
+        "gold": "累計500局を完走",
+        "unit": "局"
+      },
+      "badge-deep-thinker": {
+        "title": "深謀遠慮",
+        "desc": "一手一手深く読み切り、長手数の熱戦を制する",
+        "bronze": "60手以上の長局を制して勝利（累計3回）",
+        "silver": "累計15回達成",
+        "gold": "累計40回達成",
+        "unit": "回"
+      },
+      "badge-night-owl": {
+        "title": "深夜の棋士",
+        "desc": "静寂の丑三つ時に一人盤と向き合う夜更かしの達人",
+        "bronze": "23時〜翌3時の間に3局完走",
+        "silver": "累計15局達成",
+        "gold": "累計50局達成",
+        "unit": "局"
+      },
+      "badge-worthy-rival": {
+        "title": "好敵手",
+        "desc": "友人や対局相手と盤を挟み、切磋琢磨する喜び",
+        "bronze": "フレンド・2人対局を3局完走",
+        "silver": "累計15局達成",
+        "gold": "累計50局達成",
+        "unit": "局"
+      }
+    },
+    "inspectAria": "「{{title}}」メダルを鑑賞",
+    "previewHeading": "メダル意匠プレビュー",
+    "currentStatus": "現在の階位",
+    "tapToInspect": "詳細を見る",
+    "status": {
+      "lostEver": "獲得歴あり・喪失",
+      "demoted": "降格",
+      "peakTier": "最高到達：{{tier}}",
+      "reclaimHint": "条件を再び達成すると取り戻せます",
+      "lostDate": "{{date}} に喪失",
+      "demotedDate": "{{date}} に降格"
+    },
+    "decay": {
+      "lossStreak": "この競技で{{count}}連敗すると1段階降格（失落まで）",
+      "slowMatchStreak": "1手平均15秒超の対局が{{count}}局続くと1段階降格",
+      "lowerTierLossStreak": "格下の相手に{{count}}連敗すると1段階降格",
+      "quickCollapseStreak": "20手以内の敗戦が{{count}}局続くと1段階降格",
+      "earlyDefeatStreak": "40手未満の敗戦が{{count}}局続くと1段階降格",
+      "flawlessCollapseStreak": "防線崩壊による敗戦が{{count}}局続くと1段階降格",
+      "singleGameStreak": "単一競技のみ{{count}}局連続で対局すると1段階降格",
+      "highRankLoss": "上位棋士戦で{{count}}連敗すると1段階降格",
+      "darkChessDryStreak": "暗棋で序盤連続大駒めくりなしが{{count}}局続くと1段階降格",
+      "streakBreak": "この競技の連続対局日数が途切れると1段階降格",
+      "blitzMatchStreak": "30手以内で終わる短手数対局が{{count}}局続くと1段階降格",
+      "daytimeStreak": "深夜帯以外の対局が{{count}}局続くと1段階降格",
+      "soloMatchStreak": "フレンド・2人対戦なしが{{count}}局続くと1段階降格",
+      "permanent": "永久栄誉・降格なし"
+    },
+    "crossGameScope": "全競技総合"
+  },
+  "notifications": {
+    "notif-1": {
+      "title": "八大対局館が全面開放",
+      "body": "八つの対局館がすべて開放されました。中国象棋・暗棋・囲碁・チェス・将棋・チェッカー・オセロ・五目並べそれぞれに段位・勲章・学堂を備えています。",
+      "time": "たった今"
+    },
+    "notif-2": {
+      "title": "棋芸学堂の新カリキュラム公開",
+      "body": "全8種目でルール図解・駒の試し指し・ガイド対局・定跡レイアウトを体系的に学べます。",
+      "time": "2時間前"
+    },
+    "notif-3": {
+      "title": "対局棋譜を同期しました",
+      "body": "林柏翰氏との中国象棋対局の棋譜が記録庫に自動保存されました。",
+      "time": "昨日"
+    }
+  },
+  "nav": {
+    "lobby": "ロビー",
+    "academy": "道場",
+    "profile": "マイページ",
+    "settings": "設定",
+    "admin": "管理画面",
+    "adminShort": "管理",
+    "mainNav": "メインメニュー",
+    "social": "棋友"
+  },
+  "routes": {
+    "lobby": "ロビー",
+    "academy": "道場",
+    "profile": "マイページ",
+    "settings": "設定",
+    "admin": "管理画面",
+    "game-review": "棋譜検討",
+    "game-hub": "対局館",
+    "game-profile": "段位と勲章",
+    "spectate": "観戦",
+    "match-xiangqi": "中国象棋対局",
+    "match-dark-chess": "暗棋対局",
+    "match-go": "囲碁対局",
+    "match-chess": "チェス対局",
+    "match-shogi": "将棋対局",
+    "match-checkers": "チェッカー対局",
+    "match-othello": "オセロ対局",
+    "match-gomoku": "五目並べ対局",
+    "gameHallSuffix": "館",
+    "rankMedalSuffix": "・段位と勲章",
+    "spectateSuffix": "・観戦",
+    "social": "棋友・チャット",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "deleteAccount": "アカウント削除",
+    "cultivation": "潜修閣"
+  },
+  "games": {
+    "xiangqi": {
+      "name": "中国象棋",
+      "shortName": "象棋",
+      "subtitle": "9×10盤・楚河漢界",
+      "eraTag": "楚漢争雄・帥府印璽",
+      "rulesSummary": "車・馬・炮・兵を連携させ、楚河を越えて相手の将帥を詰ませる伝統対局。"
+    },
+    "dark-chess": {
+      "name": "暗棋",
+      "shortName": "暗棋",
+      "subtitle": "4×8盤・伏せ駒心理戦",
+      "eraTag": "宮廷暗局・奇襲謀略",
+      "rulesSummary": "伏せ駒をめくって陣営を決め、兵は帥を討ち炮は一駒越しに撃つ心理戦。"
+    },
+    "go": {
+      "name": "囲碁",
+      "shortName": "囲碁",
+      "subtitle": "13路盤・陣地とコウ",
+      "eraTag": "手談雅集・白黒乾坤",
+      "rulesSummary": "13路榧盤、黒先白後コミ6.5目。陣地と厚みのバランスで勝敗を競います。"
+    },
+    "chess": {
+      "name": "チェス",
+      "shortName": "チェス",
+      "subtitle": "8×8盤・王道戦術",
+      "eraTag": "王室宮廷・栄光の王冠",
+      "rulesSummary": "8×8盤でキャスリングや昇格を駆使し、相手キングをチェックメイトします。"
+    },
+    "shogi": {
+      "name": "日本将棋",
+      "shortName": "将棋",
+      "subtitle": "9×9盤・成駒と打ち駒",
+      "eraTag": "江戸御城・玉将龍馬",
+      "rulesSummary": "取った駒を持ち駒として再利用。敵陣で成駒を作り、相手玉を詰ませます。"
+    },
+    "checkers": {
+      "name": "チェッカー",
+      "shortName": "チェッカー",
+      "subtitle": "8×8盤・連続ジャンプ",
+      "eraTag": "欧州サロン・王冠跳躍",
+      "rulesSummary": "斜め移動と強制ジャンプで敵駒を一掃し、奥段到達でキングへ昇格します。"
+    },
+    "othello": {
+      "name": "オセロ",
+      "shortName": "オセロ",
+      "subtitle": "8×8盤・挟んで反転",
+      "eraTag": "翡翠の盤・逆転劇",
+      "rulesSummary": "相手石を挟んで自色に反転。四隅を押さえて終局時の石数で競います。"
+    },
+    "gomoku": {
+      "name": "五目並べ",
+      "shortName": "五目並べ",
+      "subtitle": "15路盤・五連達成",
+      "eraTag": "清風茶寮・連珠妙手",
+      "rulesSummary": "15路盤の交点に交互に着手し、縦横斜めに先に五つ並べた方が勝利。"
+    }
+  },
+  "lobby": {
+    "headerSummary": "{{halls}} 対局館・累計 {{games}} 局",
+    "announcement": "お知らせ",
+    "selectHall": "対局館を選ぶ",
+    "hallCount": "・{{count}} 館",
+    "seasonRules": "シーズン規約",
+    "seasonRulesTitle": "{{siteName}} シーズン規約",
+    "gotIt": "了解しました",
+    "rankEloWinRate": "{{rank}}・Elo {{elo}}・勝率 {{winRate}}%",
+    "hallListAria": "対局館一覧",
+    "unreadNotice": "未読通知が {{count}} 件あります"
+  },
+  "settings": {
+    "languageSection": "言語設定",
+    "languageTitle": "表示言語",
+    "languageDesc": "画面の表示言語を切り替えます（10言語対応）",
+    "languageModalTitle": "表示言語を選択",
+    "preferencesSection": "対局設定",
+    "pieceSound": "駒音スタイル",
+    "pieceSoundDesc": "6種類の個性豊かな音色から選んで試聴できます",
+    "pieceSoundModalTitle": "駒音スタイルを選択",
+    "boardTheme": "盤面デザイン",
+    "boardThemeDesc": "全8種の対局盤面に適用",
+    "boardThemeModalTitle": "盤面デザインを選択",
+    "alertSound": "対局アラート音",
+    "alertSoundDesc": "王手や秒読み時に通知音を再生",
+    "volume": "音量",
+    "soundStyles": {
+      "wood": {
+        "label": "重厚な木駒",
+        "desc": "重みのある盤の響きと歯切れよい「パチッ！」という打音"
+      },
+      "jade": {
+        "label": "澄み渡る翡翠",
+        "desc": "透き通る鉱石の響きと繊細なクリスタル残響"
+      },
+      "bamboo": {
+        "label": "軽快な竹鳴り",
+        "desc": "鹿威しのように乾いて澄んだ中空の「コン！」という竹音"
+      },
+      "bronze": {
+        "label": "青銅の鐘韻",
+        "desc": "威厳ある金属の共鳴が響く重厚な青銅音色"
+      },
+      "guzheng": {
+        "label": "古箏の爪弾き",
+        "desc": "一手ごとに五音音階の琴の音色が雅に響きます"
+      },
+      "arcade": {
+        "label": "軽快レトロ電子",
+        "desc": "メリハリのある爽快なデジタル・アーケード効果音"
+      },
+      "mute": {
+        "label": "ミュート",
+        "desc": "駒音をオフにする"
+      }
+    },
+    "boardThemes": {
+      "rosewood": {
+        "label": "黄檀クラシカル",
+        "desc": "温かみのある伝統的な木目"
+      },
+      "kaya": {
+        "label": "本榧ゴールド",
+        "desc": "日本伝統の黄金色・本榧盤"
+      },
+      "walnut": {
+        "label": "ダークウォールナット",
+        "desc": "落ち着いた深みのある黒胡桃"
+      }
+    },
+    "previewSound": "試聴",
+    "socialSection": "フレンド・チャット設定",
+    "allowFriendRequests": "フレンド申請を許可",
+    "allowFriendRequestsDesc": "オフにすると検索・対局履歴・プロフィールからの申請を受け取りません",
+    "messagePrivacy": "メッセージの受信範囲",
+    "messagePrivacyDesc": "ダイレクトチャットを送信できる相手を設定します",
+    "msgEveryone": "全員",
+    "msgFriendsOnly": "フレンドのみ",
+    "msgNone": "受信しない",
+    "chatSound": "チャット着信音",
+    "chatSoundDesc": "新着メッセージ受信時に澄んだ2音の通知ベルを再生",
+    "showOnlineStatus": "オンライン状態を表示",
+    "showOnlineStatusDesc": "他の棋士にオンライン状況を表示します",
+    "showReadReceipts": "既読ステータスを送信",
+    "showReadReceiptsDesc": "会話を開いた際に既読マークを更新します",
+    "legal": {
+      "sectionTitle": "利用規約・アカウント管理",
+      "privacyTitle": "プライバシーポリシー",
+      "privacyDesc": "Firebase認証と対局記録の取り扱い（/privacy）",
+      "termsTitle": "利用規約",
+      "termsDesc": "利用ルールとフェアプレイ規定（/terms）",
+      "deleteAccountTitle": "アカウント削除",
+      "deleteAccountDesc": "アカウント情報とクラウド戦績を完全削除（/delete-account）"
+    }
+  },
+  "academy": {
+    "selectGameTitle": "棋種選択・実践道場",
+    "fullBoardTag": "実寸大ボード実践演習",
+    "practicedCount": "{{done}}/{{total}} 完了",
+    "academySuffix": "{{name}}道場",
+    "overviewDesc": "盤面ルールや駒の動き、古典定跡、実戦手筋、終盤の寄せを段階的に学び、いつでも AI と実戦練習ができます。",
+    "progressText": "進捗 {{done}} / {{total}}（{{pct}}%）",
+    "enterHall": "{{name}}館へ",
+    "modules": {
+      "rules": "ルール解説",
+      "rulesSub": "ルール図解・試指し・ガイド局",
+      "rulesCount": "{{count}} 項目のルール演習",
+      "openings": "序盤・布石",
+      "openingsSub": "定番陣形と定跡",
+      "openingsCount": "{{count}} 種の定番布石",
+      "practice": "AI対局練習",
+      "practiceSub": "AI 実戦練習",
+      "practiceCount": "レート変動なし",
+      "tactics": "実戦手筋",
+      "tacticsSub": "決め手と攻防パターン",
+      "tacticsCount": "{{count}} 種の手筋",
+      "endgame": "終盤・詰み",
+      "endgameSub": "名局の寄せと詰み",
+      "endgameCount": "{{count}} 題の終盤課題",
+      "tacticsEndgame": "戦術・終盤"
+    },
+    "practiceBadge": "練習モード・レート変動なし",
+    "practiceHeading": "{{name}}・AI実戦練習",
+    "practiceDesc": "標準盤面「{{boardSpec}}」で定跡と攻防を備えた AI と実戦練習を行います。終局後は棋譜検討へ進めます（レート変動なし・Elo ±0）。",
+    "startPracticeNow": "今すぐAIと練習する",
+    "winRulesTitle": "対局前チェック：勝敗条件",
+    "coachTipsTitle": "師範の実戦アドバイス",
+    "learnOpeningsFirst": "先に序盤布石を学ぶ",
+    "enterFullPractice": "対局練習へ進む →",
+    "rulesTabs": {
+      "basics": "01. 基本ルール",
+      "initialGuide": "02. 盤面と駒の試し指し",
+      "guidedFirstGame": "03. ガイド実戦対局",
+      "drills": "04. 特殊ルール演習（{{count}} 課）",
+      "basicsHint": "勝利条件・手番の流れ・盤面の見方を図解でわかりやすく確認します。",
+      "initialGuideHint": "標準盤面の駒をタップして合法手を確認し、自由に動かして体感できます。",
+      "guidedFirstGameHint": "ナビに沿って一局を通して指し、序盤展開から決着までの流れを掴みます。",
+      "drillsHint": "特殊な指し手や禁じ手など、実戦で重要なルールを重点演習します。",
+      "overview": "ルールと目的",
+      "boardPieces": "盤面と試し指し",
+      "drillsShort": "特別ルール ({{count}})",
+      "glossary": "用語辞典"
+    },
+    "pieceReadyTitle": "駒の動きに慣れましたか？",
+    "pieceReadyDesc": "ガイド実戦に進み、序盤から終局までの一連の流れを体験しましょう。",
+    "backToBasics": "← ルール解説へ戻る",
+    "nextGuidedGame": "次へ：講師と指す初対局 →",
+    "sidebar": {
+      "rules": "駒・ルールを選択",
+      "openings": "定番の序盤布石を選択",
+      "tactics": "実戦手筋を選択",
+      "endgame": "終盤課題を選択",
+      "quickPractice": "今すぐAIと練習対局",
+      "completedBadge": "演習完了",
+      "keyTakeaway": "ポイント：",
+      "tacticsEndgame": "戦術・終盤テーマを選択"
+    },
+    "practiceModes": {
+      "guided": "ガイド付き実践",
+      "bot": "AI 自由対局"
+    },
+    "handbook": {
+      "manualTitle": "{{name}}・インタラクティブ動画学堂",
+      "manualSubtitle": "連続アニメーションで盤面・駒の動き・実戦のコツを楽しく体感しながら学べます。",
+      "tocTitle": "章一覧",
+      "tocHint": "見たい章を自由に選んでいつでも確認できます",
+      "chapterProgress": "進行：{{current}} / {{total}} ステージ",
+      "chapterProgressShort": "第 {{current}} / {{total}} 章",
+      "piecesCount": "全 {{count}} 種",
+      "ch1Num": "第 1 章",
+      "ch1Title": "盤面と基本ルール",
+      "ch1Desc": "盤の構造・手番・勝ち負けの条件を最初に理解",
+      "ch1Goal": "盤の見方、先手後手の進み方、勝ちと引き分けの条件をゼロから確認します。",
+      "ch2Num": "第 2 章",
+      "ch2Title": "駒の動き完全図解",
+      "ch2Desc": "全ての駒の進み方・取り方を試しながら習得",
+      "ch2Goal": "駒をタップするだけで動き方と取り方を図解で確認でき、自由盤面で試し指しもできます。",
+      "ch3Num": "第 3 章",
+      "ch3Title": "特殊ルールと反則",
+      "ch3Desc": "初心者が迷いやすい特殊ルールや反則を確認",
+      "ch3Goal": "成りや反則など、迷いやすい特殊ルールを連続アニメーションで分かりやすく解説します。",
+      "ch4Num": "第 4 章",
+      "ch4Title": "序盤・戦術・終盤",
+      "ch4Desc": "定番の序盤戦法・中盤の手筋・終盤の寄せを閲覧",
+      "ch4Goal": "ルールに慣れたら、序盤の構えや手筋、終盤の決め手を自由に選んで観賞できます。",
+      "ch5Num": "第 5 章",
+      "ch5Title": "実践ガイドとAI対局",
+      "ch5Desc": "コーチ案内で1局指した後、自由にAIと練習",
+      "ch5Goal": "まずは手取り足取りの案内対局で流れを掴み、慣れたらレーティングなしのAI対局へ。",
+      "ch6Num": "付録",
+      "ch6Title": "用語辞典",
+      "ch6Desc": "よく使われる用語を分かりやすく解説、いつでも参照可能",
+      "ch6Goal": "対局や検討で気になる用語があれば、いつでも戻って意味と実戦例を確認できます。",
+      "strategySidebarTitle": "序盤・戦術・終盤リスト",
+      "filterOpenings": "序盤",
+      "filterTactics": "戦術",
+      "filterEndgame": "終盤",
+      "stepALabel": "ステップ A · 初心者向け",
+      "stepADesc": "毎手の推奨位置と理由を表示しながら、最初の1局を最後まで案内します。",
+      "stepBLabel": "ステップ B · 自由対局",
+      "stepBDesc": "ルールに慣れたらAIと本番形式で自由に対局（段位変動なし）。",
+      "prevChapter": "前の章",
+      "nextChapter": "次の章"
+    },
+    "sections": {
+      "demoBoardTitle": "2.1 駒の動きインタラクティブ盤",
+      "demoBoardDesc": "右側の駒を選んで動きを確認するか、「自由試し盤」で実際に動かしてみましょう。",
+      "specialDrillTitle": "3.2 特殊ルール実盤演習",
+      "specialDrillDesc": "上の解説を読んだら、フルサイズ盤で重要な局面を実際に体験してみましょう。"
+    }
+  },
+  "gameHub": {
+    "nextRankDiff": "「{{title}}」まであと {{diff}} Elo",
+    "maxRankReached": "この棋種の最高段位に到達しています",
+    "playNow": "すぐに対局開始",
+    "spectate": "観戦する",
+    "rankAndMedals": "段位と勲章",
+    "spectateCardTitle": "{{name}}ライブ観戦",
+    "spectateCardDesc": "強豪同士の対局をリアルタイム観戦",
+    "medalCardTitle": "{{name}}段位・勲章館",
+    "medalCardDesc": "{{unlocked}} / {{total}} 個の勲章を獲得",
+    "academyCardTitle": "{{name}}道場ガイド",
+    "academyCardDesc": "序盤定跡・中盤手筋・終盤寄せを習得",
+    "recentRecordsTitle": "{{name}}の最近の対局",
+    "reviewLatest": "最新局を検討",
+    "emptyRecords": "{{name}}の対局記録はまだありません。最初の一局を始めましょう。",
+    "onlineTitle": "{{name}}館",
+    "playedCountLabel": "累計 {{count}} 対局",
+    "startDuelCta": "対局",
+    "higherThanPrefix": "上位",
+    "higherThanSuffix": "のプレイヤー超え",
+    "latestBadgesTitle": "最新バッジ",
+    "noBadgesYet": "まだバッジがありません"
+  },
+  "gameProfile": {
+    "headerTitle": "{{name}}・段位と勲章",
+    "headerSub": "段位階梯と栄誉勲章",
+    "playShort": "対局",
+    "switchGameAria": "棋種アーカイブ切替",
+    "rankLabel": "{{name}}段位",
+    "eloPeak": "現在 Elo {{elo}}・最高 {{peak}}",
+    "weeklyElo": "今週の変動",
+    "progressTo": "「{{title}}」昇段まで",
+    "maxRankHall": "本棋種の頂点段位に到達済み",
+    "statsAria": "{{name}}戦績",
+    "totalMatches": "総対局",
+    "weeklyGames": "今週 +{{count}} 局",
+    "wld": "勝／敗／引分",
+    "winRateText": "勝率 {{rate}}%",
+    "streakTitle": "最高連勝",
+    "bestStreak": "{{count}} 連勝",
+    "currentStreak": "現在 {{count}} 連勝",
+    "medalsTitle": "勲章",
+    "medalsCollected": "獲得済み栄誉",
+    "ladderTitle": "{{name}}段位階梯",
+    "ladderSub": "統一ELO方式・棋種ごとに個別集計",
+    "honorsTitle": "栄誉勲章館",
+    "honorsProgress": "獲得 {{unlocked}} / {{total}}・銅／銀／金三階",
+    "allMedals": "すべての勲章",
+    "recordsTitle": "{{name}}の対局棋譜",
+    "playAgain": "もう一度対局",
+    "emptyRecords": "{{name}}の棋譜記録はまだありません。"
+  },
+  "review": {
+    "title": "棋譜検討",
+    "shareCopied": "棋譜の要約をクリップボードにコピーしました",
+    "shareFallback": "棋譜共有リンクを作成しました",
+    "downloaded": "棋譜テキストファイルを保存しました",
+    "bookmarkRemoved": "お気に入り棋譜から解除しました",
+    "bookmarkAdded": "お気に入り棋譜に登録しました",
+    "bookmarkAriaAdd": "棋譜をお気に入り登録",
+    "bookmarkAriaRemove": "お気に入り登録を解除",
+    "shareAria": "棋譜を共有",
+    "downloadAria": "棋譜をダウンロード",
+    "gameElo": "{{name}}レート",
+    "gameWinRate": "{{name}}勝率",
+    "totalMoves": "総手数",
+    "movesUnit": "{{count}}手",
+    "replayTitle": "手順再生",
+    "stepCounter": "{{step}} / {{max}} 手目",
+    "moveHeading": "{{ply}}手目・{{notation}}",
+    "initialBoard": "初期配置",
+    "ready": "待機中",
+    "initialHint": "下の操作ボタンまたは各手を選んで、勝負の分かれ目を一手ずつ検証できます。",
+    "firstMove": "初手へ戻る",
+    "prevMove": "一手戻る",
+    "pausePlay": "自動再生を停止",
+    "autoPlay": "自動再生",
+    "nextMove": "一手進む",
+    "lastMove": "終局へ進む",
+    "noMoves": "この対局には手順記録がありません。",
+    "rematchSame": "同じ棋種でもう一局",
+    "exportTitle": "対局タイトル",
+    "exportInfo": "対局情報",
+    "exportOpponent": "対局相手",
+    "exportTotal": "総手数",
+    "exportHeader": "--- 棋譜手順 ---",
+    "winProbLabel": "勝率評価バー",
+    "boardAria": "{{ply}}手目の検討盤面",
+    "winCurveTitle": "勝率推移グラフ",
+    "winCurveHint": "クリックでその手へ移動",
+    "jumpTurningPoint": "転換点 {{ply}}手目へ",
+    "timelineAria": "棋譜再生スライダー",
+    "speedLabel": "{{speed}}倍速",
+    "flipBoard": "盤面反転",
+    "keyboardHint": "← / → キーで前後 · Space で再生",
+    "lossDiagnosisTitle": "敗因ディープ分析",
+    "diagnosisTitle": "対局パフォーマンス分析",
+    "accuracyMetric": "正確度 {{pct}}%",
+    "statGood": "好手",
+    "statSteady": "堅実",
+    "statMistake": "疑問/悪手",
+    "statBlunder": "大悪手",
+    "keyReasonsHeading": "勝敗を分けたポイント",
+    "inspectPlyBtn": "{{ply}}手目を見る",
+    "nextGameTipTitle": "次局への実践アドバイス",
+    "notationListTitle": "全棋譜リスト",
+    "qBlunder": "大悪手",
+    "qMistake": "悪手",
+    "qInaccuracy": "疑問手",
+    "qSteady": "堅実",
+    "qGood": "良好",
+    "qBrilliant": "妙手",
+    "summaryMaterialEven": "駒割互角",
+    "summaryMaterialAhead": "駒得 +{{val}}",
+    "summaryMaterialBehind": "駒損 -{{val}}",
+    "summaryPieceCount": "自分 {{mine}} : 相手 {{opp}}",
+    "summaryGoScore": "黒 {{mine}}目 : 白 {{opp}}目",
+    "summaryDarkChess": "伏せ駒 {{hidden}}枚",
+    "summaryPly": "{{ply}}手目の局面",
+    "rawNote": "{{note}}",
+    "noteMissedBlock": "{{notation}} は相手の決定的な攻め筋を止め損ねました。",
+    "noteMissedWin": "{{notation}} は即勝ちの決め手を逃し、相手に粘りを許しました。",
+    "noteHungPiece": "{{notation}} で主力駒の守りが薄くなり、タダ取りの隙を生みました。",
+    "noteLostMajor": "相手の {{notation}} で重要駒を失い、勝率が {{drop}}% 急落しました。",
+    "noteWonMajor": "{{notation}} で相手の主力駒を奪取！勝率が +{{gain}}% 上昇。",
+    "noteOthelloXSquare": "{{notation}} は隅隣のX打ちとなり、角を明け渡すリスクが高まりました。",
+    "noteCornerGain": "{{notation}} で貴重な隅を確保し、確定石の拠点を築きました。",
+    "noteCornerLost": "相手に {{notation}} で隅を取られ、外勢が苦しくなりました。",
+    "noteEarlyKing": "{{notation}} はキャスリング前に玉を動かし、中央で狙われやすくなりました。",
+    "noteCastled": "{{notation}} でキャスリング完了。玉を安全にし戦力を連携させました。",
+    "noteCheck": "{{notation}} で王手をかけ、相手を受けに回らせました。",
+    "notePlayerBlunder": "{{notation}} が痛恨の大悪手（{{swing}}% 変動）となり流れが傾きました。",
+    "noteOppBlunder": "相手の {{notation}} が大失着！勝率が {{swing}}% 急上昇しました。",
+    "notePlayerMistake": "{{notation}} はやや無理があり、勝率を約 {{swing}}% 落としました。",
+    "noteOppMistake": "相手の {{notation}} に隙があり、約 {{swing}}% リードを広げました。",
+    "notePlayerGood": "{{notation}} は鋭い一手！形勢を {{swing}}% 好転させました。",
+    "noteOppGood": "相手の厳しい {{notation}} で防戦を強いられました（{{swing}}% 変動）。",
+    "noteCapture": "{{notation}} で駒を交換し、盤面のバランスが動きました。",
+    "noteSteady": "{{notation}} は堅実に陣形を整え、ペースを保っています。",
+    "diagEmptyHeadline": "分析可能な手順データがありません。",
+    "diagLossMissedBlockHeadline": "敗因ポイント：{{ply}}手目付近で相手の決定的な攻め筋を見落としました。",
+    "diagLossMaterialHeadline": "敗因ポイント：{{ply}}手目付近で主力駒を失い、戦力差が決定的になりました。",
+    "diagLossThrownLeadHeadline": "敗因ポイント：一時 {{peak}}% まで優勢でしたが、{{ply}}手目付近で逆転されました。",
+    "diagLossBlunderHeadline": "敗因ポイント：{{count}}回の決定的な大悪手が響き、一気に押し切られました。",
+    "diagLossGradualHeadline": "敗因ポイント：中盤のじりじりとした攻防で少しずつ形勢を損ねました。",
+    "diagWinHeadline": "見事な勝利！正確度 {{accuracy}}% で主導権を握り続けました。",
+    "diagDrawHeadline": "熱戦の引き分け！正確度 {{accuracy}}% で互角の攻防でした。",
+    "reasonHungMajor": "{{ply}}手目（{{notation}}）で主力駒が無防備になり、大きな駒損へ直結しました。",
+    "reasonLostMajor": "{{ply}}手目に相手の {{notation}} で大駒を失い、勝率が {{before}}% → {{after}}% に急落。",
+    "reasonMissedBlock": "{{ply}}手目（{{notation}}）で相手の決定的な脅威ラインを止め損ねました。",
+    "reasonEarlyKing": "{{ply}}手目（{{notation}}）でキャスリング前に玉を動かし、守りが不安定になりました。",
+    "reasonOthelloXSquare": "{{ply}}手目（{{notation}}）のX打ちが相手に隅を取る足掛かりを与えました。",
+    "reasonTurningDrop": "最大の分岐点は {{ply}}手目（{{notation}}）。勝率が {{before}}% から {{after}}% へ下落しました。",
+    "reasonHadLead": "{{ply}}手目では {{peak}}% の優勢を築いており、序盤の構想は十分優秀でした。",
+    "reasonGradualPressure": "一手の即死はありませんでしたが、正確度 {{accuracy}}% で細かな損が積み重なりました。",
+    "reasonWinSurge": "決め手は {{ply}}手目（{{notation}}）。勝率が {{before}}% から {{after}}% へ一気に跳ね上がりました。",
+    "reasonWinMinorErrors": "勝利したものの、{{ply}}手目など {{count}} 箇所の緩みを見直すとさらに盤石です。",
+    "reasonCleanGame": "終始安定した指し回しで、相手に反撃の隙をほとんど与えませんでした。",
+    "reasonDrawMissedWin": "{{ply}}手目で {{peak}}% の勝勢があったため、もう一歩踏み込めば勝ち切れた局面です。",
+    "reasonBalancedDraw": "双方とも大きな失着がなく、実力伯仲の引き分けとなりました。",
+    "tipCheckCaptures": "指す前に「3秒チェック」：自分の大駒がタダで取られないか、紐がついているか確認しましょう。",
+    "tipKingSafety": "序盤は駒を展開しつつ早めにキャスリングして玉を安全地帯へ収めましょう。",
+    "tipScanThreats": "まず相手の直前の手で「四・活三・両取り」など即死の筋がないか確認してから攻めましょう。",
+    "tipOthelloCorners": "中盤は枚数より打てる場所の多さを重視し、空き隅の隣（X打ち）を避けるのが鉄則です。",
+    "tipGeneral": "上の勝率グラフで急落した手をクリックし、別の受けや反撃手を盤面上で確かめてみましょう。",
+    "tipKeepSharp": "素晴らしい切れ味でした！次はワンランク上の相手で終盤の寄せをさらに磨きましょう。",
+    "tipEndgameConvert": "互角の終盤では相手の弱点に二重の狙いを作ると、引き分けを勝ちへ引き寄せやすくなります。",
+    "initializingAnalysis": "解析を初期化中 ...",
+    "playerColLabel": "棋士",
+    "performanceColLabel": "評価",
+    "qBest": "最善",
+    "qExcellent": "優秀",
+    "detailedReviewBtn": "詳細検討",
+    "summaryTabBtn": "総評",
+    "coachIntro": "この対局を振り返り、疑問手や悪手を一緒に確認しましょう。",
+    "forwardBtn": "次へ進む",
+    "restartReviewBtn": "最初から再生",
+    "nextMistakeBtn": "次の重要ミス",
+    "bestMoveSuggestion": "推奨手：{{notation}}",
+    "showBestMoveBtn": "最善手を表示",
+    "hideBestMoveBtn": "非表示",
+    "expandReasons": "原因を見る",
+    "collapseReasons": "閉じる"
+  },
+  "spectate": {
+    "headerTitle": "{{name}}・ライブ観戦",
+    "headerSub": "対局をライブ観戦 · 棋譜をクリックして局面を振り返り",
+    "backToHall": "対局館へ戻る",
+    "tablesAria": "観戦テーブル一覧",
+    "won": "勝利",
+    "draw": "引分",
+    "lost": "敗戦",
+    "thinking": "考慮中…",
+    "waiting": "待機中",
+    "plyCount": "{{ply}}手目",
+    "boardAria": "{{name}}ライブ観戦盤",
+    "controlTitle": "観戦コントロール",
+    "pause": "一時停止",
+    "resume": "観戦を再開",
+    "stepForward": "一手進める",
+    "pace": "再生速度",
+    "speedSlow": "低速",
+    "speedNormal": "標準",
+    "speedFast": "高速",
+    "restart": "初手から再観戦",
+    "playMyOwn": "自分で対局する",
+    "liveLog": "リアルタイム棋譜",
+    "totalPlies": "全 {{count}} 手",
+    "waitingForMove": "初手を待っています…",
+    "sealDraw": "引分",
+    "sealEnd": "終局",
+    "lobbyGameTitle": "{{name}}観戦ロビー",
+    "lobbyAllTitle": "全棋種観戦ロビー",
+    "lobbyHint": "気になる対局を選んでライブ観戦に入室できます",
+    "scopeAll": "全棋種",
+    "refreshBatch": "一覧を更新",
+    "tableNumber": "第 {{num}} 卓",
+    "roundNumber": "第 {{round}} 手目",
+    "viewersCount": "{{count}} 人が観戦中",
+    "backToLobby": "対局一覧へ戻る",
+    "firstSidePct": "先手 {{pct}}%",
+    "secondSidePct": "後手 {{pct}}%",
+    "advantageAria": "形勢評価：{{label}}",
+    "broadcastPace": "中継テンポ",
+    "speedAuthentic": "自然な思考 1x",
+    "speedBrisk": "早送り 2x",
+    "cheerSenderSelf": "あなた",
+    "cheers": {
+      "clap": "拍手",
+      "tea": "お茶をどうぞ",
+      "wow": "驚き",
+      "brilliant": "好手"
+    },
+    "liveSync": "ライブ",
+    "reviewingPly": "{{viewPly}}手目を閲覧中（現在 {{livePly}}手目）",
+    "backToLive": "ライブへ戻る",
+    "scrubStart": "初手",
+    "scrubPrev": "一手戻る",
+    "scrubNext": "一手進む",
+    "clickLogHint": "棋譜を押すと自分の画面だけ振り返れます（対局は進行中）",
+    "switchTable": "別の対局へ"
+  },
+  "admin": {
+    "title": "サイト管理コンソール",
+    "accountMeta": "管理者：{{email}}・最終公開：{{time}}",
+    "notPublished": "未公開",
+    "resetDefaults": "初期設定に戻す",
+    "publishing": "公開中...",
+    "saveAndPublish": "保存して全サイトへ公開",
+    "verifyEmailNotice": "未確認のメールアドレスでログイン中です。設定をクラウドへ保存するにはメール認証を完了するかGoogleログインをご利用ください。",
+    "verifySent": "認証メール送信済",
+    "sendVerify": "認証メールを送信",
+    "logoPreviewLoaded": "新しいロゴを読み込みました。「保存して全サイトへ公開」で反映されます。",
+    "logoImportFailed": "画像の読み込みに失敗しました",
+    "publishSuccess": "サイト設定をクラウドへ公開しました。",
+    "resetSuccess": "初期設定とデフォルトロゴに復元しました。",
+    "brandSection": "ブランドロゴ・外観設定",
+    "logoTitle": "サイトロゴ画像",
+    "logoDesc": "PNG・JPG・WebP・SVG対応。公開後、ロビー・サイドバー・ファビコンへ反映されます。",
+    "importLogo": "ロゴを読み込む",
+    "restoreLogo": "デフォルトロゴに戻す",
+    "siteName": "サイト名",
+    "sidebarTagline": "サイドバー下部タグライン",
+    "lobbySubtitle": "ロビーバナー副題",
+    "announcementSection": "全体お知らせ・シーズン規約",
+    "pinnedAnnouncement": "ロビー上部お知らせ表示",
+    "pinnedAnnouncementDesc": "オンにすると全プレイヤーのロビー上部に表示されます",
+    "announcementContent": "お知らせ内容",
+    "announcementPlaceholder": "例：春季レーティング戦が開幕しました！",
+    "seasonRulesTitle": "シーズン規約項目",
+    "addRule": "規約を追加",
+    "rulePlaceholder": "規約項目 {{index}}",
+    "deleteRuleAria": "{{index}}番目の規約を削除",
+    "hallsSection": "公開中の対局館",
+    "hallsEnabledCount": "{{enabled}} / {{total}} 館公開中",
+    "hallOpen": "公開中",
+    "hallHidden": "非公開",
+    "defaultBoardSection": "全サイト初期盤面テーマ",
+    "quickEntrySub": "サイト設定・ユーザーフィードバック管理・棋士一覧",
+    "kpiOpenFeedback": "未対応",
+    "kpiTotalFeedback": "累計件数",
+    "kpiOpenHalls": "公開対局館",
+    "tabFeedback": "ユーザー意見",
+    "tabSite": "サイト管理",
+    "tabPlayers": "棋士一覧",
+    "feedbackEmpty": "該当するフィードバックはありません。",
+    "feedbackStatusLabel": "対応状況",
+    "feedbackReplyPlaceholder": "ユーザーへの返信を入力（保存すると設定画面に表示されます）…",
+    "saveReply": "返信と状況を保存",
+    "savingReply": "保存中…",
+    "feedbackSaved": "対応状況と管理者返信を保存しました。",
+    "feedbackSaveErr": "更新に失敗しました。しばらくしてから再試行してください。",
+    "feedbackPermissionErr": "フィードバックへのアクセス権限がありません。最新の firestore.rules を Firebase Console に公開し、確認済みの azi814126@gmail.com でログインしてください。",
+    "deleteFeedback": "削除",
+    "confirmDelete": "削除を確認",
+    "feedbackDeleted": "フィードバックを削除しました。",
+    "siteTabDesc": "ブランドロゴ、サイト名、お知らせ、シーズン規約、公開対局館、既定の盤面スタイルを管理します。",
+    "registeredPlayers": "登録棋士数",
+    "communityMatches": "累計対局数",
+    "searchPlayersPlaceholder": "棋士名・称号・UID で検索…",
+    "playersEmpty": "条件に一致する棋士が見つかりません。",
+    "downloadPublishLogo": "公開用ロゴを保存（1MB未満）",
+    "downloadPublishLogoDone": "512×512 圧縮ロゴ（約 {{size}} KB）を保存しました。公開時にそのまま使えます。"
+  },
+  "profile": {
+    "editProfile": "プロフィール編集",
+    "totalEightGames": "累計対局数",
+    "overallWinRate": "総合勝率",
+    "unlockedMedals": "獲得勲章",
+    "gameRanksTitle": "棋種別段位",
+    "tapForDetails": "タップで詳細",
+    "eloScore": "Eloレート",
+    "matchCount": "対局数",
+    "honorsGallery": "栄誉勲章館",
+    "gold": "金 {{count}}",
+    "silver": "銀 {{count}}",
+    "bronze": "銅 {{count}}",
+    "catAll": "すべて ({{count}})",
+    "catCombat": "実戦武功",
+    "catMilestone": "偉業と極み",
+    "catHabit": "棋風と精進",
+    "matchHistory": "対局履歴",
+    "enterGamePage": "{{name}}詳細ページへ",
+    "noRecords": "この棋種の対局履歴はまだありません。",
+    "recentActivity": "最近の活動",
+    "playerInfo": "対局者情報",
+    "supportedHalls": "対応棋種",
+    "preferredGame": "得意棋種",
+    "registeredDate": "登録日",
+    "personalPrefs": "クイック設定",
+    "matchSound": "対局サウンド",
+    "matchSoundDesc": "着手・駒取り・王手・勝敗の通知音を一括管理",
+    "autoDrawOffer": "自動引き分け提案",
+    "autoDrawOfferDesc": "互角局面で引き分けを提案",
+    "boardTheme": "盤面デザイン",
+    "boardThemeDesc": "対局盤面の外観を変更",
+    "changeAvatar": "アイコン変更",
+    "nickname": "表示名",
+    "playerTitle": "称号",
+    "saveChanges": "変更を保存",
+    "avatarError": "アイコンの読み込みに失敗しました",
+    "genders": {
+      "male": "男性",
+      "female": "女性",
+      "other": "その他",
+      "prefer_not_to_say": "回答しない"
+    },
+    "noActivities": "最近の対局履歴はまだありません。対局を終えると自動で記録されます。",
+    "nicknameTaken": "この対局者名はすでに使用されています。別の名前をお試しください。",
+    "nicknameSaveErr": "対局者名の確認に失敗しました。しばらくしてからお試しください。",
+    "lost": "喪失 {{count}}",
+    "avatarGalleryTitle": "アバターギャラリー",
+    "avatarGalleryHint": "アニメ調や定番アバターを選ぶか、お好みの写真をアップロードできます",
+    "avatarTabAnime": "アニメ特集",
+    "avatarTabClassic": "風景・ペット",
+    "avatarPresets": {
+      "animeCatgirl": "黒猫と灯り",
+      "animeStrategist": "銀髪の軍師",
+      "animeSakura": "桜吹雪",
+      "animeSamurai": "紅葉の棋士",
+      "animeKitsune": "白狐の巫女",
+      "animeScholar": "茶室の少年",
+      "animeHero": "星夜の棋士",
+      "animeTwintail": "紫桜ツイン",
+      "animeMoonlight": "月下の策士",
+      "classicShiba": "柴犬",
+      "classicSakura": "満開の桜",
+      "classicLake": "湖畔の風景",
+      "classicPagoda": "夕暮れの楼閣",
+      "classicCat": "三毛猫",
+      "classicFox": "赤狐",
+      "classicMaster": "書斎の師範"
+    },
+    "crossGameHonors": "全競技総合栄誉",
+    "perGameHonors": "競技別勲章"
+  },
+  "auth": {
+    "loginTitle": "アカウントログイン",
+    "signupTitle": "新規アカウント作成",
+    "subtitle": "段位・アイコン・勲章・対局記録を端末間で同期",
+    "continueGoogle": "Googleで続行",
+    "orEmail": "またはメールで続行",
+    "emailLogin": "メールログイン",
+    "createAccount": "新規登録",
+    "nickname": "対局者名",
+    "nicknamePlaceholder": "例：明遠棋士",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "passwordPlaceholder": "6文字以上",
+    "loginAndSync": "ログインして同期",
+    "signupAndSync": "アカウント作成して同期",
+    "errEmailRequired": "メールアドレスを入力してください。",
+    "errPasswordLength": "パスワードは6文字以上必要です。",
+    "errNameRequired": "対局者名を入力してください。",
+    "birthday": "生年月日",
+    "gender": "性別",
+    "nationality": "国籍",
+    "nationalityPlaceholder": "国籍を選択してください",
+    "bio": "自己紹介",
+    "bioPlaceholder": "棋風や座右の銘、お気に入りの棋種などを紹介してください...",
+    "errBirthdayRequired": "生年月日を選択してください。",
+    "errGenderRequired": "性別を選択してください。",
+    "errNationalityRequired": "国籍を選択してください。",
+    "errBioRequired": "自己紹介を入力してください。",
+    "confirmPassword": "パスワード（確認）",
+    "confirmPasswordPlaceholder": "もう一度パスワードを入力",
+    "errPasswordMismatch": "入力されたパスワードが一致しません。",
+    "errNameTaken": "この対局者名はすでに使用されています。別の名前を入力してください。",
+    "nameChecking": "対局者名の利用可否を確認中…",
+    "nameAvailable": "この対局者名は使用できます",
+    "nameTakenHint": "この対局者名はすでに使用されています",
+    "errAccountNotRegistered": "このアカウントはまだ登録されていないか、削除されています。先に新規登録を行ってください。",
+    "errInvalidCredential": "アカウントが未登録か、パスワードが正しくありません。ご確認のうえ再度お試しください。",
+    "signupGoogle": "Google アカウントで新規登録"
+  },
+  "match": {
+    "toggleSoundOn": "対局サウンドをオン",
+    "toggleSoundOff": "対局サウンドをオフ",
+    "winBadge": "勝利",
+    "lossBadge": "敗北",
+    "drawBadge": "引き分け",
+    "eloChange": "レート変動：{{delta}} Elo",
+    "playAgain": "もう一度対局",
+    "goReview": "棋譜を検討",
+    "defaultStatus": "対局中・駒またはマスをタップして着手",
+    "moveLogTitle": "棋譜ログ",
+    "emptyMoveLog": "初手を待っています...",
+    "quickChat": "対局定型文",
+    "menu": "対局メニュー",
+    "menuAria": "対局操作メニュー",
+    "abort": "対局を中止",
+    "abortHintAvailable": "レート変動なし · 相手の承認不要",
+    "abortHintLocked": "双方着手後は中止不可",
+    "turnClockPrefix": "着手 {{clock}}",
+    "drawOfferAria": "相手から引き分けの提案",
+    "drawOfferText": "{{name}} が引き分けを提案しました",
+    "acceptDraw": "引き分けを承諾",
+    "declineDraw": "拒否して続行",
+    "fatalRetryBtn": "別の手を選ぶ",
+    "fatalConfirmAnywayBtn": "リスクを承知でこの手を指す",
+    "tempLeaveToast": "対局盤を一時離れました。持ち時間は進行中です（1手2分制限・時間切れは敗戦）。",
+    "abortPracticeToast": "対局を中止しました（戦績には記録されません）。",
+    "abortRankedToast": "対局を中止しました（レート変動・戦績記録なし）。",
+    "activeTimeoutToast": "進行中の対局が時間切れとなり、結果が確定しました。",
+    "activeEndedToast": "進行中の対局が終了し、結果が確定しました。",
+    "activeBannerPrefix": "対局中：{{name}} vs",
+    "returnToBoard": "盤面へ戻る",
+    "menuShort": "メニュー",
+    "continuePlay": "次の対局",
+    "shortWin": "勝",
+    "shortLoss": "負",
+    "shortDraw": "分",
+    "vsShort": "対",
+    "quoteWin": "十歩に一人を討ち、千里に跡を残さず。",
+    "quoteLoss": "勝敗は兵家の常、次局こそ雪辱の時。",
+    "quoteDraw": "好敵手相見ゆ、実力伯仲の名勝負。",
+    "resignConfirmTitle": "本当に投了しますか？",
+    "resignConfirmBody": "投了すると直ちに対局が終了し敗北扱いとなります。誤操作防止のため再度ご確認ください。",
+    "resignCancel": "対局を続ける",
+    "resignConfirmBtn": "投了を確定"
+  },
+  "welcome": {
+    "realmsCaption": "八大古典盤上競技の殿堂",
+    "loginBtn": "ログイン",
+    "registerBtn": "新規登録",
+    "accountRequiredNote": "ログインまたは新規登録して対局館へ入り、段位と棋譜を保存しましょう",
+    "loginSubtitle": "弈境へおかえりなさい。対局の旅を続けましょう",
+    "registerSubtitle": "棋士プロフィールを作成し、八大盤上競技の段位記録を始めましょう",
+    "switchToRegister": "アカウントをお持ちでない方はこちら",
+    "switchToLogin": "すでにアカウントをお持ちの方はこちら",
+    "completeRegister": "登録を完了して入館する",
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを隠す"
+  },
+  "nationalities": {
+    "TW": "台湾",
+    "HK": "香港",
+    "MO": "マカオ",
+    "CN": "中国",
+    "JP": "日本",
+    "KR": "韓国",
+    "SG": "シンガポール",
+    "MY": "マレーシア",
+    "VN": "ベトナム",
+    "US": "アメリカ",
+    "CA": "カナダ",
+    "GB": "イギリス",
+    "FR": "フランス",
+    "DE": "ドイツ",
+    "ES": "スペイン",
+    "RU": "ロシア",
+    "AU": "オーストラリア",
+    "OTHER": "その他の国・地域"
+  },
+  "social": {
+    "tabChats": "チャット",
+    "tabFriends": "フレンド",
+    "tabDiscover": "棋友を探す",
+    "searchPlaceholder": "ニックネームで棋士を検索して追加…",
+    "searchEmpty": "一致する棋士が見つかりません。友達を《弈境》に誘って一緒に対局しましょう！",
+    "discoverEmpty": "他の登録棋士がまだいません。仲間を誘って対局しましょう！",
+    "refresh": "更新",
+    "online": "オンライン",
+    "offline": "オフライン",
+    "pendingIncoming": "届いたフレンド申請",
+    "pendingOutgoing": "送信済みの申請",
+    "myFriends": "フレンド一覧",
+    "friendsCount": "{{count}}人",
+    "noFriends": "まだフレンドがいません。名前検索・対局履歴・プロフィールから追加できます。",
+    "noChats": "チャット履歴がありません。フレンドを選んで会話を始めましょう。",
+    "recentOpponents": "最近の対局相手",
+    "recentOpponentsHint": "対局履歴の相手をタップしてプロフィール閲覧やフレンド申請ができます",
+    "noRecentOpponents": "最近の対局相手はまだいません。",
+    "addFriend": "フレンド申請",
+    "requestSent": "申請済み",
+    "alreadyFriends": "フレンド",
+    "accept": "承認",
+    "decline": "辞退",
+    "cancelRequest": "取消",
+    "unfriend": "フレンド解除",
+    "unfriendConfirm": "「{{name}}」をフレンドから解除しますか？",
+    "startChat": "チャット",
+    "viewProfile": "プロフィール",
+    "friendProfileBtn": "棋士",
+    "sourceSearch": "名前検索から",
+    "sourceHistory": "対局履歴から",
+    "sourceProfile": "プロフィールから",
+    "friendReqDisabled": "相手はフレンド申請を閉じています",
+    "msgFriendsOnlyNotice": "フレンドのみメッセージ可能です。先に申請してください",
+    "msgDisabledNotice": "相手はダイレクトメッセージをオフにしています",
+    "sendInvite": "対局招待",
+    "inviteCardTitle": "対局のお誘い · {{game}}",
+    "inviteGoPlay": "対局へ",
+    "inputPlaceholder": "メッセージを入力…",
+    "send": "送信",
+    "emptyChatHint": "{{name}}さんに挨拶して棋談を楽しみましょう！",
+    "quickGreet1": "こんにちは！一局いかがですか？",
+    "quickGreet2": "先ほどは素晴らしい対局でした！",
+    "quickGreet3": "よろしくお願いします！",
+    "readLabel": "既読",
+    "playerNotFoundTitle": "登録アカウントが見つかりません",
+    "playerNotFoundDesc": "「{{name}}」はAI相手または未登録のため直接追加できません。名前検索から他の棋士を探せます。",
+    "goSearchPlayers": "棋士を検索",
+    "searchingPlayer": "プロフィールを読み込み中…",
+    "toastRequestSent": "{{name}}さんにフレンド申請を送りました",
+    "toastRequestAccepted": "{{name}}さんとフレンドになりました！",
+    "toastRequestDisallowed": "相手はフレンド申請を受け付けていません",
+    "toastMsgDisallowed": "相手のプライバシー設定により送信できません",
+    "toastPermissionHint": "最新の firestore.rules を Firebase Console に公開すると有効になります。",
+    "rulesBannerTitle": "Firestore ルールの公開が必要です",
+    "rulesBannerDesc": "プロジェクトの firestore.rules を Firebase Console に公開してリアルタイム機能を有効にしてください。"
+  },
+  "feedback": {
+    "sectionTitle": "ご意見・フィードバック",
+    "sectionDesc": "機能のご要望、デザイン改善、不具合報告をサイト管理者へ直接送信できます。返信もこちらで確認できます。",
+    "viewMyHistory": "送信履歴を見る（{{count}}）",
+    "hideMyHistory": "送信履歴を閉じる",
+    "categories": {
+      "feature": "機能要望",
+      "bug": "不具合報告",
+      "ui": "画面改善",
+      "other": "その他"
+    },
+    "titlePlaceholder": "件名（任意）",
+    "contentPlaceholder": "ご意見・不具合の詳細や手順をご記入ください…",
+    "submitBtn": "フィードバックを送信",
+    "submitting": "送信中…",
+    "submitSuccess": "ご意見ありがとうございます！管理者へ送信されました。",
+    "submitPermissionErr": "現在フィードバック権限が未公開です。管理者がルールを更新した後に再度お試しください。",
+    "submitErr": "送信に失敗しました。通信環境をご確認のうえ再試行してください。",
+    "myHistoryTitle": "自分の送信・返信履歴",
+    "adminReplyLabel": "管理者からの返信",
+    "statuses": {
+      "open": "未対応",
+      "in_progress": "対応中",
+      "resolved": "解決済み"
+    }
+  },
+  "matchmaking": {
+    "searchingTitle": "オンライン対局を検索中…",
+    "matchedTitle": "マッチング成立！",
+    "findingOpponent": "対戦相手を探しています…",
+    "matchingEloRange": "レート帯でマッチング",
+    "searchingHint": "レーティングの近いオンライン棋士を検索しています…",
+    "enteringBoard": "実力の近い相手が見つかりました。対局盤へ移動します…",
+    "cancelSearch": "検索をキャンセル",
+    "friendInviteSent": "フレンド申請を送信しました",
+    "friendRequested": "申請済み"
+  },
+  "timeControl": {
+    "title": "持ち時間設定",
+    "m5": "5 分",
+    "m10": "10 分",
+    "m15": "15 分",
+    "m20": "20 分",
+    "noIncrement": "加算なし",
+    "inc5": "1手ごと +5秒",
+    "inc10": "1手ごと +10秒"
+  },
+  "languageNames": {
+    "zh-TW": "繁体字中国語",
+    "zh-CN": "簡体字中国語",
+    "en": "英語",
+    "es": "スペイン語",
+    "ru": "ロシア語",
+    "de": "ドイツ語",
+    "fr": "フランス語",
+    "ja": "日本語",
+    "ko": "韓国語",
+    "vi": "ベトナム語"
+  },
+  "unfinishedMatch": {
+    "title": "新しい対局を開始できません",
+    "desc": "未完了の対局が進行中のため、同時に新しい対局は開始できません。先に現在の対局を終了してください（時間切れは敗戦となります）。",
+    "clocking": "計測中",
+    "close": "閉じる",
+    "resume": "進行中の対局へ戻る"
+  },
+  "pwa": {
+    "cardTitle": "ホーム画面にインストール",
+    "cardDescDirect": "ワンタップで追加し、全画面の縦向きアプリとして対局",
+    "cardDescIOS": "iPhone / iPad のホーム画面に追加して全画面で起動",
+    "cardDescManual": "ホーム画面に追加してネイティブアプリのように全画面で対局",
+    "installBtn": "インストール",
+    "guideBtn": "手順を見る",
+    "guideTitle": "「弈境」をホーム画面に追加",
+    "guideSubtitleIOS": "iOS Safari 全画面インストール手順",
+    "guideSubtitleGeneral": "ブラウザからのインストール手順",
+    "iosStep1": "Safari 下部の「共有」ボタンをタップ",
+    "iosStep2": "下にスクロールして「ホーム画面に追加」を選択",
+    "iosStep3": "右上の「追加」をタップすると全画面で起動できます",
+    "generalStep1": "ブラウザのメニュー（⋮ / ⋯）またはアドレスバーのインストールアイコンを開く",
+    "generalStep2": "「アプリをインストール」または「ホーム画面に追加」を選択",
+    "gotIt": "了解",
+    "offlineNotice": "オフライン状態です（キャッシュされたリソースを使用中）"
+  },
+  "interactiveTutorial": {
+    "tabInteractive": "インタラクティブ入門",
+    "tabFullCourse": "アニメ講座と戦術",
+    "modeSwitcherAria": "学習モード切替",
+    "badge": "基礎ハンズオン",
+    "boardAria": "{{name}}インタラクティブ練習盤",
+    "correct": "正解！",
+    "completedTitle": "全5ステップの基礎練習をクリア！",
+    "prev": "前へ",
+    "reset": "リセット",
+    "next": "次へ",
+    "retry": "もう一度練習",
+    "startPractice": "AIと実戦練習",
+    "games": {
+      "xiangqi": {
+        "s1": {
+          "instruction": "紅俥をタップして直線の進路を確認し、好きなマスへ！",
+          "wrongHint": "先に紅俥をタップし、光る直線の点を選んでください。"
+        },
+        "s2": {
+          "instruction": "紅傌をタップして日字の進路と「馬の足止め」を確認しよう！",
+          "note": "馬の足止め：すぐ右隣の「卒」に道を塞がれているため右へは跳べず、他の6方向へ進めます。",
+          "wrongHint": "右隣の「卒」が馬の足を止めているため右へは跳べません。光る6つの点から選んでください。"
+        },
+        "s3": {
+          "instruction": "紅炮をタップし、直進か駒を飛び越えて黒卒を取ろう！",
+          "wrongHint": "先に紅炮をタップし、光る点や赤枠の黒卒を選んでください。"
+        },
+        "s4": {
+          "instruction": "河を越えた紅兵は前と横に進めます。タップして選ぼう！",
+          "wrongHint": "先に紅兵をタップし、前・左・右の光る点を選んでください。"
+        },
+        "s5": {
+          "instruction": "紅俥をタップして自由に移動、または最上段で王手！",
+          "wrongHint": "先に紅俥をタップし、光る合法点を選んでください。"
+        }
+      },
+      "dark-chess": {
+        "s1": {
+          "instruction": "裏向きの駒をどれでもタップして表に返そう！",
+          "wrongHint": "光っている裏向きの駒をどれでもタップしてください。"
+        },
+        "s2": {
+          "instruction": "紅俥をタップし、移動または格下の黒馬を取ろう！",
+          "wrongHint": "先に紅俥をタップし、光るマスや赤枠の黒馬を選んでください。"
+        },
+        "s3": {
+          "instruction": "紅兵は黒将を取れます。タップして好きなマスへ！",
+          "wrongHint": "先に紅兵をタップし、光るマスや黒将を選んでください。"
+        },
+        "s4": {
+          "instruction": "紅炮をタップし、移動か1枚飛び越えて黒象を取ろう！",
+          "wrongHint": "先に紅炮をタップし、光る移動先か赤枠の黒象を選んでください。"
+        },
+        "s5": {
+          "instruction": "黒車は強敵。紅傌をタップして安全な空きマスへ逃げよう！",
+          "wrongHint": "先に紅傌をタップし、光る空きマスを選んでください。"
+        }
+      },
+      "go": {
+        "s1": {
+          "instruction": "囲碁は線の交点に打ちます。好きな空点に打とう！",
+          "wrongHint": "盤面の空いている交点をどこでもタップして打てます。"
+        },
+        "s2": {
+          "instruction": "白石の最後のダメを光る交点で塞いで取ろう！",
+          "wrongHint": "白石の右にある光る交点をタップしてください。"
+        },
+        "s3": {
+          "instruction": "黒石はアタリです。光る交点へ伸びて呼吸点を増やそう！",
+          "wrongHint": "光っている空点をタップして黒石を逃げましょう。"
+        },
+        "s4": {
+          "instruction": "二つの黒石の間にある光る交点でしっかり繋ごう！",
+          "wrongHint": "黒石の間にある光る交点をタップしてください。"
+        },
+        "s5": {
+          "instruction": "光る交点で最後のダメを詰め、白石2個をまとめて取ろう！",
+          "wrongHint": "白石の右端にある光る交点をタップしてください。"
+        }
+      },
+      "chess": {
+        "s1": {
+          "instruction": "白ポーンをタップ！初手は1マスでも2マスでも進めます。",
+          "wrongHint": "先に白ポーンをタップし、前方の光るマスを選んでください。"
+        },
+        "s2": {
+          "instruction": "白ルークをタップして全直線を確認、移動か黒ポーンを取ろう！",
+          "wrongHint": "先に白ルークをタップし、光るマスを選んでください。"
+        },
+        "s3": {
+          "instruction": "ナイトはL字に跳び越せます。タップして好きなマスへ！",
+          "wrongHint": "先に白ナイトをタップし、光るL字のマスを選んでください。"
+        },
+        "s4": {
+          "instruction": "白ビショップをタップして全斜線を確認、移動か駒取りへ！",
+          "wrongHint": "先に白ビショップをタップし、光る斜線のマスを選んでください。"
+        },
+        "s5": {
+          "instruction": "白クイーンをタップして8方向を確認、移動かチェックメイト！",
+          "wrongHint": "先に白の駒をタップし、光る合法マスを選んでください。"
+        }
+      },
+      "gomoku": {
+        "s1": {
+          "instruction": "五目並べは交点に打ちます。好きな空点に初手を打とう！",
+          "wrongHint": "盤面の空いている交点をどこでもタップしてください。"
+        },
+        "s2": {
+          "instruction": "黒が4連！左右どちらかの光る端で5連を完成させよう！",
+          "wrongHint": "黒の列の両端にある光る交点のどちらかを選んでください。"
+        },
+        "s3": {
+          "instruction": "斜めでも5連で勝利！両端どちらかの光る交点へ打とう！",
+          "wrongHint": "斜め列の両端にある光る交点のどちらかを選んでください。"
+        },
+        "s4": {
+          "instruction": "白の3連を阻止！両側のどちらかの光る交点で止めよう！",
+          "wrongHint": "白石の両側にある光る交点のどちらかを選んでください。"
+        },
+        "s5": {
+          "instruction": "黒の両端どちらかの光る交点に打って活四を作ろう！",
+          "wrongHint": "黒石の両端にある光る交点のどちらかを選んでください。"
+        }
+      },
+      "othello": {
+        "s1": {
+          "instruction": "光るマスをどれでも選び、白石を挟んで黒に返そう！",
+          "wrongHint": "光っているマスのどれかをタップして白石を挟みましょう。"
+        },
+        "s2": {
+          "instruction": "光るマスに打って横の白石2枚をまとめて返そう！",
+          "wrongHint": "白石の右端にある光るマスをタップしてください。"
+        },
+        "s3": {
+          "instruction": "斜めの端にある光るマスで白石2枚を裏返そう！",
+          "wrongHint": "斜めの先にある光るマスをタップしてください。"
+        },
+        "s4": {
+          "instruction": "角は返されません。光る角のマスを取ろう！",
+          "wrongHint": "左上の光っている角のマスをタップしてください。"
+        },
+        "s5": {
+          "instruction": "交差する光るマスで2列の白石を同時に返そう！",
+          "wrongHint": "2列の白石が交わる光るマスをタップしてください。"
+        }
+      },
+      "checkers": {
+        "s1": {
+          "instruction": "白駒をタップして斜め前の濃いマスを確認、好きな方へ！",
+          "wrongHint": "先に白駒をタップし、斜め前の光るマスを選んでください。"
+        },
+        "s2": {
+          "instruction": "白駒をタップして斜め移動、または黒駒を飛び越えよう！",
+          "wrongHint": "先に白駒をタップし、光るマスや赤枠のジャンプを選んでください。"
+        },
+        "s3": {
+          "instruction": "白駒をタップして最上段へ進み、キングに昇格させよう！",
+          "wrongHint": "先に白駒をタップし、最上段の光るマスを選んでください。"
+        },
+        "s4": {
+          "instruction": "キングは4方向の斜めに動けます。タップして好きなマスへ！",
+          "wrongHint": "先にキングをタップし、4方向の光るマスを選んでください。"
+        },
+        "s5": {
+          "instruction": "キングをタップして斜め移動、または後ろへ跳んで取ろう！",
+          "wrongHint": "先にキングをタップし、光る移動先やジャンプを選んでください。"
+        }
+      },
+      "shogi": {
+        "s1": {
+          "instruction": "歩をタップして前1マスの動きを確認し、進めてみよう！",
+          "wrongHint": "先に歩をタップし、真正面の光るマスを選んでください。"
+        },
+        "s2": {
+          "instruction": "飛車をタップして全直線を確認、移動か相手の歩を取ろう！",
+          "wrongHint": "先に飛車をタップし、光るマスを選んでください。"
+        },
+        "s3": {
+          "instruction": "角行をタップして全斜線を確認し、好きなマスへ動こう！",
+          "wrongHint": "先に角行をタップし、光る斜線のマスを選んでください。"
+        },
+        "s4": {
+          "instruction": "飛車をタップ！敵陣3段目以内に入ると龍に成れます。",
+          "wrongHint": "先に飛車をタップし、光るマスや敵陣の緑枠を選んでください。"
+        },
+        "s5": {
+          "instruction": "金将をタップして6方向の動きを確認し、好きなマスへ！",
+          "wrongHint": "先に金将をタップし、周囲の光るマスを選んでください。"
+        }
+      }
+    },
+    "selectPieceFirst": "先に駒をタップすると、進める場所がすべて光ります！"
+  },
+  "practiceBot": {
+    "rankLabel": "練習CPU",
+    "subLine": "標準練習ロボット · CPU",
+    "names": {
+      "xiangqi": "練習ロボット BOT-01",
+      "dark-chess": "練習ロボット BOT-02",
+      "go": "練習ロボット BOT-03",
+      "chess": "練習ロボット BOT-04",
+      "shogi": "練習ロボット BOT-05",
+      "checkers": "練習ロボット BOT-06",
+      "othello": "練習ロボット BOT-07",
+      "gomoku": "練習ロボット BOT-08"
+    }
+  },
+  "rematch": {
+    "waiting": "相手の返答待ち…",
+    "declinedShort": "辞退されました",
+    "declinedNotice": "相手が再戦の申し込みを辞退しました",
+    "incomingPrompt": "再戦を申し込まれました",
+    "accept": "受ける",
+    "decline": "断る"
+  },
+  "resumeMatch": {
+    "sectionTitle": "対局を再開",
+    "badge": "対局中",
+    "yourTurn": "あなたの手番",
+    "opponentTurn": "相手の手番",
+    "moveClock": "一手 {{clock}}",
+    "yourClock": "残り {{clock}}",
+    "oppClock": "相手 {{clock}}",
+    "cta": "対局を再開",
+    "timeoutHint": "画面を離れたり再読み込みしても持ち時間は進み続け、時間切れになると自動的に負けとなります。"
+  },
+  "cultivation": {
+    "title": "潜修閣",
+    "mottoTitle": "刮目して待つべし",
+    "mottoSubtitle": "古典陣法を解くごとに +15 点回復し、600 点（布網一段）復帰を目指します。",
+    "portalOpenDesc": "修行で回復 · {{elo}}/{{ceiling}}",
+    "portalAdminDesc": "管理者テスト常時開放 · {{elo}}",
+    "lockedMessage": "境地すでに堂に入り、閣門は静かに閉ざされる",
+    "lockedSubtitle": "「{{game}}」のレートは {{elo}} 点（{{ceiling}} 点以上）。いざ、対局の盤へ赴きましょう。",
+    "lockedThresholdSubtitle": "「{{game}}」の現在のレートは {{elo}} 点です。{{unlock}} 点未満になると潜修閣が開き、{{ceiling}} 点に到達するまで修行できます。",
+    "returnToRanked": "ランク対局へ戻る",
+    "randomChallenge": "ランダム挑戦",
+    "allFormations": "六大陣法",
+    "newPuzzle": "別の問題",
+    "resetLevel": "リセット",
+    "clearCell": "消去",
+    "progress": "入力 {{current}}/{{total}}",
+    "conflictWarning": "重複あり",
+    "litCount": "点灯 {{lit}}/{{total}}",
+    "movesCount": "{{count}} 手",
+    "linesMatched": "一致 {{matched}}/{{total}}",
+    "toolFill": "金色に塗る",
+    "toolMarkX": "×マーク",
+    "nodesMatched": "達成 {{matched}}/{{total}}",
+    "crossingWarning": "橋は交差不可",
+    "connectAllWarning": "全体を一筆に繋がるように",
+    "klotskiExit": "出口",
+    "clearTitle": "陣法突破",
+    "clearBody": "鍛錬の成果により「{{game}}」が +{{delta}} 点回復しました。",
+    "adminTestClearBody": "陣法を突破しました（管理者テストモードのため「{{game}}」のレートは変動しません）。",
+    "graduationTitle": "士別れて三日、刮目して待つべし",
+    "graduationBody": "見事な復帰です！布網一段（600点）へ到達しました。",
+    "continueSame": "もう一問",
+    "randomNext": "次の陣法へ",
+    "backToPavilion": "潜修閣へ戻る",
+    "formations": {
+      "sudoku": {
+        "name": "布陣",
+        "rule": "各行・列・2×3ブロックに1〜6を重複なく配置"
+      },
+      "lightsOut": {
+        "name": "孔明灯",
+        "rule": "押したマスと上下左右が反転。全16灯を点灯"
+      },
+      "nonogram": {
+        "name": "河図推演",
+        "rule": "端の数字ヒントから正しい金色のマスを推理"
+      },
+      "hashi": {
+        "name": "八卦連星",
+        "rule": "交差せず1〜2本の橋で星を繋ぎ、数字と一体連結を満たす"
+      },
+      "futoshiki": {
+        "name": "五行帰位",
+        "rule": "各行・列に1〜4を重複なく入れ、不等号を満たす"
+      },
+      "klotski": {
+        "name": "乾坤挪移",
+        "rule": "駒を滑らせ2×2の金色主将を下の出口へ導く"
+      }
+    }
+  }
+}

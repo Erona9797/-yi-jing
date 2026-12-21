@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>學堂 — 棋緣</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1542ab21788927a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E4F28',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EDE1D1',
+        'on-primary-soft': '#241A0B',
+        'secondary': '#8C4C62',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#4F6354',
+        'on-tertiary': '#FFFFFF',
+        'background': '#F6EFE6',
+        'on-background': '#241A0B',
+        'surface': '#FBF7F1',
+        'on-surface': '#241A0B',
+        'surface-2': '#EDE1D1',
+        'on-surface-2': '#241A0B',
+        'ink': '#241A0B',
+        'ink-2': '#5E5040',
+        'line': '#D8C8B4',
+        'inverse': '#3B2E1E',
+        'on-inverse': '#F6EFE6',
+        'success': '#2E6B47',
+        'on-success': '#FFFFFF',
+        'warning': '#9C6514',
+        'on-warning': '#F6F6F6',
+        'danger': '#A63A35',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col bg-background pb-24">
+    <!-- App Bar (Large bold page title at top left) -->
+    <header class="sticky top-0 z-30 bg-background/95 border-b border-line px-page-margin py-3.5 flex items-center justify-between gap-gutter-md">
+      <h1 class="font-headline text-headline-lg text-ink" data-design-text-token="headline-lg">學堂</h1>
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="通知" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 active:scale-95 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+        </button>
+        <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../settings/Settings.html" aria-label="設定" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 active:scale-95 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- 1. Prose Block -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-surface border border-line rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <header class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-ink text-balance" data-design-text-token="headline-md">車馬炮經典殘局拆解</h2>
+        </header>
+
+        <p class="font-body text-body-lg text-ink-2 text-pretty leading-relaxed" data-design-text-token="body-lg">
+          當殘局進入車馬炮對單車時，志明目前的1850分Elo積分與68%勝率展現出精準的計分優勢。本篇將帶領業餘五段棋友運用中砲過河車與仕相全防守陣型，在棋緣學堂中逐步破解對手的車底防線。
+        </p>
+
+        <div class="pt-gutter-sm border-t border-line">
+          <ul data-component-id="list-leading-icon" data-component-type="list" data-component-variant="with-leading-icon" class="flex flex-col gap-gutter-md">
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-md text-ink" data-design-text-token="body-md">車底雙將與掛角馬的殺法配合</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-md text-ink" data-design-text-token="body-md">暗棋翻開關鍵帥位的防守要訣</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-md text-ink" data-design-text-token="body-md">西洋棋殘局中車與兵的對局勝率</span>
+            </li>
+          </ul>
+        </div>
+      </article>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="主要導覽" class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto bg-surface border-t border-line px-gutter-sm py-2">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="../lobby/Lobby.html" class="flex flex-col items-center justify-center gap-1 py-1 text-ink-2 hover:text-ink transition-colors duration-state-change">
+            <span class="px-3 py-0.5 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">sports_esports</span>
+            </span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">大廳</span>
+          </a>
+        </li>
+        <li>
+          <a href="../academy/Academy.html" aria-current="page" class="flex flex-col items-center justify-center gap-1 py-1 text-primary">
+            <span class="px-3 py-0.5 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">menu_book</span>
+            </span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">學堂</span>
+          </a>
+        </li>
+        <li>
+          <a href="../profile/Profile.html" class="flex flex-col items-center justify-center gap-1 py-1 text-ink-2 hover:text-ink transition-colors duration-state-change">
+            <span class="px-3 py-0.5 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">person</span>
+            </span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">個人</span>
+          </a>
+        </li>
+        <li>
+          <a href="../settings/Settings.html" class="flex flex-col items-center justify-center gap-1 py-1 text-ink-2 hover:text-ink transition-colors duration-state-change">
+            <span class="px-3 py-0.5 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">settings</span>
+            </span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">設定</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+
+</body></html>

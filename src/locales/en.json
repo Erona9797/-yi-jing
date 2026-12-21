@@ -1,0 +1,1527 @@
+{
+  "common": {
+    "brandDefault": "Yijing",
+    "brandTagline": "Eight Classic Boards",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "back": "Back",
+    "backToLobby": "Back to Lobby",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save Changes",
+    "all": "All",
+    "on": "On",
+    "off": "Off",
+    "unread": "Unread",
+    "markAllRead": "Mark all read",
+    "systemNotifications": "System Notifications",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "signedIn": "Signed In",
+    "signedInPlayer": "Player",
+    "admin": "Admin",
+    "processing": "Processing...",
+    "elo": "Elo",
+    "winRate": "Win Rate",
+    "totalGames": "Games",
+    "rank": "Rank",
+    "score": "Rating",
+    "win": "Win",
+    "loss": "Loss",
+    "draw": "Draw",
+    "opponent": "Opponent",
+    "movesCount": "{{count}} moves",
+    "closeWindow": "Close dialog",
+    "listSeparator": ", ",
+    "noNotifications": "No notifications yet."
+  },
+  "brand": {
+    "siteSubtitle": "One Hand at the Board, Every Inch Contested · Eight Timeless Board Arts & Replays",
+    "sidebarTagline": "Eight Board Arts · Mastery Through Play",
+    "defaultPlayerTitle": "Master of Eight Boards",
+    "seasonRules": [
+      "All eight boards share the unified standard ELO rating formula, adjusting dynamically by opponent strength while tracking each game's rating and rank separately.",
+      "Ranks ascend across eight realms: First Sight, Netweaver, Ironlock, Linebreaker, Kingslayer, Phantom Genius, Tomb Tiger, and The Wielder — each divided into Tiers I, II, and III (every 100 Elo).",
+      "Every completed match is archived by board so you can filter and review full game notations anytime from each hall or your profile."
+    ]
+  },
+  "ranks": {
+    "format": "{{group}} {{level}}",
+    "levels": {
+      "1": "I",
+      "2": "II",
+      "3": "III"
+    },
+    "status": {
+      "cleared": "Surpassed",
+      "locked": "Locked",
+      "start": "Start",
+      "max": "APEX"
+    },
+    "groups": {
+      "chukui": {
+        "name": "First Sight",
+        "crest": "窺",
+        "motto": "Stepping past the threshold, first glimpsing the geometry of war"
+      },
+      "buwang": {
+        "name": "Netweaver",
+        "crest": "網",
+        "motto": "Spinning unseen snares across the board before the trap shuts"
+      },
+      "suoju": {
+        "name": "Ironlock",
+        "crest": "鎖",
+        "motto": "Seizing every vital choke point and suffocating all counterplay"
+      },
+      "pozhen": {
+        "name": "Linebreaker",
+        "crest": "陣",
+        "motto": "Shattering fortified ranks with decisive, relentless force"
+      },
+      "duoshuai": {
+        "name": "Kingslayer",
+        "crest": "帥",
+        "motto": "Cutting through ten thousand spears to claim the enemy Sovereign"
+      },
+      "guicai": {
+        "name": "Phantom Genius",
+        "crest": "鬼",
+        "motto": "Uncanny brilliance that strikes from angles mortals never foresee"
+      },
+      "zhonghu": {
+        "name": "Tomb Tiger",
+        "crest": "虎",
+        "motto": "Coiled in shadow with iron patience, roaring once to claim the realm"
+      },
+      "zhiqizhe": {
+        "name": "The Wielder",
+        "crest": "執",
+        "motto": "Standing beyond the board, moving every piece as destiny itself"
+      }
+    }
+  },
+  "badges": {
+    "tiers": {
+      "locked": "Locked",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "lost": "Lost"
+    },
+    "categories": {
+      "combat": "Battlefield Feats",
+      "milestone": "Milestones & Mastery",
+      "habit": "Discipline & Style"
+    },
+    "darkChessExclusive": "Banqi Exclusive",
+    "unlockedDate": "Unlocked {{date}}",
+    "progress": {
+      "goldReached": "Gold Mastered ({{value}} {{unit}})",
+      "ratio": "{{value}} / {{target}} {{unit}}",
+      "allRounderGold": "Gold Mastered ({{total}} / {{total}} boards)",
+      "allRounderSilver": "{{current}} / {{total}} boards with 10 wins",
+      "allRounderBronze": "{{current}} / {{target}} boards with 5 wins",
+      "allRounderLocked": "{{current}} / {{target}} boards with 3 wins"
+    },
+    "items": {
+      "badge-fast-blade": {
+        "title": "Swift Blade",
+        "desc": "Razor-fast intuition that ends battles before foes can react",
+        "bronze": "Win with an average of under 5s per move (3 times)",
+        "silver": "Achieve 15 times",
+        "gold": "Achieve 50 times",
+        "unit": "wins"
+      },
+      "badge-giant-slayer": {
+        "title": "Giant Slayer",
+        "desc": "Topple higher-ranked commanders against the odds",
+        "bronze": "Defeat an opponent at least 1 full realm above you (1 time)",
+        "silver": "5 times total (or defeat 1 foe 2 realms higher)",
+        "gold": "15 times total (or defeat the highest realm)",
+        "unit": "wins"
+      },
+      "badge-unyielding": {
+        "title": "Unyielding Spirit",
+        "desc": "Stand unbroken through losing streaks and fight back to victory",
+        "bronze": "Win the very next match after a 3-game losing streak (1 time)",
+        "silver": "Achieve 5 times",
+        "gold": "Achieve 15 times",
+        "unit": "times"
+      },
+      "badge-comeback": {
+        "title": "Miracle Reversal",
+        "desc": "Overturn certain defeat when gravely down in material",
+        "bronze": "Win from a clearly losing position (1 time)",
+        "silver": "Achieve 5 times",
+        "gold": "Achieve 15 times",
+        "unit": "times"
+      },
+      "badge-win-streak": {
+        "title": "Relentless Surge",
+        "desc": "An unstoppable chain of consecutive victories",
+        "bronze": "Reach a 3-win streak",
+        "silver": "Reach a 6-win streak",
+        "gold": "Reach a 10-win streak",
+        "unit": "streak"
+      },
+      "badge-flawless": {
+        "title": "Impenetrable",
+        "desc": "Command the entire match with airtight precision and zero blunders",
+        "bronze": "Win without losing any key major piece (Chariot, Queen, etc.) once",
+        "silver": "Achieve 5 times",
+        "gold": "Achieve 15 times",
+        "unit": "times"
+      },
+      "badge-all-rounder": {
+        "title": "Polymath of the Board",
+        "desc": "Prove your mastery across multiple classical board traditions",
+        "bronze": "Win 3 games each across 2 different boards",
+        "silver": "Win 5 games each across 4 different boards",
+        "gold": "Win 10 games each across all 8 boards",
+        "unit": "boards"
+      },
+      "badge-ever-victorious": {
+        "title": "Ever-Victorious",
+        "desc": "A veteran commander forged through countless triumphs",
+        "bronze": "Accumulate 10 total wins",
+        "silver": "Accumulate 50 total wins",
+        "gold": "Accumulate 200 total wins",
+        "unit": "wins"
+      },
+      "badge-endgame-master": {
+        "title": "Deadlock Breaker",
+        "desc": "Break through tough endgames and defeat high-rank players",
+        "bronze": "Defeat a high-rank player (1500+ Elo) 1 time",
+        "silver": "5 wins total (or defeat an 1800+ Elo player once)",
+        "gold": "10 wins total (or defeat a 2100+ Elo elite player once)",
+        "unit": "wins"
+      },
+      "badge-dark-chess-god": {
+        "title": "Fortune of Banqi",
+        "desc": "Blessed opening luck exclusive to hidden-piece Dark Chess",
+        "bronze": "Reveal 3 allied high pieces (General/Advisor/Elephant) in a row at start",
+        "silver": "Achieve 5 times",
+        "gold": "Achieve 15 times",
+        "unit": "times"
+      },
+      "badge-perseverance": {
+        "title": "Steadfast Discipline",
+        "desc": "Return to the board day after day without breaking stride",
+        "bronze": "Complete at least 1 match for 3 consecutive days",
+        "silver": "Complete at least 1 match for 14 consecutive days",
+        "gold": "Complete at least 1 match for 30 consecutive days",
+        "unit": "days"
+      },
+      "badge-indomitable": {
+        "title": "Tempered Steel",
+        "desc": "Never surrender to setbacks — forged by sheer volume of battle",
+        "bronze": "Complete 20 total matches (win or lose)",
+        "silver": "Complete 100 total matches",
+        "gold": "Complete 500 total matches",
+        "unit": "games"
+      },
+      "badge-deep-thinker": {
+        "title": "Deep Strategist",
+        "desc": "Patient calculation and iron nerve across marathon battles",
+        "bronze": "Win a match exceeding 60 total moves (3 times)",
+        "silver": "Achieve 15 times",
+        "gold": "Achieve 40 times",
+        "unit": "times"
+      },
+      "badge-night-owl": {
+        "title": "Midnight Tactician",
+        "desc": "Waging quiet strategic duels under the late-night moon",
+        "bronze": "Finish 3 matches between 11:00 PM and 3:00 AM",
+        "silver": "Accumulate 15 late-night matches",
+        "gold": "Accumulate 50 late-night matches",
+        "unit": "games"
+      },
+      "badge-worthy-rival": {
+        "title": "Worthy Adversary",
+        "desc": "Sharpen your craft head-to-head against human rivals and friends",
+        "bronze": "Play 3 friend or 2-player matches",
+        "silver": "Accumulate 15 matches",
+        "gold": "Accumulate 50 matches",
+        "unit": "games"
+      }
+    },
+    "inspectAria": "Inspect {{title}} medal",
+    "previewHeading": "Medal Craft Preview",
+    "currentStatus": "Current Tier",
+    "tapToInspect": "Inspect",
+    "status": {
+      "lostEver": "Previously Earned · Lost",
+      "demoted": "Demoted",
+      "peakTier": "Peak: {{tier}}",
+      "reclaimHint": "Meet the requirement again to reclaim",
+      "lostDate": "Lost on {{date}}",
+      "demotedDate": "Demoted on {{date}}"
+    },
+    "decay": {
+      "lossStreak": "Drops 1 tier after {{count}} consecutive losses in this game",
+      "slowMatchStreak": "Drops 1 tier after {{count}} matches averaging >15s per move",
+      "lowerTierLossStreak": "Drops 1 tier after {{count}} consecutive losses to lower-tier opponents",
+      "quickCollapseStreak": "Drops 1 tier after {{count}} defeats within 20 moves",
+      "earlyDefeatStreak": "Drops 1 tier after {{count}} defeats before move 40",
+      "flawlessCollapseStreak": "Drops 1 tier after {{count}} non-flawless defeats",
+      "singleGameStreak": "Drops 1 tier after {{count}} consecutive matches in a single game",
+      "highRankLoss": "Drops 1 tier after {{count}} consecutive losses to high-rank players",
+      "darkChessDryStreak": "Drops 1 tier after {{count}} Dark Chess matches without opening triple majors",
+      "streakBreak": "Drops 1 tier when this game's daily streak breaks",
+      "blitzMatchStreak": "Drops 1 tier after {{count}} short matches ending within 30 moves",
+      "daytimeStreak": "Drops 1 tier after {{count}} consecutive matches outside late-night hours",
+      "soloMatchStreak": "Drops 1 tier after {{count}} consecutive matches without Friend/2P play",
+      "permanent": "Permanent Honor · Never decays"
+    },
+    "crossGameScope": "Cross-Game"
+  },
+  "notifications": {
+    "notif-1": {
+      "title": "All Eight Board Halls Open",
+      "body": "All eight halls are now open: Xiangqi, Banqi, Go, Chess, Shogi, Checkers, Othello, and Gomoku—each with its own rank ladder, medals, and academy curriculum.",
+      "time": "Just now"
+    },
+    "notif-2": {
+      "title": "Academy Foundations Now Live",
+      "body": "Every board features a structured curriculum: illustrated rules, interactive piece trials, guided games, and classical openings.",
+      "time": "2h ago"
+    },
+    "notif-3": {
+      "title": "Match Replay Synced",
+      "body": "Your Xiangqi match against Lin Bo-Han has been archived to your replay library.",
+      "time": "Yesterday"
+    }
+  },
+  "nav": {
+    "lobby": "Lobby",
+    "academy": "Academy",
+    "profile": "Profile",
+    "settings": "Settings",
+    "admin": "Admin",
+    "adminShort": "Admin",
+    "mainNav": "Main Navigation",
+    "social": "Friends"
+  },
+  "routes": {
+    "lobby": "Lobby",
+    "academy": "Academy",
+    "profile": "Profile",
+    "settings": "Settings",
+    "admin": "Admin Console",
+    "game-review": "Match Replay",
+    "game-hub": "Hall",
+    "game-profile": "Ranks & Medals",
+    "spectate": "Live Spectate",
+    "match-xiangqi": "Xiangqi Match",
+    "match-dark-chess": "Banqi Match",
+    "match-go": "Go Match",
+    "match-chess": "Chess Match",
+    "match-shogi": "Shogi Match",
+    "match-checkers": "Checkers Match",
+    "match-othello": "Othello Match",
+    "match-gomoku": "Gomoku Match",
+    "gameHallSuffix": " Hall",
+    "rankMedalSuffix": " Ranks & Medals",
+    "spectateSuffix": " Spectate",
+    "social": "Friends & Chat",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "deleteAccount": "Delete Account",
+    "cultivation": "Cultivation Pavilion"
+  },
+  "games": {
+    "xiangqi": {
+      "name": "Xiangqi",
+      "shortName": "Xiangqi",
+      "subtitle": "9×10 River · Classic Strategy",
+      "eraTag": "Chu-Han Duel · Imperial Seal",
+      "rulesSummary": "Command Chariots, Horses, Cannons, and Soldiers across the Chu River to checkmate the enemy General."
+    },
+    "dark-chess": {
+      "name": "Dark Chess",
+      "shortName": "Banqi",
+      "subtitle": "4×8 Grid · Hidden Tactics",
+      "eraTag": "Hidden Court · Tactical Ambush",
+      "rulesSummary": "Flip face-down pieces to claim your color. Soldiers defeat Generals, Cannons jump to strike, and capture all foes."
+    },
+    "go": {
+      "name": "Go (Weiqi)",
+      "shortName": "Go",
+      "subtitle": "13×13 Board · Territory & Ko",
+      "eraTag": "Hand Talk · Black & White",
+      "rulesSummary": "13×13 Kaya board with 6.5 komi. Balance influence, surround territory, and master life-and-death fights."
+    },
+    "chess": {
+      "name": "Chess",
+      "shortName": "Chess",
+      "subtitle": "8×8 Board · Royal Set",
+      "eraTag": "Royal Court · Crown & Scepter",
+      "rulesSummary": "Classic 8×8 board featuring castling and pawn promotion. Outmaneuver your rival and deliver checkmate."
+    },
+    "shogi": {
+      "name": "Shogi",
+      "shortName": "Shogi",
+      "subtitle": "9×9 Board · Drops & Promotion",
+      "eraTag": "Edo Castle · Dragon & Horse",
+      "rulesSummary": "Capture enemy pieces and drop them back onto the board as allies. Promote in enemy territory to mate the King."
+    },
+    "checkers": {
+      "name": "Checkers",
+      "shortName": "Checkers",
+      "subtitle": "8×8 Board · Multi-Jumps",
+      "eraTag": "Grand Salon · Crowned Leaps",
+      "rulesSummary": "Advance diagonally with mandatory captures, chain multi-jumps, and crown Kings on the far rank."
+    },
+    "othello": {
+      "name": "Othello",
+      "shortName": "Othello",
+      "subtitle": "8×8 Board · Flip & Control",
+      "eraTag": "Emerald Felt · Sudden Reversal",
+      "rulesSummary": "Outflank opponent discs to flip them. Claim the four corners, control the edges, and finish with the most discs."
+    },
+    "gomoku": {
+      "name": "Gomoku",
+      "shortName": "Gomoku",
+      "subtitle": "15×15 Board · Five in a Row",
+      "eraTag": "Tea Pavilion · Pure Five",
+      "rulesSummary": "Alternate black and white stones on intersections. Be the first to form an unbroken line of five stones."
+    }
+  },
+  "lobby": {
+    "headerSummary": "{{halls}} Halls · {{games}} Matches",
+    "announcement": "Site Announcement",
+    "selectHall": "Choose a Hall",
+    "hallCount": "· {{count}} Halls",
+    "seasonRules": "Season Rules",
+    "seasonRulesTitle": "{{siteName}} Season Rules",
+    "gotIt": "Got it",
+    "rankEloWinRate": "{{rank}} · Elo {{elo}} · Win {{winRate}}%",
+    "hallListAria": "Board game halls",
+    "unreadNotice": "{{count}} unread notifications"
+  },
+  "settings": {
+    "languageSection": "Language",
+    "languageTitle": "Display Language",
+    "languageDesc": "Switch interface language (10 languages supported)",
+    "languageModalTitle": "Choose Display Language",
+    "preferencesSection": "Game Preferences",
+    "pieceSound": "Piece Audio",
+    "pieceSoundDesc": "6 distinct sound profiles — tap any to audition",
+    "pieceSoundModalTitle": "Choose Piece Audio Style",
+    "boardTheme": "Board Theme",
+    "boardThemeDesc": "Applies across all eight game boards",
+    "boardThemeModalTitle": "Choose Board Theme",
+    "alertSound": "Match Alerts",
+    "alertSoundDesc": "Play chimes on check or low clock",
+    "volume": "Match Volume",
+    "soundStyles": {
+      "wood": {
+        "label": "Hardwood Slap",
+        "desc": "Deep, resonant wooden cabinet thud with crisp board strike"
+      },
+      "jade": {
+        "label": "Crystal Jade",
+        "desc": "Bright mineral clink with shimmering glassy resonance"
+      },
+      "bamboo": {
+        "label": "Hollow Bamboo",
+        "desc": "Airy, dry bamboo-clapper knock with snappy rhythm"
+      },
+      "bronze": {
+        "label": "Imperial Bronze",
+        "desc": "Heavy metallic bronze ring with commanding temple chime"
+      },
+      "guzheng": {
+        "label": "Guzheng Pluck",
+        "desc": "Melodic pentatonic string pluck on every move and capture"
+      },
+      "arcade": {
+        "label": "Crisp Arcade",
+        "desc": "Playful retro-modern digital synth pops and chimes"
+      },
+      "mute": {
+        "label": "Muted",
+        "desc": "Disable piece sounds"
+      }
+    },
+    "boardThemes": {
+      "rosewood": {
+        "label": "Classic Rosewood",
+        "desc": "Warm traditional rosewood grain"
+      },
+      "kaya": {
+        "label": "Golden Kaya",
+        "desc": "Japanese golden kaya wood finish"
+      },
+      "walnut": {
+        "label": "Dark Walnut",
+        "desc": "Deep espresso walnut wood tone"
+      }
+    },
+    "previewSound": "Test",
+    "socialSection": "Friends & Chat Settings",
+    "allowFriendRequests": "Allow Friend Requests",
+    "allowFriendRequestsDesc": "When off, other players cannot send you friend requests via search, match history, or your profile",
+    "messagePrivacy": "Who Can Message Me",
+    "messagePrivacyDesc": "Control who can start direct chat conversations with you",
+    "msgEveryone": "Everyone",
+    "msgFriendsOnly": "Friends Only",
+    "msgNone": "No One",
+    "chatSound": "Chat Notification Sound",
+    "chatSoundDesc": "Play a crisp two-tone notification chime for new messages",
+    "showOnlineStatus": "Show Online Status",
+    "showOnlineStatusDesc": "Let other players see when you are currently online",
+    "showReadReceipts": "Read Receipts",
+    "showReadReceiptsDesc": "Share message read status when you view a conversation",
+    "legal": {
+      "sectionTitle": "Legal & Account Management",
+      "privacyTitle": "Privacy Policy",
+      "privacyDesc": "Firebase auth & match archive disclosures (/privacy)",
+      "termsTitle": "Terms of Service",
+      "termsDesc": "Usage guidelines & fair-play policy (/terms)",
+      "deleteAccountTitle": "Delete Account",
+      "deleteAccountDesc": "Permanently remove credentials and cloud records (/delete-account)"
+    }
+  },
+  "academy": {
+    "selectGameTitle": "Select Board · Full Interactive Academy",
+    "fullBoardTag": "Full-Size Interactive Board Drills",
+    "practicedCount": "{{done}}/{{total}} done",
+    "academySuffix": "{{name}} Academy",
+    "overviewDesc": "Build mastery step by step: learn core rules, test every piece on a standard board, play guided openings, study tactics and endgames, and spar with the AI anytime.",
+    "progressText": "Progress {{done}} / {{total}} ({{pct}}%)",
+    "enterHall": "Open {{name}} Hall",
+    "modules": {
+      "rules": "Rules",
+      "rulesSub": "Rules · Piece Trials · Guided Play",
+      "rulesCount": "{{count}} piece & rule drills",
+      "openings": "Openings",
+      "openingsSub": "Classic formations & setups",
+      "openingsCount": "{{count}} classic openings",
+      "practice": "Bot Practice",
+      "practiceSub": "Unrated AI Sparring",
+      "practiceCount": "Unrated live sparring",
+      "tactics": "Tactics",
+      "tacticsSub": "Interactive winning motifs",
+      "tacticsCount": "{{count}} tactical patterns",
+      "endgame": "Endgames",
+      "endgameSub": "Classic finishes & puzzles",
+      "endgameCount": "{{count}} endgame studies",
+      "tacticsEndgame": "Tactics & Endgames"
+    },
+    "practiceBadge": "Practice Mode · Unrated (Elo ±0)",
+    "practiceHeading": "{{name}} · Bot Sparring Practice",
+    "practiceDesc": "Play a full match on the standard {{boardSpec}} against an adaptive AI featuring classical openings and tactical defense. Review every move afterward with zero Elo impact (Elo ±0).",
+    "startPracticeNow": "Start Bot Practice",
+    "winRulesTitle": "Before You Play: Win Conditions",
+    "coachTipsTitle": "Master Sparring Tips",
+    "learnOpeningsFirst": "Study Classic Openings",
+    "enterFullPractice": "Enter Full Board Practice →",
+    "rulesTabs": {
+      "basics": "01. Core Rules",
+      "initialGuide": "02. Board & Piece Trials",
+      "guidedFirstGame": "03. Guided Opening Match",
+      "drills": "04. Special Rules ({{count}})",
+      "basicsHint": "Start with victory conditions, turn order, and board layout through visual guides.",
+      "initialGuideHint": "Tap any piece on the standard board to inspect legal moves and test captures.",
+      "guidedFirstGameHint": "Follow an interactive walkthrough from opening moves to a decisive finish.",
+      "drillsHint": "Practice special moves, promotions, and edge-case rules in focused drills.",
+      "overview": "Rules & Goals",
+      "boardPieces": "Board & Moves",
+      "drillsShort": "Special Drills ({{count}})",
+      "glossary": "Glossary"
+    },
+    "pieceReadyTitle": "Comfortable with every piece?",
+    "pieceReadyDesc": "Advance to the guided match to experience a full game from opening to victory.",
+    "backToBasics": "← Back to Beginner Rules",
+    "nextGuidedGame": "Next: Guided First Match →",
+    "sidebar": {
+      "rules": "Pick a Piece or Rule",
+      "openings": "Pick a Classic Opening",
+      "tactics": "Pick a Tactical Motif",
+      "endgame": "Pick an Endgame Puzzle",
+      "quickPractice": "Spar with Bot Now",
+      "completedBadge": "Completed",
+      "keyTakeaway": "Key Takeaway: ",
+      "tacticsEndgame": "Select Tactics / Endgame"
+    },
+    "practiceModes": {
+      "guided": "Guided First Game",
+      "bot": "AI Sparring"
+    },
+    "handbook": {
+      "manualTitle": "{{name}} · Interactive Animated Academy",
+      "manualSubtitle": "Learn the board, moves, and tactics through continuous animated lessons you can tap and try.",
+      "tocTitle": "Chapters",
+      "tocHint": "Browse any chapter freely whenever you need a refresher",
+      "chapterProgress": "Stage {{current}} / {{total}}",
+      "chapterProgressShort": "Ch. {{current}} / {{total}}",
+      "piecesCount": "{{count}} pieces",
+      "ch1Num": "Chapter 1",
+      "ch1Title": "Board & Core Objective",
+      "ch1Desc": "Understand the board layout, turn order, and win conditions",
+      "ch1Goal": "Start from zero: learn how the board is organized, who moves first, and what counts as a win or draw.",
+      "ch2Num": "Chapter 2",
+      "ch2Title": "Piece Moves Illustrated",
+      "ch2Desc": "Learn every piece movement & capture with live board demos",
+      "ch2Goal": "Tap any piece to view its movement diagram and rules, or switch to the free-play board to try it out.",
+      "ch3Num": "Chapter 3",
+      "ch3Title": "Special Rules & Pitfalls",
+      "ch3Desc": "Key special rules, promotions, and illegal moves to watch for",
+      "ch3Goal": "Watch animated examples of the special rules, promotions, and restrictions beginners often mix up.",
+      "ch4Num": "Chapter 4",
+      "ch4Title": "Openings, Tactics & Endgame",
+      "ch4Desc": "Explore classic openings, midgame tactics, and endgame patterns",
+      "ch4Goal": "Browse classic opening setups, tactical combinations, and endgame techniques at your own pace.",
+      "ch5Num": "Chapter 5",
+      "ch5Title": "Guided & Free Practice",
+      "ch5Desc": "Play a coached walkthrough first, then unranked AI matches",
+      "ch5Goal": "Bridge from theory to play: follow step-by-step coach hints first, then spar freely against AI.",
+      "ch6Num": "Appendix",
+      "ch6Title": "Glossary",
+      "ch6Desc": "Plain-language explanations of common board game terms",
+      "ch6Goal": "Look up unfamiliar game terms anytime with clear explanations and practical examples.",
+      "strategySidebarTitle": "Openings, Tactics & Endgame",
+      "filterOpenings": "Openings",
+      "filterTactics": "Tactics",
+      "filterEndgame": "Endgame",
+      "stepALabel": "Step A · Best for Beginners",
+      "stepADesc": "Highlights recommended moves and explanations at every turn through a full starter game.",
+      "stepBLabel": "Step B · Free Sparring",
+      "stepBDesc": "Play a full unranked match against AI once you are comfortable with the rules.",
+      "prevChapter": "Previous",
+      "nextChapter": "Next Chapter"
+    },
+    "sections": {
+      "demoBoardTitle": "2.1 Interactive Movement Board",
+      "demoBoardDesc": "Pick any piece on the right for a guided demo, or switch to Free Sandbox to try moves yourself.",
+      "specialDrillTitle": "3.2 Special Rules Live Drills",
+      "specialDrillDesc": "After reading the rules above, practice every key situation directly on the full-size board."
+    }
+  },
+  "gameHub": {
+    "nextRankDiff": "{{diff}} Elo to reach {{title}}",
+    "maxRankReached": "Top rank achieved in this game",
+    "playNow": "Play Match Now",
+    "spectate": "Spectate",
+    "rankAndMedals": "Ranks & Medals",
+    "spectateCardTitle": "{{name}} Live Tables",
+    "spectateCardDesc": "Watch top matches across live tables",
+    "medalCardTitle": "{{name}} Ranks & Medals",
+    "medalCardDesc": "{{unlocked}} / {{total}} medals unlocked",
+    "academyCardTitle": "{{name}} Academy",
+    "academyCardDesc": "Study openings, tactics & endgames",
+    "recentRecordsTitle": "Recent {{name}} Matches",
+    "reviewLatest": "Review Latest",
+    "emptyRecords": "No {{name}} matches yet. Play your first game now.",
+    "onlineTitle": "{{name}} Hall",
+    "playedCountLabel": "{{count}} matches played",
+    "startDuelCta": "Play",
+    "higherThanPrefix": "Higher than",
+    "higherThanSuffix": "of players",
+    "latestBadgesTitle": "Latest Badges",
+    "noBadgesYet": "No badges yet"
+  },
+  "gameProfile": {
+    "headerTitle": "{{name}} · Ranks & Medals",
+    "headerSub": "ELO Rank Ladder & Honor Medals",
+    "playShort": "Play",
+    "switchGameAria": "Switch board profile",
+    "rankLabel": "{{name}} Rank",
+    "eloPeak": "Current Elo {{elo}} · Peak {{peak}}",
+    "weeklyElo": "This Week",
+    "progressTo": "Progress to {{title}}",
+    "maxRankHall": "Apex rank reached for this board",
+    "statsAria": "{{name}} statistics",
+    "totalMatches": "Matches",
+    "weeklyGames": "+{{count}} this week",
+    "wld": "W / L / D",
+    "winRateText": "Win {{rate}}%",
+    "streakTitle": "Best Streak",
+    "bestStreak": "{{count}} streak",
+    "currentStreak": "Current {{count}}",
+    "medalsTitle": "Medals",
+    "medalsCollected": "Honors Earned",
+    "ladderTitle": "{{name}} Rank Ladder",
+    "ladderSub": "Unified ELO · Rated independently per board",
+    "honorsTitle": "Honor Medals Gallery",
+    "honorsProgress": "Unlocked {{unlocked}} / {{total}} · Bronze / Silver / Gold",
+    "allMedals": "All Medals",
+    "recordsTitle": "{{name}} Match Archive",
+    "playAgain": "Play Another",
+    "emptyRecords": "No {{name}} match replays recorded yet."
+  },
+  "review": {
+    "title": "Match Replay",
+    "shareCopied": "Match summary copied to clipboard",
+    "shareFallback": "Match share summary ready",
+    "downloaded": "Match notation downloaded",
+    "bookmarkRemoved": "Removed from bookmarked games",
+    "bookmarkAdded": "Saved to bookmarked games",
+    "bookmarkAriaAdd": "Bookmark match",
+    "bookmarkAriaRemove": "Remove bookmark",
+    "shareAria": "Share match",
+    "downloadAria": "Download notation",
+    "gameElo": "{{name}} Elo",
+    "gameWinRate": "{{name}} Win %",
+    "totalMoves": "Total Moves",
+    "movesUnit": "{{count}}",
+    "replayTitle": "Move-by-Move Replay",
+    "stepCounter": "Move {{step}} / {{max}}",
+    "moveHeading": "Move {{ply}} · {{notation}}",
+    "initialBoard": "Opening Position",
+    "ready": "Ready",
+    "initialHint": "Use the playback controls or click any move below to inspect key turning points.",
+    "firstMove": "First move",
+    "prevMove": "Previous move",
+    "pausePlay": "Pause replay",
+    "autoPlay": "Auto-play",
+    "nextMove": "Next move",
+    "lastMove": "Final move",
+    "noMoves": "No move notation was recorded for this match.",
+    "rematchSame": "Play Same Board Again",
+    "exportTitle": "Match Title",
+    "exportInfo": "Details",
+    "exportOpponent": "Opponent",
+    "exportTotal": "Total Moves",
+    "exportHeader": "--- Move Log ---",
+    "winProbLabel": "Win probability bar",
+    "boardAria": "Match review board at move {{ply}}",
+    "winCurveTitle": "Win Probability Trend",
+    "winCurveHint": "Click chart to jump",
+    "jumpTurningPoint": "Jump to turning point #{{ply}}",
+    "timelineAria": "Replay timeline scrubber",
+    "speedLabel": "{{speed}}x Speed",
+    "flipBoard": "Flip Board",
+    "keyboardHint": "Keys ← / → step · Space play",
+    "lossDiagnosisTitle": "Loss Root-Cause Analysis",
+    "diagnosisTitle": "Match Performance Analysis",
+    "accuracyMetric": "Accuracy {{pct}}%",
+    "statGood": "Strong",
+    "statSteady": "Steady",
+    "statMistake": "Mistake",
+    "statBlunder": "Blunder",
+    "keyReasonsHeading": "Key Turning Points & Causes",
+    "inspectPlyBtn": "View #{{ply}}",
+    "nextGameTipTitle": "Next-Match Coaching Tip",
+    "notationListTitle": "Full Move Notation",
+    "qBlunder": "Blunder",
+    "qMistake": "Mistake",
+    "qInaccuracy": "Inaccuracy",
+    "qSteady": "Steady",
+    "qGood": "Good",
+    "qBrilliant": "Brilliant",
+    "summaryMaterialEven": "Material even",
+    "summaryMaterialAhead": "Material +{{val}}",
+    "summaryMaterialBehind": "Material -{{val}}",
+    "summaryPieceCount": "You {{mine}} : Opp {{opp}}",
+    "summaryGoScore": "Black {{mine}} : White {{opp}}",
+    "summaryDarkChess": "{{hidden}} hidden pieces",
+    "summaryPly": "Position at move #{{ply}}",
+    "rawNote": "{{note}}",
+    "noteMissedBlock": "{{notation}} failed to block a decisive enemy threat line.",
+    "noteMissedWin": "{{notation}} missed an immediate winning shot, letting the opponent survive.",
+    "noteHungPiece": "{{notation}} left a major piece undefended to be captured cleanly.",
+    "noteLostMajor": "Opponent played {{notation}} winning a major piece — win odds dropped {{drop}}%.",
+    "noteWonMajor": "{{notation}} won a major enemy piece! Win odds surged +{{gain}}%.",
+    "noteOthelloXSquare": "{{notation}} occupied an X-square beside a corner, risking corner surrender.",
+    "noteCornerGain": "{{notation}} secured a prized corner, anchoring stable discs.",
+    "noteCornerLost": "Opponent seized a corner with {{notation}}, putting your structure under pressure.",
+    "noteEarlyKing": "{{notation}} moved the king early without castling, leaving it exposed in the center.",
+    "noteCastled": "{{notation}} castled the king to safety and activated the rook.",
+    "noteCheck": "{{notation}} delivered check, forcing the opponent onto the defensive.",
+    "notePlayerBlunder": "{{notation}} was a decisive blunder ({{swing}}% swing) that shifted the match.",
+    "noteOppBlunder": "Opponent blundered with {{notation}}, handing you a {{swing}}% surge!",
+    "notePlayerMistake": "{{notation}} slipped about {{swing}}% in winning chances and initiative.",
+    "noteOppMistake": "Opponent erred with {{notation}}, letting you gain about {{swing}}%.",
+    "notePlayerGood": "{{notation}} was sharp, pushing your chances up by {{swing}}%.",
+    "noteOppGood": "Opponent found strong pressure with {{notation}} ({{swing}}% shift).",
+    "noteCapture": "{{notation}} traded material and reshaped the tactical balance.",
+    "noteSteady": "{{notation}} maintained solid structure and balanced development.",
+    "diagEmptyHeadline": "No recorded moves are available for replay analysis.",
+    "diagLossMissedBlockHeadline": "Why you lost: Missed a critical defensive block around move #{{ply}}.",
+    "diagLossMaterialHeadline": "Why you lost: Losing a major piece around move #{{ply}} created a decisive deficit.",
+    "diagLossThrownLeadHeadline": "Why you lost: You reached {{peak}}% winning odds before a reversal near move #{{ply}}.",
+    "diagLossBlunderHeadline": "Why you lost: {{count}} costly blunder(s) handed the opponent a decisive attack.",
+    "diagLossGradualHeadline": "Why you lost: Gradual middlegame pressure eroded your position over time.",
+    "diagWinHeadline": "Well played! You won with {{accuracy}}% move accuracy and strong control.",
+    "diagDrawHeadline": "Closely contested draw at {{accuracy}}% accuracy from opening to endgame.",
+    "reasonHungMajor": "Move #{{ply}} ({{notation}}) left a major piece hanging without adequate defense.",
+    "reasonLostMajor": "On move #{{ply}}, opponent captured a key piece with {{notation}} (win odds {{before}}% → {{after}}%).",
+    "reasonMissedBlock": "Move #{{ply}} ({{notation}}) overlooked an active enemy winning threat line.",
+    "reasonEarlyKing": "Move #{{ply}} ({{notation}}) moved the king early without castling, forfeiting king safety.",
+    "reasonOthelloXSquare": "Move #{{ply}} ({{notation}}) played a dangerous X-square adjacent to an open corner.",
+    "reasonTurningDrop": "Biggest turning point at move #{{ply}} ({{notation}}): win odds fell from {{before}}% to {{after}}%.",
+    "reasonHadLead": "You built a {{peak}}% winning position by move #{{ply}}, showing strong opening potential.",
+    "reasonGradualPressure": "No single collapse occurred, but {{accuracy}}% accuracy let small concessions accumulate.",
+    "reasonWinSurge": "Decisive breakthrough at move #{{ply}} ({{notation}}): win odds jumped {{before}}% → {{after}}%.",
+    "reasonWinMinorErrors": "Despite winning, {{count}} slip(s) (starting at move #{{ply}}) are worth reviewing.",
+    "reasonCleanGame": "Clean, composed play with virtually no counterplay offered to your opponent.",
+    "reasonDrawMissedWin": "You peaked at {{peak}}% winning chances on move #{{ply}} — an extra push could have sealed it.",
+    "reasonBalancedDraw": "Both sides matched each other accurately without major blunders.",
+    "tipCheckCaptures": "Before committing a move, run a 3-second blunder check: verify every major piece is defended and cannot be captured for free.",
+    "tipKingSafety": "Develop minor pieces and castle early to tuck your king safely away from central attacks.",
+    "tipScanThreats": "Inspect your opponent’s last move first for forced threats (open threes, fours, forks) before pushing your own plan.",
+    "tipOthelloCorners": "Avoid X-squares beside empty corners in the middlegame and prioritize mobility over raw disc count.",
+    "tipGeneral": "Click the sharpest win-rate drop above to inspect the board and visualize a calmer defensive alternative.",
+    "tipKeepSharp": "Great tactical sharpness! Try stepping up to a stronger opponent to sharpen endgame conversion.",
+    "tipEndgameConvert": "In equal or slightly better endgames, create dual threats and target fixed weaknesses to convert draws into wins.",
+    "initializingAnalysis": "Initializing analysis ...",
+    "playerColLabel": "Player",
+    "performanceColLabel": "Score",
+    "qBest": "Best",
+    "qExcellent": "Excellent",
+    "detailedReviewBtn": "Detailed Review",
+    "summaryTabBtn": "Summary",
+    "coachIntro": "Let us walk through this match and inspect your key mistakes.",
+    "forwardBtn": "Next Move",
+    "restartReviewBtn": "Replay From Start",
+    "nextMistakeBtn": "Next Mistake",
+    "bestMoveSuggestion": "Stronger move: {{notation}}",
+    "showBestMoveBtn": "Show Best",
+    "hideBestMoveBtn": "Hide Hint",
+    "expandReasons": "Show details",
+    "collapseReasons": "Hide details"
+  },
+  "spectate": {
+    "headerTitle": "{{name}} · Live Spectate",
+    "headerSub": "Watch live matches · Click moves to inspect earlier positions",
+    "backToHall": "Back to Hall",
+    "tablesAria": "Live spectate tables",
+    "won": "Victory",
+    "draw": "Draw",
+    "lost": "Defeat",
+    "thinking": "Thinking…",
+    "waiting": "Waiting",
+    "plyCount": "Move {{ply}}",
+    "boardAria": "{{name}} live spectate board",
+    "controlTitle": "Broadcast Controls",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stepForward": "Step Move",
+    "pace": "Playback Pace",
+    "speedSlow": "Slow",
+    "speedNormal": "Normal",
+    "speedFast": "Fast",
+    "restart": "New Game",
+    "playMyOwn": "Play My Own",
+    "liveLog": "Live Notation",
+    "totalPlies": "{{count}} plies",
+    "waitingForMove": "Waiting for the opening move…",
+    "sealDraw": "Draw",
+    "sealEnd": "Finish",
+    "lobbyGameTitle": "{{name}} Spectate Lobby",
+    "lobbyAllTitle": "All Halls Spectate Lobby",
+    "lobbyHint": "Select any live table to enter the broadcast room",
+    "scopeAll": "All Games",
+    "refreshBatch": "Refresh Tables",
+    "tableNumber": "Table {{num}}",
+    "roundNumber": "Round {{round}}",
+    "viewersCount": "{{count}} watching",
+    "backToLobby": "Back to Table List",
+    "firstSidePct": "First {{pct}}%",
+    "secondSidePct": "Second {{pct}}%",
+    "advantageAria": "Position advantage: {{label}}",
+    "broadcastPace": "Broadcast Pace",
+    "speedAuthentic": "Natural 1x",
+    "speedBrisk": "Fast 2x",
+    "cheerSenderSelf": "You",
+    "cheers": {
+      "clap": "Applause",
+      "tea": "Serve Tea",
+      "wow": "Whoa",
+      "brilliant": "Brilliant"
+    },
+    "liveSync": "Live",
+    "reviewingPly": "Viewing ply {{viewPly}} (Live at ply {{livePly}})",
+    "backToLive": "Back to Live",
+    "scrubStart": "Start",
+    "scrubPrev": "Prev",
+    "scrubNext": "Next",
+    "clickLogHint": "Click any move to rewind your view while players keep playing",
+    "switchTable": "Switch Table"
+  },
+  "admin": {
+    "title": "Site Admin Console",
+    "accountMeta": "Admin: {{email}} · Last published: {{time}}",
+    "notPublished": "Not published to cloud",
+    "resetDefaults": "Reset Defaults",
+    "publishing": "Publishing...",
+    "saveAndPublish": "Save & Publish Site-Wide",
+    "verifyEmailNotice": "You are signed in with an unverified email. Please verify your email or sign in with Google to write site config to Firestore.",
+    "verifySent": "Verification Sent",
+    "sendVerify": "Send Verification",
+    "logoPreviewLoaded": "New logo preview loaded. Click \"Save & Publish Site-Wide\" to apply.",
+    "logoImportFailed": "Failed to import image, please retry",
+    "publishSuccess": "Site settings published and synced to the cloud for all players.",
+    "resetSuccess": "Restored default site settings and logo.",
+    "brandSection": "Brand Logo & Appearance",
+    "logoTitle": "Site Logo Image",
+    "logoDesc": "Supports PNG, JPG, WebP, or SVG. Applied across Lobby, Sidebar, and browser tab icon.",
+    "importLogo": "Import Logo",
+    "restoreLogo": "Restore Default Logo",
+    "siteName": "Site Name",
+    "sidebarTagline": "Sidebar Footer Tagline",
+    "lobbySubtitle": "Lobby Banner Subtitle",
+    "announcementSection": "Announcements & Season Rules",
+    "pinnedAnnouncement": "Pinned Lobby Announcement",
+    "pinnedAnnouncementDesc": "Displays a notice banner at the top of the Lobby for all players",
+    "announcementContent": "Announcement Text",
+    "announcementPlaceholder": "e.g. Spring ranked season is now live!",
+    "seasonRulesTitle": "Season Rule Items",
+    "addRule": "Add Rule",
+    "rulePlaceholder": "Rule item {{index}}",
+    "deleteRuleAria": "Delete rule {{index}}",
+    "hallsSection": "Active Lobby Halls",
+    "hallsEnabledCount": "{{enabled}} / {{total}} open",
+    "hallOpen": "Open",
+    "hallHidden": "Hidden",
+    "defaultBoardSection": "Default Site Board Theme",
+    "quickEntrySub": "Site settings, user feedback inbox & player overview",
+    "kpiOpenFeedback": "Open Feedback",
+    "kpiTotalFeedback": "Total Feedback",
+    "kpiOpenHalls": "Open Halls",
+    "tabFeedback": "User Feedback",
+    "tabSite": "Site Settings",
+    "tabPlayers": "Players",
+    "feedbackEmpty": "No user feedback matches this filter.",
+    "feedbackStatusLabel": "Status",
+    "feedbackReplyPlaceholder": "Write a reply to this player (visible in their Settings feedback history)…",
+    "saveReply": "Save Reply & Status",
+    "savingReply": "Saving…",
+    "feedbackSaved": "Status and admin reply updated.",
+    "feedbackSaveErr": "Failed to update feedback. Please try again.",
+    "feedbackPermissionErr": "Permission required to access feedback. Publish the latest firestore.rules (with /feedback rules) in Firebase Console and sign in with verified azi814126@gmail.com.",
+    "deleteFeedback": "Delete",
+    "confirmDelete": "Confirm Delete",
+    "feedbackDeleted": "Feedback entry deleted.",
+    "siteTabDesc": "Manage brand logo, site title, pinned announcement, season rules, open game halls, and default board theme.",
+    "registeredPlayers": "Registered Players",
+    "communityMatches": "Community Matches",
+    "searchPlayersPlaceholder": "Search player name, title, or UID…",
+    "playersEmpty": "No players match your search.",
+    "downloadPublishLogo": "Download Publish Logo (<1MB)",
+    "downloadPublishLogoDone": "Downloaded 512×512 compressed logo (~{{size}} KB), ready for publishing."
+  },
+  "profile": {
+    "editProfile": "Edit Profile",
+    "totalEightGames": "Total Matches",
+    "overallWinRate": "Overall Win Rate",
+    "unlockedMedals": "Medals",
+    "gameRanksTitle": "Ranks by Game",
+    "tapForDetails": "Tap for details",
+    "eloScore": "Elo",
+    "matchCount": "Games",
+    "honorsGallery": "Honor Medals Gallery",
+    "gold": "Gold {{count}}",
+    "silver": "Silver {{count}}",
+    "bronze": "Bronze {{count}}",
+    "catAll": "All ({{count}})",
+    "catCombat": "Battlefield Feats",
+    "catMilestone": "Milestones & Mastery",
+    "catHabit": "Discipline & Style",
+    "matchHistory": "Match History",
+    "enterGamePage": "Open {{name}} Stats",
+    "noRecords": "No match records for this game yet.",
+    "recentActivity": "Recent Activity",
+    "playerInfo": "Player Details",
+    "supportedHalls": "Supported Games",
+    "preferredGame": "Favorite Game",
+    "registeredDate": "Joined",
+    "personalPrefs": "Quick Preferences",
+    "matchSound": "Match Audio",
+    "matchSoundDesc": "Controls move, capture, check, and victory sounds",
+    "autoDrawOffer": "Auto Draw Hint",
+    "autoDrawOfferDesc": "Suggest draw in dead-even positions",
+    "boardTheme": "Board Theme",
+    "boardThemeDesc": "Customize game board appearance",
+    "changeAvatar": "Change Avatar",
+    "nickname": "Display Name",
+    "playerTitle": "Title",
+    "saveChanges": "Save Changes",
+    "avatarError": "Failed to import avatar",
+    "genders": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other",
+      "prefer_not_to_say": "Prefer not to say"
+    },
+    "noActivities": "No recent match activity yet. Completed games will appear here.",
+    "nicknameTaken": "This player nickname is already taken. Please choose another name.",
+    "nicknameSaveErr": "Unable to verify nickname right now. Please try again.",
+    "lost": "Lost {{count}}",
+    "avatarGalleryTitle": "Avatar Gallery",
+    "avatarGalleryHint": "Pick an anime or classic avatar below, or upload your own photo",
+    "avatarTabAnime": "Anime Picks",
+    "avatarTabClassic": "Classic & Pets",
+    "avatarPresets": {
+      "animeCatgirl": "Midnight Cat",
+      "animeStrategist": "Silver Tactician",
+      "animeSakura": "Sakura Breeze",
+      "animeSamurai": "Maple Blade",
+      "animeKitsune": "White Fox",
+      "animeScholar": "Tea Scholar",
+      "animeHero": "Starlit Player",
+      "animeTwintail": "Violet Twintails",
+      "animeMoonlight": "Moonlit Sage",
+      "classicShiba": "Shiba Pup",
+      "classicSakura": "Spring Blossoms",
+      "classicLake": "Misty Lake",
+      "classicPagoda": "Sunset Pagoda",
+      "classicCat": "Teacup Calico",
+      "classicFox": "Scarf Fox",
+      "classicMaster": "Grandmaster"
+    },
+    "crossGameHonors": "Cross-Game Honors",
+    "perGameHonors": "Per-Game Medals"
+  },
+  "auth": {
+    "loginTitle": "Sign In to Yijing",
+    "signupTitle": "Create Yijing Account",
+    "subtitle": "Sync ranks, avatar, medals, and replays across devices",
+    "continueGoogle": "Continue with Google",
+    "orEmail": "Or continue with email",
+    "emailLogin": "Email Sign In",
+    "createAccount": "Create Account",
+    "nickname": "Player Name",
+    "nicknamePlaceholder": "e.g. Grandmaster Lin",
+    "email": "Email",
+    "password": "Password",
+    "passwordPlaceholder": "At least 6 characters",
+    "loginAndSync": "Sign In & Sync",
+    "signupAndSync": "Create Account & Sync",
+    "errEmailRequired": "Please enter your email address.",
+    "errPasswordLength": "Password must be at least 6 characters.",
+    "errNameRequired": "Please enter your display name.",
+    "birthday": "Birthday",
+    "gender": "Gender",
+    "nationality": "Nationality",
+    "nationalityPlaceholder": "Select nationality",
+    "bio": "Bio",
+    "bioPlaceholder": "Share your playing style, motto, or favorite board game...",
+    "errBirthdayRequired": "Please select your birthday.",
+    "errGenderRequired": "Please select your gender.",
+    "errNationalityRequired": "Please select your nationality.",
+    "errBioRequired": "Please enter a short self-introduction.",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Re-enter your password",
+    "errPasswordMismatch": "Passwords do not match. Please try again.",
+    "errNameTaken": "This player nickname is already taken. Please choose a unique name.",
+    "nameChecking": "Checking nickname availability…",
+    "nameAvailable": "Nickname is available",
+    "nameTakenHint": "This nickname is already taken",
+    "errAccountNotRegistered": "This account is not registered yet (or has been deleted). Please sign up first.",
+    "errInvalidCredential": "Account not registered or incorrect password. Please check and try again, or sign up first.",
+    "signupGoogle": "Sign up with Google"
+  },
+  "match": {
+    "toggleSoundOn": "Enable match sound",
+    "toggleSoundOff": "Mute match sound",
+    "winBadge": "Victory",
+    "lossBadge": "Defeat",
+    "drawBadge": "Draw",
+    "eloChange": "Rating Change: {{delta}} Elo",
+    "playAgain": "Play Again",
+    "goReview": "Review Match",
+    "defaultStatus": "Match in progress · Tap a piece or square to play",
+    "moveLogTitle": "Move History",
+    "emptyMoveLog": "Waiting for the opening move...",
+    "quickChat": "Quick Chat",
+    "menu": "Match Menu",
+    "menuAria": "Match actions menu",
+    "abort": "Abort Match",
+    "abortHintAvailable": "No rating loss · Instant",
+    "abortHintLocked": "Unavailable after both sides move",
+    "turnClockPrefix": "Move {{clock}}",
+    "drawOfferAria": "Opponent offered a draw",
+    "drawOfferText": "{{name}} offered a draw",
+    "acceptDraw": "Accept Draw",
+    "declineDraw": "Decline",
+    "fatalRetryBtn": "Choose Another Move",
+    "fatalConfirmAnywayBtn": "I understand the risk, play anyway",
+    "tempLeaveToast": "You left the board — the match clock keeps running (2-min per-move limit; timeout counts as a loss).",
+    "abortPracticeToast": "Practice match aborted without recording stats.",
+    "abortRankedToast": "Match aborted with no rating penalty and no record saved.",
+    "activeTimeoutToast": "Your active match timed out and has been settled.",
+    "activeEndedToast": "Your active match has finished and been settled.",
+    "activeBannerPrefix": "Live: {{name}} vs",
+    "returnToBoard": "Return to Board",
+    "menuShort": "Menu",
+    "continuePlay": "New Match",
+    "shortWin": "WIN",
+    "shortLoss": "LOSS",
+    "shortDraw": "DRAW",
+    "vsShort": "VS",
+    "quoteWin": "Swift as wind, decisive as a blade.",
+    "quoteLoss": "Every defeat sharpens the next victory.",
+    "quoteDraw": "Two worthy minds locked in equal measure.",
+    "resignConfirmTitle": "Resign this match?",
+    "resignConfirmBody": "Resigning ends the match immediately as a loss. Please confirm to avoid accidental taps.",
+    "resignCancel": "Keep Playing",
+    "resignConfirmBtn": "Confirm Resign"
+  },
+  "welcome": {
+    "realmsCaption": "Eight Classical Board Realms",
+    "loginBtn": "Sign In",
+    "registerBtn": "Sign Up",
+    "accountRequiredNote": "Sign in or create an account to enter the halls and save your ranks and records",
+    "loginSubtitle": "Welcome back to YiJing — continue your campaign",
+    "registerSubtitle": "Create your player profile across all eight classical board games",
+    "switchToRegister": "New here? Create an account",
+    "switchToLogin": "Already have an account? Sign in",
+    "completeRegister": "Complete Sign Up & Enter",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "nationalities": {
+    "TW": "Taiwan",
+    "HK": "Hong Kong",
+    "MO": "Macau",
+    "CN": "China",
+    "JP": "Japan",
+    "KR": "South Korea",
+    "SG": "Singapore",
+    "MY": "Malaysia",
+    "VN": "Vietnam",
+    "US": "United States",
+    "CA": "Canada",
+    "GB": "United Kingdom",
+    "FR": "France",
+    "DE": "Germany",
+    "ES": "Spain",
+    "RU": "Russia",
+    "AU": "Australia",
+    "OTHER": "Other"
+  },
+  "social": {
+    "tabChats": "Chats",
+    "tabFriends": "Friends",
+    "tabDiscover": "Find Players",
+    "searchPlaceholder": "Search player nickname to add friend…",
+    "searchEmpty": "No player found with that nickname — invite your friends to join YiJing!",
+    "discoverEmpty": "No other registered players found yet. Invite friends to play!",
+    "refresh": "Refresh",
+    "online": "Online",
+    "offline": "Offline",
+    "pendingIncoming": "Incoming Friend Requests",
+    "pendingOutgoing": "Sent Requests",
+    "myFriends": "My Friends",
+    "friendsCount": "{{count}} friends",
+    "noFriends": "No friends yet. Add players via nickname search, match history, or their profile!",
+    "noChats": "No conversations yet. Pick a friend to start chatting.",
+    "recentOpponents": "Recent Match Opponents",
+    "recentOpponentsHint": "Tap an opponent from your match history to inspect their profile or add as a friend",
+    "noRecentOpponents": "No recent match opponents yet.",
+    "addFriend": "Add Friend",
+    "requestSent": "Request Sent",
+    "alreadyFriends": "Friends",
+    "accept": "Accept",
+    "decline": "Decline",
+    "cancelRequest": "Cancel",
+    "unfriend": "Remove Friend",
+    "unfriendConfirm": "Remove {{name}} from your friends list?",
+    "startChat": "Message",
+    "viewProfile": "View Profile",
+    "friendProfileBtn": "Player",
+    "sourceSearch": "Via Name Search",
+    "sourceHistory": "Via Match History",
+    "sourceProfile": "Via Profile",
+    "friendReqDisabled": "Player is not accepting friend requests",
+    "msgFriendsOnlyNotice": "This player only accepts messages from friends",
+    "msgDisabledNotice": "This player has disabled direct messages",
+    "sendInvite": "Match Invite",
+    "inviteCardTitle": "Match Invitation · {{game}}",
+    "inviteGoPlay": "Play Now",
+    "inputPlaceholder": "Type a message…",
+    "send": "Send",
+    "emptyChatHint": "Say hello to {{name}} and talk strategy!",
+    "quickGreet1": "Hi! Up for a match?",
+    "quickGreet2": "Great game earlier!",
+    "quickGreet3": "Looking forward to playing together!",
+    "readLabel": "Read",
+    "playerNotFoundTitle": "Registered Account Not Found",
+    "playerNotFoundDesc": "\"{{name}}\" is an AI opponent or not yet a registered player. Try searching registered players by nickname.",
+    "goSearchPlayers": "Find Players",
+    "searchingPlayer": "Loading player profile…",
+    "toastRequestSent": "Friend request sent to {{name}}",
+    "toastRequestAccepted": "You and {{name}} are now friends!",
+    "toastRequestDisallowed": "This player has disabled friend requests",
+    "toastMsgDisallowed": "Cannot send message due to recipient privacy settings",
+    "toastPermissionHint": "Please publish the updated firestore.rules to your Firebase Console to enable live friends & chat.",
+    "rulesBannerTitle": "Publish Updated Firestore Rules",
+    "rulesBannerDesc": "Copy firestore.rules into your Firebase Console and publish to unlock real-time friends and chat."
+  },
+  "feedback": {
+    "sectionTitle": "Suggestions & Feedback",
+    "sectionDesc": "Share feature ideas, UI improvements, or bug reports directly with the site administrator. Replies appear right here.",
+    "viewMyHistory": "View My Feedback ({{count}})",
+    "hideMyHistory": "Hide My Feedback",
+    "categories": {
+      "feature": "Feature Idea",
+      "bug": "Bug Report",
+      "ui": "UI / Design",
+      "other": "Other"
+    },
+    "titlePlaceholder": "Short subject (optional)",
+    "contentPlaceholder": "Describe your suggestion, issue, or steps to reproduce…",
+    "submitBtn": "Submit Feedback",
+    "submitting": "Submitting…",
+    "submitSuccess": "Thank you! Your feedback has been sent to the administrator.",
+    "submitPermissionErr": "Feedback submission requires updated Firestore rules. Please try again later.",
+    "submitErr": "Could not submit feedback. Please check your connection and try again.",
+    "myHistoryTitle": "My Submissions & Replies",
+    "adminReplyLabel": "Admin Reply",
+    "statuses": {
+      "open": "Open",
+      "in_progress": "In Progress",
+      "resolved": "Resolved"
+    }
+  },
+  "matchmaking": {
+    "searchingTitle": "Finding Online Match…",
+    "matchedTitle": "Match Found!",
+    "findingOpponent": "Searching for opponent…",
+    "matchingEloRange": "Matching by Elo rating",
+    "searchingHint": "Searching for an online player near your rating…",
+    "enteringBoard": "Opponent matched! Entering the board…",
+    "cancelSearch": "Cancel Search",
+    "friendInviteSent": "Friend request sent",
+    "friendRequested": "Requested"
+  },
+  "timeControl": {
+    "title": "Time Control",
+    "m5": "5 min",
+    "m10": "10 min",
+    "m15": "15 min",
+    "m20": "20 min",
+    "noIncrement": "No increment",
+    "inc5": "+5s / move",
+    "inc10": "+10s / move"
+  },
+  "languageNames": {
+    "zh-TW": "Traditional Chinese",
+    "zh-CN": "Simplified Chinese",
+    "en": "English",
+    "es": "Spanish",
+    "ru": "Russian",
+    "de": "German",
+    "fr": "French",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "vi": "Vietnamese"
+  },
+  "unfinishedMatch": {
+    "title": "Match Already in Progress",
+    "desc": "You already have an unfinished match running. Please complete it before starting a new game — letting it time out counts as a loss.",
+    "clocking": "Clock running",
+    "close": "Close",
+    "resume": "Resume Active Match"
+  },
+  "pwa": {
+    "cardTitle": "Install on Home Screen",
+    "cardDescDirect": "One tap to install for a full-screen portrait app experience",
+    "cardDescIOS": "Add to iPhone / iPad Home Screen for full-screen launch",
+    "cardDescManual": "Add Yijing to your home screen for a native full-screen feel",
+    "installBtn": "Install",
+    "guideBtn": "How to Install",
+    "guideTitle": "Add Yijing to Home Screen",
+    "guideSubtitleIOS": "iOS Safari Full-Screen Setup",
+    "guideSubtitleGeneral": "Browser Installation Steps",
+    "iosStep1": "Tap the Share button at the bottom of Safari",
+    "iosStep2": "Scroll down and tap \"Add to Home Screen\"",
+    "iosStep3": "Tap \"Add\" in the top-right to launch Yijing full-screen",
+    "generalStep1": "Open your browser menu (⋮ or ⋯) or the install icon in the address bar",
+    "generalStep2": "Select \"Install App\" or \"Add to Home Screen\" for full-screen play",
+    "gotIt": "Got It",
+    "offlineNotice": "Offline mode — using locally cached resources"
+  },
+  "interactiveTutorial": {
+    "tabInteractive": "Interactive Tutorial",
+    "tabFullCourse": "Full Animated Course",
+    "modeSwitcherAria": "Learning mode switch",
+    "badge": "Hands-On Basics",
+    "boardAria": "{{name}} interactive tutorial board",
+    "correct": "Correct!",
+    "completedTitle": "Great job! All 5 basics completed!",
+    "prev": "Previous",
+    "reset": "Reset",
+    "next": "Next",
+    "retry": "Practice Again",
+    "startPractice": "Practice vs AI",
+    "games": {
+      "xiangqi": {
+        "s1": {
+          "instruction": "Tap Red Chariot to see all straight moves, then pick one!",
+          "wrongHint": "Tap the Red Chariot first, then choose any glowing line point."
+        },
+        "s2": {
+          "instruction": "Tap Red Horse to see its L-jumps and blocked leg—pick any open spot!",
+          "note": "Blocked Horse Leg: The adjacent Soldier on the right blocks rightward jumps, while the other 6 L-shaped spots remain open.",
+          "wrongHint": "The adjacent Soldier on the right blocks the Horse’s leg—choose any of the 6 glowing spots instead."
+        },
+        "s3": {
+          "instruction": "Tap Red Cannon to slide or leap-capture the Black Soldier!",
+          "wrongHint": "Tap Red Cannon first, then pick any glowing move or capture."
+        },
+        "s4": {
+          "instruction": "Across the river, Red Soldier moves forward or sideways—tap it!",
+          "wrongHint": "Tap Red Soldier first, then pick forward, left, or right."
+        },
+        "s5": {
+          "instruction": "Tap Red Chariot to move freely or check on the back rank!",
+          "wrongHint": "Tap Red Chariot first, then choose any glowing legal point."
+        }
+      },
+      "dark-chess": {
+        "s1": {
+          "instruction": "Tap any face-down tile to flip and reveal the piece!",
+          "wrongHint": "Tap any glowing face-down tile on the board to flip it."
+        },
+        "s2": {
+          "instruction": "Tap Red Chariot to move or capture the lower-rank Horse!",
+          "wrongHint": "Tap Red Chariot first, then pick any glowing square or capture."
+        },
+        "s3": {
+          "instruction": "Red Soldier defeats Black General—tap it and pick a square!",
+          "wrongHint": "Tap Red Soldier first, then move or capture the glowing General."
+        },
+        "s4": {
+          "instruction": "Tap Red Cannon to step or jump over one piece to capture!",
+          "wrongHint": "Tap Red Cannon first, then pick a glowing move or jump capture."
+        },
+        "s5": {
+          "instruction": "Black Chariot outranks Red Horse—tap Horse to move safely!",
+          "wrongHint": "Tap Red Horse first, then choose any glowing empty square."
+        }
+      },
+      "go": {
+        "s1": {
+          "instruction": "Stones go on intersections—tap any empty point to play!",
+          "wrongHint": "Tap any empty line intersection on the board to place a stone."
+        },
+        "s2": {
+          "instruction": "Fill White’s last liberty at the glowing point to capture!",
+          "wrongHint": "Tap the glowing intersection to the right of the White stone."
+        },
+        "s3": {
+          "instruction": "Black has one liberty left—tap the glowing point to extend!",
+          "wrongHint": "Tap the glowing empty intersection to give Black more liberties."
+        },
+        "s4": {
+          "instruction": "Tap the glowing point between both stones to connect solidly!",
+          "wrongHint": "Tap the glowing intersection between the two Black stones."
+        },
+        "s5": {
+          "instruction": "Close the last liberty at the glowing point to capture both!",
+          "wrongHint": "Tap the glowing intersection on the right side of the White pair."
+        }
+      },
+      "chess": {
+        "s1": {
+          "instruction": "Tap White Pawn—on its first move it can advance 1 or 2 squares!",
+          "wrongHint": "Tap White Pawn first, then choose either glowing square ahead."
+        },
+        "s2": {
+          "instruction": "Tap White Rook to see straight lines—move or capture the Pawn!",
+          "wrongHint": "Tap White Rook first, then choose any glowing square or capture."
+        },
+        "s3": {
+          "instruction": "Knight leaps in an L-shape—tap it and pick any glowing square!",
+          "wrongHint": "Tap White Knight first, then choose any glowing L-shaped target."
+        },
+        "s4": {
+          "instruction": "Tap White Bishop to see all diagonals—move or capture!",
+          "wrongHint": "Tap White Bishop first, then choose any glowing diagonal square."
+        },
+        "s5": {
+          "instruction": "Tap White Queen to see all 8 directions, or deliver checkmate!",
+          "wrongHint": "Tap a White piece first, then pick any glowing legal square."
+        }
+      },
+      "gomoku": {
+        "s1": {
+          "instruction": "Place on line intersections—tap any empty point to begin!",
+          "wrongHint": "Tap any empty line intersection on the board to play."
+        },
+        "s2": {
+          "instruction": "Four in a row—tap either glowing end to complete five!",
+          "wrongHint": "Tap either glowing intersection at the ends of the Black row."
+        },
+        "s3": {
+          "instruction": "Diagonals win too—tap either glowing end to make five!",
+          "wrongHint": "Tap either glowing intersection at the ends of the diagonal."
+        },
+        "s4": {
+          "instruction": "White has three in a row—tap either glowing side to block!",
+          "wrongHint": "Tap either glowing intersection beside the White stones."
+        },
+        "s5": {
+          "instruction": "Tap either glowing end to extend into an unstoppable open four!",
+          "wrongHint": "Tap either glowing intersection on the ends of the Black line."
+        }
+      },
+      "othello": {
+        "s1": {
+          "instruction": "Tap any glowing square to sandwich and flip a White disc!",
+          "wrongHint": "Tap any glowing square to trap White between two Black discs."
+        },
+        "s2": {
+          "instruction": "Tap the glowing square to flank and flip two White discs!",
+          "wrongHint": "Tap the glowing square on the right end of the White discs."
+        },
+        "s3": {
+          "instruction": "Tap the diagonal glowing square to flip both White discs!",
+          "wrongHint": "Tap the glowing square at the end of the diagonal line."
+        },
+        "s4": {
+          "instruction": "Corners can never be flipped—tap the glowing corner square!",
+          "wrongHint": "Tap the glowing top-left corner square to claim it."
+        },
+        "s5": {
+          "instruction": "Tap the glowing junction square to flip two lines at once!",
+          "wrongHint": "Tap the glowing square where both White lines meet."
+        }
+      },
+      "checkers": {
+        "s1": {
+          "instruction": "Tap White piece to see forward dark diagonals—pick either!",
+          "wrongHint": "Tap White piece first, then choose either glowing dark square."
+        },
+        "s2": {
+          "instruction": "Tap White piece to step diagonally or jump-capture Black!",
+          "wrongHint": "Tap White piece first, then pick a glowing step or jump capture."
+        },
+        "s3": {
+          "instruction": "Tap White piece and reach the top row to crown it a King!",
+          "wrongHint": "Tap White piece first, then pick either glowing top-row square."
+        },
+        "s4": {
+          "instruction": "Kings move in all 4 diagonal directions—tap it and pick any!",
+          "wrongHint": "Tap White King first, then choose any glowing diagonal square."
+        },
+        "s5": {
+          "instruction": "Tap White King to move any diagonal or jump backward to capture!",
+          "wrongHint": "Tap White King first, then pick any glowing move or jump."
+        }
+      },
+      "shogi": {
+        "s1": {
+          "instruction": "Tap the Pawn to see its single forward step, then move it!",
+          "wrongHint": "Tap the Pawn first, then tap the glowing square directly ahead."
+        },
+        "s2": {
+          "instruction": "Tap the Rook to see all straight lines—move or capture!",
+          "wrongHint": "Tap the Rook first, then choose any glowing square or capture."
+        },
+        "s3": {
+          "instruction": "Tap the Bishop to see all diagonals, then pick any square!",
+          "wrongHint": "Tap the Bishop first, then choose any glowing diagonal square."
+        },
+        "s4": {
+          "instruction": "Tap the Rook—enter the top 3 ranks to promote into a Dragon!",
+          "wrongHint": "Tap the Rook first, then pick any glowing square or promote."
+        },
+        "s5": {
+          "instruction": "Tap the Gold General to see all 6 directions, then pick one!",
+          "wrongHint": "Tap the Gold General first, then pick any glowing square."
+        }
+      }
+    },
+    "selectPieceFirst": "Tap a piece first to reveal all of its legal moves!"
+  },
+  "practiceBot": {
+    "rankLabel": "Practice CPU",
+    "subLine": "Default Sparring Bot · CPU",
+    "names": {
+      "xiangqi": "Practice Bot BOT-01",
+      "dark-chess": "Practice Bot BOT-02",
+      "go": "Practice Bot BOT-03",
+      "chess": "Practice Bot BOT-04",
+      "shogi": "Practice Bot BOT-05",
+      "checkers": "Practice Bot BOT-06",
+      "othello": "Practice Bot BOT-07",
+      "gomoku": "Practice Bot BOT-08"
+    }
+  },
+  "rematch": {
+    "waiting": "Waiting for reply…",
+    "declinedShort": "Declined",
+    "declinedNotice": "Opponent declined the rematch request",
+    "incomingPrompt": "invited you to a rematch",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "resumeMatch": {
+    "sectionTitle": "Resume Match",
+    "badge": "Match in Progress",
+    "yourTurn": "Your Turn",
+    "opponentTurn": "Opponent’s Turn",
+    "moveClock": "Move {{clock}}",
+    "yourClock": "You {{clock}}",
+    "oppClock": "Opponent {{clock}}",
+    "cta": "Resume Match",
+    "timeoutHint": "Your clock continues running while away or after reload; running out of time results in an automatic loss."
+  },
+  "cultivation": {
+    "title": "Cultivation Pavilion",
+    "mottoTitle": "Quiet Discipline, Rising Return",
+    "mottoSubtitle": "Solve classical formations to recover +15 rating each, capped at 600 (Net Weaver I).",
+    "portalOpenDesc": "Recover rating · {{elo}}/{{ceiling}}",
+    "portalAdminDesc": "Admin test access · {{elo}}",
+    "lockedMessage": "Mastery stands tall; the pavilion gates rest closed",
+    "lockedSubtitle": "Your {{game}} rating ({{elo}}) stands above {{ceiling}} — return to the board and play on.",
+    "lockedThresholdSubtitle": "Your {{game}} rating is {{elo}}. The pavilion opens only when rating drops below {{unlock}}, then stays open until {{ceiling}}.",
+    "returnToRanked": "Return to Ranked Play",
+    "randomChallenge": "Random Formation",
+    "allFormations": "All Formations",
+    "newPuzzle": "New Puzzle",
+    "resetLevel": "Reset",
+    "clearCell": "Clear",
+    "progress": "Filled {{current}}/{{total}}",
+    "conflictWarning": "Conflict",
+    "litCount": "Lit {{lit}}/{{total}}",
+    "movesCount": "{{count}} moves",
+    "linesMatched": "Lines {{matched}}/{{total}}",
+    "toolFill": "Fill Gold",
+    "toolMarkX": "Mark X",
+    "nodesMatched": "Stars {{matched}}/{{total}}",
+    "crossingWarning": "Bridges cannot cross",
+    "connectAllWarning": "Must form one connected graph",
+    "klotskiExit": "EXIT",
+    "clearTitle": "Formation Solved",
+    "clearBody": "Focused study pays off — {{game}} rating recovered by +{{delta}}.",
+    "adminTestClearBody": "Formation solved (Admin test mode — {{game}} rating unchanged).",
+    "graduationTitle": "A Scholar Reborn",
+    "graduationBody": "After quiet mastery, eyes widen in awe! You have returned to Net Weaver I.",
+    "continueSame": "Play Another",
+    "randomNext": "Random Next",
+    "backToPavilion": "Back to Pavilion",
+    "formations": {
+      "sudoku": {
+        "name": "Battle Array",
+        "rule": "Place 1–6 in every row, column, and 2×3 box without repeats."
+      },
+      "lightsOut": {
+        "name": "Sky Lanterns",
+        "rule": "Tap a lantern to flip it and adjacent neighbors; light all 16."
+      },
+      "nonogram": {
+        "name": "River Diagram",
+        "rule": "Use edge number clues to illuminate the hidden golden pattern."
+      },
+      "hashi": {
+        "name": "Eight-Star Bridges",
+        "rule": "Link stars with non-crossing single/double bridges to match every number in one network."
+      },
+      "futoshiki": {
+        "name": "Five Elements",
+        "rule": "Fill 1–4 without row/column repeats while obeying all > and < clues."
+      },
+      "klotski": {
+        "name": "Imperial Breakout",
+        "rule": "Slide blocks to guide the golden 2×2 commander out the bottom gate."
+      }
+    }
+  }
+}

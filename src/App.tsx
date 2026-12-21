@@ -1,0 +1,2006 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AlertTriangle, ArrowRight, Clock, Swords } from 'lucide-react';
+import defaultLogoImg from './assets/images/yijing_brand_logo.png';
+import type { ActiveMatchResumeInfo } from './components/ActiveMatchResumeCard';
+import { AppShell } from './components/AppShell';
+import { IncomingRematchBanner } from './components/IncomingRematchBanner';
+import { MatchmakingModal } from './components/MatchmakingModal';
+import { HeaderActionIcon, NavTabIcon, type NavIconId } from './components/NavTabIcon';
+import { PlayerProfileModal } from './components/PlayerProfileModal';
+import { useAuth } from './contexts/AuthContext';
+import { CheckersMatch } from './components/games/CheckersMatch';
+import { ChessMatch } from './components/games/ChessMatch';
+import { DarkChessMatch } from './components/games/DarkChessMatch';
+import { GomokuMatch } from './components/games/GomokuMatch';
+import { GoMatch } from './components/games/GoMatch';
+import { OthelloMatch } from './components/games/OthelloMatch';
+import { ShogiMatch } from './components/games/ShogiMatch';
+import { XiangqiMatch } from './components/games/XiangqiMatch';
+import {
+  botToPublicPlayerProfile,
+  clearBotFriendRequest,
+  findBotProfileByIdOrName,
+  hasSentBotFriendRequest,
+  isBotProfileUid,
+  markBotFriendRequestSent,
+  type BotPoolProfile,
+} from './data/botPool';
+import { GAME_META } from './data/initialData';
+import { useSocial } from './hooks/useSocial';
+import { getLocalizedSiteBrand } from './i18n/gameTerms';
+import { AcademyScreen } from './screens/AcademyScreen';
+import { AdminScreen } from './screens/AdminScreen';
+import {
+  CultivationPavilionHeader,
+  CultivationPavilionScreen,
+} from './screens/CultivationPavilionScreen';
+import { GameHubHeader, GameHubScreen } from './screens/GameHubScreen';
+import { GameProfileHeader, GameProfileScreen } from './screens/GameProfileScreen';
+import { GameReviewHeader, GameReviewScreen } from './screens/GameReviewScreen';
+import {
+  LegalPageScreen,
+  resolveLegalSlugFromPath,
+  type LegalPageSlug,
+} from './screens/LegalPageScreen';
+import { LobbyHeader, LobbyScreen } from './screens/LobbyScreen';
+import { ProfileScreen } from './screens/ProfileScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import { SocialScreen, type SocialTab } from './screens/SocialScreen';
+import { SpectateHeader, SpectateScreen } from './screens/SpectateScreen';
+import { AuthLoadingSplash, WelcomeScreen } from './screens/WelcomeScreen';
+import { subscribeAllFeedback } from './services/feedbackService';
+import {
+  fetchGlobalSiteConfig,
+  loadLocalSiteConfig,
+  saveGlobalSiteConfig,
+} from './services/siteConfigService';
+import {
+  findPlayerByNameOrUid,
+  getPairId,
+  isPermissionDeniedError,
+} from './services/socialService';
+import { OfflineIndicator } from './components/PWAInstallButton';
+import { saveBotLearningToCloud } from './services/firestoreSync';
+import { useAppStore } from './store/useAppStore';
+import {
+  beginBotLearningMatch,
+  exportCompactBotLearningSnapshot,
+  learnFromFinishedMatch,
+  recordHumanPostMatchReview,
+  recordHumanRematchInviteReaction,
+  recordHumanRematchRequest,
+  type BotLossCarelessnessAnalysis,
+} from './utils/botSelfLearning';
+import {
+  computeRankedStreaksForGame,
+  loadRecentOpponents,
+  recordRecentOpponent,
+} from './utils/recentOpponents';
+import {
+  canReceiveRematchRequest,
+  decideBotRematchResponse,
+  INCOMING_REMATCH_TTL_MS,
+  planBotInitiatedRematch,
+  recordRematchSeriesResult,
+  RematchContext,
+  type IncomingRematchRequest,
+  type OutgoingRematchState,
+} from './utils/rematchManager';
+import {
+  clearPersistedActiveMatch,
+  createInitialClockSnapshot,
+  loadPersistedActiveMatch,
+  savePersistedActiveMatch,
+  setActiveMatchStorageUid,
+  type PersistedClockSnapshot,
+} from './utils/activeMatchPersistence';
+import type {
+  ActiveRoute,
+  FeedbackItem,
+  FriendRequestItem,
+  FriendRequestSource,
+  GameType,
+  MatchRecord,
+  PublicPlayerProfile,
+  SiteConfig,
+} from './types';
+
+function SimpleTitleHeader({
+  title,
+  subtitle,
+  iconId,
+  unreadCount = 0,
+  hideSettingsButton = false,
+  isAdmin = false,
+  adminBadgeCount = 0,
+  onOpenAdmin,
+  onOpenNotifications,
+  onNavigateSettings,
+}: {
+  title: string;
+  subtitle?: string;
+  iconId: NavIconId;
+  unreadCount?: number;
+  hideSettingsButton?: boolean;
+  isAdmin?: boolean;
+  adminBadgeCount?: number;
+  onOpenAdmin?: () => void;
+  onOpenNotifications: () => void;
+  onNavigateSettings: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <header className="sticky top-0 z-30 imperial-topbar backdrop-blur-md px-page-margin sm:px-5 md:px-6 py-2.5 flex items-center justify-between gap-3">
+      {/* Delicate bottom gold shimmer hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 inset-x-4 h-[1px] bg-gradient-to-r from-transparent via-[#D7A74E]/80 to-transparent"
+      />
+      <div className="flex items-center gap-3 min-w-0">
+        <span
+          aria-hidden="true"
+          className="relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#2B1D10] via-[#1C1209] to-[#110A05] border border-[#D4A34C]/75 shadow-[0_3px_10px_rgba(32,19,7,0.22),inset_0_1px_0_rgba(255,238,190,0.3)] shrink-0"
+        >
+          <NavTabIcon id={iconId} active className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px]" />
+        </span>
+        <div className="flex flex-col min-w-0">
+          <h1 className="font-serif text-[20px] sm:text-[22px] font-bold tracking-[0.12em] text-[#231507] leading-tight truncate">
+            {title}
+          </h1>
+          {subtitle && (
+            <span className="font-label text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] text-[#8A6124] truncate">
+              {subtitle}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        {isAdmin && iconId !== 'admin' && onOpenAdmin && (
+          <button
+            type="button"
+            onClick={onOpenAdmin}
+            aria-label={t('nav.admin')}
+            title={t('nav.admin')}
+            className="relative inline-flex items-center justify-center gap-1.5 h-11 px-3 rounded-full bg-gradient-to-br from-[#2B1D10] via-[#1C1209] to-[#110A05] border border-[#D7A64E]/80 text-[#FCE29E] shadow-[0_3px_10px_rgba(32,19,7,0.22),inset_0_1px_0_rgba(255,238,190,0.26)] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+          >
+            <NavTabIcon id="admin" active className="w-[18px] h-[18px] shrink-0" />
+            <span className="hidden sm:inline font-label text-label-md font-bold tracking-wide">
+              {t('nav.adminShort')}
+            </span>
+            {adminBadgeCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#C6423C] to-[#942925] text-white text-[10px] font-bold flex items-center justify-center leading-none tabular-nums ring-2 ring-[#FAF3E6] shadow-xs"
+              >
+                {adminBadgeCount > 99 ? '99+' : adminBadgeCount}
+              </span>
+            )}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onOpenNotifications}
+          aria-label={t('common.notifications')}
+          className="relative inline-flex items-center justify-center w-11 h-11 rounded-full imperial-topbar-btn cursor-pointer"
+        >
+          <HeaderActionIcon kind="notifications" className="w-[19px] h-[19px]" />
+          {unreadCount > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-gradient-to-b from-[#C6423C] to-[#942925] text-white text-[10px] font-bold flex items-center justify-center leading-none tabular-nums ring-2 ring-[#FAF3E6] shadow-xs"
+            >
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </button>
+        {!hideSettingsButton && (
+          <button
+            type="button"
+            onClick={onNavigateSettings}
+            aria-label={t('common.settings')}
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full imperial-topbar-btn cursor-pointer"
+          >
+            <HeaderActionIcon kind="settings" className="w-[19px] h-[19px]" />
+          </button>
+        )}
+      </div>
+    </header>
+  );
+}
+
+const ROUTE_LABEL_MAP: Record<ActiveRoute, string> = {
+  lobby: '大廳',
+  academy: '學堂',
+  social: '棋友與聊天',
+  profile: '個人',
+  settings: '設定',
+  admin: '管理後台',
+  'game-review': '棋譜複盤',
+  'game-hub': '棋館',
+  'game-profile': '段位與勳章',
+  spectate: '現場觀戰',
+  cultivation: '潛修閣',
+  'match-xiangqi': '中國象棋對戰',
+  'match-dark-chess': '暗棋對戰',
+  'match-go': '圍棋對戰',
+  'match-chess': '西洋棋對戰',
+  'match-shogi': '日本將棋對戰',
+  'match-checkers': '國際跳棋對戰',
+  'match-othello': '黑白棋對戰',
+  'match-gomoku': '五子棋對戰',
+};
+
+export default function App() {
+  const { t, i18n } = useTranslation();
+  const { user, isAdmin, authReady, authBusy, signOutUser, deleteAccount } = useAuth();
+  const [legalSlug, setLegalSlug] = useState<LegalPageSlug | null>(() =>
+    typeof window !== 'undefined' ? resolveLegalSlugFromPath(window.location.pathname) : null
+  );
+  const {
+    profile,
+    gameStats,
+    settings,
+    badges,
+    records,
+    activities,
+    notifications,
+    completedLessons,
+    updateProfile,
+    updateSettings,
+    toggleBookmark,
+    markNotificationRead,
+    markAllNotificationsRead,
+    markLessonCompleted,
+    recordFinishedMatch,
+    awardCultivationPoints,
+  } = useAppStore();
+
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(loadLocalSiteConfig);
+  const [siteConfigSaving, setSiteConfigSaving] = useState(false);
+  const [siteConfigError, setSiteConfigError] = useState<string | null>(null);
+  const [adminFeedbackItems, setAdminFeedbackItems] = useState<FeedbackItem[]>([]);
+  const [adminFeedbackError, setAdminFeedbackError] = useState<string | null>(null);
+
+  const [route, setRoute] = useState<ActiveRoute>('lobby');
+  const [selectedGame, setSelectedGame] = useState<GameType>('xiangqi');
+  const [academyGame, setAcademyGame] = useState<GameType>('xiangqi');
+  const [returnRoute, setReturnRoute] = useState<ActiveRoute>('profile');
+  const [selectedRecordId, setSelectedRecordId] = useState<string>(
+    () => records[0]?.id ?? 'rec-1'
+  );
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [isPracticeMatch, setIsPracticeMatch] = useState(false);
+  const [matchmakingGame, setMatchmakingGame] = useState<GameType | null>(null);
+  const [activeOnlineMatch, setActiveOnlineMatch] = useState<{
+    sessionId: string;
+    gameType: GameType;
+    opponent: BotPoolProfile;
+    playerGoesFirst: boolean;
+    finished: boolean;
+    finishedAt?: number;
+    lastResult?: 'win' | 'loss' | 'draw';
+    lastLossAnalysis?: BotLossCarelessnessAnalysis;
+    initialSnapshot?: Record<string, unknown> | null;
+    initialClock?: PersistedClockSnapshot | null;
+  } | null>(null);
+  const [outgoingRematch, setOutgoingRematch] = useState<OutgoingRematchState | null>(null);
+  const [incomingRematch, setIncomingRematch] = useState<IncomingRematchRequest | null>(null);
+  const outgoingRematchTimerRef = useRef<number | null>(null);
+  const incomingRematchScheduleRef = useRef<number | null>(null);
+  const incomingRematchExpiryRef = useRef<number | null>(null);
+  const [unfinishedMatchModalOpen, setUnfinishedMatchModalOpen] = useState(false);
+  const [recentOpponents, setRecentOpponents] = useState<string[]>(() =>
+    loadRecentOpponents(user?.uid)
+  );
+  const [botFriendVersion, setBotFriendVersion] = useState(0);
+  const routeRef = useRef<ActiveRoute>(route);
+  routeRef.current = route;
+  const rematchLiveRef = useRef({
+    route,
+    matchmakingGame,
+    isPracticeMatch,
+    activeOnlineMatch,
+    outgoingRematch,
+  });
+  rematchLiveRef.current = {
+    route,
+    matchmakingGame,
+    isPracticeMatch,
+    activeOnlineMatch,
+    outgoingRematch,
+  };
+
+  useEffect(() => {
+    setRecentOpponents(loadRecentOpponents(user?.uid));
+  }, [user?.uid]);
+
+  // Restore any unfinished ranked match saved before a page reload / disconnect.
+  // The match component mounts immediately (hidden on Lobby) so clocks keep counting down
+  // and timeout losses are adjudicated automatically if the player does not return in time.
+  const restoredForUidRef = useRef<string | null>(null);
+  useEffect(() => {
+    const uid = user?.uid ?? null;
+    setActiveMatchStorageUid(uid);
+    if (!uid) {
+      restoredForUidRef.current = null;
+      setActiveOnlineMatch(null);
+      return;
+    }
+    if (restoredForUidRef.current === uid) return;
+    restoredForUidRef.current = uid;
+
+    const saved = loadPersistedActiveMatch(uid);
+    if (!saved) return;
+    setActiveOnlineMatch((prev) => {
+      if (prev && !prev.finished) return prev;
+      return {
+        sessionId: saved.sessionId,
+        gameType: saved.gameType,
+        opponent: saved.opponent,
+        playerGoesFirst: saved.playerGoesFirst,
+        finished: false,
+        initialSnapshot: saved.gamePayload ?? null,
+        initialClock: saved.clock,
+      };
+    });
+  }, [user?.uid]);
+
+  // Friends & Real-time Chat state
+  const [socialTab, setSocialTab] = useState<SocialTab>('chats');
+  const [activeChatTarget, setActiveChatTarget] = useState<PublicPlayerProfile | null>(null);
+  const [modalPlayerState, setModalPlayerState] = useState<{
+    open: boolean;
+    loading: boolean;
+    player: PublicPlayerProfile | null;
+    notFoundName: string | null;
+    source: FriendRequestSource;
+    busy: boolean;
+    feedback: { tone: 'success' | 'error'; text: string } | null;
+  }>({
+    open: false,
+    loading: false,
+    player: null,
+    notFoundName: null,
+    source: 'profile',
+    busy: false,
+    feedback: null,
+  });
+  const [socialToast, setSocialToast] = useState<{
+    tone: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showSocialToast = useCallback((tone: 'success' | 'error', text: string) => {
+    setSocialToast({ tone, text });
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setSocialToast(null);
+    }, 3200);
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setLegalSlug(resolveLegalSlugFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  const openLegalPage = useCallback((slug: LegalPageSlug) => {
+    const targetPath = `/${slug}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ legalSlug: slug }, '', targetPath);
+    }
+    setLegalSlug(slug);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const closeLegalPage = useCallback(() => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState(null, '', '/');
+    }
+    setLegalSlug(null);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      if (outgoingRematchTimerRef.current) window.clearTimeout(outgoingRematchTimerRef.current);
+      if (incomingRematchScheduleRef.current) window.clearTimeout(incomingRematchScheduleRef.current);
+      if (incomingRematchExpiryRef.current) window.clearTimeout(incomingRematchExpiryRef.current);
+    };
+  }, []);
+
+  const clearOutgoingRematch = useCallback(() => {
+    if (outgoingRematchTimerRef.current) {
+      window.clearTimeout(outgoingRematchTimerRef.current);
+      outgoingRematchTimerRef.current = null;
+    }
+    setOutgoingRematch(null);
+  }, []);
+
+  const silentlyDismissIncomingRematch = useCallback(
+    (cancelScheduled = false, recordAsIgnored = false) => {
+      if (incomingRematchExpiryRef.current) {
+        window.clearTimeout(incomingRematchExpiryRef.current);
+        incomingRematchExpiryRef.current = null;
+      }
+      if (cancelScheduled && incomingRematchScheduleRef.current) {
+        window.clearTimeout(incomingRematchScheduleRef.current);
+        incomingRematchScheduleRef.current = null;
+      }
+      setIncomingRematch((curr) => {
+        if (curr && recordAsIgnored) {
+          recordHumanRematchInviteReaction({
+            lastResult: curr.lastPlayerResult,
+            reaction: 'ignore',
+          });
+        }
+        return null;
+      });
+    },
+    []
+  );
+
+  // Automatically ignore/hide any incoming rematch prompt whenever the player enters
+  // matchmaking, Academy, practice, or an active unfinished match.
+  useEffect(() => {
+    if (
+      !canReceiveRematchRequest({
+        route,
+        matchmakingGame,
+        isPracticeMatch,
+        activeOnlineMatch,
+      })
+    ) {
+      silentlyDismissIncomingRematch(true);
+    }
+  }, [route, matchmakingGame, isPracticeMatch, activeOnlineMatch, silentlyDismissIncomingRematch]);
+
+  const activeChatId =
+    route === 'social' && user && activeChatTarget
+      ? getPairId(user.uid, activeChatTarget.uid)
+      : null;
+
+  const social = useSocial({
+    uid: user?.uid ?? null,
+    profile,
+    settings,
+    activeChatId,
+  });
+
+  // Fetch global site configuration from Firestore on startup
+  useEffect(() => {
+    let active = true;
+    void fetchGlobalSiteConfig().then((remote) => {
+      if (active && remote) {
+        setSiteConfig(remote);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Subscribe to all user feedback for site administrator (azi814126@gmail.com)
+  useEffect(() => {
+    if (!user || !isAdmin) {
+      setAdminFeedbackItems([]);
+      setAdminFeedbackError(null);
+      return;
+    }
+    return subscribeAllFeedback(
+      (items) => {
+        setAdminFeedbackItems(items);
+        setAdminFeedbackError(null);
+      },
+      (err) => {
+        if (isPermissionDeniedError(err)) {
+          setAdminFeedbackError('permission_denied');
+        } else {
+          setAdminFeedbackError(err instanceof Error ? err.message : String(err));
+        }
+      }
+    );
+  }, [user, isAdmin]);
+
+  // Guard admin route if user is not admin, and reset route when signed out
+  useEffect(() => {
+    if (!user) {
+      setRoute('lobby');
+      setNotificationsOpen(false);
+      setIsPracticeMatch(false);
+      setMatchmakingGame(null);
+      setActiveOnlineMatch(null);
+      setUnfinishedMatchModalOpen(false);
+      setActiveChatTarget(null);
+      setModalPlayerState((prev) => ({ ...prev, open: false, player: null, notFoundName: null }));
+      return;
+    }
+    if (route === 'admin' && !isAdmin) {
+      setRoute('lobby');
+    }
+  }, [route, isAdmin, user]);
+
+  const localizedBrand = getLocalizedSiteBrand(t, siteConfig);
+
+  useEffect(() => {
+    const brand = localizedBrand.siteName || t('common.brandDefault');
+    if (legalSlug) {
+      const legalTitleMap: Record<LegalPageSlug, string> = {
+        privacy: t('routes.privacy'),
+        terms: t('routes.terms'),
+        'delete-account': t('routes.deleteAccount'),
+      };
+      document.title = `${legalTitleMap[legalSlug]} — ${brand}`;
+      return;
+    }
+    if (!user) {
+      document.title = brand;
+      return;
+    }
+    const gameName = t(`games.${selectedGame}.name`);
+    if (route === 'game-hub') {
+      document.title = `${gameName}${t('routes.gameHallSuffix')} — ${brand}`;
+    } else if (route === 'game-profile') {
+      document.title = `${gameName}${t('routes.rankMedalSuffix')} — ${brand}`;
+    } else if (route === 'spectate') {
+      document.title = `${gameName}${t('routes.spectateSuffix')} — ${brand}`;
+    } else {
+      const label = t(`routes.${route}`, { defaultValue: ROUTE_LABEL_MAP[route] });
+      document.title = label ? `${label} — ${brand}` : brand;
+    }
+  }, [legalSlug, route, selectedGame, localizedBrand.siteName, i18n.language, t, user]);
+
+  useEffect(() => {
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = siteConfig.logoUrl || defaultLogoImg;
+  }, [siteConfig.logoUrl]);
+
+  const handleSaveSiteConfig = async (nextConfig: SiteConfig): Promise<boolean> => {
+    if (!isAdmin) return false;
+    setSiteConfigSaving(true);
+    setSiteConfigError(null);
+    setSiteConfig(nextConfig);
+    try {
+      const saved = await saveGlobalSiteConfig(nextConfig);
+      setSiteConfig(saved);
+      return true;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('Missing or insufficient permissions') || msg.includes('PERMISSION_DENIED')) {
+        setSiteConfigError(
+          '目前僅暫存於本機。請先將最新的 firestore.rules（含 siteConfig 管理員規則）發佈至 Firebase 控制台，並確認以已驗證的 azi814126@gmail.com 帳號登入。'
+        );
+      } else {
+        setSiteConfigError('網站設定同步至雲端失敗，已暫存於本機。');
+      }
+      return false;
+    } finally {
+      setSiteConfigSaving(false);
+    }
+  };
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+  const adminOpenFeedbackCount = adminFeedbackItems.filter((item) => item.status === 'open').length;
+
+  const navigate = (next: ActiveRoute) => {
+    if (next === 'admin' && !isAdmin) return;
+    silentlyDismissIncomingRematch();
+    if (activeOnlineMatch?.finished && next !== GAME_META[activeOnlineMatch.gameType].matchRoute) {
+      clearOutgoingRematch();
+    }
+    setRoute(next);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleOpenGameHub = (gameType: GameType) => {
+    silentlyDismissIncomingRematch();
+    setSelectedGame(gameType);
+    navigate('game-hub');
+  };
+
+  const handleOpenGameProfile = (gameType: GameType, from: ActiveRoute) => {
+    silentlyDismissIncomingRematch();
+    setSelectedGame(gameType);
+    setReturnRoute(from);
+    navigate('game-profile');
+  };
+
+  const handleStartMatch = (gameType: GameType) => {
+    if (activeOnlineMatch && !activeOnlineMatch.finished) {
+      setUnfinishedMatchModalOpen(true);
+      return;
+    }
+    clearOutgoingRematch();
+    silentlyDismissIncomingRematch(true);
+    if (activeOnlineMatch?.finished) {
+      setActiveOnlineMatch(null);
+    }
+    setIsPracticeMatch(false);
+    setSelectedGame(gameType);
+    setMatchmakingGame(gameType);
+  };
+
+  // Triggered when clicking "繼續對弈" on the post-match settlement modal:
+  // cleanly exits the finished match back to its Game Hub behind the scenes and immediately starts matchmaking for the next game.
+  const handleContinueNextMatch = (gameType: GameType) => {
+    if (isPracticeMatch) {
+      handleStartPractice(gameType);
+      return;
+    }
+    if (activeOnlineMatch && !activeOnlineMatch.finished) {
+      setUnfinishedMatchModalOpen(true);
+      return;
+    }
+    clearOutgoingRematch();
+    silentlyDismissIncomingRematch(true);
+    if (activeOnlineMatch?.finished) {
+      setActiveOnlineMatch(null);
+    }
+    setIsPracticeMatch(false);
+    setSelectedGame(gameType);
+    setRoute('game-hub');
+    setMatchmakingGame(gameType);
+  };
+
+  const startRematchWithOpponent = useCallback(
+    (gameType: GameType, opponent: BotPoolProfile) => {
+      clearOutgoingRematch();
+      silentlyDismissIncomingRematch(true);
+      const now = Date.now();
+      const playerGoesFirst = Math.random() < 0.5;
+      const sessionId = `${gameType}_${opponent.id}_rematch_${now}`;
+      const initialClock = createInitialClockSnapshot(
+        settings.timeControl,
+        playerGoesFirst,
+        now
+      );
+      savePersistedActiveMatch(
+        {
+          version: 1,
+          uid: user?.uid ?? 'guest',
+          sessionId,
+          gameType,
+          opponent,
+          playerGoesFirst,
+          startedAt: now,
+          clock: initialClock,
+        },
+        user?.uid
+      );
+      setActiveOnlineMatch({
+        sessionId,
+        gameType,
+        opponent,
+        playerGoesFirst,
+        finished: false,
+        initialSnapshot: null,
+        initialClock,
+      });
+      beginBotLearningMatch(gameType, opponent.id);
+      setMatchmakingGame(null);
+      setIsPracticeMatch(false);
+      setSelectedGame(gameType);
+      setRoute(GAME_META[gameType].matchRoute);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [
+      clearOutgoingRematch,
+      settings.timeControl,
+      silentlyDismissIncomingRematch,
+      user?.uid,
+    ]
+  );
+
+  const handleMatchmakingMatched = useCallback(
+    (opponent: BotPoolProfile) => {
+      clearOutgoingRematch();
+      silentlyDismissIncomingRematch(true);
+      const targetGame = matchmakingGame ?? selectedGame;
+      const now = Date.now();
+      const playerGoesFirst = Math.random() < 0.5;
+      const sessionId = `${targetGame}_${opponent.id}_${now}`;
+      const initialClock = createInitialClockSnapshot(
+        settings.timeControl,
+        playerGoesFirst,
+        now
+      );
+      savePersistedActiveMatch(
+        {
+          version: 1,
+          uid: user?.uid ?? 'guest',
+          sessionId,
+          gameType: targetGame,
+          opponent,
+          playerGoesFirst,
+          startedAt: now,
+          clock: initialClock,
+        },
+        user?.uid
+      );
+      setActiveOnlineMatch({
+        sessionId,
+        gameType: targetGame,
+        opponent,
+        playerGoesFirst,
+        finished: false,
+        initialSnapshot: null,
+        initialClock,
+      });
+      beginBotLearningMatch(targetGame, opponent.id);
+      setMatchmakingGame(null);
+      setIsPracticeMatch(false);
+      setSelectedGame(targetGame);
+      setRoute(GAME_META[targetGame].matchRoute);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [
+      clearOutgoingRematch,
+      settings.timeControl,
+      matchmakingGame,
+      selectedGame,
+      silentlyDismissIncomingRematch,
+      user?.uid,
+    ]
+  );
+
+  // Rematch sends a request to the opponent; a new match starts only if the opponent accepts.
+  const handleRequestRematch = useCallback(
+    (gameType: GameType, opponent: BotPoolProfile | null) => {
+      if (!opponent) {
+        handleStartMatch(gameType);
+        return;
+      }
+      if (activeOnlineMatch && !activeOnlineMatch.finished) {
+        setUnfinishedMatchModalOpen(true);
+        return;
+      }
+
+      // If the same opponent has already invited us to a rematch, accepting immediately starts the match.
+      if (
+        incomingRematch &&
+        incomingRematch.opponent.id === opponent.id &&
+        incomingRematch.gameType === gameType
+      ) {
+        startRematchWithOpponent(gameType, opponent);
+        return;
+      }
+
+      if (outgoingRematch && outgoingRematch.opponentId === opponent.id) {
+        return;
+      }
+
+      // Cancel any pending bot-initiated invite so we don't collide with our outgoing request.
+      silentlyDismissIncomingRematch(true);
+
+      const sentAt = Date.now();
+      const sessionId = activeOnlineMatch?.sessionId ?? `${gameType}_${opponent.id}_${sentAt}`;
+      const finishedAt = activeOnlineMatch?.finishedAt ?? sentAt;
+      const lastPlayerResult = activeOnlineMatch?.lastResult;
+      const lastLossAnalysis = activeOnlineMatch?.lastLossAnalysis;
+
+      recordHumanRematchRequest({
+        lastResult: lastPlayerResult,
+        elapsedMs: Math.max(0, sentAt - finishedAt),
+      });
+      if (user?.uid) {
+        void saveBotLearningToCloud(user.uid, exportCompactBotLearningSnapshot(user.uid));
+      }
+
+      setOutgoingRematch({
+        sessionId,
+        gameType,
+        opponentId: opponent.id,
+        opponentName: opponent.nickname,
+        status: 'pending',
+        sentAt,
+      });
+
+      const decision = decideBotRematchResponse({
+        bot: opponent,
+        finishedAt,
+        requestedAt: sentAt,
+        lastPlayerResult,
+        lastLossAnalysis,
+      });
+
+      if (outgoingRematchTimerRef.current) {
+        window.clearTimeout(outgoingRematchTimerRef.current);
+        outgoingRematchTimerRef.current = null;
+      }
+
+      // Silent ignore (>15s elapsed or opponent already moved on): requester receives no message.
+      if (decision.outcome === 'ignore') {
+        return;
+      }
+
+      outgoingRematchTimerRef.current = window.setTimeout(() => {
+        outgoingRematchTimerRef.current = null;
+        const liveOutgoing = rematchLiveRef.current.outgoingRematch;
+        if (!liveOutgoing || liveOutgoing.sessionId !== sessionId || liveOutgoing.status !== 'pending') {
+          return;
+        }
+
+        if (decision.outcome === 'accept') {
+          startRematchWithOpponent(gameType, opponent);
+        } else {
+          setOutgoingRematch((prev) =>
+            prev && prev.sessionId === sessionId ? { ...prev, status: 'declined' } : prev
+          );
+          showSocialToast(
+            'error',
+            t('rematch.declinedNotice', {
+              name: opponent.nickname,
+              defaultValue: '對方拒絕了再來一局邀請',
+            })
+          );
+        }
+      }, decision.delayMs);
+    },
+    [
+      activeOnlineMatch,
+      incomingRematch,
+      outgoingRematch,
+      showSocialToast,
+      silentlyDismissIncomingRematch,
+      startRematchWithOpponent,
+      t,
+      user?.uid,
+    ]
+  );
+
+  const handleAcceptIncomingRematch = useCallback(
+    (req: IncomingRematchRequest) => {
+      if (activeOnlineMatch && !activeOnlineMatch.finished) {
+        silentlyDismissIncomingRematch(true);
+        return;
+      }
+      recordHumanRematchInviteReaction({
+        lastResult: req.lastPlayerResult,
+        reaction: 'accept',
+      });
+      if (user?.uid) {
+        void saveBotLearningToCloud(user.uid, exportCompactBotLearningSnapshot(user.uid));
+      }
+      startRematchWithOpponent(req.gameType, req.opponent);
+    },
+    [activeOnlineMatch, silentlyDismissIncomingRematch, startRematchWithOpponent, user?.uid]
+  );
+
+  const handleDeclineIncomingRematch = useCallback(
+    (req: IncomingRematchRequest) => {
+      // Recipient explicitly declined the incoming rematch invitation.
+      recordHumanRematchInviteReaction({
+        lastResult: req.lastPlayerResult,
+        reaction: 'decline',
+      });
+      if (user?.uid) {
+        void saveBotLearningToCloud(user.uid, exportCompactBotLearningSnapshot(user.uid));
+      }
+      silentlyDismissIncomingRematch(true);
+    },
+    [silentlyDismissIncomingRematch, user?.uid]
+  );
+
+  const handleOpenSpectate = (gameType: GameType) => {
+    silentlyDismissIncomingRematch();
+    setSelectedGame(gameType);
+    navigate('spectate');
+  };
+
+  const handleStartPractice = (gameType: GameType) => {
+    if (activeOnlineMatch && !activeOnlineMatch.finished) {
+      setUnfinishedMatchModalOpen(true);
+      return;
+    }
+    clearOutgoingRematch();
+    silentlyDismissIncomingRematch(true);
+    if (activeOnlineMatch?.finished) {
+      setActiveOnlineMatch(null);
+    }
+    beginBotLearningMatch(gameType);
+    setMatchmakingGame(null);
+    setIsPracticeMatch(true);
+    setSelectedGame(gameType);
+    setAcademyGame(gameType);
+    navigate(GAME_META[gameType].matchRoute);
+  };
+
+  const handleResumeActiveMatch = () => {
+    if (!activeOnlineMatch) return;
+    silentlyDismissIncomingRematch(true);
+    setUnfinishedMatchModalOpen(false);
+    setIsPracticeMatch(false);
+    setSelectedGame(activeOnlineMatch.gameType);
+    setRoute(GAME_META[activeOnlineMatch.gameType].matchRoute);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleAddBotFriend = useCallback(
+    (opponent: BotPoolProfile) => {
+      markBotFriendRequestSent(opponent.id);
+      setBotFriendVersion((v) => v + 1);
+      showSocialToast(
+        'success',
+        t('matchmaking.friendInviteSent', { defaultValue: '好友邀請已送出' })
+      );
+    },
+    [showSocialToast, t]
+  );
+
+  const handleMatchBack = (gameType: GameType) => {
+    setMatchmakingGame(null);
+    clearOutgoingRematch();
+    silentlyDismissIncomingRematch();
+    if (isPracticeMatch) {
+      setIsPracticeMatch(false);
+      setAcademyGame(gameType);
+      navigate('academy');
+      return;
+    }
+    if (activeOnlineMatch?.finished) {
+      setActiveOnlineMatch(null);
+    } else if (activeOnlineMatch && !activeOnlineMatch.finished) {
+      showSocialToast('error', t('match.tempLeaveToast'));
+    }
+    handleOpenGameHub(gameType);
+  };
+
+  // Voluntary abort (allowed when 0 or 1 ply has been played): terminates the match immediately with 0 Elo penalty and no opponent confirmation.
+  const handleMatchAbort = (gameType: GameType) => {
+    setMatchmakingGame(null);
+    clearOutgoingRematch();
+    silentlyDismissIncomingRematch(true);
+    setUnfinishedMatchModalOpen(false);
+    if (isPracticeMatch) {
+      setIsPracticeMatch(false);
+      setAcademyGame(gameType);
+      showSocialToast('success', t('match.abortPracticeToast'));
+      navigate('academy');
+      return;
+    }
+    clearPersistedActiveMatch(user?.uid);
+    setActiveOnlineMatch(null);
+    showSocialToast('success', t('match.abortRankedToast'));
+    handleOpenGameHub(gameType);
+  };
+
+  const onlineMatchRecordHandler: typeof recordFinishedMatch = (payload) => {
+    clearPersistedActiveMatch(user?.uid);
+    const saved = recordFinishedMatch({ ...payload, isPractice: false });
+    const finishedAt = Date.now();
+    const finishedOpponent = activeOnlineMatch?.opponent ?? null;
+    const finishedSessionId = activeOnlineMatch?.sessionId ?? `${payload.gameType}_${finishedAt}`;
+    const finishedOpponentId = payload.opponentUid || finishedOpponent?.id;
+    const lossAnalysis = learnFromFinishedMatch({
+      gameType: payload.gameType,
+      result: payload.result,
+      moves: (payload.moves ?? []).map((m) => m.notation),
+      botId: finishedOpponentId,
+      isPractice: false,
+      wasComeback: payload.wasComeback,
+    });
+    if (user?.uid) {
+      void saveBotLearningToCloud(user.uid, exportCompactBotLearningSnapshot(user.uid));
+    }
+    if (finishedOpponentId) {
+      recordRematchSeriesResult(finishedOpponentId, payload.result, finishedAt);
+      const updatedRecent = recordRecentOpponent(finishedOpponentId, user?.uid);
+      setRecentOpponents(updatedRecent);
+    }
+    const viewingActive =
+      activeOnlineMatch !== null &&
+      !isPracticeMatch &&
+      routeRef.current === GAME_META[activeOnlineMatch.gameType].matchRoute;
+    if (viewingActive) {
+      setActiveOnlineMatch((prev) =>
+        prev
+          ? {
+              ...prev,
+              finished: true,
+              finishedAt,
+              lastResult: payload.result,
+              lastLossAnalysis: lossAnalysis,
+            }
+          : null
+      );
+    } else {
+      setActiveOnlineMatch(null);
+      setUnfinishedMatchModalOpen(false);
+      showSocialToast(
+        payload.result === 'loss' ? 'error' : 'success',
+        payload.result === 'loss' ? t('match.activeTimeoutToast') : t('match.activeEndedToast')
+      );
+    }
+
+    // Let a non-lopsided bot opponent proactively press "再來一局" after a realistic pause
+    // (especially when it judges it lost due to "大意失荊州" — blowing a winning/even position or toying).
+    // Delivered only if the player is idle (not in an active match, matchmaking, or Academy).
+    if (finishedOpponent) {
+      const invitePlan = planBotInitiatedRematch({
+        bot: finishedOpponent,
+        lastPlayerResult: payload.result,
+        lossAnalysis,
+      });
+      if (invitePlan) {
+        if (incomingRematchScheduleRef.current) {
+          window.clearTimeout(incomingRematchScheduleRef.current);
+        }
+        incomingRematchScheduleRef.current = window.setTimeout(() => {
+          incomingRematchScheduleRef.current = null;
+          const live = rematchLiveRef.current;
+          if (live.outgoingRematch !== null) return;
+          if (!canReceiveRematchRequest(live)) return;
+
+          const req: IncomingRematchRequest = {
+            id: `rematch_in_${finishedOpponent.id}_${Date.now()}`,
+            sessionId: finishedSessionId,
+            gameType: payload.gameType,
+            opponent: finishedOpponent,
+            receivedAt: Date.now(),
+            lastPlayerResult: payload.result,
+          };
+          setIncomingRematch(req);
+
+          if (incomingRematchExpiryRef.current) {
+            window.clearTimeout(incomingRematchExpiryRef.current);
+          }
+          incomingRematchExpiryRef.current = window.setTimeout(() => {
+            incomingRematchExpiryRef.current = null;
+            setIncomingRematch((curr) => {
+              if (curr?.id === req.id) {
+                recordHumanRematchInviteReaction({
+                  lastResult: curr.lastPlayerResult,
+                  reaction: 'ignore',
+                });
+                return null;
+              }
+              return curr;
+            });
+          }, INCOMING_REMATCH_TTL_MS);
+        }, invitePlan.delayMs);
+      }
+    }
+
+    return saved;
+  };
+
+  const practiceMatchRecordHandler: typeof recordFinishedMatch = (payload) => {
+    learnFromFinishedMatch({
+      gameType: payload.gameType,
+      result: payload.result,
+      moves: (payload.moves ?? []).map((m) => m.notation),
+      isPractice: true,
+    });
+    if (user?.uid) {
+      void saveBotLearningToCloud(user.uid, exportCompactBotLearningSnapshot(user.uid));
+    }
+    return recordFinishedMatch({ ...payload, isPractice: true });
+  };
+
+  const handleOpenAcademyForGame = (gameType: GameType) => {
+    clearOutgoingRematch();
+    silentlyDismissIncomingRematch(true);
+    setAcademyGame(gameType);
+    navigate('academy');
+  };
+
+  const handleOpenCultivation = (gameType: GameType) => {
+    clearOutgoingRematch();
+    silentlyDismissIncomingRematch(true);
+    setSelectedGame(gameType);
+    navigate('cultivation');
+  };
+
+  const handleOpenReview = (record: MatchRecord, from: ActiveRoute = route) => {
+    clearOutgoingRematch();
+    silentlyDismissIncomingRematch();
+    if (activeOnlineMatch?.finished) {
+      recordHumanPostMatchReview(activeOnlineMatch.lastResult);
+      setActiveOnlineMatch(null);
+    }
+    setSelectedRecordId(record.id);
+    setSelectedGame(record.gameType);
+    setReturnRoute(
+      from.startsWith('match-')
+        ? isPracticeMatch
+          ? 'academy'
+          : 'game-hub'
+        : from === 'game-review'
+        ? 'profile'
+        : from
+    );
+    setIsPracticeMatch(false);
+    navigate('game-review');
+  };
+
+  const toggleSound = () => {
+    updateSettings({ soundEnabled: !settings.soundEnabled });
+  };
+
+  // ===== SOCIAL & CHAT HANDLERS =====
+  const handleOpenPlayerProfile = useCallback(
+    (player: PublicPlayerProfile, source: FriendRequestSource) => {
+      setModalPlayerState({
+        open: true,
+        loading: false,
+        player,
+        notFoundName: null,
+        source,
+        busy: false,
+        feedback: null,
+      });
+      void social.refreshPlayerProfile(player.uid).then((fresh) => {
+        if (!fresh) return;
+        setModalPlayerState((prev) =>
+          prev.open && prev.player?.uid === fresh.uid ? { ...prev, player: fresh } : prev
+        );
+      });
+    },
+    [social]
+  );
+
+  const handleInspectOpponentFromHistory = useCallback(
+    (opponentName: string, opponentUid?: string) => {
+      if (!user) return;
+      const virtualPlayer = findBotProfileByIdOrName(opponentUid, opponentName);
+      if (virtualPlayer) {
+        setModalPlayerState({
+          open: true,
+          loading: false,
+          player: botToPublicPlayerProfile(virtualPlayer),
+          notFoundName: null,
+          source: 'history',
+          busy: false,
+          feedback: null,
+        });
+        return;
+      }
+      setModalPlayerState({
+        open: true,
+        loading: true,
+        player: null,
+        notFoundName: opponentName,
+        source: 'history',
+        busy: false,
+        feedback: null,
+      });
+      void findPlayerByNameOrUid(opponentName, opponentUid, user.uid).then((res) => {
+        if (res.permissionBlocked) {
+          showSocialToast('error', t('social.toastPermissionHint'));
+        }
+        setModalPlayerState((prev) => {
+          if (!prev.open) return prev;
+          if (res.player) {
+            return { ...prev, loading: false, player: res.player, notFoundName: null };
+          }
+          return { ...prev, loading: false, player: null, notFoundName: opponentName };
+        });
+      });
+    },
+    [user, showSocialToast, t]
+  );
+
+  const handleStartChatWithPlayer = useCallback(
+    (player: PublicPlayerProfile) => {
+      setModalPlayerState((prev) => ({ ...prev, open: false }));
+      setActiveChatTarget(player);
+      setSocialTab('chats');
+      setRoute('social');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      void social.refreshPlayerProfile(player.uid);
+    },
+    [social]
+  );
+
+  const handleAddFriend = useCallback(
+    async (player: PublicPlayerProfile, source: FriendRequestSource) => {
+      if (isBotProfileUid(player.uid)) {
+        markBotFriendRequestSent(player.uid);
+        setBotFriendVersion((v) => v + 1);
+        const text = t('matchmaking.friendInviteSent', { defaultValue: '好友邀請已送出' });
+        showSocialToast('success', text);
+        setModalPlayerState((prev) =>
+          prev.open ? { ...prev, busy: false, feedback: { tone: 'success', text } } : prev
+        );
+        return;
+      }
+      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      const res = await social.sendFriendRequest(player, source);
+      let tone: 'success' | 'error' = 'success';
+      let text = '';
+      if (res.ok) {
+        if (res.status === 'accepted' || res.status === 'already_friends') {
+          text = t('social.toastRequestAccepted', { name: player.name });
+        } else {
+          text = t('social.toastRequestSent', { name: player.name });
+        }
+      } else {
+        tone = 'error';
+        if (res.code === 'disallowed') {
+          text = t('social.toastRequestDisallowed');
+        } else if (res.code === 'permission_denied') {
+          text = t('social.toastPermissionHint');
+        } else {
+          text = t('social.toastRequestDisallowed');
+        }
+      }
+      showSocialToast(tone, text);
+      setModalPlayerState((prev) =>
+        prev.open ? { ...prev, busy: false, feedback: { tone, text } } : prev
+      );
+    },
+    [social, showSocialToast, t]
+  );
+
+  const handleAcceptRequest = useCallback(
+    async (req: FriendRequestItem) => {
+      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      const res = await social.acceptFriendRequest(req);
+      if (res.ok) {
+        const text = t('social.toastRequestAccepted', { name: req.fromName });
+        showSocialToast('success', text);
+        setModalPlayerState((prev) =>
+          prev.open ? { ...prev, busy: false, feedback: { tone: 'success', text } } : prev
+        );
+      } else {
+        const text =
+          res.code === 'permission_denied'
+            ? t('social.toastPermissionHint')
+            : t('social.toastRequestDisallowed');
+        showSocialToast('error', text);
+        setModalPlayerState((prev) =>
+          prev.open ? { ...prev, busy: false, feedback: { tone: 'error', text } } : prev
+        );
+      }
+    },
+    [social, showSocialToast, t]
+  );
+
+  const handleDeclineRequest = useCallback(
+    async (requestId: string) => {
+      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      await social.declineFriendRequest(requestId);
+      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: false } : prev));
+    },
+    [social]
+  );
+
+  const handleCancelRequest = useCallback(
+    async (requestId: string) => {
+      if (requestId.startsWith('bot-req-')) {
+        clearBotFriendRequest(requestId.replace('bot-req-', ''));
+        setBotFriendVersion((v) => v + 1);
+        setModalPlayerState((prev) => (prev.open ? { ...prev, busy: false, feedback: null } : prev));
+        return;
+      }
+      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      await social.cancelFriendRequest(requestId);
+      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: false } : prev));
+    },
+    [social]
+  );
+
+  const handleRemoveFriend = useCallback(
+    async (targetUid: string) => {
+      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      await social.removeFriend(targetUid);
+      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: false } : prev));
+    },
+    [social]
+  );
+
+  const handleSendChatMessage = useCallback(
+    async (
+      target: PublicPlayerProfile,
+      text: string,
+      type: 'text' | 'invite' = 'text',
+      gameType?: GameType
+    ): Promise<boolean> => {
+      const res = await social.sendMessage(target, text, type, gameType);
+      if (!res.ok) {
+        if (res.code === 'permission_denied') {
+          showSocialToast('error', t('social.toastPermissionHint'));
+        } else if (res.code === 'disallowed') {
+          showSocialToast('error', t('social.toastMsgDisallowed'));
+        }
+        return false;
+      }
+      return true;
+    },
+    [social, showSocialToast, t]
+  );
+
+  const effectiveSettings = {
+    ...settings,
+    boardTheme: settings.boardTheme || siteConfig.defaultBoardTheme,
+  };
+
+  // Public static routes (/privacy, /terms, /delete-account) must remain accessible without login
+  if (legalSlug) {
+    return (
+      <LegalPageScreen
+        slug={legalSlug}
+        siteConfig={siteConfig}
+        user={user}
+        authBusy={authBusy}
+        onNavigateLegal={openLegalPage}
+        onBackToApp={closeLegalPage}
+        onDeleteAccount={deleteAccount}
+      />
+    );
+  }
+
+  if (!authReady) {
+    return (
+      <AuthLoadingSplash
+        customLogoUrl={siteConfig.logoUrl}
+        siteName={localizedBrand.siteName || t('common.brandDefault')}
+      />
+    );
+  }
+
+  if (!user) {
+    return (
+      <WelcomeScreen
+        siteConfig={siteConfig}
+        currentLanguage={settings.language}
+        onChangeLanguage={(lang) => updateSettings({ language: lang })}
+      />
+    );
+  }
+
+  const matchmakingTargetGame = matchmakingGame ?? selectedGame;
+  const matchmakingStreaks = computeRankedStreaksForGame(
+    records,
+    matchmakingTargetGame,
+    gameStats[matchmakingTargetGame].currentStreak
+  );
+
+  const matchmakingOverlay = (
+    <>
+      <MatchmakingModal
+        open={matchmakingGame !== null}
+        gameType={matchmakingTargetGame}
+        timeControl={effectiveSettings.timeControl}
+        playerProfile={profile}
+        playerElo={gameStats[matchmakingTargetGame].elo}
+        playerRankTitle={gameStats[matchmakingTargetGame].rankTitle}
+        winStreak={matchmakingStreaks.winStreak}
+        lossStreak={matchmakingStreaks.lossStreak}
+        recentNetScore={matchmakingStreaks.recentNetScore}
+        currentUserUid={user.uid}
+        recentOpponents={recentOpponents}
+        onCancel={() => setMatchmakingGame(null)}
+        onMatched={handleMatchmakingMatched}
+      />
+      {socialToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full shadow-xl border text-label-md font-semibold max-w-[92vw] text-center pointer-events-none"
+          style={{
+            background:
+              socialToast.tone === 'success'
+                ? 'linear-gradient(135deg, #24190E 0%, #3A2715 100%)'
+                : 'linear-gradient(135deg, #6B1F1B 0%, #4A1411 100%)',
+            color: socialToast.tone === 'success' ? '#F8E3B5' : '#FFE4E2',
+            borderColor:
+              socialToast.tone === 'success'
+                ? 'rgba(216,170,84,0.55)'
+                : 'rgba(244,142,138,0.5)',
+          }}
+        >
+          {socialToast.text}
+        </div>
+      )}
+      {unfinishedMatchModalOpen && activeOnlineMatch && !activeOnlineMatch.finished && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm rounded-2xl bg-[#FBF4E6] border border-[#D4A758]/60 shadow-2xl p-6 space-y-4 text-[#231507]">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-xl bg-amber-900/10 border border-amber-700/30 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-amber-800" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-serif text-[18px] font-bold tracking-wide text-[#231507]">
+                  {t('unfinishedMatch.title')}
+                </h2>
+                <p className="text-[13px] text-[#5B4429] mt-1 leading-relaxed">
+                  {t('unfinishedMatch.desc')}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-[#F1E4C9]/80 border border-[#D4A758]/40 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px]">
+              <div className="flex items-center gap-2 min-w-0">
+                <Swords className="w-4 h-4 text-[#8A5A1A] shrink-0" />
+                <span className="font-semibold text-[#2B1B0C] truncate">
+                  {t(`games.${activeOnlineMatch.gameType}.name`)} vs{' '}
+                  {activeOnlineMatch.opponent.nickname}
+                </span>
+              </div>
+              <span className="text-[11px] font-semibold text-amber-800 shrink-0 flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" />
+                {t('unfinishedMatch.clocking')}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setUnfinishedMatchModalOpen(false)}
+                className="px-4 py-2 rounded-xl border border-[#CBB48C] bg-white/70 text-[13px] font-semibold text-[#4B3720] hover:bg-white transition cursor-pointer"
+              >
+                {t('unfinishedMatch.close')}
+              </button>
+              <button
+                type="button"
+                onClick={handleResumeActiveMatch}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-b from-[#3A2715] to-[#211409] border border-[#D4A34C]/70 text-[#FCE6B3] text-[13px] font-semibold shadow-sm hover:brightness-110 transition cursor-pointer"
+              >
+                <span>{t('unfinishedMatch.resume')}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  const renderMatchComponent = ({
+    instanceKey,
+    gameType,
+    opponent,
+    isPractice,
+    initialPlayerFirst,
+    sessionId,
+    initialSnapshot,
+    initialClock,
+    recordHandler,
+  }: {
+    instanceKey: string;
+    gameType: GameType;
+    opponent: BotPoolProfile | null;
+    isPractice: boolean;
+    initialPlayerFirst?: boolean;
+    sessionId?: string;
+    initialSnapshot?: Record<string, unknown> | null;
+    initialClock?: PersistedClockSnapshot | null;
+    recordHandler: typeof recordFinishedMatch;
+  }) => {
+    const reviewFrom: ActiveRoute = isPractice ? 'academy' : 'game-hub';
+    const commonProps = {
+      profile,
+      settings: effectiveSettings,
+      matchedOpponent: opponent,
+      isPractice,
+      initialPlayerFirst,
+      sessionId,
+      initialSnapshot,
+      initialClock,
+      onAddFriend: handleAddBotFriend,
+      onRequestRematch: !isPractice ? () => handleRequestRematch(gameType, opponent) : undefined,
+      onContinueMatch: !isPractice ? () => handleContinueNextMatch(gameType) : undefined,
+      onToggleSound: toggleSound,
+      onBack: () => handleMatchBack(gameType),
+      onAbort: () => handleMatchAbort(gameType),
+      onOpenReview: (rec: MatchRecord) => handleOpenReview(rec, reviewFrom),
+      recordFinishedMatch: recordHandler,
+    };
+
+    switch (gameType) {
+      case 'xiangqi':
+        return (
+          <XiangqiMatch
+            key={instanceKey}
+            {...commonProps}
+            gameStats={gameStats.xiangqi}
+            onGameEnd={(rec) => handleOpenReview(rec, reviewFrom)}
+          />
+        );
+      case 'dark-chess':
+        return (
+          <DarkChessMatch
+            key={instanceKey}
+            {...commonProps}
+            gameStats={gameStats['dark-chess']}
+          />
+        );
+      case 'go':
+        return <GoMatch key={instanceKey} {...commonProps} gameStats={gameStats.go} />;
+      case 'chess':
+        return <ChessMatch key={instanceKey} {...commonProps} gameStats={gameStats.chess} />;
+      case 'shogi':
+        return <ShogiMatch key={instanceKey} {...commonProps} gameStats={gameStats.shogi} />;
+      case 'checkers':
+        return (
+          <CheckersMatch key={instanceKey} {...commonProps} gameStats={gameStats.checkers} />
+        );
+      case 'othello':
+        return <OthelloMatch key={instanceKey} {...commonProps} gameStats={gameStats.othello} />;
+      case 'gomoku':
+        return <GomokuMatch key={instanceKey} {...commonProps} gameStats={gameStats.gomoku} />;
+    }
+  };
+
+  const isViewingActiveOnlineMatch =
+    !isPracticeMatch &&
+    activeOnlineMatch !== null &&
+    route === GAME_META[activeOnlineMatch.gameType].matchRoute;
+
+  const isViewingPracticeMatch = isPracticeMatch && route.startsWith('match-');
+  const isViewingAnyMatch = isViewingActiveOnlineMatch || isViewingPracticeMatch;
+
+  const practiceRouteGame: GameType | null = isViewingPracticeMatch
+    ? ((Object.keys(GAME_META) as GameType[]).find(
+        (g) => GAME_META[g].matchRoute === route
+      ) ?? selectedGame)
+    : null;
+
+  const activeTab: 'lobby' | 'academy' | 'social' | 'profile' | 'settings' | 'admin' =
+    route === 'admin' && isAdmin
+      ? 'admin'
+      : route === 'academy'
+      ? 'academy'
+      : route === 'social'
+      ? 'social'
+      : route === 'profile' || route === 'game-profile' || route === 'game-review'
+      ? 'profile'
+      : route === 'settings'
+      ? 'settings'
+      : 'lobby';
+
+  const activeRecord = records.find((r) => r.id === selectedRecordId) ?? records[0];
+
+  const headerNode =
+    route === 'lobby' ? (
+      <LobbyHeader
+        profile={profile}
+        unreadCount={unreadCount}
+        siteConfig={siteConfig}
+        isAdmin={isAdmin}
+        adminBadgeCount={adminOpenFeedbackCount}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        onNavigate={navigate}
+      />
+    ) : route === 'game-hub' ? (
+      <GameHubHeader
+        gameType={selectedGame}
+        unreadCount={unreadCount}
+        onBack={() => navigate('lobby')}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenSettings={() => navigate('settings')}
+      />
+    ) : route === 'spectate' ? (
+      <SpectateHeader
+        gameType={selectedGame}
+        soundEnabled={settings.soundEnabled}
+        onBack={() => navigate('game-hub')}
+        onToggleSound={toggleSound}
+      />
+    ) : route === 'cultivation' ? (
+      <CultivationPavilionHeader
+        gameType={selectedGame}
+        currentElo={gameStats[selectedGame].elo}
+        onBack={() => navigate('game-hub')}
+        onOpenSettings={() => navigate('settings')}
+      />
+    ) : route === 'game-profile' ? (
+      <GameProfileHeader
+        gameType={selectedGame}
+        onBack={() => navigate(returnRoute)}
+        onStartMatch={() => handleStartMatch(selectedGame)}
+      />
+    ) : route === 'academy' ? (
+      <SimpleTitleHeader
+        title={t('routes.academy')}
+        subtitle={localizedBrand.siteName}
+        iconId="academy"
+        unreadCount={unreadCount}
+        isAdmin={isAdmin}
+        adminBadgeCount={adminOpenFeedbackCount}
+        onOpenAdmin={() => navigate('admin')}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        onNavigateSettings={() => navigate('settings')}
+      />
+    ) : route === 'social' ? (
+      <SimpleTitleHeader
+        title={t('routes.social')}
+        subtitle={localizedBrand.siteName}
+        iconId="social"
+        unreadCount={unreadCount}
+        isAdmin={isAdmin}
+        adminBadgeCount={adminOpenFeedbackCount}
+        onOpenAdmin={() => navigate('admin')}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        onNavigateSettings={() => navigate('settings')}
+      />
+    ) : route === 'profile' ? (
+      <SimpleTitleHeader
+        title={t('routes.profile')}
+        subtitle={localizedBrand.siteName}
+        iconId="profile"
+        unreadCount={unreadCount}
+        isAdmin={isAdmin}
+        adminBadgeCount={adminOpenFeedbackCount}
+        onOpenAdmin={() => navigate('admin')}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        onNavigateSettings={() => navigate('settings')}
+      />
+    ) : route === 'settings' ? (
+      <SimpleTitleHeader
+        title={t('routes.settings')}
+        subtitle={localizedBrand.siteName}
+        iconId="settings"
+        unreadCount={unreadCount}
+        hideSettingsButton
+        isAdmin={isAdmin}
+        adminBadgeCount={adminOpenFeedbackCount}
+        onOpenAdmin={() => navigate('admin')}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        onNavigateSettings={() => navigate('settings')}
+      />
+    ) : route === 'admin' && isAdmin ? (
+      <SimpleTitleHeader
+        title={t('routes.admin')}
+        subtitle={localizedBrand.siteName}
+        iconId="admin"
+        unreadCount={unreadCount}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        onNavigateSettings={() => navigate('settings')}
+      />
+    ) : (
+      <GameReviewHeader
+        onBack={() => navigate(returnRoute)}
+        bookmarked={activeRecord?.bookmarked ?? false}
+        onToggleBookmark={
+          activeRecord
+            ? () => {
+                toggleBookmark(activeRecord.id);
+                showSocialToast(
+                  'success',
+                  activeRecord.bookmarked ? t('review.bookmarkRemoved') : t('review.bookmarkAdded')
+                );
+              }
+            : undefined
+        }
+      />
+    );
+
+  const modalLivePlayer = modalPlayerState.player
+    ? social.profileCache[modalPlayerState.player.uid] ?? modalPlayerState.player
+    : null;
+  void botFriendVersion;
+  const modalRelationship = !modalLivePlayer
+    ? { status: 'none' as const }
+    : isBotProfileUid(modalLivePlayer.uid)
+    ? hasSentBotFriendRequest(modalLivePlayer.uid)
+      ? {
+          status: 'outgoing_pending' as const,
+          request: {
+            id: `bot-req-${modalLivePlayer.uid}`,
+            fromUid: user.uid,
+            fromName: profile.name,
+            fromAvatar: profile.avatarUrl,
+            fromRank: profile.rankTitle,
+            toUid: modalLivePlayer.uid,
+            toName: modalLivePlayer.name,
+            toAvatar: modalLivePlayer.avatarUrl,
+            toRank: modalLivePlayer.rankTitle,
+            status: 'pending' as const,
+            source: modalPlayerState.source,
+            participants: [user.uid, modalLivePlayer.uid] as [string, string],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        }
+      : { status: 'none' as const }
+    : social.getRelationship(modalLivePlayer.uid);
+
+  const activeMatchResumeInfo: ActiveMatchResumeInfo | null =
+    activeOnlineMatch && !activeOnlineMatch.finished
+      ? {
+          sessionId: activeOnlineMatch.sessionId,
+          gameType: activeOnlineMatch.gameType,
+          opponent: activeOnlineMatch.opponent,
+          clock:
+            activeOnlineMatch.initialClock ??
+            createInitialClockSnapshot(
+              effectiveSettings.timeControl,
+              activeOnlineMatch.playerGoesFirst
+            ),
+        }
+      : null;
+
+  return (
+    <RematchContext.Provider value={{ outgoingRematch }}>
+      {/* Persistent online match: stays mounted while player navigates away so clocks keep ticking */}
+      {activeOnlineMatch && (
+        <div className={isViewingActiveOnlineMatch ? '' : 'hidden'}>
+          {renderMatchComponent({
+            instanceKey: activeOnlineMatch.sessionId,
+            gameType: activeOnlineMatch.gameType,
+            opponent: activeOnlineMatch.opponent,
+            isPractice: false,
+            initialPlayerFirst: activeOnlineMatch.playerGoesFirst,
+            sessionId: activeOnlineMatch.sessionId,
+            initialSnapshot: activeOnlineMatch.initialSnapshot ?? null,
+            initialClock: activeOnlineMatch.initialClock ?? null,
+            recordHandler: onlineMatchRecordHandler,
+          })}
+        </div>
+      )}
+
+      {/* Standalone practice match */}
+      {isViewingPracticeMatch &&
+        practiceRouteGame &&
+        renderMatchComponent({
+          instanceKey: `practice_${practiceRouteGame}`,
+          gameType: practiceRouteGame,
+          opponent: null,
+          isPractice: true,
+          recordHandler: practiceMatchRecordHandler,
+        })}
+
+      {!isViewingAnyMatch && (
+        <>
+          <AppShell
+        activeTab={activeTab}
+        onNavigate={navigate}
+        header={headerNode}
+        notificationsOpen={notificationsOpen}
+        onCloseNotifications={() => setNotificationsOpen(false)}
+        notifications={notifications}
+        onMarkNotificationRead={markNotificationRead}
+        onMarkAllRead={markAllNotificationsRead}
+        siteName={localizedBrand.siteName}
+        sidebarTagline={localizedBrand.sidebarTagline}
+        customLogoUrl={siteConfig.logoUrl}
+        accountName={profile.name}
+        isAdmin={isAdmin}
+        socialBadgeCount={social.totalSocialBadgeCount}
+        adminBadgeCount={adminOpenFeedbackCount}
+      >
+        {route === 'lobby' && (
+          <LobbyScreen
+            gameStats={gameStats}
+            siteConfig={siteConfig}
+            activeMatch={activeMatchResumeInfo}
+            onResumeActiveMatch={handleResumeActiveMatch}
+            onOpenGameHub={handleOpenGameHub}
+          />
+        )}
+        {route === 'game-hub' && (
+          <GameHubScreen
+            gameType={selectedGame}
+            stats={gameStats[selectedGame]}
+            badges={badges}
+            records={records}
+            playerAvatar={profile.avatarUrl}
+            playerName={profile.name}
+            timeControl={effectiveSettings.timeControl}
+            activeMatch={activeMatchResumeInfo}
+            onResumeActiveMatch={handleResumeActiveMatch}
+            onSelectTimeControl={(tc) => updateSettings({ timeControl: tc })}
+            onStartMatch={() => handleStartMatch(selectedGame)}
+            onOpenSpectate={() => handleOpenSpectate(selectedGame)}
+            onOpenGameProfile={() => handleOpenGameProfile(selectedGame, 'game-hub')}
+            onOpenAcademyForGame={() => handleOpenAcademyForGame(selectedGame)}
+            onOpenCultivation={() => handleOpenCultivation(selectedGame)}
+            onOpenReview={(rec) => handleOpenReview(rec, 'game-hub')}
+            isAdmin={isAdmin}
+          />
+        )}
+        {route === 'cultivation' && (
+          <CultivationPavilionScreen
+            gameType={selectedGame}
+            stats={gameStats[selectedGame]}
+            soundEnabled={effectiveSettings.soundEnabled}
+            soundVolume={effectiveSettings.volume}
+            soundStyle={effectiveSettings.soundStyle}
+            onAwardPoints={() => awardCultivationPoints(selectedGame, isAdmin)}
+            onBackToGameHub={() => navigate('game-hub')}
+            isAdmin={isAdmin}
+          />
+        )}
+        {route === 'spectate' && (
+          <SpectateScreen
+            gameType={selectedGame}
+            settings={effectiveSettings}
+            onStartMatch={() => handleStartMatch(selectedGame)}
+          />
+        )}
+        {route === 'game-profile' && (
+          <GameProfileScreen
+            gameType={selectedGame}
+            stats={gameStats[selectedGame]}
+            badges={badges}
+            records={records}
+            playerAvatar={profile.avatarUrl}
+            playerName={profile.name}
+            onSwitchGame={(next) => setSelectedGame(next)}
+            onStartMatch={() => handleStartMatch(selectedGame)}
+            onOpenReview={(rec) => handleOpenReview(rec, 'game-profile')}
+            onInspectOpponent={handleInspectOpponentFromHistory}
+          />
+        )}
+        {route === 'academy' && (
+          <AcademyScreen
+            gameStats={gameStats}
+            settings={effectiveSettings}
+            completedLessons={completedLessons}
+            initialGame={academyGame}
+            onCompleteLesson={markLessonCompleted}
+            onNavigate={navigate}
+            onOpenGameHub={handleOpenGameHub}
+            onOpenGameProfile={(g) => handleOpenGameProfile(g, 'academy')}
+            onStartPractice={handleStartPractice}
+            onSelectTimeControl={(tc) => updateSettings({ timeControl: tc })}
+          />
+        )}
+        {route === 'social' && (
+          <SocialScreen
+            myUid={user.uid}
+            initialTab={socialTab}
+            activeChatTarget={activeChatTarget}
+            incomingRequests={social.incomingRequests}
+            outgoingRequests={social.outgoingRequests}
+            friendships={social.friendships}
+            chatThreads={social.chatThreads}
+            discoverPlayers={social.discoverPlayers}
+            discoverLoading={social.discoverLoading}
+            profileCache={social.profileCache}
+            records={records}
+            rulesSetupNeeded={social.rulesSetupNeeded}
+            showReadReceipts={settings.showReadReceipts !== false}
+            getRelationship={social.getRelationship}
+            onSearchDiscover={social.searchDiscoverPlayers}
+            onSelectChatTarget={(target) => {
+              setActiveChatTarget(target);
+              if (target) {
+                void social.refreshPlayerProfile(target.uid);
+              }
+            }}
+            onOpenPlayerProfile={handleOpenPlayerProfile}
+            onInspectOpponentFromHistory={handleInspectOpponentFromHistory}
+            onAddFriend={handleAddFriend}
+            onAcceptRequest={handleAcceptRequest}
+            onDeclineRequest={handleDeclineRequest}
+            onCancelRequest={handleCancelRequest}
+            onSendMessage={handleSendChatMessage}
+            onMarkChatRead={social.markChatRead}
+            onJumpToGame={handleStartMatch}
+          />
+        )}
+        {route === 'profile' && (
+          <ProfileScreen
+            profile={profile}
+            gameStats={gameStats}
+            badges={badges}
+            records={records}
+            activities={activities}
+            onOpenGameProfile={(g) => handleOpenGameProfile(g, 'profile')}
+            onOpenReview={(rec) => handleOpenReview(rec, 'profile')}
+            onInspectOpponent={handleInspectOpponentFromHistory}
+          />
+        )}
+        {route === 'settings' && (
+          <SettingsScreen
+            userUid={user.uid}
+            userEmail={user.email}
+            profile={profile}
+            settings={settings}
+            authBusy={authBusy}
+            isAdmin={isAdmin}
+            adminOpenFeedbackCount={adminOpenFeedbackCount}
+            onOpenAdmin={() => navigate('admin')}
+            onOpenLegalPage={openLegalPage}
+            onSignOut={() => void signOutUser()}
+            onUpdateProfile={updateProfile}
+            onUpdateSettings={updateSettings}
+          />
+        )}
+        {route === 'admin' && isAdmin && (
+          <AdminScreen
+            siteConfig={siteConfig}
+            saving={siteConfigSaving}
+            saveError={siteConfigError}
+            feedbackItems={adminFeedbackItems}
+            feedbackError={
+              adminFeedbackError === 'permission_denied'
+                ? t('admin.feedbackPermissionErr')
+                : adminFeedbackError
+            }
+            onSaveSiteConfig={handleSaveSiteConfig}
+          />
+        )}
+        {route === 'game-review' && activeRecord && (
+          <GameReviewScreen
+            record={activeRecord}
+            profile={profile}
+            settings={effectiveSettings}
+            onToggleBookmark={toggleBookmark}
+            onStartNewMatch={(gt) => handleStartMatch(gt)}
+            showToast={(msg) => showSocialToast('success', msg)}
+          />
+        )}
+      </AppShell>
+
+      <PlayerProfileModal
+        open={modalPlayerState.open}
+        loading={modalPlayerState.loading}
+        player={modalLivePlayer}
+        notFoundName={modalPlayerState.notFoundName}
+        source={modalPlayerState.source}
+        relationship={modalRelationship}
+        busy={modalPlayerState.busy}
+        feedback={modalPlayerState.feedback}
+        onClose={() =>
+          setModalPlayerState((prev) => ({ ...prev, open: false, feedback: null }))
+        }
+        onAddFriend={(p, src) => void handleAddFriend(p, src)}
+        onAcceptRequest={(req) => void handleAcceptRequest(req)}
+        onDeclineRequest={(reqId) => void handleDeclineRequest(reqId)}
+        onCancelRequest={(reqId) => void handleCancelRequest(reqId)}
+        onRemoveFriend={(uid) => void handleRemoveFriend(uid)}
+        onStartChat={handleStartChatWithPlayer}
+        onGoSearch={() => {
+          setModalPlayerState((prev) => ({ ...prev, open: false }));
+          setActiveChatTarget(null);
+          setSocialTab('discover');
+          navigate('social');
+        }}
+      />
+
+      {activeOnlineMatch && !activeOnlineMatch.finished && (
+        <button
+          type="button"
+          onClick={handleResumeActiveMatch}
+          className="fixed bottom-20 lg:bottom-6 right-4 z-40 flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-gradient-to-r from-[#2B1D10] via-[#1E130A] to-[#2B1D10] border border-[#D7A64E]/80 text-[#FCE4A6] shadow-[0_10px_28px_rgba(20,11,3,0.45)] hover:brightness-110 active:scale-95 transition cursor-pointer"
+        >
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
+          </span>
+          <span className="text-[12px] sm:text-[13px] font-semibold tracking-wide whitespace-nowrap">
+            {t('match.activeBannerPrefix', {
+              name: t(`games.${activeOnlineMatch.gameType}.name`),
+            })}{' '}
+            {activeOnlineMatch.opponent.nickname}
+          </span>
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D7A64E]/20 border border-[#D7A64E]/45 text-[#FCE4A6]">
+            {t('match.returnToBoard')}
+            <ArrowRight className="w-3 h-3" />
+          </span>
+        </button>
+      )}
+        </>
+      )}
+
+      {matchmakingOverlay}
+      <IncomingRematchBanner
+        request={incomingRematch}
+        onAccept={handleAcceptIncomingRematch}
+        onDecline={handleDeclineIncomingRematch}
+        onSilentIgnore={() => silentlyDismissIncomingRematch(false, true)}
+      />
+      <OfflineIndicator />
+    </RematchContext.Provider>
+  );
+}

@@ -1,0 +1,1527 @@
+{
+  "common": {
+    "brandDefault": "역경",
+    "brandTagline": "팔예 대국",
+    "notifications": "알림",
+    "settings": "설정",
+    "back": "뒤로",
+    "backToLobby": "로비로 돌아가기",
+    "close": "닫기",
+    "cancel": "취소",
+    "save": "변경 저장",
+    "all": "전체",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "unread": "읽지 않음",
+    "markAllRead": "모두 읽음",
+    "systemNotifications": "시스템 알림",
+    "signIn": "로그인",
+    "signOut": "로그아웃",
+    "signedIn": "로그인됨",
+    "signedInPlayer": "대국자",
+    "admin": "관리자",
+    "processing": "처리 중...",
+    "elo": "Elo",
+    "winRate": "승률",
+    "totalGames": "총 대국",
+    "rank": "단위",
+    "score": "점수",
+    "win": "승",
+    "loss": "패",
+    "draw": "무",
+    "opponent": "상대",
+    "movesCount": "총 {{count}}수",
+    "closeWindow": "창 닫기",
+    "listSeparator": ", ",
+    "noNotifications": "알림이 없습니다."
+  },
+  "brand": {
+    "siteSubtitle": "한 손으로 잡는 기물, 촌토의 승부 · 고금 팔예 보드 대국과 기보 복기",
+    "sidebarTagline": "팔예 대국 · 집자논도",
+    "defaultPlayerTitle": "팔예의 명가",
+    "seasonRules": [
+      "8대 종목 모두 표준 ELO 공식을 통합 적용하며, 실력 차에 따라 가감되고 각 종목의 점수와 단위는 서로 분리 계산됩니다.",
+      "단위는 낮은 순으로 개안·포망·봉쇄·파진·참장·귀재·총호·집기자의 8계급으로 나뉘며, 각 계급은 1단~3단(100 Elo마다 승급)으로 세분화됩니다.",
+      "모든 대국 기보는 종목별로 자동 보관되며 각 기원이나 마이페이지에서 언제든 복기할 수 있습니다."
+    ]
+  },
+  "ranks": {
+    "format": "{{group}} {{level}}",
+    "levels": {
+      "1": "1단",
+      "2": "2단",
+      "3": "3단"
+    },
+    "status": {
+      "cleared": "돌파",
+      "locked": "미달성",
+      "start": "시작",
+      "max": "최고위"
+    },
+    "groups": {
+      "chukui": {
+        "name": "개안",
+        "crest": "窺",
+        "motto": "반상의 문턱을 넘어 처음으로 수읽기에 눈을 뜨다"
+      },
+      "buwang": {
+        "name": "포망",
+        "crest": "網",
+        "motto": "판 전체에 그물을 펼쳐 적의 퇴로를 엮다"
+      },
+      "suoju": {
+        "name": "봉쇄",
+        "crest": "鎖",
+        "motto": "요충지를 굳게 잠그고 반격의 틈을 원천 차단하다"
+      },
+      "pozhen": {
+        "name": "파진",
+        "crest": "陣",
+        "motto": "예리한 공세로 적의 견고한 진영을 단숨에 무너뜨리다"
+      },
+      "duoshuai": {
+        "name": "참장",
+        "crest": "帥",
+        "motto": "만군을 헤치고 들어가 적장의 수급을 취하다"
+      },
+      "guicai": {
+        "name": "귀재",
+        "crest": "鬼",
+        "motto": "귀신도 예측 못 할 기묘한 묘수로 반상을 뒤흔들다"
+      },
+      "zhonghu": {
+        "name": "총호",
+        "crest": "虎",
+        "motto": "어둠 속에 숨어 때를 기다리다 단 일격에 천하를 삼키다"
+      },
+      "zhiqizhe": {
+        "name": "집기자",
+        "crest": "執",
+        "motto": "판 너머 초연히 서서 천하 만물을 손끝으로 움직이다"
+      }
+    }
+  },
+  "badges": {
+    "tiers": {
+      "locked": "미획득",
+      "bronze": "동",
+      "silver": "은",
+      "gold": "금",
+      "lost": "상실"
+    },
+    "categories": {
+      "combat": "실전 전공",
+      "milestone": "위업과 정점",
+      "habit": "기풍과 정진"
+    },
+    "darkChessExclusive": "암기 한정",
+    "unlockedDate": "달성일 {{date}}",
+    "progress": {
+      "goldReached": "금계 달성 ({{value}} {{unit}})",
+      "ratio": "{{value}} / {{target}} {{unit}}",
+      "allRounderGold": "금계 달성 ({{total}} / {{total}} 종목)",
+      "allRounderSilver": "{{current}} / {{total}} 종목 10승 달성",
+      "allRounderBronze": "{{current}} / {{target}} 종목 5승 달성",
+      "allRounderLocked": "{{current}} / {{target}} 종목 3승 달성"
+    },
+    "items": {
+      "badge-fast-blade": {
+        "title": "쾌도난마",
+        "desc": "번개 같은 판단과 속전속결로 승부를 가르다",
+        "bronze": "한 판 평균 착수 5초 이내로 승리 (누적 3회)",
+        "silver": "누적 15회 달성",
+        "gold": "누적 50회 달성",
+        "unit": "회"
+      },
+      "badge-giant-slayer": {
+        "title": "하극상",
+        "desc": "자신보다 높은 단위나 고득점 강자를 꺾다",
+        "bronze": "상위 1계급 이상 상대에게 1승",
+        "silver": "누적 5승 (또는 2계급 상위 상대 1승)",
+        "gold": "누적 15승 (또는 최고 단위 격파)",
+        "unit": "회"
+      },
+      "badge-unyielding": {
+        "title": "불굴불요",
+        "desc": "연패와 역경 속에서도 꺾이지 않고 승리를 되찾다",
+        "bronze": "3연패 직후 다음 대국 승리 (누적 1회)",
+        "silver": "누적 5회 달성",
+        "gold": "누적 15회 달성",
+        "unit": "회"
+      },
+      "badge-comeback": {
+        "title": "기사회생",
+        "desc": "극심한 기물 열세를 딛고 벼랑 끝에서 반전을 이루다",
+        "bronze": "명백한 열세에서 역전승 1회",
+        "silver": "누적 5회 달성",
+        "gold": "누적 15회 달성",
+        "unit": "회"
+      },
+      "badge-win-streak": {
+        "title": "연전연승",
+        "desc": "파죽지세로 승리를 이어 가는 연승 행진",
+        "bronze": "3연승 달성",
+        "silver": "6연승 달성",
+        "gold": "10연승 달성",
+        "unit": "연승"
+      },
+      "badge-flawless": {
+        "title": "완전무결",
+        "desc": "치명적 실수 없이 상대를 완벽히 압도하다",
+        "bronze": "핵심 대기물(차·퀸·비차 등) 손실 없이 승리 1회",
+        "silver": "누적 5회 달성",
+        "gold": "누적 15회 달성",
+        "unit": "회"
+      },
+      "badge-all-rounder": {
+        "title": "만능 기사",
+        "desc": "다양한 보드 종목을 넘나들며 승리를 거두다",
+        "bronze": "2개 종목 이상에서 각 3승",
+        "silver": "4개 종목 이상에서 각 5승",
+        "gold": "전 8종목에서 각 10승",
+        "unit": "종목"
+      },
+      "badge-ever-victorious": {
+        "title": "상승장군",
+        "desc": "수많은 승전보로 쌓아 올린 누적 승리의 훈장",
+        "bronze": "누적 10승 달성",
+        "silver": "누적 50승 달성",
+        "gold": "누적 200승 달성",
+        "unit": "승"
+      },
+      "badge-endgame-master": {
+        "title": "난국 타개자",
+        "desc": "고난도 종반과 고단 기사 대결을 돌파하다",
+        "bronze": "고단 기사(1500+점) 1회 격파",
+        "silver": "누적 5승 (또는 1800+점 고단 기사 1회 격파)",
+        "gold": "누적 10승 (또는 2100+점 최정상 기사 1회 격파)",
+        "unit": "회"
+      },
+      "badge-dark-chess-god": {
+        "title": "암기의 승부사",
+        "desc": "암기에서만 만날 수 있는 하늘이 내린 승부운",
+        "bronze": "초반 아군 대기물(수/장/사/상) 3연속 뒤집기 성공",
+        "silver": "누적 5회 달성",
+        "gold": "누적 15회 달성",
+        "unit": "회"
+      },
+      "badge-perseverance": {
+        "title": "꾸준한 정진",
+        "desc": "하루도 거르지 않고 반상과 마주하는 수행의 길",
+        "bronze": "3일 연속 최소 1국 완주",
+        "silver": "14일 연속 최소 1국 완주",
+        "gold": "30일 연속 최소 1국 완주",
+        "unit": "일"
+      },
+      "badge-indomitable": {
+        "title": "백절불굴",
+        "desc": "패배에도 물러서지 않고 끊임없이 대국을 이어 가다",
+        "bronze": "누적 20국 완주 (승패 무관)",
+        "silver": "누적 100국 완주",
+        "gold": "누적 500국 완주",
+        "unit": "국"
+      },
+      "badge-deep-thinker": {
+        "title": "심사숙고",
+        "desc": "깊은 수읽기와 치밀한 장기전으로 승리를 빚어내다",
+        "bronze": "총 60수 이상의 장기전에서 승리 (누적 3회)",
+        "silver": "누적 15회 달성",
+        "gold": "누적 40회 달성",
+        "unit": "회"
+      },
+      "badge-night-owl": {
+        "title": "심야의 기사",
+        "desc": "깊은 밤 고요한 등불 아래 반상을 지키다",
+        "bronze": "밤 11시~새벽 3시 사이 3국 완주",
+        "silver": "누적 15국 달성",
+        "gold": "누적 50국 달성",
+        "unit": "국"
+      },
+      "badge-worthy-rival": {
+        "title": "호적수",
+        "desc": "친구 또는 2인 대국으로 맞수와 실력을 겨루다",
+        "bronze": "친구·2인 대전 3국 완주",
+        "silver": "누적 15국 달성",
+        "gold": "누적 50국 달성",
+        "unit": "국"
+      }
+    },
+    "inspectAria": "「{{title}}」 메달 감상",
+    "previewHeading": "메달 등급 미리보기",
+    "currentStatus": "현재 등급",
+    "tapToInspect": "감상하기",
+    "status": {
+      "lostEver": "획득 이력 있음 · 상실",
+      "demoted": "강등됨",
+      "peakTier": "최고 도달: {{tier}}",
+      "reclaimHint": "조건을 다시 달성하면 되찾을 수 있습니다",
+      "lostDate": "{{date}} 상실",
+      "demotedDate": "{{date}} 강등"
+    },
+    "decay": {
+      "lossStreak": "이 종목 {{count}}연패 시 1단계 강등 (상실까지)",
+      "slowMatchStreak": "수당 평균 15초 초과 대국 {{count}}연속 시 1단계 강등",
+      "lowerTierLossStreak": "하위 단급 상대에게 {{count}}연패 시 1단계 강등",
+      "quickCollapseStreak": "20수 이내 패배 {{count}}연속 시 1단계 강등",
+      "earlyDefeatStreak": "40수 미만 패배 {{count}}연속 시 1단계 강등",
+      "flawlessCollapseStreak": "완승 실패 후 패배 {{count}}연속 시 1단계 강등",
+      "singleGameStreak": "단일 종목만 {{count}}판 연속 플레이 시 1단계 강등",
+      "highRankLoss": "고단 기사 대결 {{count}}연패 시 1단계 강등",
+      "darkChessDryStreak": "암기 초반 대말 연속 뒤집기 실패 {{count}}판 연속 시 1단계 강등",
+      "streakBreak": "이 종목 연속 대국 일수 중단 시 1단계 강등",
+      "blitzMatchStreak": "30수 이내 조기 종료 {{count}}판 연속 시 1단계 강등",
+      "daytimeStreak": "심야 시간 외 대국 {{count}}판 연속 시 1단계 강등",
+      "soloMatchStreak": "친구/2인 대국 없이 {{count}}판 연속 시 1단계 강등",
+      "permanent": "영구 영예 · 강등 없음"
+    },
+    "crossGameScope": "종목 통합"
+  },
+  "notifications": {
+    "notif-1": {
+      "title": "8대 보드 기원 전면 개방",
+      "body": "8대 기관이 모두 개방되었습니다. 샹치·암기·바둑·체스·쇼기·체커·오셀로·오목마다 단급 래더, 훈장, 학당 강좌가 제공됩니다.",
+      "time": "방금"
+    },
+    "notif-2": {
+      "title": "기예 학당 신규 강좌 오픈",
+      "body": "8개 종목 모두 규칙 도해, 기물 시연, 가이드 대국, 정석 포석 커리큘럼을 제공합니다.",
+      "time": "2시간 전"
+    },
+    "notif-3": {
+      "title": "대국 기보 동기화 완료",
+      "body": "린보한 선수와의 중국 장기 대국 기보가 기록 보관함에 자동 저장되었습니다.",
+      "time": "어제"
+    }
+  },
+  "nav": {
+    "lobby": "로비",
+    "academy": "학당",
+    "profile": "프로필",
+    "settings": "설정",
+    "admin": "관리자",
+    "adminShort": "관리",
+    "mainNav": "주 메뉴",
+    "social": "기우"
+  },
+  "routes": {
+    "lobby": "로비",
+    "academy": "학당",
+    "profile": "프로필",
+    "settings": "설정",
+    "admin": "관리 콘솔",
+    "game-review": "기보 복기",
+    "game-hub": "대국관",
+    "game-profile": "단위 및 훈장",
+    "spectate": "실시간 관전",
+    "match-xiangqi": "중국 장기 대국",
+    "match-dark-chess": "암기 대국",
+    "match-go": "바둑 대국",
+    "match-chess": "체스 대국",
+    "match-shogi": "쇼기 대국",
+    "match-checkers": "체커 대국",
+    "match-othello": "오셀로 대국",
+    "match-gomoku": "오목 대국",
+    "gameHallSuffix": "관",
+    "rankMedalSuffix": " 단위 및 훈장",
+    "spectateSuffix": " 실시간 관전",
+    "social": "친구 및 채팅",
+    "privacy": "개인정보 처리방침",
+    "terms": "서비스 이용약관",
+    "deleteAccount": "계정 삭제",
+    "cultivation": "잠수각"
+  },
+  "games": {
+    "xiangqi": {
+      "name": "중국 장기",
+      "shortName": "샹치",
+      "subtitle": "9×10 초하한계 · 전통 대국",
+      "eraTag": "초한쟁패 · 원수 인장",
+      "rulesSummary": "차·마·포·병을 협동시켜 초하를 넘어 상대 장군을 외통수로 제압합니다."
+    },
+    "dark-chess": {
+      "name": "암기 (반치)",
+      "shortName": "암기",
+      "subtitle": "4×8 격자 · 심리전",
+      "eraTag": "궁정 암국 · 기습 모략",
+      "rulesSummary": "뒤집힌 기물을 열어 진영을 정하고, 병으로 장을 잡고 포로 뛰어넘어 전멸시킵니다."
+    },
+    "go": {
+      "name": "바둑",
+      "shortName": "바둑",
+      "subtitle": "13줄 판 · 집짓기와 패",
+      "eraTag": "수담 아집 · 흑백 건곤",
+      "rulesSummary": "13줄 비자나무 반상, 흑선 덤 6.5집. 두터움과 실리, 사활 싸움의 균형을 겨룹니다."
+    },
+    "chess": {
+      "name": "체스",
+      "shortName": "체스",
+      "subtitle": "8×8 보드 · 왕실 기물",
+      "eraTag": "왕실 궁정 · 왕관과 홀",
+      "rulesSummary": "캐슬링과 폰 승진을 포함한 8×8 정통 체스. 상대 킹을 체크메이트하세요."
+    },
+    "shogi": {
+      "name": "일본 쇼기",
+      "shortName": "쇼기",
+      "subtitle": "9×9 보드 · 승급과 재투입",
+      "eraTag": "에도 성채 · 옥장 용마",
+      "rulesSummary": "잡은 기물을 다시 판에 투입하고 적진에서 승급시켜 상대 옥장을 제압합니다."
+    },
+    "checkers": {
+      "name": "체커",
+      "shortName": "체커",
+      "subtitle": "8×8 보드 · 연속 점프",
+      "eraTag": "유럽 살롱 · 왕관 도약",
+      "rulesSummary": "대각선 이동과 의무 점프로 적 기물을 연쇄 포획하고 끝줄에서 킹으로 승격합니다."
+    },
+    "othello": {
+      "name": "오셀로",
+      "shortName": "오셀로",
+      "subtitle": "8×8 보드 · 협공 뒤집기",
+      "eraTag": "비취 반상 · 극적 역전",
+      "rulesSummary": "상대 돌을 양쪽에서 끼워 뒤집고 네 모서리를 선점해 더 많은 돌로 승리합니다."
+    },
+    "gomoku": {
+      "name": "오목",
+      "shortName": "오목",
+      "subtitle": "15줄 판 · 다섯 줄 잇기",
+      "eraTag": "청풍 다실 · 연주 묘수",
+      "rulesSummary": "15줄 반상 교차점에 번갈아 착수하여 가로·세로·대각선 5목을 먼저 완성하세요."
+    }
+  },
+  "lobby": {
+    "headerSummary": "{{halls}}개 기원 · 누적 {{games}}국",
+    "announcement": "공지사항",
+    "selectHall": "대국관 선택",
+    "hallCount": "· {{count}}관",
+    "seasonRules": "시즌 규칙",
+    "seasonRulesTitle": "{{siteName}} 시즌 규칙",
+    "gotIt": "확인했습니다",
+    "rankEloWinRate": "{{rank}} · Elo {{elo}} · 승률 {{winRate}}%",
+    "hallListAria": "보드게임 대국관 목록",
+    "unreadNotice": "읽지 않은 알림 {{count}}건"
+  },
+  "settings": {
+    "languageSection": "언어 설정",
+    "languageTitle": "표시 언어",
+    "languageDesc": "화면 표시 언어를 전환합니다 (10개 언어 지원)",
+    "languageModalTitle": "표시 언어 선택",
+    "preferencesSection": "대국 환경",
+    "pieceSound": "착수 효과음",
+    "pieceSoundDesc": "6가지 개성 있는 음색 — 눌러서 바로 비교해 보세요",
+    "pieceSoundModalTitle": "착수 효과음 선택",
+    "boardTheme": "반상 테마",
+    "boardThemeDesc": "8개 종목 대국 화면에 공통 적용",
+    "boardThemeModalTitle": "반상 테마 선택",
+    "alertSound": "대국 알림음",
+    "alertSoundDesc": "장군·체크 또는 초읽기 시 알림음 재생",
+    "volume": "대국 음량",
+    "soundStyles": {
+      "wood": {
+        "label": "묵직한 원목",
+        "desc": "깊은 원목 판 울림과 또렷한 나무 말 착수감"
+      },
+      "jade": {
+        "label": "맑은 옥돌",
+        "desc": "영롱하게 울려 퍼지는 크리스털 옥석 충돌음"
+      },
+      "bamboo": {
+        "label": "청아한 대나무",
+        "desc": "속이 빈 대나무가 경쾌하게 부딪히는 「톡!」 울림"
+      },
+      "bronze": {
+        "label": "청동 종울림",
+        "desc": "위엄 있고 묵직한 고대 청동 금속의 공명음"
+      },
+      "guzheng": {
+        "label": "고쟁 현악",
+        "desc": "한 수마다 오음계의 우아한 현악 튕김이 울립니다"
+      },
+      "arcade": {
+        "label": "경쾌한 전자음",
+        "desc": "톡톡 튀는 선명한 레트로 아케이드 디지털 효과음"
+      },
+      "mute": {
+        "label": "음소거",
+        "desc": "기물 효과음 끄기"
+      }
+    },
+    "boardThemes": {
+      "rosewood": {
+        "label": "고풍 황단목",
+        "desc": "따뜻한 전통 자단 나무결"
+      },
+      "kaya": {
+        "label": "황금 비자나무",
+        "desc": "고급 일본 비자나무 황금빛 반상"
+      },
+      "walnut": {
+        "label": "다크 월넛",
+        "desc": "중후하고 깊은 호두나무 질감"
+      }
+    },
+    "previewSound": "미리듣기",
+    "socialSection": "친구 및 채팅 설정",
+    "allowFriendRequests": "친구 신청 허용",
+    "allowFriendRequestsDesc": "끄면 검색, 대국 기록, 프로필에서 친구 신청을 받지 않습니다",
+    "messagePrivacy": "메시지 수신 범위",
+    "messagePrivacyDesc": "나에게 실시간 대화를 보낼 수 있는 대상을 설정합니다",
+    "msgEveryone": "모든 사용자",
+    "msgFriendsOnly": "친구만",
+    "msgNone": "받지 않음",
+    "chatSound": "채팅 알림음",
+    "chatSoundDesc": "새 메시지 수신 시 맑은 2음 알림 차임 재생",
+    "showOnlineStatus": "온라인 상태 표시",
+    "showOnlineStatusDesc": "다른 기사에게 내 접속 상태를 표시합니다",
+    "showReadReceipts": "읽음 확인 표시",
+    "showReadReceiptsDesc": "대화방을 열면 메시지 읽음 상태를 동기화합니다",
+    "legal": {
+      "sectionTitle": "약관 및 계정 관리",
+      "privacyTitle": "개인정보 처리방침",
+      "privacyDesc": "Firebase 인증 및 전적 저장 안내 (/privacy)",
+      "termsTitle": "서비스 이용약관",
+      "termsDesc": "이용 수칙 및 공정 경기 정책 (/terms)",
+      "deleteAccountTitle": "계정 삭제",
+      "deleteAccountDesc": "계정 정보 및 모든 클라우드 전적 영구 삭제 (/delete-account)"
+    }
+  },
+  "academy": {
+    "selectGameTitle": "종목 선택 · 실전 학당",
+    "fullBoardTag": "실제 규격 보드 인터랙티브 훈련",
+    "practicedCount": "{{done}}/{{total}} 완료",
+    "academySuffix": "{{name}} 학당",
+    "overviewDesc": "기본 규칙과 기물 이동, 정석 포석, 실전 전술과 끝내기까지 단계별로 익히고 언제든 AI와 실전 연습을 진행하세요.",
+    "progressText": "훈련 진도 {{done}} / {{total}} ({{pct}}%)",
+    "enterHall": "{{name}}관 입장",
+    "modules": {
+      "rules": "규칙 설명",
+      "rulesSub": "규칙 도해 · 시연 · 가이드 대국",
+      "rulesCount": "{{count}}개 규칙 훈련",
+      "openings": "초반 포석",
+      "openingsSub": "정석 진형과 초반 전개",
+      "openingsCount": "{{count}}개 정석 오프닝",
+      "practice": "AI 대국 연습",
+      "practiceSub": "AI 실전 대련",
+      "practiceCount": "점수 변동 없는 실전",
+      "tactics": "핵심 전술",
+      "tacticsSub": "결정타 및 수읽기 패턴",
+      "tacticsCount": "{{count}}개 전술 패턴",
+      "endgame": "종반 풀이",
+      "endgameSub": "명국 마무리와 외통수",
+      "endgameCount": "{{count}}개 종반 문제",
+      "tacticsEndgame": "전술·종반"
+    },
+    "practiceBadge": "연습 모드 · 랭크 점수 미반영",
+    "practiceHeading": "{{name}} · AI 실전 대국 연습",
+    "practiceDesc": "표준 반상「{{boardSpec}}」에서 정석 포석과 공방을 구사하는 AI와 대국합니다. 종료 후 즉시 기보 복기가 가능하며 레이팅 변동이 없습니다 (Elo ±0).",
+    "startPracticeNow": "지금 AI 연습 대국 시작",
+    "winRulesTitle": "대국 전 필수 확인: 승패 조건",
+    "coachTipsTitle": "사범의 실전 핵심 조언",
+    "learnOpeningsFirst": "초반 포석 먼저 배우기",
+    "enterFullPractice": "전체 보드 연습으로 이동 →",
+    "rulesTabs": {
+      "basics": "01. 기본 규칙",
+      "initialGuide": "02. 반상 및 기물 시연",
+      "guidedFirstGame": "03. 가이드 실전 대국",
+      "drills": "04. 특수 규칙 연습 ({{count}}강)",
+      "basicsHint": "승리 조건, 착수 순서, 반상 구조를 도해와 함께 빠르게 익힙니다.",
+      "initialGuideHint": "표준 반상에서 기물을 탭해 합법 착점을 확인하고 직접 움직여 보세요.",
+      "guidedFirstGameHint": "단계별 안내를 따라 포석부터 종국까지 한 판의 흐름을 익힙니다.",
+      "drillsHint": "특수 행마와 금수 등 실전에 꼭 필요한 세부 규칙을 연습합니다.",
+      "overview": "규칙과 목표",
+      "boardPieces": "기판과 시험 착수",
+      "drillsShort": "특수 규칙 ({{count}})",
+      "glossary": "용어 사전"
+    },
+    "pieceReadyTitle": "기물 이동에 익숙해지셨나요?",
+    "pieceReadyDesc": "가이드 실전으로 이동해 포석부터 승부까지의 전체 흐름을 경험해 보세요.",
+    "backToBasics": "← 규칙 해설로 돌아가기",
+    "nextGuidedGame": "다음: 사범과 두는 첫 대국 →",
+    "sidebar": {
+      "rules": "기물·규칙 선택",
+      "openings": "정석 오프닝 선택",
+      "tactics": "전술 테마 선택",
+      "endgame": "종반 문제 선택",
+      "quickPractice": "바로 AI와 대국 연습",
+      "completedBadge": "훈련 완료",
+      "keyTakeaway": "핵심 요점: ",
+      "tacticsEndgame": "전술/종반 주제 선택"
+    },
+    "practiceModes": {
+      "guided": "가이드 실전 연습",
+      "bot": "AI 자유 대련"
+    },
+    "handbook": {
+      "manualTitle": "{{name}} · 인터랙티브 애니메이션 학당",
+      "manualSubtitle": "연속 애니메이션으로 판 구조와 행마, 실전 전술을 직접 눌러보며 익혀보세요.",
+      "tocTitle": "장 목록",
+      "tocHint": "원하는 장을 자유롭게 눌러 필요할 때 언제든 살펴보세요",
+      "chapterProgress": "진행: {{current}} / {{total}} 단계",
+      "chapterProgressShort": "{{current}} / {{total}}장",
+      "piecesCount": "기물 {{count}}종",
+      "ch1Num": "제 1 장",
+      "ch1Title": "판 구조와 기본 규칙",
+      "ch1Desc": "보드 구성, 차례 진행, 승패 판정 먼저 익히기",
+      "ch1Goal": "보드 생김새, 선공 순서, 승리와 무승부 조건을 처음부터 차근차근 알아봅니다.",
+      "ch2Num": "제 2 장",
+      "ch2Title": "기물 이동법 완전 도해",
+      "ch2Desc": "모든 기물의 이동·포획 방법을 직접 움직여 학습",
+      "ch2Goal": "원하는 기물을 누르면 이동 도해와 설명을 바로 볼 수 있고, 자유 판에서 직접 놓아볼 수도 있습니다.",
+      "ch3Num": "제 3 장",
+      "ch3Title": "특수 규칙과 주의사항",
+      "ch3Desc": "초보자가 헷갈리기 쉬운 특수 규칙과 금수 정리",
+      "ch3Goal": "승급이나 반칙 등 헷갈리기 쉬운 특수 규칙을 연속 애니메이션으로 한눈에 살펴봅니다.",
+      "ch4Num": "제 4 장",
+      "ch4Title": "포석·전술·종반",
+      "ch4Desc": "대표 포석, 중반 전술, 종반 마무리 수법 둘러보기",
+      "ch4Goal": "규칙에 익숙해졌다면 대표 포석, 중반 전술, 종반 마무리를 자유롭게 골라 감상해 보세요.",
+      "ch5Num": "제 5 장",
+      "ch5Title": "단계별 실전 연습",
+      "ch5Desc": "코치 안내 대국 후 부담 없는 AI 자유 대련",
+      "ch5Goal": "먼저 코치 안내에 따라 한 판을 완주한 뒤, 익숙해지면 점수 변동 없는 AI와 대련하세요.",
+      "ch6Num": "부록",
+      "ch6Title": "용어 사전",
+      "ch6Desc": "자주 쓰이는 보드게임 용어를 알기 쉽게 풀어둔 사전",
+      "ch6Goal": "대국이나 복기 중 생소한 용어가 나오면 언제든 돌아와 쉬운 설명과 실전 예시를 확인하세요.",
+      "strategySidebarTitle": "포석·전술·종반 커리큘럼",
+      "filterOpenings": "포석",
+      "filterTactics": "전술",
+      "filterEndgame": "종반",
+      "stepALabel": "단계 A · 입문자 추천",
+      "stepADesc": "매 수마다 추천 위치와 이유를 안내하며 첫 대국을 끝까지 함께 둡니다.",
+      "stepBLabel": "단계 B · 자유 대련",
+      "stepBDesc": "규칙에 익숙해졌다면 랭크 변동 없이 AI와 자유롭게 대국해 보세요.",
+      "prevChapter": "이전 장",
+      "nextChapter": "다음 장"
+    },
+    "sections": {
+      "demoBoardTitle": "2.1 기물 행마 시연 보드",
+      "demoBoardDesc": "오른쪽 기물을 눌러 행마를 보거나 자유 연습 모드로 직접 놓아 보세요.",
+      "specialDrillTitle": "3.2 특수 규칙 실전 연습",
+      "specialDrillDesc": "위 규칙을 익힌 뒤 전체 크기 보드에서 핵심 상황을 직접 연습해 보세요."
+    }
+  },
+  "gameHub": {
+    "nextRankDiff": "「{{title}}」까지 {{diff}} Elo 남음",
+    "maxRankReached": "이 종목의 최고 단위에 도달했습니다",
+    "playNow": "지금 대국 시작",
+    "spectate": "실시간 관전",
+    "rankAndMedals": "단위 및 훈장",
+    "spectateCardTitle": "{{name}} 실시간 관전",
+    "spectateCardDesc": "고수들의 대국을 실시간으로 관전",
+    "medalCardTitle": "{{name}} 단위·훈장관",
+    "medalCardDesc": "훈장 {{unlocked}} / {{total}}개 획득",
+    "academyCardTitle": "{{name}} 학당 강의",
+    "academyCardDesc": "초반 정석·중반 전술·종반 마무리",
+    "recentRecordsTitle": "{{name}} 최근 대국 기록",
+    "reviewLatest": "최근 대국 복기",
+    "emptyRecords": "아직 {{name}} 대국 기록이 없습니다. 첫 대국을 시작해 보세요.",
+    "onlineTitle": "{{name}} 전용관",
+    "playedCountLabel": "누적 {{count}} 대국",
+    "startDuelCta": "대국",
+    "higherThanPrefix": "상위",
+    "higherThanSuffix": "플레이어 능가",
+    "latestBadgesTitle": "최신 배지",
+    "noBadgesYet": "아직 배지가 없습니다"
+  },
+  "gameProfile": {
+    "headerTitle": "{{name}} · 단위 및 훈장",
+    "headerSub": "ELO 승급 계단 및 영예 훈장",
+    "playShort": "대국",
+    "switchGameAria": "종목 기록 전환",
+    "rankLabel": "{{name}} 단위",
+    "eloPeak": "현재 Elo {{elo}} · 최고 {{peak}}",
+    "weeklyElo": "이번 주 변동",
+    "progressTo": "「{{title}}」 승급 진행도",
+    "maxRankHall": "본 종목 최고 전당 단위에 도달했습니다",
+    "statsAria": "{{name}} 전적",
+    "totalMatches": "총 대국",
+    "weeklyGames": "이번 주 +{{count}}국",
+    "wld": "승／패／무",
+    "winRateText": "승률 {{rate}}%",
+    "streakTitle": "최고 연승",
+    "bestStreak": "{{count}}연승",
+    "currentStreak": "현재 {{count}}연승",
+    "medalsTitle": "훈장",
+    "medalsCollected": "획득한 영예",
+    "ladderTitle": "{{name}} 단위 계단",
+    "ladderSub": "통합 ELO 산정 · 종목별 분리 계산",
+    "honorsTitle": "영예 훈장관",
+    "honorsProgress": "획득 {{unlocked}} / {{total}} · 동／은／금 3단계",
+    "allMedals": "전체 훈장",
+    "recordsTitle": "{{name}} 대국 기보 기록",
+    "playAgain": "다시 대국하기",
+    "emptyRecords": "아직 기록된 {{name}} 기보가 없습니다."
+  },
+  "review": {
+    "title": "기보 복기",
+    "shareCopied": "기보 요약이 클립보드에 복사되었습니다",
+    "shareFallback": "기보 공유 링크를 생성했습니다",
+    "downloaded": "기보 텍스트 파일을 다운로드했습니다",
+    "bookmarkRemoved": "기보 즐겨찾기를 해제했습니다",
+    "bookmarkAdded": "추천 기보에 보관했습니다",
+    "bookmarkAriaAdd": "기보 즐겨찾기 추가",
+    "bookmarkAriaRemove": "기보 즐겨찾기 해제",
+    "shareAria": "기보 공유",
+    "downloadAria": "기보 다운로드",
+    "gameElo": "{{name}} 점수",
+    "gameWinRate": "{{name}} 승률",
+    "totalMoves": "총 수순",
+    "movesUnit": "{{count}}수",
+    "replayTitle": "수순 복기",
+    "stepCounter": "{{step}} / {{max}}수",
+    "moveHeading": "{{ply}}수 · {{notation}}",
+    "initialBoard": "초기 배치",
+    "ready": "준비 완료",
+    "initialHint": "아래 조작 버튼이나 원하는 수순을 눌러 승부처를 한 수씩 확인하세요.",
+    "firstMove": "처음으로",
+    "prevMove": "이전 수",
+    "pausePlay": "자동 재생 일시정지",
+    "autoPlay": "자동 재생",
+    "nextMove": "다음 수",
+    "lastMove": "마지막 수",
+    "noMoves": "이 대국에는 착수 기록이 없습니다.",
+    "rematchSame": "같은 종목으로 재대국",
+    "exportTitle": "기보 제목",
+    "exportInfo": "대국 정보",
+    "exportOpponent": "상대",
+    "exportTotal": "총 수순",
+    "exportHeader": "--- 착수 기록 ---",
+    "winProbLabel": "승률 평가 막대",
+    "boardAria": "{{ply}}수째 복기 바둑판",
+    "winCurveTitle": "승률 흐름 그래프",
+    "winCurveHint": "클릭하여 해당 수로 이동",
+    "jumpTurningPoint": "전환점 {{ply}}수로 이동",
+    "timelineAria": "복기 진행 슬라이더",
+    "speedLabel": "{{speed}}배속",
+    "flipBoard": "판 뒤집기",
+    "keyboardHint": "← / → 키 이동 · Space 재생",
+    "lossDiagnosisTitle": "패인 정밀 분석",
+    "diagnosisTitle": "대국 승패 분석",
+    "accuracyMetric": "정확도 {{pct}}%",
+    "statGood": "호수",
+    "statSteady": "안정",
+    "statMistake": "실수",
+    "statBlunder": "치명적 실수",
+    "keyReasonsHeading": "핵심 전환점 및 원인",
+    "inspectPlyBtn": "{{ply}}수 보기",
+    "nextGameTipTitle": "다음 대국 실전 조언",
+    "notationListTitle": "전체 기보 기록",
+    "qBlunder": "대악수",
+    "qMistake": "실수",
+    "qInaccuracy": "완착",
+    "qSteady": "무난",
+    "qGood": "양호",
+    "qBrilliant": "묘수",
+    "summaryMaterialEven": "전력 균형",
+    "summaryMaterialAhead": "전력 우세 +{{val}}",
+    "summaryMaterialBehind": "전력 열세 -{{val}}",
+    "summaryPieceCount": "내 말 {{mine}} : 상대 {{opp}}",
+    "summaryGoScore": "흑 {{mine}}집 : 백 {{opp}}집",
+    "summaryDarkChess": "미공개 기물 {{hidden}}개",
+    "summaryPly": "{{ply}}수 국면",
+    "rawNote": "{{note}}",
+    "noteMissedBlock": "{{notation}} 수에서 상대의 결정적 위협선을 막지 못했습니다.",
+    "noteMissedWin": "{{notation}} 수에서 즉시 승리할 기회를 놓쳤습니다.",
+    "noteHungPiece": "{{notation}} 수로 핵심 기물이 무방비 상태가 되었습니다.",
+    "noteLostMajor": "상대의 {{notation}} 수에 핵심 기물을 잃어 승률이 {{drop}}% 급락했습니다.",
+    "noteWonMajor": "{{notation}} 수로 상대 핵심 기물을 제압! 승률이 +{{gain}}% 상승했습니다.",
+    "noteOthelloXSquare": "{{notation}} 수는 모서리 옆 X칸 착수로 코너를 내줄 위험이 큽니다.",
+    "noteCornerGain": "{{notation}} 수로 귀중한 모서리를 선점해 안정 기반을 다졌습니다.",
+    "noteCornerLost": "상대가 {{notation}} 수로 모서리를 차지해 압박이 커졌습니다.",
+    "noteEarlyKing": "{{notation}} 수에서 캐슬링 없이 왕을 일찍 움직여 중앙에 노출되었습니다.",
+    "noteCastled": "{{notation}} 캐슬링으로 왕을 안전하게 숨기고 룩을 전개했습니다.",
+    "noteCheck": "{{notation}} 장군으로 상대를 수세로 몰아넣었습니다.",
+    "notePlayerBlunder": "{{notation}} 수가 치명적 실수({{swing}}% 변동)가 되어 흐름이 넘어갔습니다.",
+    "noteOppBlunder": "상대의 {{notation}} 대실수! 내 승률이 {{swing}}% 급등했습니다.",
+    "notePlayerMistake": "{{notation}} 수에서 약 {{swing}}% 승률과 주도권을 내주었습니다.",
+    "noteOppMistake": "상대의 {{notation}} 실수로 약 {{swing}}% 우세를 확보했습니다.",
+    "notePlayerGood": "{{notation}} 정확한 한 수! 형세를 {{swing}}% 끌어올렸습니다.",
+    "noteOppGood": "상대의 날카로운 {{notation}} 압박({{swing}}% 변동)이 들어왔습니다.",
+    "noteCapture": "{{notation}} 기물 교환으로 판면 구조가 재편되었습니다.",
+    "noteSteady": "{{notation}} 안정적인 전개로 균형을 유지했습니다.",
+    "diagEmptyHeadline": "분석할 기보 기록이 아직 없습니다.",
+    "diagLossMissedBlockHeadline": "패인 요약: {{ply}}수 부근에서 상대의 결정적 공격선을 막지 못했습니다.",
+    "diagLossMaterialHeadline": "패인 요약: {{ply}}수 전후로 핵심 기물을 잃어 전력 차를 뒤집기 어려웠습니다.",
+    "diagLossThrownLeadHeadline": "패인 요약: 한때 승률 {{peak}}%까지 앞섰으나 {{ply}}수 부근에서 역전당했습니다.",
+    "diagLossBlunderHeadline": "패인 요약: {{count}}번의 치명적 실수로 상대에게 결정타를 허용했습니다.",
+    "diagLossGradualHeadline": "패인 요약: 중반 싸움에서 점차 밀리며 수비선이 무너졌습니다.",
+    "diagWinHeadline": "멋진 승리! 정확도 {{accuracy}}%로 안정적으로 대국을 이끌었습니다.",
+    "diagDrawHeadline": "팽팽한 무승부! 정확도 {{accuracy}}%로 호각지세였습니다.",
+    "reasonHungMajor": "{{ply}}수({{notation}})에서 핵심 기물을 방어 없이 노출했습니다.",
+    "reasonLostMajor": "{{ply}}수에 상대의 {{notation}} 수로 대마를 잃어 승률이 {{before}}% → {{after}}%로 떨어졌습니다.",
+    "reasonMissedBlock": "{{ply}}수({{notation}})에서 상대의 치명적 위협선을 놓쳤습니다.",
+    "reasonEarlyKing": "{{ply}}수({{notation}})에서 캐슬링 없이 왕을 일찍 움직여 안전을 잃었습니다.",
+    "reasonOthelloXSquare": "{{ply}}수({{notation}})의 위험한 X칸 착수가 상대에게 코너 길을 열어주었습니다.",
+    "reasonTurningDrop": "최대 분수령은 {{ply}}수({{notation}}): 승률이 {{before}}%에서 {{after}}%로 하락했습니다.",
+    "reasonHadLead": "{{ply}}수 시점에 {{peak}}%까지 우세했던 만큼 초반 구상은 훌륭했습니다.",
+    "reasonGradualPressure": "단번의 붕괴는 없었으나 정확도 {{accuracy}}%로 작은 손실이 누적되었습니다.",
+    "reasonWinSurge": "결정적 승부수는 {{ply}}수({{notation}}): 승률이 {{before}}% → {{after}}%로 도약했습니다.",
+    "reasonWinMinorErrors": "승리했지만 {{ply}}수 등 {{count}}곳의 아쉬운 수를 복기하면 더 완벽해집니다.",
+    "reasonCleanGame": "처음부터 끝까지 깔끔한 운영으로 상대에게 반격 틈을 주지 않았습니다.",
+    "reasonDrawMissedWin": "{{ply}}수에서 {{peak}}% 우세를 잡았기에 한 번 더 몰아붙였다면 승리할 수 있었습니다.",
+    "reasonBalancedDraw": "양측 모두 큰 실수 없이 팽팽하게 맞선 무승부였습니다.",
+    "tipCheckCaptures": "착수 전 3초만 점검하세요: 내 핵심 기물이 공짜로 잡히지 않고 보호받고 있는지 확인하는 습관이 중요합니다.",
+    "tipKingSafety": "초반에는 기물을 전개하고 빠르게 캐슬링해 왕을 중앙 공격선에서 피신시키세요.",
+    "tipScanThreats": "내 공격을 이어가기 전에 상대 직전 수가 만든 즉각적 위협을 먼저 차단하세요.",
+    "tipOthelloCorners": "중반에는 돌 개수보다 착수 선택지를 넓히고 빈 모서리 옆 X칸을 피하세요.",
+    "tipGeneral": "위 그래프에서 승률이 급락한 지점을 클릭해 더 안전한 수비 대안을 직접 확인해 보세요.",
+    "tipKeepSharp": "날카로운 판단력이었습니다! 다음에는 한 단계 높은 상대로 종반 마무리를 다져보세요.",
+    "tipEndgameConvert": "비슷한 종반에서는 이중 위협으로 약점을 흔들면 무승부를 승리로 바꿀 수 있습니다.",
+    "initializingAnalysis": "분석 초기화 중 ...",
+    "playerColLabel": "플레이어",
+    "performanceColLabel": "점수",
+    "qBest": "정수",
+    "qExcellent": "우수",
+    "detailedReviewBtn": "상세 복기",
+    "summaryTabBtn": "요약",
+    "coachIntro": "이 대국을 함께 되짚으며 핵심 실수를 점검해 봅시다.",
+    "forwardBtn": "다음 수",
+    "restartReviewBtn": "처음부터 보기",
+    "nextMistakeBtn": "다음 핵심 실수",
+    "bestMoveSuggestion": "추천 수: {{notation}}",
+    "showBestMoveBtn": "최선수 보기",
+    "hideBestMoveBtn": "숨기기",
+    "expandReasons": "원인 펼치기",
+    "collapseReasons": "접기"
+  },
+  "spectate": {
+    "headerTitle": "{{name}} · 실시간 관전",
+    "headerSub": "실시간 대국 관전 · 기보를 눌러 이전 국면 되돌아보기",
+    "backToHall": "대국관으로 돌아가기",
+    "tablesAria": "관전 테이블 목록",
+    "won": "승리",
+    "draw": "무승부",
+    "lost": "패배",
+    "thinking": "수읽기 중…",
+    "waiting": "대기 중",
+    "plyCount": "{{ply}}수",
+    "boardAria": "{{name}} 실시간 관전 보드",
+    "controlTitle": "관전 제어판",
+    "pause": "관전 일시정지",
+    "resume": "관전 계속하기",
+    "stepForward": "한 수 진행",
+    "pace": "재생 속도",
+    "speedSlow": "느리게",
+    "speedNormal": "표준",
+    "speedFast": "빠르게",
+    "restart": "처음부터 다시 보기",
+    "playMyOwn": "직접 대국하기",
+    "liveLog": "실시간 기보",
+    "totalPlies": "총 {{count}}수",
+    "waitingForMove": "첫 수를 기다리는 중…",
+    "sealDraw": "무승부",
+    "sealEnd": "종국",
+    "lobbyGameTitle": "{{name}} 관전 로비",
+    "lobbyAllTitle": "전체 관전 로비",
+    "lobbyHint": "원하는 대국을 선택해 실시간 관전을 시작하세요",
+    "scopeAll": "전체 종목",
+    "refreshBatch": "새로 고침",
+    "tableNumber": "{{num}}번 테이블",
+    "roundNumber": "{{round}}라운드",
+    "viewersCount": "{{count}}명 관전 중",
+    "backToLobby": "대국 목록으로",
+    "firstSidePct": "선수 {{pct}}%",
+    "secondSidePct": "후수 {{pct}}%",
+    "advantageAria": "형세 우위: {{label}}",
+    "broadcastPace": "중계 속도",
+    "speedAuthentic": "자연스러운 사고 1x",
+    "speedBrisk": "빠르게 2x",
+    "cheerSenderSelf": "나",
+    "cheers": {
+      "clap": "박수",
+      "tea": "차 대접",
+      "wow": "감탄",
+      "brilliant": "묘수"
+    },
+    "liveSync": "실시간",
+    "reviewingPly": "{{viewPly}}수 되돌아보기 (실시간 {{livePly}}수 진행 중)",
+    "backToLive": "실시간으로",
+    "scrubStart": "처음",
+    "scrubPrev": "이전 수",
+    "scrubNext": "다음 수",
+    "clickLogHint": "기보를 클릭해 내 화면만 되돌아볼 수 있으며 대국은 계속됩니다",
+    "switchTable": "다른 대국"
+  },
+  "admin": {
+    "title": "사이트 관리 콘솔",
+    "accountMeta": "관리자: {{email}} · 마지막 게시: {{time}}",
+    "notPublished": "클라우드 미게시",
+    "resetDefaults": "기본값 복원",
+    "publishing": "게시 중...",
+    "saveAndPublish": "저장 후 전체 게시",
+    "verifyEmailNotice": "미인증 이메일로 로그인되었습니다. 전체 설정을 Firestore에 저장하려면 이메일 인증을 완료하거나 Google 로그인을 이용하세요.",
+    "verifySent": "인증 메일 발송됨",
+    "sendVerify": "인증 메일 보내기",
+    "logoPreviewLoaded": "새 로고 미리보기를 불러왔습니다. '저장 후 전체 게시'를 눌러 적용하세요.",
+    "logoImportFailed": "이미지 불러오기에 실패했습니다",
+    "publishSuccess": "전체 사이트 설정이 게시되어 클라우드에 동기화되었습니다.",
+    "resetSuccess": "기본 사이트 설정과 기본 로고로 복원되었습니다.",
+    "brandSection": "브랜드 로고 및 외관",
+    "logoTitle": "사이트 로고 이미지",
+    "logoDesc": "PNG, JPG, WebP, SVG 지원. 게시 후 로비, 사이드바, 파비콘에 적용됩니다.",
+    "importLogo": "로고 불러오기",
+    "restoreLogo": "기본 로고 복원",
+    "siteName": "사이트 이름",
+    "sidebarTagline": "사이드바 하단 문구",
+    "lobbySubtitle": "로비 배너 부제",
+    "announcementSection": "전체 공지 및 시즌 규칙",
+    "pinnedAnnouncement": "로비 상단 고정 공지",
+    "pinnedAnnouncementDesc": "활성화하면 모든 플레이어의 로비 상단에 공지가 표시됩니다",
+    "announcementContent": "공지 내용",
+    "announcementPlaceholder": "예: 봄 시즌 랭크전이 시작되었습니다!",
+    "seasonRulesTitle": "시즌 규칙 항목",
+    "addRule": "규칙 추가",
+    "rulePlaceholder": "규칙 항목 {{index}}",
+    "deleteRuleAria": "{{index}}번 규칙 삭제",
+    "hallsSection": "개방된 대국관 관리",
+    "hallsEnabledCount": "{{enabled}} / {{total}}관 개방",
+    "hallOpen": "개방",
+    "hallHidden": "숨김",
+    "defaultBoardSection": "기본 반상 테마",
+    "quickEntrySub": "사이트 설정, 사용자 피드백 관리 및 기사 목록",
+    "kpiOpenFeedback": "대기 피드백",
+    "kpiTotalFeedback": "전체 피드백",
+    "kpiOpenHalls": "개방 기원",
+    "tabFeedback": "사용자 피드백",
+    "tabSite": "사이트 관리",
+    "tabPlayers": "기사 목록",
+    "feedbackEmpty": "조건에 맞는 사용자 피드백이 없습니다.",
+    "feedbackStatusLabel": "처리 상태",
+    "feedbackReplyPlaceholder": "사용자에게 보낼 답변을 입력하세요(저장 후 설정 화면에 표시됩니다)…",
+    "saveReply": "답변 및 상태 저장",
+    "savingReply": "저장 중…",
+    "feedbackSaved": "처리 상태와 관리자 답변이 저장되었습니다.",
+    "feedbackSaveErr": "업데이트에 실패했습니다. 잠시 후 다시 시도하세요.",
+    "feedbackPermissionErr": "피드백 접근 권한이 없습니다. 최신 firestore.rules를 Firebase Console에 게시하고 인증된 azi814126@gmail.com 계정으로 로그인하세요.",
+    "deleteFeedback": "삭제",
+    "confirmDelete": "삭제 확인",
+    "feedbackDeleted": "피드백이 삭제되었습니다.",
+    "siteTabDesc": "브랜드 로고, 사이트 이름, 공지사항, 시즌 규칙, 개방 기원 및 기본 바둑판 테마를 관리합니다.",
+    "registeredPlayers": "등록된 기사",
+    "communityMatches": "누적 대국 수",
+    "searchPlayersPlaceholder": "기사 닉네임, 칭호 또는 UID 검색…",
+    "playersEmpty": "검색 조건에 일치하는 기사가 없습니다.",
+    "downloadPublishLogo": "배포용 로고 다운로드 (<1MB)",
+    "downloadPublishLogoDone": "512×512 압축 로고(약 {{size}} KB)를 다운로드했습니다."
+  },
+  "profile": {
+    "editProfile": "프로필 편집",
+    "totalEightGames": "누적 대국",
+    "overallWinRate": "종합 승률",
+    "unlockedMedals": "획득 훈장",
+    "gameRanksTitle": "종목별 단위",
+    "tapForDetails": "눌러서 상세 보기",
+    "eloScore": "Elo 점수",
+    "matchCount": "대국 수",
+    "honorsGallery": "영예 훈장관",
+    "gold": "금 {{count}}",
+    "silver": "은 {{count}}",
+    "bronze": "동 {{count}}",
+    "catAll": "전체 ({{count}})",
+    "catCombat": "실전 전공",
+    "catMilestone": "위업과 정점",
+    "catHabit": "기풍과 정진",
+    "matchHistory": "대국 기록",
+    "enterGamePage": "{{name}} 상세 페이지",
+    "noRecords": "이 종목의 대국 기록이 아직 없습니다.",
+    "recentActivity": "최근 활동",
+    "playerInfo": "대국자 정보",
+    "supportedHalls": "지원 종목",
+    "preferredGame": "주 종목",
+    "registeredDate": "가입일",
+    "personalPrefs": "빠른 설정",
+    "matchSound": "대국 효과음",
+    "matchSoundDesc": "착수, 포획, 장군 및 승패 알림음을 한 번에 제어합니다",
+    "autoDrawOffer": "자동 무승부 제안",
+    "autoDrawOfferDesc": "형세가 팽팽할 때 무승부 안내",
+    "boardTheme": "반상 테마",
+    "boardThemeDesc": "대국 보드 외관 변경",
+    "changeAvatar": "프로필 사진 변경",
+    "nickname": "닉네임",
+    "playerTitle": "칭호",
+    "saveChanges": "변경 저장",
+    "avatarError": "프로필 사진 불러오기 실패",
+    "genders": {
+      "male": "남성",
+      "female": "여성",
+      "other": "기타",
+      "prefer_not_to_say": "밝히지 않음"
+    },
+    "noActivities": "최근 대국 활동이 아직 없습니다. 대국을 마치면 자동으로 기록됩니다.",
+    "nicknameTaken": "이미 다른 플레이어가 사용 중인 닉네임입니다. 다른 이름을 입력해 주세요.",
+    "nicknameSaveErr": "닉네임을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "lost": "상실 {{count}}",
+    "avatarGalleryTitle": "아바타 갤러리",
+    "avatarGalleryHint": "아래 애니메이션 또는 클래식 아바타를 선택하거나 사진을 업로드하세요",
+    "avatarTabAnime": "애니메이션",
+    "avatarTabClassic": "풍경·반려동물",
+    "avatarPresets": {
+      "animeCatgirl": "검은고양이 야등",
+      "animeStrategist": "은발 책사",
+      "animeSakura": "벚꽃 소녀",
+      "animeSamurai": "단풍 기사",
+      "animeKitsune": "백호 무녀",
+      "animeScholar": "찻집 소년",
+      "animeHero": "별밤 기사",
+      "animeTwintail": "보라 벚꽃",
+      "animeMoonlight": "달빛 군사",
+      "classicShiba": "시바견",
+      "classicSakura": "봄 벚꽃",
+      "classicLake": "호수 풍경",
+      "classicPagoda": "석양 누각",
+      "classicCat": "삼색 고양이",
+      "classicFox": "목도리 여우",
+      "classicMaster": "서재 국수"
+    },
+    "crossGameHonors": "종목 통합 영예",
+    "perGameHonors": "종목별 독립 훈장"
+  },
+  "auth": {
+    "loginTitle": "계정 로그인",
+    "signupTitle": "새 계정 만들기",
+    "subtitle": "단위, 프로필 사진, 훈장 및 기보를 기기 간 동기화",
+    "continueGoogle": "Google 계정으로 계속",
+    "orEmail": "또는 이메일로 계속",
+    "emailLogin": "이메일 로그인",
+    "createAccount": "회원가입",
+    "nickname": "닉네임",
+    "nicknamePlaceholder": "예: 명원기사",
+    "email": "이메일",
+    "password": "비밀번호",
+    "passwordPlaceholder": "6자 이상 입력",
+    "loginAndSync": "로그인 및 동기화",
+    "signupAndSync": "계정 생성 및 동기화",
+    "errEmailRequired": "이메일을 입력해 주세요.",
+    "errPasswordLength": "비밀번호는 6자 이상이어야 합니다.",
+    "errNameRequired": "닉네임을 입력해 주세요.",
+    "birthday": "생년월일",
+    "gender": "성별",
+    "nationality": "국적",
+    "nationalityPlaceholder": "국적을 선택해 주세요",
+    "bio": "자기소개",
+    "bioPlaceholder": "기풍이나 좌우명, 좋아하는 종목을 소개해 주세요...",
+    "errBirthdayRequired": "생년월일을 선택해 주세요.",
+    "errGenderRequired": "성별을 선택해 주세요.",
+    "errNationalityRequired": "국적을 선택해 주세요.",
+    "errBioRequired": "자기소개를 입력해 주세요.",
+    "confirmPassword": "비밀번호 확인",
+    "confirmPasswordPlaceholder": "비밀번호를 다시 입력해 주세요",
+    "errPasswordMismatch": "입력한 비밀번호가 일치하지 않습니다.",
+    "errNameTaken": "이미 다른 플레이어가 사용 중인 닉네임입니다. 고유한 이름을 입력해 주세요.",
+    "nameChecking": "닉네임 중복 확인 중…",
+    "nameAvailable": "사용 가능한 닉네임입니다",
+    "nameTakenHint": "이미 사용 중인 닉네임입니다",
+    "errAccountNotRegistered": "아직 등록되지 않았거나 삭제된 계정입니다. 먼저 회원가입을 진행해 주세요.",
+    "errInvalidCredential": "등록되지 않은 계정이거나 비밀번호가 올바르지 않습니다. 다시 확인하거나 먼저 회원가입해 주세요.",
+    "signupGoogle": "Google 계정으로 회원가입"
+  },
+  "match": {
+    "toggleSoundOn": "대국 사운드 켜기",
+    "toggleSoundOff": "대국 사운드 끄기",
+    "winBadge": "승리",
+    "lossBadge": "패배",
+    "drawBadge": "무승부",
+    "eloChange": "점수 변동: {{delta}} Elo",
+    "playAgain": "다시 대국",
+    "goReview": "기보 복기",
+    "defaultStatus": "대국 진행 중 · 기물이나 칸을 눌러 착수하세요",
+    "moveLogTitle": "착수 기록",
+    "emptyMoveLog": "첫 수를 기다리는 중...",
+    "quickChat": "대국 퀵챗",
+    "menu": "대국 메뉴",
+    "menuAria": "대국 작업 메뉴",
+    "abort": "대국 취소",
+    "abortHintAvailable": "점수 변동 없음 · 즉시 취소",
+    "abortHintLocked": "양측 착수 후 취소 불가",
+    "turnClockPrefix": "이번 수 {{clock}}",
+    "drawOfferAria": "상대의 무승부 제안",
+    "drawOfferText": "{{name}} 님이 무승부를 제안했습니다",
+    "acceptDraw": "무승부 수락",
+    "declineDraw": "거절하고 계속",
+    "fatalRetryBtn": "다른 수 선택",
+    "fatalConfirmAnywayBtn": "위험을 감수하고 진행",
+    "tempLeaveToast": "대국판을 잠시 떠났습니다. 시계는 계속 흐릅니다(수당 2분 제한, 시간 초과 시 패배).",
+    "abortPracticeToast": "연습 대국을 취소했습니다(전적 미반영).",
+    "abortRankedToast": "대국을 취소했습니다(점수 차감 및 전적 기록 없음).",
+    "activeTimeoutToast": "진행 중이던 대국이 시간 초과로 패배 처리되었습니다.",
+    "activeEndedToast": "진행 중이던 대국이 종료되어 정산되었습니다.",
+    "activeBannerPrefix": "진행 중: {{name}} vs",
+    "returnToBoard": "대국판으로",
+    "menuShort": "메뉴",
+    "continuePlay": "새 대국",
+    "shortWin": "승",
+    "shortLoss": "패",
+    "shortDraw": "무",
+    "vsShort": "대",
+    "quoteWin": "날카로운 수읽기로 완벽한 승리를 거두었습니다.",
+    "quoteLoss": "승패는 병가지상사, 다음 대국이 반격의 기회입니다.",
+    "quoteDraw": "호적수가 맞붙은 팽팽한 명승부였습니다.",
+    "resignConfirmTitle": "정말 기권하시겠습니까?",
+    "resignConfirmBody": "기권하면 즉시 대국이 종료되며 패배로 기록됩니다. 오작동 방지를 위해 다시 확인해 주세요.",
+    "resignCancel": "계속 두기",
+    "resignConfirmBtn": "기권 확인"
+  },
+  "welcome": {
+    "realmsCaption": "8대 고전 보드게임 전당",
+    "loginBtn": "로그인",
+    "registerBtn": "회원가입",
+    "accountRequiredNote": "로그인하거나 가입하여 기원에 입장하고 단급과 대국 기록을 저장하세요",
+    "loginSubtitle": "이경에 다시 오신 것을 환영합니다. 대국 여정을 이어가세요",
+    "registerSubtitle": "기사 프로필을 만들고 8대 종목의 단급 기록을 시작하세요",
+    "switchToRegister": "계정이 없으신가요? 회원가입",
+    "switchToLogin": "이미 계정이 있으신가요? 로그인",
+    "completeRegister": "가입 완료 및 입장",
+    "showPassword": "비밀번호 보기",
+    "hidePassword": "비밀번호 숨기기"
+  },
+  "nationalities": {
+    "TW": "대만",
+    "HK": "홍콩",
+    "MO": "마카오",
+    "CN": "중국",
+    "JP": "일본",
+    "KR": "대한민국",
+    "SG": "싱가포르",
+    "MY": "말레이시아",
+    "VN": "베트남",
+    "US": "미국",
+    "CA": "캐나다",
+    "GB": "영국",
+    "FR": "프랑스",
+    "DE": "독일",
+    "ES": "스페인",
+    "RU": "러시아",
+    "AU": "호주",
+    "OTHER": "기타 국가 / 지역"
+  },
+  "social": {
+    "tabChats": "채팅",
+    "tabFriends": "친구",
+    "tabDiscover": "기우 찾기",
+    "searchPlaceholder": "닉네임으로 기사를 검색해 친구 추가…",
+    "searchEmpty": "일치하는 기사가 없습니다. 친구를 초대해 함께 대국해 보세요!",
+    "discoverEmpty": "아직 다른 가입 기사가 없습니다. 친구를 초대해 함께 대국해 보세요!",
+    "refresh": "새로고침",
+    "online": "온라인",
+    "offline": "오프라인",
+    "pendingIncoming": "받은 친구 신청",
+    "pendingOutgoing": "보낸 신청",
+    "myFriends": "내 친구",
+    "friendsCount": "{{count}}명",
+    "noFriends": "아직 친구가 없습니다. 닉네임 검색, 대국 기록 또는 상대 프로필에서 추가해 보세요!",
+    "noChats": "대화 기록이 없습니다. 친구를 선택해 대화를 시작해 보세요.",
+    "recentOpponents": "최근 대국 상대",
+    "recentOpponentsHint": "대국 기록의 상대를 눌러 프로필을 보거나 친구를 신청하세요",
+    "noRecentOpponents": "최근 대국 상대 기록이 없습니다.",
+    "addFriend": "친구 추가",
+    "requestSent": "신청 완료",
+    "alreadyFriends": "친구",
+    "accept": "수락",
+    "decline": "거절",
+    "cancelRequest": "취소",
+    "unfriend": "친구 삭제",
+    "unfriendConfirm": "{{name}} 님을 친구 목록에서 삭제할까요?",
+    "startChat": "메시지",
+    "viewProfile": "프로필",
+    "friendProfileBtn": "기우",
+    "sourceSearch": "이름 검색",
+    "sourceHistory": "대국 기록",
+    "sourceProfile": "상대 프로필",
+    "friendReqDisabled": "상대가 친구 신청을 닫아 두었습니다",
+    "msgFriendsOnlyNotice": "상대가 친구에게만 메시지를 허용합니다",
+    "msgDisabledNotice": "상대가 메시지 수신을 차단했습니다",
+    "sendInvite": "대국 초대",
+    "inviteCardTitle": "대국 초대 · {{game}}",
+    "inviteGoPlay": "대국하기",
+    "inputPlaceholder": "메시지를 입력하세요…",
+    "send": "전송",
+    "emptyChatHint": "{{name}} 님께 인사를 건네고 기보를 나눠 보세요!",
+    "quickGreet1": "안녕하세요! 한 판 두실래요?",
+    "quickGreet2": "방금 대국 정말 멋졌습니다!",
+    "quickGreet3": "잘 부탁드립니다!",
+    "readLabel": "읽음",
+    "playerNotFoundTitle": "가입된 계정을 찾을 수 없음",
+    "playerNotFoundDesc": "{{name}} 님은 AI 상대이거나 미가입 계정입니다. 닉네임 검색으로 다른 기사를 찾아보세요.",
+    "goSearchPlayers": "기우 검색",
+    "searchingPlayer": "프로필 조회 중…",
+    "toastRequestSent": "{{name}} 님께 친구 신청을 보냈습니다",
+    "toastRequestAccepted": "{{name}} 님과 친구가 되었습니다!",
+    "toastRequestDisallowed": "상대가 친구 신청을 허용하지 않습니다",
+    "toastMsgDisallowed": "상대의 메시지 설정으로 인해 보낼 수 없습니다",
+    "toastPermissionHint": "최신 firestore.rules를 Firebase Console에 게시하면 실시간 기능이 활성화됩니다.",
+    "rulesBannerTitle": "Firestore 보안 규칙 게시 필요",
+    "rulesBannerDesc": "firestore.rules를 Firebase Console에 복사해 게시하면 친구와 실시간 채팅이 활성화됩니다."
+  },
+  "feedback": {
+    "sectionTitle": "건의 및 피드백",
+    "sectionDesc": "기능 제안, 화면 개선 또는 오류 제보를 사이트 관리자에게 직접 보내실 수 있습니다. 답변도 이곳에서 확인하세요.",
+    "viewMyHistory": "내 피드백 기록 보기 ({{count}})",
+    "hideMyHistory": "내 피드백 기록 접기",
+    "categories": {
+      "feature": "기능 제안",
+      "bug": "오류 제보",
+      "ui": "화면 개선",
+      "other": "기타 의견"
+    },
+    "titlePlaceholder": "간단한 제목 (선택)",
+    "contentPlaceholder": "제안 사항이나 발생한 문제를 자세히 입력해 주세요…",
+    "submitBtn": "피드백 보내기",
+    "submitting": "전송 중…",
+    "submitSuccess": "소중한 의견 감사합니다! 관리자에게 정상적으로 전달되었습니다.",
+    "submitPermissionErr": "현재 피드백 권한 설정이 필요합니다. 잠시 후 다시 시도해 주세요.",
+    "submitErr": "전송에 실패했습니다. 네트워크 상태를 확인 후 다시 시도해 주세요.",
+    "myHistoryTitle": "내 피드백 및 답변 내역",
+    "adminReplyLabel": "관리자 답변",
+    "statuses": {
+      "open": "접수됨",
+      "in_progress": "처리 중",
+      "resolved": "해결됨"
+    }
+  },
+  "matchmaking": {
+    "searchingTitle": "온라인 매칭 중…",
+    "matchedTitle": "매칭 성공!",
+    "findingOpponent": "상대를 찾는 중…",
+    "matchingEloRange": "레이팅 구간 매칭",
+    "searchingHint": "비슷한 레이팅의 온라인 기사를 찾고 있습니다…",
+    "enteringBoard": "실력이 비슷한 상대를 찾았습니다. 대국을 시작합니다…",
+    "cancelSearch": "매칭 취소",
+    "friendInviteSent": "친구 요청을 보냈습니다",
+    "friendRequested": "요청됨"
+  },
+  "timeControl": {
+    "title": "대국 시간 설정",
+    "m5": "5분",
+    "m10": "10분",
+    "m15": "15분",
+    "m20": "20분",
+    "noIncrement": "추가 시간 없음",
+    "inc5": "수당 +5초",
+    "inc10": "수당 +10초"
+  },
+  "languageNames": {
+    "zh-TW": "중국어(번체)",
+    "zh-CN": "중국어(간체)",
+    "en": "영어",
+    "es": "스페인어",
+    "ru": "러시아어",
+    "de": "독일어",
+    "fr": "프랑스어",
+    "ja": "일본어",
+    "ko": "한국어",
+    "vi": "베트남어"
+  },
+  "unfinishedMatch": {
+    "title": "새 대국을 시작할 수 없습니다",
+    "desc": "아직 끝나지 않은 대국이 진행 중입니다. 현재 대국을 먼저 마쳐 주세요. 시간이 초과되면 자동 패배 처리됩니다.",
+    "clocking": "진행 중",
+    "close": "닫기",
+    "resume": "진행 중인 대국으로 돌아가기"
+  },
+  "pwa": {
+    "cardTitle": "홈 화면에 설치",
+    "cardDescDirect": "한 번의 탭으로 설치해 전체 화면 세로 모드로 대국하세요",
+    "cardDescIOS": "iPhone / iPad 홈 화면에 추가해 전체 화면으로 실행",
+    "cardDescManual": "홈 화면에 추가해 네이티브 앱처럼 전체 화면으로 즐기세요",
+    "installBtn": "설치하기",
+    "guideBtn": "설치 안내",
+    "guideTitle": "홈 화면에 弈境 추가",
+    "guideSubtitleIOS": "iOS Safari 전체 화면 설치 방법",
+    "guideSubtitleGeneral": "브라우저 설치 안내",
+    "iosStep1": "Safari 하단의 \"공유\" 버튼을 누르세요",
+    "iosStep2": "아래로 스크롤해 \"홈 화면에 추가\"를 선택하세요",
+    "iosStep3": "우측 상단 \"추가\"를 누르면 전체 화면으로 실행할 수 있습니다",
+    "generalStep1": "브라우저 메뉴(⋮ 또는 ⋯) 또는 주소창의 설치 아이콘을 여세요",
+    "generalStep2": "\"앱 설치\" 또는 \"홈 화면에 추가\"를 선택하세요",
+    "gotIt": "확인",
+    "offlineNotice": "오프라인 상태입니다 — 로컬 캐시 리소스를 사용 중입니다"
+  },
+  "interactiveTutorial": {
+    "tabInteractive": "인터랙티브 튜토리얼",
+    "tabFullCourse": "전체 애니메이션 강좌",
+    "modeSwitcherAria": "학습 모드 전환",
+    "badge": "기초 실습",
+    "boardAria": "{{name}} 인터랙티브 학습 보드",
+    "correct": "정답!",
+    "completedTitle": "축하합니다! 5단계 기초를 모두 완료했어요!",
+    "prev": "이전",
+    "reset": "초기화",
+    "next": "다음",
+    "retry": "다시 연습",
+    "startPractice": "AI와 실전 연습",
+    "games": {
+      "xiangqi": {
+        "s1": {
+          "instruction": "홍 차(俥)를 눌러 모든 직선 경로 중 원하는 곳으로 이동!",
+          "wrongHint": "먼저 홍 차(俥)를 누른 뒤 빛나는 직선 칸을 선택하세요."
+        },
+        "s2": {
+          "instruction": "홍 마(傌)를 눌러 날일(日)자 경로와 멱 막힘을 확인하세요!",
+          "note": "멱 막힘: 바로 오른쪽의 졸(卒)이 길을 막아 오른쪽으로는 못 뛰며, 나머지 6방향은 정상 이동합니다.",
+          "wrongHint": "바로 오른쪽 기물이 마의 길을 막고 있어요. 빛나는 다른 6개 착지점 중 하나를 선택하세요."
+        },
+        "s3": {
+          "instruction": "홍 포(炮)를 눌러 직선 이동하거나 넘어 흑 졸을 잡으세요!",
+          "wrongHint": "먼저 홍 포(炮)를 누른 뒤 빛나는 칸이나 빨간 포획 칸을 누르세요."
+        },
+        "s4": {
+          "instruction": "강을 건넌 홍 병은 앞·좌·우로 이동! 눌러서 선택하세요.",
+          "wrongHint": "먼저 홍 병을 누른 뒤 앞이나 좌우의 빛나는 칸을 선택하세요."
+        },
+        "s5": {
+          "instruction": "홍 차(俥)를 눌러 자유롭게 이동하거나 끝줄에서 장군!",
+          "wrongHint": "먼저 홍 차(俥)를 누른 뒤 빛나는 합법 칸을 선택하세요."
+        }
+      },
+      "dark-chess": {
+        "s1": {
+          "instruction": "뒷면 기물 중 아무거나 눌러 뒤집어 확인하세요!",
+          "wrongHint": "보드 위 빛나는 뒷면 기물 중 아무거나 눌러 뒤집으세요."
+        },
+        "s2": {
+          "instruction": "홍 차(俥)를 눌러 이동하거나 계급이 낮은 흑 말을 잡으세요!",
+          "wrongHint": "먼저 홍 차(俥)를 누른 뒤 빛나는 칸이나 흑 말을 누르세요."
+        },
+        "s3": {
+          "instruction": "홍 병은 흑 장을 잡을 수 있어요! 눌러서 원하는 칸으로!",
+          "wrongHint": "먼저 홍 병을 누른 뒤 빛나는 칸이나 흑 장을 선택하세요."
+        },
+        "s4": {
+          "instruction": "홍 포(炮)를 눌러 이동하거나 한 기물을 넘어 흑 상을 포획!",
+          "wrongHint": "먼저 홍 포(炮)를 누른 뒤 빛나는 이동 칸이나 빨간 포획 칸을 누르세요."
+        },
+        "s5": {
+          "instruction": "흑 차를 피해 홍 마(傌)를 눌러 안전한 빈칸으로 이동!",
+          "wrongHint": "먼저 홍 마(傌)를 누른 뒤 빛나는 빈칸을 선택하세요."
+        }
+      },
+      "go": {
+        "s1": {
+          "instruction": "바둑은 교차점에 둡니다. 원하는 빈 교차점에 착수!",
+          "wrongHint": "바둑판의 비어 있는 교차점을 아무 곳이나 눌러 두세요."
+        },
+        "s2": {
+          "instruction": "백돌의 마지막 활로인 빛나는 교차점을 막아 따내세요!",
+          "wrongHint": "백돌 오른쪽의 빛나는 교차점을 눌러 따내세요."
+        },
+        "s3": {
+          "instruction": "단수 위기! 빛나는 빈 교차점으로 뻗어 활로를 늘리세요.",
+          "wrongHint": "빛나는 빈 교차점을 눌러 흑돌을 탈출시키세요."
+        },
+        "s4": {
+          "instruction": "두 흑돌 사이의 빛나는 교차점을 이어 튼튼히 연결!",
+          "wrongHint": "두 흑돌 사이의 빛나는 교차점을 눌러 연결하세요."
+        },
+        "s5": {
+          "instruction": "마지막 활로인 빛나는 교차점을 막아 백돌 둘을 따내세요!",
+          "wrongHint": "백돌 오른쪽 끝의 빛나는 교차점을 눌러 따내세요."
+        }
+      },
+      "chess": {
+        "s1": {
+          "instruction": "백 폰을 누르세요! 첫 수에는 1칸 또는 2칸 전진 가능.",
+          "wrongHint": "먼저 백 폰을 누른 뒤 앞쪽의 빛나는 칸을 선택하세요."
+        },
+        "s2": {
+          "instruction": "백 룩을 눌러 직선 경로 확인 후 이동하거나 흑 폰을 잡으세요!",
+          "wrongHint": "먼저 백 룩을 누른 뒤 빛나는 칸이나 포획 칸을 선택하세요."
+        },
+        "s3": {
+          "instruction": "나이트는 L자로 뛰어넘어요! 눌러서 원하는 빛나는 칸으로!",
+          "wrongHint": "먼저 백 나이트를 누른 뒤 빛나는 L자 칸을 선택하세요."
+        },
+        "s4": {
+          "instruction": "백 비숍을 눌러 대각선 경로 확인 후 이동하거나 잡으세요!",
+          "wrongHint": "먼저 백 비숍을 누른 뒤 빛나는 대각선 칸을 선택하세요."
+        },
+        "s5": {
+          "instruction": "백 퀸을 눌러 8방향 경로를 보고 이동하거나 체크메이트!",
+          "wrongHint": "먼저 백 기물을 누른 뒤 빛나는 합법 칸을 선택하세요."
+        }
+      },
+      "gomoku": {
+        "s1": {
+          "instruction": "오목은 교차점에 둡니다. 원하는 빈 교차점에 첫 수 착수!",
+          "wrongHint": "보드의 비어 있는 교차점 아무 곳이나 눌러 두세요."
+        },
+        "s2": {
+          "instruction": "흑돌 4목! 양쪽 끝 빛나는 교차점 중 하나로 5목 완성!",
+          "wrongHint": "흑돌 줄 양쪽 끝의 빛나는 교차점 중 하나를 누르세요."
+        },
+        "s3": {
+          "instruction": "대각선도 5목 승리! 양 끝 빛나는 교차점 중 하나를 선택!",
+          "wrongHint": "대각선 양 끝의 빛나는 교차점 중 하나를 누르세요."
+        },
+        "s4": {
+          "instruction": "백돌 3목 위협! 양옆 빛나는 교차점 중 하나로 막으세요.",
+          "wrongHint": "백돌 양옆의 빛나는 교차점 중 하나를 눌러 방어하세요."
+        },
+        "s5": {
+          "instruction": "흑돌 양 끝 빛나는 교차점 중 하나로 열린 4목을 만드세요!",
+          "wrongHint": "흑돌 양 끝의 빛나는 교차점 중 하나를 눌러 확장하세요."
+        }
+      },
+      "othello": {
+        "s1": {
+          "instruction": "빛나는 칸 중 하나를 눌러 백돌을 사이에 끼워 뒤집으세요!",
+          "wrongHint": "빛나는 칸 중 아무 곳이나 눌러 백돌을 흑돌로 뒤집으세요."
+        },
+        "s2": {
+          "instruction": "빛나는 칸을 눌러 가로로 백돌 두 개를 한 번에 뒤집으세요!",
+          "wrongHint": "백돌 오른쪽 끝의 빛나는 칸을 눌러 뒤집으세요."
+        },
+        "s3": {
+          "instruction": "대각선 끝 빛나는 칸을 눌러 백돌 두 개를 뒤집으세요!",
+          "wrongHint": "대각선 끝의 빛나는 칸을 눌러 뒤집으세요."
+        },
+        "s4": {
+          "instruction": "모서리는 절대 뒤집히지 않아요! 빛나는 모서리를 점령!",
+          "wrongHint": "왼쪽 위 빛나는 모서리 칸을 눌러 차지하세요."
+        },
+        "s5": {
+          "instruction": "교차하는 빛나는 칸으로 두 줄의 백돌을 동시에 뒤집으세요!",
+          "wrongHint": "두 백돌 줄이 만나는 빛나는 칸을 눌러 뒤집으세요."
+        }
+      },
+      "checkers": {
+        "s1": {
+          "instruction": "백 말을 눌러 대각선 앞 어두운 칸 중 원하는 곳으로 이동!",
+          "wrongHint": "먼저 백 말을 누른 뒤 앞쪽 대각선 빛나는 칸을 선택하세요."
+        },
+        "s2": {
+          "instruction": "백 말을 눌러 대각선 이동하거나 흑 말을 뛰어넘어 잡으세요!",
+          "wrongHint": "먼저 백 말을 누른 뒤 빛나는 칸이나 빨간 점프 칸을 선택하세요."
+        },
+        "s3": {
+          "instruction": "백 말을 눌러 맨 윗줄에 도달하면 킹으로 승급합니다!",
+          "wrongHint": "먼저 백 말을 누른 뒤 맨 윗줄의 빛나는 칸을 선택하세요."
+        },
+        "s4": {
+          "instruction": "킹은 4방향 대각선 모두 이동! 눌러서 원하는 칸을 선택!",
+          "wrongHint": "먼저 킹을 누른 뒤 네 방향의 빛나는 칸 중 하나를 누르세요."
+        },
+        "s5": {
+          "instruction": "킹을 눌러 사방 대각선 이동 또는 뒤로 뛰어넘어 포획!",
+          "wrongHint": "먼저 킹을 누른 뒤 빛나는 칸이나 빨간 점프 칸을 선택하세요."
+        }
+      },
+      "shogi": {
+        "s1": {
+          "instruction": "보병(歩)을 눌러 앞 1칸 움직임을 확인하고 전진하세요!",
+          "wrongHint": "먼저 보병을 누른 뒤 바로 앞 빛나는 칸을 선택하세요."
+        },
+        "s2": {
+          "instruction": "비차(飛)를 눌러 직선 전체를 보고 이동하거나 보병 포획!",
+          "wrongHint": "먼저 비차를 누른 뒤 빛나는 직선 칸을 선택하세요."
+        },
+        "s3": {
+          "instruction": "각행(角)을 눌러 대각선 전체를 보고 원하는 칸으로 이동!",
+          "wrongHint": "먼저 각행을 누른 뒤 빛나는 대각선 칸을 선택하세요."
+        },
+        "s4": {
+          "instruction": "비차를 누르세요! 위 3줄 적진에 들어가면 용(龍)으로 승급.",
+          "wrongHint": "먼저 비차를 누른 뒤 빛나는 칸이나 적진 초록 칸을 선택하세요."
+        },
+        "s5": {
+          "instruction": "금장(金)을 눌러 6방향 이동 칸 중 원하는 곳을 선택!",
+          "wrongHint": "먼저 금장을 누른 뒤 주위의 빛나는 칸을 선택하세요."
+        }
+      }
+    },
+    "selectPieceFirst": "먼저 기물을 눌러 이동할 수 있는 모든 칸을 확인하세요!"
+  },
+  "practiceBot": {
+    "rankLabel": "연습 CPU",
+    "subLine": "기본 대련 로봇 · CPU",
+    "names": {
+      "xiangqi": "연습 로봇 BOT-01",
+      "dark-chess": "연습 로봇 BOT-02",
+      "go": "연습 로봇 BOT-03",
+      "chess": "연습 로봇 BOT-04",
+      "shogi": "연습 로봇 BOT-05",
+      "checkers": "연습 로봇 BOT-06",
+      "othello": "연습 로봇 BOT-07",
+      "gomoku": "연습 로봇 BOT-08"
+    }
+  },
+  "rematch": {
+    "waiting": "상대 응답 대기 중…",
+    "declinedShort": "거절됨",
+    "declinedNotice": "상대가 재대국 요청을 거절했습니다",
+    "incomingPrompt": "재대국을 요청했습니다",
+    "accept": "수락",
+    "decline": "거절"
+  },
+  "resumeMatch": {
+    "sectionTitle": "대국 이어하기",
+    "badge": "대국 진행 중",
+    "yourTurn": "내 차례",
+    "opponentTurn": "상대 차례",
+    "moveClock": "한 수 {{clock}}",
+    "yourClock": "남은 시간 {{clock}}",
+    "oppClock": "상대 {{clock}}",
+    "cta": "대국 이어하기",
+    "timeoutHint": "화면을 떠나거나 새로고침해도 제한 시간은 계속 흐르며, 시간 초과 시 자동 패배 처리됩니다."
+  },
+  "cultivation": {
+    "title": "잠수각",
+    "mottoTitle": "괄목상대, 정진의 시간",
+    "mottoSubtitle": "고전 진법을 풀 때마다 +15점 회복하며, 최대 600점(포망 1단)까지 복귀합니다.",
+    "portalOpenDesc": "점수 회복 수련 · {{elo}}/{{ceiling}}",
+    "portalAdminDesc": "관리자 테스트 상시 개방 · {{elo}}",
+    "lockedMessage": "이미 경지에 올랐으니, 각문은 고요히 닫혀 있습니다",
+    "lockedSubtitle": "「{{game}}」 점수 {{elo}}점이 {{ceiling}}점 이상입니다. 대국으로 나아가세요.",
+    "lockedThresholdSubtitle": "「{{game}}」 현재 점수는 {{elo}}점입니다. {{unlock}}점 미만으로 떨어지면 잠수각이 열리며, {{ceiling}}점에 도달할 때까지 이용할 수 있습니다.",
+    "returnToRanked": "랭크 대국으로 복귀",
+    "randomChallenge": "무작위 도전",
+    "allFormations": "6대 진법",
+    "newPuzzle": "새 문제",
+    "resetLevel": "초기화",
+    "clearCell": "지우기",
+    "progress": "입력 {{current}}/{{total}}",
+    "conflictWarning": "중복 오류",
+    "litCount": "점등 {{lit}}/{{total}}",
+    "movesCount": "{{count}}수",
+    "linesMatched": "일치 {{matched}}/{{total}}",
+    "toolFill": "금색 채우기",
+    "toolMarkX": "X 표시",
+    "nodesMatched": "완료 {{matched}}/{{total}}",
+    "crossingWarning": "다리는 교차 불가",
+    "connectAllWarning": "모두 하나로 연결되어야 합니다",
+    "klotskiExit": "출구",
+    "clearTitle": "진법 돌파",
+    "clearBody": "정진의 결실로 「{{game}}」 점수가 +{{delta}}점 회복되었습니다.",
+    "adminTestClearBody": "진법 풀이를 완료했습니다(관리자 테스트 모드 — 「{{game}}」 점수 변동 없음).",
+    "graduationTitle": "사별삼일 괄목상대",
+    "graduationBody": "놀라운 복귀입니다! 포망 1단(600점)에 다시 도달했습니다.",
+    "continueSame": "한 판 더",
+    "randomNext": "무작위 진법",
+    "backToPavilion": "잠수각으로",
+    "formations": {
+      "sudoku": {
+        "name": "포진",
+        "rule": "각 행·열과 2×3 구역에 1~6을 중복 없이 배치"
+      },
+      "lightsOut": {
+        "name": "공명등",
+        "rule": "칸을 누르면 자신과 상하좌우가 반전. 16칸 모두 점등"
+      },
+      "nonogram": {
+        "name": "하도추연",
+        "rule": "가장자리 숫자 힌트로 황금 칸을 추리해 완성"
+      },
+      "hashi": {
+        "name": "팔괘연성",
+        "rule": "교차 없이 1~2줄 다리로 별을 이어 숫자와 단일 연결 완성"
+      },
+      "futoshiki": {
+        "name": "오행귀위",
+        "rule": "각 행·열에 1~4를 중복 없이 채우고 부등호 조건 충족"
+      },
+      "klotski": {
+        "name": "건곤나이",
+        "rule": "블록을 밀어 2×2 황금 주장을 아래쪽 출구로 탈출"
+      }
+    }
+  }
+}

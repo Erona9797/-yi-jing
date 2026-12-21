@@ -1,0 +1,778 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global website configuration editable only by the verified admin account.",
+      "type": "object",
+      "properties": {
+        "siteName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "siteSubtitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sidebarTagline": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "announcementEnabled": {
+          "type": "boolean"
+        },
+        "announcementText": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "seasonRules": {
+          "type": "array",
+          "description": "Season rule bullet entries (bounded <= 10)."
+        },
+        "enabledGames": {
+          "type": "array",
+          "description": "Enabled game hall identifiers (1..8)."
+        },
+        "defaultBoardTheme": {
+          "type": "string",
+          "enum": ["rosewood", "kaya", "walnut"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "siteName",
+        "siteSubtitle",
+        "sidebarTagline",
+        "announcementEnabled",
+        "seasonRules",
+        "enabledGames",
+        "defaultBoardTheme",
+        "updatedAt"
+      ]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private player document storing profile, eight-game rank/Elo stats, badges, lesson progress, activities, and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "profile": {
+          "type": "object",
+          "description": "Player display profile including name, avatarUrl, rankTitle, elo, winRate, totalGames, wins."
+        },
+        "gameStats": {
+          "type": "object",
+          "description": "Per-game Elo, rankTitle, peakElo, wins, losses, draws, and streak records across all 8 board games."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Audio, social privacy, chat, and sync preferences."
+        },
+        "badges": {
+          "type": "array",
+          "description": "Player badge unlock states across all 8 games (bounded <= 64)."
+        },
+        "activities": {
+          "type": "array",
+          "description": "Recent activity feed items (bounded <= 20)."
+        },
+        "completedLessons": {
+          "type": "array",
+          "description": "Completed academy lesson IDs (bounded <= 200)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "profile", "gameStats", "settings", "updatedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Individual completed match record with notation moves stored under a user's records subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gameType": {
+          "type": "string",
+          "enum": ["xiangqi", "dark-chess", "go", "chess", "shogi", "checkers", "othello", "gomoku"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "matchTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "opponentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "opponentName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "opponentRank": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "opponentAvatar": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "result": {
+          "type": "string",
+          "enum": ["win", "loss", "draw"]
+        },
+        "eloDelta": {
+          "type": "number"
+        },
+        "totalMoves": {
+          "type": "number"
+        },
+        "playerSideLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bookmarked": {
+          "type": "boolean"
+        },
+        "moves": {
+          "type": "array",
+          "description": "Ordered notation move list (bounded <= 400 plies)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["id", "uid", "gameType", "title", "opponentName", "result", "totalMoves", "moves", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public, PII-free player rank summary for cross-player leaderboards.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "rankTitle": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "elo": {
+          "type": "number"
+        },
+        "winRate": {
+          "type": "number"
+        },
+        "totalGames": {
+          "type": "number"
+        },
+        "preferredGame": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "name", "rankTitle", "elo", "winRate", "totalGames", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public, PII-free player directory card used for nickname search, player profile inspection, and social privacy enforcement.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "nameLower": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "rankTitle": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "elo": {
+          "type": "number"
+        },
+        "winRate": {
+          "type": "number"
+        },
+        "totalGames": {
+          "type": "number"
+        },
+        "wins": {
+          "type": "number"
+        },
+        "unlockedBadges": {
+          "type": "number"
+        },
+        "goldBadges": {
+          "type": "number"
+        },
+        "silverBadges": {
+          "type": "number"
+        },
+        "bronzeBadges": {
+          "type": "number"
+        },
+        "preferredGame": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "nationality": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "gameRanks": {
+          "type": "object",
+          "description": "Compact summary of 8-game ranks and Elo."
+        },
+        "allowFriendRequests": {
+          "type": "boolean"
+        },
+        "allowMessagesFrom": {
+          "type": "string",
+          "enum": ["everyone", "friends", "none"]
+        },
+        "showOnlineStatus": {
+          "type": "boolean"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "nameLower",
+        "rankTitle",
+        "elo",
+        "winRate",
+        "totalGames",
+        "allowFriendRequests",
+        "allowMessagesFrom",
+        "showOnlineStatus",
+        "updatedAt"
+      ]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Directed friend request between two players, keyed deterministically as fromUid_toUid.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "fromAvatar": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "fromRank": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "toName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "toAvatar": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "toRank": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "source": {
+          "type": "string",
+          "enum": ["search", "history", "profile"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "declined"]
+        },
+        "participants": {
+          "type": "array",
+          "description": "Exactly two participant UIDs [fromUid, toUid]."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "fromUid",
+        "toUid",
+        "fromName",
+        "toName",
+        "source",
+        "status",
+        "participants",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Mutual friendship edge keyed deterministically by sorted uidA_uidB.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participants": {
+          "type": "array",
+          "description": "Exactly two sorted participant UIDs."
+        },
+        "profiles": {
+          "type": "object",
+          "description": "Denormalized public display snapshots keyed by participant UID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["id", "participants", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "1-on-1 real-time chat room metadata keyed deterministically by sorted uidA_uidB.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participants": {
+          "type": "array",
+          "description": "Exactly two sorted participant UIDs."
+        },
+        "profiles": {
+          "type": "object",
+          "description": "Denormalized display snapshots keyed by participant UID."
+        },
+        "lastMessage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "lastMessageAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "lastSenderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "lastReadAt": {
+          "type": "object",
+          "description": "Map of uid -> ISO timestamp of last read message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["id", "participants", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single real-time direct chat message inside /chats/{chatId}/messages.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "invite"]
+        },
+        "gameType": {
+          "type": "string",
+          "enum": ["xiangqi", "dark-chess", "go", "chess", "shogi", "checkers", "othello", "gomoku"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["id", "chatId", "senderId", "senderName", "text", "type", "createdAt"]
+    },
+    "FeedbackItem": {
+      "title": "FeedbackItem",
+      "description": "User suggestion or bug report submitted from Settings, readable by the submitting user and managed/replied to by the site admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["feature", "bug", "ui", "other"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "in_progress", "resolved"]
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "repliedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["id", "uid", "userName", "category", "content", "status", "createdAt", "updatedAt"]
+    },
+    "LiveMatch": {
+      "title": "LiveMatch",
+      "description": "Public ongoing player match metadata displayed in the hybrid Spectator Lobby.",
+      "type": "object",
+      "properties": {
+        "gameType": {
+          "type": "string",
+          "enum": ["xiangqi", "dark-chess", "go", "chess", "shogi", "checkers", "othello", "gomoku"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["playing", "finished"]
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "tableName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "participants": {
+          "type": "array",
+          "description": "Two participant UIDs."
+        },
+        "ply": {
+          "type": "number"
+        },
+        "viewers": {
+          "type": "number"
+        },
+        "bottomPlayer": {
+          "type": "object"
+        },
+        "topPlayer": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["gameType", "status", "isPublic", "participants", "bottomPlayer", "topPlayer", "updatedAt"]
+    },
+    "BotLearningMemory": {
+      "title": "BotLearningMemory",
+      "description": "Owner-private compact bot self-learning snapshot synced across devices.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "playerProfile": {
+          "type": "object"
+        },
+        "moveExperience": {
+          "type": "object"
+        },
+        "rivalryMemory": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["version", "uid", "playerProfile", "moveExperience", "rivalryMemory", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Globally unique nickname reservation keyed by the SHA-256 hex digest of the normalized lowercase nickname (contains zero PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "nameLower": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "name", "nameLower", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/global": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global site branding, logo, announcement, season rules, and enabled halls readable by all and writable only by the admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-private player account, eight-game Elo/rank stats, badges, lessons, and preferences."
+    },
+    "/users/{userId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Owner-private match history and full move notations."
+    },
+    "/users/{userId}/botMemory/{docId}": {
+      "schema": { "$ref": "#/entities/BotLearningMemory" },
+      "description": "Owner-private compact bot self-learning memory snapshot (docId='state') synced across devices."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public PII-free player leaderboard summary writable only by the owning user."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public PII-free player profile directory for nickname search, player profile modals, and privacy settings enforcement."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Directed friend requests readable and manageable strictly by sender and recipient."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Confirmed mutual friendships readable and removable strictly by the two participants."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "1-on-1 direct message thread metadata scoped strictly to the two participants."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "1-on-1 direct chat messages gated by parent thread membership and recipient messaging privacy."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackItem" },
+      "description": "User suggestions and feedback reports readable by the submitting user or the verified site admin, and triaged/replied to exclusively by the admin."
+    },
+    "/liveMatches/{matchId}": {
+      "schema": { "$ref": "#/entities/LiveMatch" },
+      "description": "Public ongoing player matches readable by signed-in spectators in the Spectator Lobby."
+    },
+    "/usernames/{nameKey}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Globally unique nickname reservation index keyed by SHA-256 hex hash of normalized lowercase nickname; single-document get allowed for pre-signup uniqueness checks, list denied."
+    }
+  }
+}

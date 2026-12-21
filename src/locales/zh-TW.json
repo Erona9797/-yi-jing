@@ -1,0 +1,1527 @@
+{
+  "common": {
+    "brandDefault": "弈境",
+    "brandTagline": "八藝對弈",
+    "notifications": "通知",
+    "settings": "設定",
+    "back": "返回",
+    "backToLobby": "返回大廳",
+    "close": "關閉",
+    "cancel": "取消",
+    "save": "儲存變更",
+    "all": "全部",
+    "on": "開啟",
+    "off": "關閉",
+    "unread": "未讀",
+    "markAllRead": "全部已讀",
+    "systemNotifications": "系統通知",
+    "signIn": "登入帳號",
+    "signOut": "登出",
+    "signedIn": "已登入",
+    "signedInPlayer": "已登入棋手",
+    "admin": "管理員",
+    "processing": "處理中...",
+    "elo": "Elo",
+    "winRate": "勝率",
+    "totalGames": "總局數",
+    "rank": "段位",
+    "score": "積分",
+    "win": "勝",
+    "loss": "敗",
+    "draw": "和",
+    "opponent": "對手",
+    "movesCount": "共 {{count}} 手",
+    "closeWindow": "關閉視窗",
+    "listSeparator": "、",
+    "noNotifications": "目前沒有通知訊息。"
+  },
+  "brand": {
+    "siteSubtitle": "單手執棋，寸土角逐 · 八大古今棋道對弈與複盤",
+    "sidebarTagline": "八藝對弈 · 執子論道",
+    "defaultPlayerTitle": "八藝名家",
+    "seasonRules": [
+      "八大棋種統一採用標準 ELO 積分公式，依雙方實力差動態加減分，各棋種積分與段位完全分開計算、互不混算。",
+      "段位由低到高分為八階：初窺、布網、鎖局、破陣、奪帥、鬼才、塚虎、執棋者，每階細分一段、二段、三段（每 100 Elo 晉升一級）。",
+      "對局棋譜會依棋類分類歸檔，可在各棋館專頁或個人檔案中隨時篩選複盤。"
+    ]
+  },
+  "ranks": {
+    "format": "{{group}}{{level}}",
+    "levels": {
+      "1": "一段",
+      "2": "二段",
+      "3": "三段"
+    },
+    "status": {
+      "cleared": "已跨越",
+      "locked": "未解鎖",
+      "start": "起始",
+      "max": "MAX"
+    },
+    "groups": {
+      "chukui": {
+        "name": "初窺",
+        "crest": "窺",
+        "motto": "初踏弈門，略窺縱橫之理"
+      },
+      "buwang": {
+        "name": "布網",
+        "crest": "網",
+        "motto": "落子成羅，暗設伏兵之勢"
+      },
+      "suoju": {
+        "name": "鎖局",
+        "crest": "鎖",
+        "motto": "扼守咽喉，寸土不讓之威"
+      },
+      "pozhen": {
+        "name": "破陣",
+        "crest": "陣",
+        "motto": "鋒芒畢露，直搗敵陣中堅"
+      },
+      "duoshuai": {
+        "name": "奪帥",
+        "crest": "帥",
+        "motto": "萬軍叢中，直取中軍帥印"
+      },
+      "guicai": {
+        "name": "鬼才",
+        "crest": "鬼",
+        "motto": "奇謀詭變，鬼神莫測其鋒"
+      },
+      "zhonghu": {
+        "name": "塚虎",
+        "crest": "虎",
+        "motto": "隱忍待機，一嘯震懾天下"
+      },
+      "zhiqizhe": {
+        "name": "執棋者",
+        "crest": "執",
+        "motto": "超然局外，天下萬子皆掌中"
+      }
+    }
+  },
+  "badges": {
+    "tiers": {
+      "locked": "未解鎖",
+      "bronze": "銅階",
+      "silver": "銀階",
+      "gold": "金階",
+      "lost": "已失落"
+    },
+    "categories": {
+      "combat": "實戰競技",
+      "milestone": "里程碑與專精",
+      "habit": "習慣與風格"
+    },
+    "darkChessExclusive": "暗棋限定",
+    "unlockedDate": "達成日期 {{date}}",
+    "progress": {
+      "goldReached": "金階達成 ({{value}} {{unit}})",
+      "ratio": "{{value}} / {{target}} {{unit}}",
+      "allRounderGold": "金階達成 ({{total}} / {{total}} 棋種)",
+      "allRounderSilver": "{{current}} / {{total}} 種達 10 勝",
+      "allRounderBronze": "{{current}} / {{target}} 種達 5 勝",
+      "allRounderLocked": "{{current}} / {{target}} 種達 3 勝"
+    },
+    "items": {
+      "badge-fast-blade": {
+        "title": "快刀手",
+        "desc": "思考極快、速戰速決獲勝",
+        "bronze": "單局平均每步思考低於 5 秒且獲勝（累計 3 次）",
+        "silver": "累計 15 次",
+        "gold": "累計 50 次",
+        "unit": "次"
+      },
+      "badge-giant-slayer": {
+        "title": "越級斬將",
+        "desc": "擊敗段位或積分比自己高的對手",
+        "bronze": "擊敗高於自己 1 個大段位的對手 1 次",
+        "silver": "累計 5 次（或高 2 段位 1 次）",
+        "gold": "累計 15 次（或擊敗最高段位）",
+        "unit": "次"
+      },
+      "badge-unyielding": {
+        "title": "不屈不撓",
+        "desc": "處於大劣勢或連敗後依然死戰到底／逆轉",
+        "bronze": "連敗 3 場後下一場成功獲勝（累計 1 次）",
+        "silver": "累計 5 次",
+        "gold": "累計 15 次",
+        "unit": "次"
+      },
+      "badge-comeback": {
+        "title": "絕地翻盤",
+        "desc": "己方子力大幅落後的情況下逆轉勝",
+        "bronze": "在明顯劣勢下反敗為勝 1 次",
+        "silver": "累計 5 次",
+        "gold": "累計 15 次",
+        "unit": "次"
+      },
+      "badge-win-streak": {
+        "title": "連戰連捷",
+        "desc": "勢如破竹的連勝紀錄",
+        "bronze": "達成 3 連勝",
+        "silver": "達成 6 連勝",
+        "gold": "達成 10 連勝",
+        "unit": "連勝"
+      },
+      "badge-flawless": {
+        "title": "無懈可擊",
+        "desc": "整場幾乎沒有重大失誤、完全壓制對手",
+        "bronze": "獲勝且己方關鍵大子（如車、后、主將）零損失 1 次",
+        "silver": "累計 5 次",
+        "gold": "累計 15 次",
+        "unit": "次"
+      },
+      "badge-all-rounder": {
+        "title": "全能棋手",
+        "desc": "跨足多種棋類並取得勝利",
+        "bronze": "在 2 種不同棋類各贏得 3 場",
+        "silver": "在 4 種不同棋類各贏得 5 場",
+        "gold": "在全部棋種各贏得 10 場",
+        "unit": "種棋類"
+      },
+      "badge-ever-victorious": {
+        "title": "常勝將軍",
+        "desc": "累計總勝場數",
+        "bronze": "累計獲得 10 勝",
+        "silver": "累計獲得 50 勝",
+        "gold": "累計獲得 200 勝",
+        "unit": "勝"
+      },
+      "badge-endgame-master": {
+        "title": "破局大師",
+        "desc": "在高階棋手對決與殘局較量中破局取勝",
+        "bronze": "擊敗高階棋手（1500+ 分）1 次",
+        "silver": "累計 5 次（或擊敗 1800+ 分高階棋手 1 次）",
+        "gold": "累計 10 次（或擊敗 2100+ 分頂尖棋手 1 次）",
+        "unit": "次"
+      },
+      "badge-dark-chess-god": {
+        "title": "暗棋賭神",
+        "desc": "暗棋限定趣味運氣成就",
+        "bronze": "開局連續翻出 3 顆己方大子（帥/將/仕/士/相/象）",
+        "silver": "累計達成 5 次",
+        "gold": "累計達成 15 次",
+        "unit": "次"
+      },
+      "badge-perseverance": {
+        "title": "持之以恆",
+        "desc": "連續登入並完成對局",
+        "bronze": "連續 3 天完成至少 1 局",
+        "silver": "連續 14 天完成至少 1 局",
+        "gold": "連續 30 天完成至少 1 局",
+        "unit": "天"
+      },
+      "badge-indomitable": {
+        "title": "百折不撓",
+        "desc": "就算輸棋也不放棄、累計總對局數",
+        "bronze": "累計完成 20 場對局（不論勝負）",
+        "silver": "累計完成 100 場對局",
+        "gold": "累計完成 500 場對局",
+        "unit": "局"
+      },
+      "badge-deep-thinker": {
+        "title": "深思熟慮",
+        "desc": "喜歡慢慢推演、步步為營的長考玩家",
+        "bronze": "單局總步數超過 60 步並獲勝（累計 3 次）",
+        "silver": "累計 15 次",
+        "gold": "累計 40 次",
+        "unit": "次"
+      },
+      "badge-night-owl": {
+        "title": "夜貓棋士",
+        "desc": "深夜時段還在線上下棋",
+        "bronze": "晚上 11 點至凌晨 3 點間完賽 3 局",
+        "silver": "累計 15 局",
+        "gold": "累計 50 局",
+        "unit": "局"
+      },
+      "badge-worthy-rival": {
+        "title": "棋逢對手",
+        "desc": "透過雙人同機或好友房與真人切磋",
+        "bronze": "與好友／雙人模式對戰 3 局",
+        "silver": "累計 15 局",
+        "gold": "累計 50 局",
+        "unit": "局"
+      }
+    },
+    "inspectAria": "鑑賞「{{title}}」獎牌",
+    "previewHeading": "獎牌工藝預覽",
+    "currentStatus": "目前等階",
+    "tapToInspect": "點擊鑑賞",
+    "status": {
+      "lostEver": "曾經獲得・已失落",
+      "demoted": "已倒退",
+      "peakTier": "曾達{{tier}}",
+      "reclaimHint": "達成條件即可重新奪回",
+      "lostDate": "失落於 {{date}}",
+      "demotedDate": "倒退於 {{date}}"
+    },
+    "decay": {
+      "lossStreak": "該棋種連輸 {{count}} 局倒退一階（至失落）",
+      "slowMatchStreak": "連續 {{count}} 局平均每步超過 15 秒倒退一階",
+      "lowerTierLossStreak": "連續 {{count}} 次敗給低段位對手倒退一階",
+      "quickCollapseStreak": "連續 {{count}} 局未滿 20 手即落敗倒退一階",
+      "earlyDefeatStreak": "連續 {{count}} 局未撐過 40 手即落敗倒退一階",
+      "flawlessCollapseStreak": "連續 {{count}} 局防線失守落敗倒退一階",
+      "singleGameStreak": "連續 {{count}} 局僅遊玩單一棋種倒退一階",
+      "highRankLoss": "連續 {{count}} 次對戰高階棋手落敗倒退一階",
+      "darkChessDryStreak": "連續 {{count}} 局暗棋未連翻大子（手氣退散）倒退一階",
+      "streakBreak": "中斷該棋種連續對局天數倒退一階",
+      "blitzMatchStreak": "連續 {{count}} 局於 30 手內草草結束倒退一階",
+      "daytimeStreak": "連續 {{count}} 局皆於非深夜時段完賽倒退一階",
+      "soloMatchStreak": "連續 {{count}} 局未進行好友／雙人對戰倒退一階",
+      "permanent": "永久榮譽・不會倒退"
+    },
+    "crossGameScope": "跨棋種綜合"
+  },
+  "notifications": {
+    "notif-1": {
+      "title": "八大棋館全面開放",
+      "body": "八大棋館現已全數開放：中國象棋、暗棋、圍棋、西洋棋、日本將棋、國際跳棋、黑白棋與五子棋，各設段位階梯、榮譽勳章與完整學堂課程。",
+      "time": "剛剛"
+    },
+    "notif-2": {
+      "title": "棋藝學堂全新課程上線",
+      "body": "八大棋種皆備有完整入門至進階課程：規則圖解、棋子試走、引導對局與經典開局陣型。",
+      "time": "2 小時前"
+    },
+    "notif-3": {
+      "title": "對局複盤已同步",
+      "body": "您與林柏翰的中國象棋對局棋譜已自動備份至象棋紀錄庫。",
+      "time": "昨天"
+    }
+  },
+  "nav": {
+    "lobby": "大廳",
+    "academy": "學堂",
+    "profile": "個人",
+    "settings": "設定",
+    "admin": "管理後台",
+    "adminShort": "後台",
+    "mainNav": "主要導覽",
+    "social": "棋友"
+  },
+  "routes": {
+    "lobby": "大廳",
+    "academy": "學堂",
+    "profile": "個人",
+    "settings": "設定",
+    "admin": "管理後台",
+    "game-review": "棋譜複盤",
+    "game-hub": "棋館",
+    "game-profile": "段位與勳章",
+    "spectate": "現場觀戰",
+    "match-xiangqi": "中國象棋對戰",
+    "match-dark-chess": "暗棋對戰",
+    "match-go": "圍棋對戰",
+    "match-chess": "西洋棋對戰",
+    "match-shogi": "日本將棋對戰",
+    "match-checkers": "國際跳棋對戰",
+    "match-othello": "黑白棋對戰",
+    "match-gomoku": "五子棋對戰",
+    "gameHallSuffix": "專館",
+    "rankMedalSuffix": "段位與勳章",
+    "spectateSuffix": "現場觀戰",
+    "social": "棋友與聊天",
+    "privacy": "隱私權政策",
+    "terms": "服務條款",
+    "deleteAccount": "刪除帳號",
+    "cultivation": "潛修閣"
+  },
+  "games": {
+    "xiangqi": {
+      "name": "中國象棋",
+      "shortName": "象棋",
+      "subtitle": "九路楚河 · 經典對弈",
+      "eraTag": "楚漢爭雄 · 帥府印璽",
+      "rulesSummary": "九路十線楚河漢界，車馬炮兵協同攻殺，將死對方帥將即定乾坤。"
+    },
+    "dark-chess": {
+      "name": "暗棋",
+      "shortName": "暗棋",
+      "subtitle": "四乘八格 · 暗子博弈",
+      "eraTag": "宮廷暗局 · 奇襲謀略",
+      "rulesSummary": "首翻定陣營，兵卒可弒將帥、炮可隔山轟擊，運籌虛實全殲敵軍。"
+    },
+    "go": {
+      "name": "圍棋",
+      "shortName": "圍棋",
+      "subtitle": "十三路盤 · 圍地數子",
+      "eraTag": "手談雅集 · 黑白乾坤",
+      "rulesSummary": "十三路榧木棋盤，黑先白後貼 6.5 目，兼顧厚勢圍空與打劫對殺。"
+    },
+    "chess": {
+      "name": "西洋棋",
+      "shortName": "西洋棋",
+      "subtitle": "八乘八格 · 立體棋組",
+      "eraTag": "王室宮廷 · 權杖榮耀",
+      "rulesSummary": "八乘八黑白格，支援王車易位與底線皇后升變，將殺敵王加冕稱霸。"
+    },
+    "shogi": {
+      "name": "日本將棋",
+      "shortName": "將棋",
+      "subtitle": "九乘九格 · 成駒打入",
+      "eraTag": "江戶御城 · 玉將龍馬",
+      "rulesSummary": "九乘九榧木棋盤，吃子可收入駒台再打入戰場，入敵陣升變成駒將殺敵王。"
+    },
+    "checkers": {
+      "name": "國際跳棋",
+      "shortName": "跳棋",
+      "subtitle": "八乘八格 · 連跳加冕",
+      "eraTag": "歐陸沙龍 · 王冠連躍",
+      "rulesSummary": "斜線行進有吃必跳，連續飛躍清掃敵陣，直抵底線加冕成王縱橫全盤。"
+    },
+    "othello": {
+      "name": "黑白棋",
+      "shortName": "黑白棋",
+      "subtitle": "八乘八格 · 夾擊翻轉",
+      "eraTag": "翡翠絨桌 · 逆轉乾坤",
+      "rulesSummary": "以首尾夾擊翻轉敵色棋子，搶佔四角穩固邊線，終局子數多者獲勝。"
+    },
+    "gomoku": {
+      "name": "五子棋",
+      "shortName": "五子棋",
+      "subtitle": "十五路盤 · 五子連珠",
+      "eraTag": "清風茶寮 · 連珠妙手",
+      "rulesSummary": "十五路榧木棋盤，黑白交替落子於交叉點，率先連成五子一線即奪勝。"
+    }
+  },
+  "lobby": {
+    "headerSummary": "{{halls}} 藝棋館 · 累計 {{games}} 局",
+    "announcement": "網站公告",
+    "selectHall": "選擇棋館",
+    "hallCount": "· {{count}} 館",
+    "seasonRules": "賽季規則",
+    "seasonRulesTitle": "{{siteName}}賽季規則",
+    "gotIt": "我瞭解了",
+    "rankEloWinRate": "{{rank}} · Elo {{elo}} · 勝率 {{winRate}}%",
+    "hallListAria": "棋類大廳列表",
+    "unreadNotice": "有 {{count}} 則未讀通知"
+  },
+  "settings": {
+    "languageSection": "語言設定",
+    "languageTitle": "顯示語言",
+    "languageDesc": "切換介面文字語言（支援 10 種語言）",
+    "languageModalTitle": "選擇顯示語言",
+    "preferencesSection": "遊戲偏好",
+    "pieceSound": "棋子音效",
+    "pieceSoundDesc": "6 種鮮明風格任選，點擊即可試聽對比",
+    "pieceSoundModalTitle": "選擇棋子音效風格",
+    "boardTheme": "棋盤面板風格",
+    "boardThemeDesc": "涵蓋八大棋類對局介面",
+    "boardThemeModalTitle": "選擇棋盤面板風格",
+    "alertSound": "對局提示音",
+    "alertSoundDesc": "將軍或讀秒時播放提示音",
+    "volume": "對局音量",
+    "soundStyles": {
+      "wood": {
+        "label": "古木厚拍",
+        "desc": "渾厚實木空腔共鳴，經典木盤「啪！」落子手感"
+      },
+      "jade": {
+        "label": "溫潤玉石",
+        "desc": "清越剔透玉石撞擊，帶有細緻晶亮餘韻"
+      },
+      "bamboo": {
+        "label": "清竹擊板",
+        "desc": "竹節中空脆響，輕快俐落的「叩！」竹木節奏"
+      },
+      "bronze": {
+        "label": "青銅鐘韻",
+        "desc": "厚重古銅金石鳴響，落子吃子更具威嚴氣勢"
+      },
+      "guzheng": {
+        "label": "古箏撥弦",
+        "desc": "五聲音階雅樂撥弦，每步落子皆如彈奏古曲"
+      },
+      "arcade": {
+        "label": "俐落電子",
+        "desc": "明快輕盈的復古電玩電子音色，節奏鮮明"
+      },
+      "mute": {
+        "label": "靜音",
+        "desc": "關閉所有棋子音效"
+      }
+    },
+    "boardThemes": {
+      "rosewood": {
+        "label": "黃檀木古風",
+        "desc": "經典溫潤黃花梨木紋"
+      },
+      "kaya": {
+        "label": "溫潤榧木",
+        "desc": "日式本榧木金黃紋理"
+      },
+      "walnut": {
+        "label": "深色黑胡桃",
+        "desc": "沉穩深棕木質質感"
+      }
+    },
+    "previewSound": "試聽",
+    "socialSection": "好友與聊天設定",
+    "allowFriendRequests": "允許他人加我為好友",
+    "allowFriendRequestsDesc": "關閉後，其他棋手將無法透過搜尋、歷史對局或個人檔案向您發送好友申請",
+    "messagePrivacy": "誰可以傳送私訊給我",
+    "messagePrivacyDesc": "設定其他棋手發起即時聊天對話的權限",
+    "msgEveryone": "所有人",
+    "msgFriendsOnly": "僅限好友",
+    "msgNone": "關閉私訊",
+    "chatSound": "聊天訊息提示音",
+    "chatSoundDesc": "收到新訊息時播放清脆雙音提示鈴聲",
+    "showOnlineStatus": "顯示上線狀態",
+    "showOnlineStatusDesc": "允許棋友看見您目前是否在線",
+    "showReadReceipts": "顯示已讀狀態",
+    "showReadReceiptsDesc": "開啟對話後同步更新訊息已讀標記",
+    "legal": {
+      "sectionTitle": "法律條款與帳號管理",
+      "privacyTitle": "隱私權政策",
+      "privacyDesc": "Firebase 驗證與戰績存檔說明（/privacy）",
+      "termsTitle": "服務條款",
+      "termsDesc": "使用規範與公平競技聲明（/terms）",
+      "deleteAccountTitle": "刪除帳號",
+      "deleteAccountDesc": "永久清除帳號憑證與全部雲端戰績（/delete-account）"
+    }
+  },
+  "academy": {
+    "selectGameTitle": "選擇棋種・完整實戰學堂",
+    "fullBoardTag": "全原尺寸棋盤實況演練",
+    "practicedCount": "{{done}}/{{total}} 已演練",
+    "academySuffix": "{{name}}學堂",
+    "overviewDesc": "循序掌握棋盤規則、棋子走法、經典開局佈局、實戰戰術與殘局技巧，並可隨時開啟 AI 實戰演練。",
+    "progressText": "演練進度 {{done}} / {{total}}（{{pct}}%）",
+    "enterHall": "進入{{name}}專館",
+    "modules": {
+      "rules": "規則說明",
+      "rulesSub": "規則圖解・試走・引導對局",
+      "rulesCount": "{{count}} 項兵種與規則",
+      "openings": "開局佈局",
+      "openingsSub": "經典陣型與起手套路",
+      "openingsCount": "{{count}} 套經典佈局",
+      "practice": "對弈練習",
+      "practiceSub": "AI 實戰對練",
+      "practiceCount": "不扣分實戰對練",
+      "tactics": "經典戰術",
+      "tacticsSub": "系統示範與演練",
+      "tacticsCount": "{{count}} 套實戰殺招",
+      "endgame": "殘局破解",
+      "endgameSub": "名局推演與破關",
+      "endgameCount": "{{count}} 局經典殘局",
+      "tacticsEndgame": "戰術殘局"
+    },
+    "practiceBadge": "練習模式・不影響積分排位",
+    "practiceHeading": "{{name}}・機器人實戰對弈練習",
+    "practiceDesc": "於完整標準「{{boardSpec}}」與 AI 展開對局，涵蓋正統開局與攻防較量；對局結束後可即時進入棋譜複盤，且不影響排位積分（Elo ±0）。",
+    "startPracticeNow": "立即開始對弈練習",
+    "winRulesTitle": "開戰前必讀：勝負判定總覽",
+    "coachTipsTitle": "名師對弈實戰心法",
+    "learnOpeningsFirst": "先學經典開局佈局",
+    "enterFullPractice": "進入完整棋盤練習 →",
+    "rulesTabs": {
+      "basics": "01. 基礎規則",
+      "initialGuide": "02. 棋盤與棋子試走",
+      "guidedFirstGame": "03. 引導實戰演練",
+      "drills": "04. 特殊規則專題（{{count}} 課）",
+      "basicsHint": "從勝負條件、行棋順序與棋盤結構開始，搭配圖解快速掌握核心玩法。",
+      "initialGuideHint": "在完整標準棋盤點擊各類棋子，即時預覽合法落點並自由試走。",
+      "guidedFirstGameHint": "跟隨步步引導完成完整標準對局，熟悉開局展開與攻防節奏。",
+      "drillsHint": "針對特殊行棋規則與常見禁手進行專題互動演練。",
+      "overview": "玩法與規則",
+      "boardPieces": "棋盤與試走",
+      "drillsShort": "特例演練 ({{count}})",
+      "glossary": "術語辭典"
+    },
+    "pieceReadyTitle": "已熟悉各棋種走法？",
+    "pieceReadyDesc": "立即進入引導實戰，體驗完整的開局展開與勝負流程。",
+    "backToBasics": "← 回去看規則講解",
+    "nextGuidedGame": "下一步：老師帶下第一盤 →",
+    "sidebar": {
+      "rules": "選擇兵種／規則（點選即示範）",
+      "openings": "選擇經典開局佈局（點選即示範）",
+      "tactics": "選擇經典戰術主題",
+      "endgame": "選擇殘局破解題目",
+      "quickPractice": "馬上與機器人對弈練習",
+      "completedBadge": "已完成實戰演練",
+      "keyTakeaway": "核心口訣：",
+      "tacticsEndgame": "選擇戰術／殘局主題"
+    },
+    "practiceModes": {
+      "guided": "引導實戰演練",
+      "bot": "AI 自由對練"
+    },
+    "handbook": {
+      "manualTitle": "{{name}}・互動動畫學堂",
+      "manualSubtitle": "用連續動畫一步步看懂棋盤、走法與實戰技巧，邊看邊點直接上手。",
+      "tocTitle": "章節目錄",
+      "tocHint": "自由點選想看的章節，需要時隨時翻閱",
+      "chapterProgress": "進度：第 {{current}} / {{total}} 站",
+      "chapterProgressShort": "第 {{current}} / {{total}} 章",
+      "piecesCount": "{{count}} 種棋子",
+      "ch1Num": "第 1 章",
+      "ch1Title": "認識棋盤與玩法",
+      "ch1Desc": "先看懂棋盤結構、行棋順序與勝負判定",
+      "ch1Goal": "從零開始認識這項棋類的棋盤長相、誰先走、以及怎麼樣才算贏棋或和局。",
+      "ch2Num": "第 2 章",
+      "ch2Title": "棋子走法全圖解",
+      "ch2Desc": "逐顆學每個棋子怎麼走、怎麼吃並實際試走",
+      "ch2Goal": "點選任一棋子即可直接看圖示範與走法說明，也能切到自由試走棋盤動手擺弄。",
+      "ch3Num": "第 3 章",
+      "ch3Title": "特殊規則與禁忌",
+      "ch3Desc": "認識各棋種最容易混淆的特殊規則與常見禁手",
+      "ch3Goal": "用連貫動畫一次看懂新手最容易混淆的特殊規則、升變或犯規禁手。",
+      "ch4Num": "第 4 章",
+      "ch4Title": "開局與戰術殘局",
+      "ch4Desc": "瀏覽經典開局佈局、中盤吃子戰術與殘局殺招",
+      "ch4Goal": "熟悉規則後，可自由挑選經典開局陣型、中盤實戰戰術或殘局定勝法觀摩。",
+      "ch5Num": "第 5 章",
+      "ch5Title": "手把手實戰演練",
+      "ch5Desc": "先由教練引導走完一局，再自由與 AI 對練",
+      "ch5Goal": "兩階段銜接實戰：先跟著教練提示走完標準對局，熟悉後再進入不扣分 AI 自由對練。",
+      "ch6Num": "附錄",
+      "ch6Title": "術語辭典",
+      "ch6Desc": "新手常聽棋壇名詞白話解說，需要時隨時翻查",
+      "ch6Goal": "對局或複盤時遇到不熟的術語，隨時回來翻查白話解釋與實戰畫面。",
+      "strategySidebarTitle": "開局、戰術與殘局課表",
+      "filterOpenings": "開局",
+      "filterTactics": "戰術",
+      "filterEndgame": "殘局",
+      "stepALabel": "步驟 A · 新手首選",
+      "stepADesc": "每一步棋盤都會標出推薦落點與解說，陪你從頭到尾完整走完第一局。",
+      "stepBLabel": "步驟 B · 自由實戰",
+      "stepBDesc": "已經熟悉走法與勝負規則後，直接和 AI 打完整對局，不計算段位積分。",
+      "prevChapter": "上一章",
+      "nextChapter": "下一章"
+    },
+    "sections": {
+      "demoBoardTitle": "2.1 互動走法示範棋盤",
+      "demoBoardDesc": "點右側任一棋子看單顆示範，或切換「自由試走棋盤」直接動手擺弄",
+      "specialDrillTitle": "3.2 特殊規則實盤演練",
+      "specialDrillDesc": "看懂上面的規則後，在原尺寸棋盤上實際演練每一個關鍵局面"
+    }
+  },
+  "gameHub": {
+    "nextRankDiff": "距離「{{title}}」還差 {{diff}} 分",
+    "maxRankReached": "已登頂本棋類最高段位",
+    "playNow": "立即開局對戰",
+    "spectate": "現場觀戰",
+    "rankAndMedals": "段位與勳章",
+    "spectateCardTitle": "{{name}}現場觀戰",
+    "spectateCardDesc": "即時觀看高手對弈・多桌切換",
+    "medalCardTitle": "{{name}}段位與勳章館",
+    "medalCardDesc": "已解鎖 {{unlocked}} / {{total}} 枚勳章",
+    "academyCardTitle": "{{name}}學堂講義",
+    "academyCardDesc": "研習開局定石、中盤戰術與殘局",
+    "recentRecordsTitle": "{{name}}近期對局紀錄",
+    "reviewLatest": "複盤最近一局",
+    "emptyRecords": "尚未有{{name}}對局紀錄，立即開局譜寫第一局吧。",
+    "onlineTitle": "{{name}}專館",
+    "playedCountLabel": "累計 {{count}} 對局",
+    "startDuelCta": "對弈",
+    "higherThanPrefix": "高於",
+    "higherThanSuffix": "的玩家",
+    "latestBadgesTitle": "最新徽章",
+    "noBadgesYet": "暫無徽章"
+  },
+  "gameProfile": {
+    "headerTitle": "{{name}} · 段位與勳章",
+    "headerSub": "積分階梯與榮譽勳章",
+    "playShort": "開局",
+    "switchGameAria": "切換棋類檔案",
+    "rankLabel": "{{name}}段位",
+    "eloPeak": "目前 Elo {{elo}} · 歷史最高 {{peak}}",
+    "weeklyElo": "本週積分",
+    "progressTo": "晉升「{{title}}」進度",
+    "maxRankHall": "已達本棋類最高殿堂段位",
+    "statsAria": "{{name}}戰績",
+    "totalMatches": "總對局",
+    "weeklyGames": "本週 +{{count}} 局",
+    "wld": "勝／敗／和",
+    "winRateText": "勝率 {{rate}}%",
+    "streakTitle": "連勝紀錄",
+    "bestStreak": "{{count}} 連勝",
+    "currentStreak": "目前 {{count}} 連勝",
+    "medalsTitle": "勳章",
+    "medalsCollected": "已收藏榮譽",
+    "ladderTitle": "{{name}}段位階梯",
+    "ladderSub": "統一 ELO 計分 · 各棋種分開計算",
+    "honorsTitle": "榮譽勳章館",
+    "honorsProgress": "已解鎖 {{unlocked}} / {{total}} · 銅／銀／金三階",
+    "allMedals": "全部勳章",
+    "recordsTitle": "{{name}}對局棋譜紀錄",
+    "playAgain": "再戰一局",
+    "emptyRecords": "目前尚未收錄{{name}}對局棋譜。"
+  },
+  "review": {
+    "title": "棋譜複盤",
+    "shareCopied": "已複製棋譜摘要至剪貼簿",
+    "shareFallback": "已產生棋譜分享連結",
+    "downloaded": "已下載棋譜文字檔",
+    "bookmarkRemoved": "已取消收藏棋譜",
+    "bookmarkAdded": "已收藏至精選棋譜",
+    "bookmarkAriaAdd": "收藏棋譜",
+    "bookmarkAriaRemove": "取消收藏棋譜",
+    "shareAria": "分享棋譜",
+    "downloadAria": "下載棋譜",
+    "gameElo": "{{name}}積分",
+    "gameWinRate": "{{name}}勝率",
+    "totalMoves": "總手數",
+    "movesUnit": "{{count}}手",
+    "replayTitle": "著法推演",
+    "stepCounter": "第 {{step}} / {{max}} 手",
+    "moveHeading": "第 {{ply}} 手 · {{notation}}",
+    "initialBoard": "開局初始盤面",
+    "ready": "準備就緒",
+    "initialHint": "點擊下方步進控制鍵或任一著法，逐步檢視關鍵手順與勝負轉折。",
+    "firstMove": "回到開局",
+    "prevMove": "上一手",
+    "pausePlay": "暫停播放",
+    "autoPlay": "自動播放",
+    "nextMove": "下一手",
+    "lastMove": "跳至終局",
+    "noMoves": "本局尚未留下著法紀錄。",
+    "rematchSame": "再戰一局同棋類",
+    "exportTitle": "棋譜標題",
+    "exportInfo": "對局資訊",
+    "exportOpponent": "對手",
+    "exportTotal": "總手數",
+    "exportHeader": "--- 著法紀錄 ---",
+    "winProbLabel": "勝率評估條",
+    "boardAria": "第 {{ply}} 手複盤棋盤",
+    "winCurveTitle": "勝率走勢圖",
+    "winCurveHint": "點擊曲線可直達該手",
+    "jumpTurningPoint": "直達轉折第 {{ply}} 手",
+    "timelineAria": "複盤進度拉桿",
+    "speedLabel": "{{speed}}x 速度",
+    "flipBoard": "翻轉棋盤",
+    "keyboardHint": "鍵盤 ← / → 逐步 · 空白鍵播放",
+    "lossDiagnosisTitle": "敗因深度剖析",
+    "diagnosisTitle": "對局勝負分析",
+    "accuracyMetric": "準確度 {{pct}}%",
+    "statGood": "好棋",
+    "statSteady": "穩健",
+    "statMistake": "疑問/失誤",
+    "statBlunder": "重大漏著",
+    "keyReasonsHeading": "關鍵轉折與勝負原因",
+    "inspectPlyBtn": "看第 {{ply}} 手",
+    "nextGameTipTitle": "下一局實戰建議",
+    "notationListTitle": "完整棋譜紀錄",
+    "qBlunder": "漏著",
+    "qMistake": "錯著",
+    "qInaccuracy": "軟著",
+    "qSteady": "穩健",
+    "qGood": "良好",
+    "qBrilliant": "妙手",
+    "summaryMaterialEven": "子力均勢",
+    "summaryMaterialAhead": "子力領先 +{{val}}",
+    "summaryMaterialBehind": "子力落後 -{{val}}",
+    "summaryPieceCount": "我方 {{mine}} : 對手 {{opp}}",
+    "summaryGoScore": "黑 {{mine}} 目 : 白 {{opp}} 目",
+    "summaryDarkChess": "未翻暗棋 {{hidden}} 枚",
+    "summaryPly": "第 {{ply}} 手局面",
+    "rawNote": "{{note}}",
+    "noteMissedBlock": "{{notation}} 未封堵對手關鍵連子威脅，直接給出致命破口。",
+    "noteMissedWin": "{{notation}} 錯過立即取勝的致勝點，讓戰局被對手拖延或逆轉。",
+    "noteHungPiece": "{{notation}} 露出重大破綻，我方主力棋子缺乏保護而被對手白吃。",
+    "noteLostMajor": "對手下出 {{notation}} 吃掉我方關鍵主力，勝率瞬間重挫 {{drop}}%。",
+    "noteWonMajor": "{{notation}} 精準得子！一口氣拿下對手核心戰力，勝率上揚 +{{gain}}%。",
+    "noteOthelloXSquare": "{{notation}} 搶佔角旁星位（X格），容易在後續把寶貴的邊角拱手讓人。",
+    "noteCornerGain": "{{notation}} 強勢佔據棋盤邊角，建立穩固的不可翻轉根據地。",
+    "noteCornerLost": "對手下出 {{notation}} 奪走關鍵邊角，外勢與穩定子全面承壓。",
+    "noteEarlyKing": "{{notation}} 開局過早動王且失去王車易位機會，王城暴露在中央火力下。",
+    "noteCastled": "{{notation}} 完成王車易位，將王安全隱藏並迅速出動堡壘。",
+    "noteCheck": "{{notation}} 發起將軍施壓，迫使對方轉入被動防守。",
+    "notePlayerBlunder": "{{notation}} 出現重大失誤，局勢驟降 {{swing}}%，成為整局關鍵分水嶺。",
+    "noteOppBlunder": "對手 {{notation}} 出現嚴重破綻，我方勝率大漲 {{swing}}%！",
+    "notePlayerMistake": "{{notation}} 略顯草率，讓出約 {{swing}}% 勝率與盤面主動權。",
+    "noteOppMistake": "對手 {{notation}} 應對失當，我方趁勢擴大約 {{swing}}% 優勢。",
+    "notePlayerGood": "{{notation}} 判斷精準！將局勢朝有利方向推進 {{swing}}%。",
+    "noteOppGood": "對手下出強硬的 {{notation}}，向我方防線施壓（局勢變動 {{swing}}%）。",
+    "noteCapture": "{{notation}} 展開子力兌換，重新整理盤面攻防結構。",
+    "noteSteady": "{{notation}} 穩紮穩打，維持陣型平衡與出子節奏。",
+    "diagEmptyHeadline": "本局尚無步數紀錄可供復盤分析。",
+    "diagLossMissedBlockHeadline": "敗因聚焦：第 {{ply}} 手漏防對手關鍵進攻線，導致局勢直接崩盤。",
+    "diagLossMaterialHeadline": "敗因聚焦：第 {{ply}} 手前後痛失核心主力，子力懸殊難以翻盤。",
+    "diagLossThrownLeadHeadline": "敗因聚焦：曾握有 {{peak}}% 勝率優勢，卻在第 {{ply}} 手附近發生大逆轉。",
+    "diagLossBlunderHeadline": "敗因聚焦：全場出現 {{count}} 次致命漏著，讓對手抓住機會一波帶走。",
+    "diagLossGradualHeadline": "敗因聚焦：中盤爭奪逐漸落居下風，防線在持續壓迫下失守。",
+    "diagWinHeadline": "漂亮取勝！本局走棋準確度達 {{accuracy}}%，關鍵時刻掌握住節奏。",
+    "diagDrawHeadline": "旗鼓相當的和局！全場準確度 {{accuracy}}%，雙方攻守互有千秋。",
+    "reasonHungMajor": "第 {{ply}} 手（{{notation}}）留下主力無根的破綻，直接導致核心大子被吃。",
+    "reasonLostMajor": "第 {{ply}} 手對手以 {{notation}} 吃掉我方大子，勝率從 {{before}}% 暴跌至 {{after}}%。",
+    "reasonMissedBlock": "第 {{ply}} 手（{{notation}}）忽略對手已經成型的關鍵威脅線，錯失最後防守點。",
+    "reasonEarlyKing": "第 {{ply}} 手（{{notation}}）過早移動王且未能易位，讓己方主帥暴露在中央攻勢中。",
+    "reasonOthelloXSquare": "第 {{ply}} 手（{{notation}}）落子於角旁危險 X 格，替對手鋪好奪角通道。",
+    "reasonTurningDrop": "最大轉折點落在第 {{ply}} 手（{{notation}}），我方勝率由 {{before}}% 跌至 {{after}}%。",
+    "reasonHadLead": "其實你在第 {{ply}} 手曾建立高達 {{peak}}% 的優勢局面，可惜未能穩健收官。",
+    "reasonGradualPressure": "雖然沒有單手秒崩，但全場準確度 {{accuracy}}%，細微讓先累積成中後盤劣勢。",
+    "reasonWinSurge": "致勝一擊在第 {{ply}} 手（{{notation}}），勝率從 {{before}}% 一舉飆升至 {{after}}%。",
+    "reasonWinMinorErrors": "雖然最終贏得對局，但仍有 {{count}} 處失誤（例如第 {{ply}} 手），值得複盤精進。",
+    "reasonCleanGame": "整盤棋行雲流水，幾乎沒有給對手留下任何反撲破口。",
+    "reasonDrawMissedWin": "你在第 {{ply}} 手一度握有 {{peak}}% 勝勢，若能更果斷擴大戰果有機會直接拿下。",
+    "reasonBalancedDraw": "雙方從開局到殘局步步緊咬，沒有明顯重大失誤，以和棋收場實至名歸。",
+    "tipCheckCaptures": "落子前養成「停 3 秒」習慣：先掃描己方高價值大子（后、車、馬等）是否正被對方攻擊或無子保護。",
+    "tipKingSafety": "開局優先完成出子並盡早「王車易位」保王安全，避免在中心尚未穩定時過早動王。",
+    "tipScanThreats": "每回合先看對手上一手是否形成「活三、衝四或雙殺」威脅，確認無致命點再推進己方攻勢。",
+    "tipOthelloCorners": "中盤寧可少翻幾顆子，也要盡量避開四個角旁的 X 格，把行棋主動權與邊角留給自己。",
+    "tipGeneral": "多點擊上方「勝率驟降點」回看關鍵局面，思考當時若改走穩健防守或反擊，局勢會如何改寫。",
+    "tipKeepSharp": "保持這份中盤敏銳度！下一局可以嘗試挑戰更高一階的對手，進一步鍛鍊殘局收束。",
+    "tipEndgameConvert": "面對均勢或微優殘局時，積極製造雙重威脅並主動逼近對方弱點，能把更多和棋轉成勝局。",
+    "initializingAnalysis": "初始化分析 ...",
+    "playerColLabel": "玩家",
+    "performanceColLabel": "表現",
+    "qBest": "正著",
+    "qExcellent": "優秀",
+    "detailedReviewBtn": "詳細複盤",
+    "summaryTabBtn": "總覽",
+    "coachIntro": "讓我們回顧這盤棋，並重走您下錯的走法。",
+    "forwardBtn": "前進",
+    "restartReviewBtn": "從頭回顧",
+    "nextMistakeBtn": "下個關鍵失誤",
+    "bestMoveSuggestion": "推薦改走：{{notation}}",
+    "showBestMoveBtn": "顯示最佳著",
+    "hideBestMoveBtn": "隱藏建議",
+    "expandReasons": "展開原因",
+    "collapseReasons": "收合原因"
+  },
+  "spectate": {
+    "headerTitle": "{{name}} · 現場觀戰",
+    "headerSub": "即時旁觀高手對弈 · 點擊棋譜可自由回看局勢",
+    "backToHall": "返回棋館",
+    "tablesAria": "觀戰對局桌次",
+    "won": "勝出",
+    "draw": "和局",
+    "lost": "惜敗",
+    "thinking": "思考中…",
+    "waiting": "等待中",
+    "plyCount": "第 {{ply}} 手",
+    "boardAria": "{{name}}現場觀戰棋盤",
+    "controlTitle": "觀戰控制台",
+    "pause": "暫停觀戰",
+    "resume": "繼續觀戰",
+    "stepForward": "單步前進",
+    "pace": "播棋節奏",
+    "speedSlow": "慢速",
+    "speedNormal": "標準",
+    "speedFast": "快速",
+    "restart": "重開新局",
+    "playMyOwn": "換我開局",
+    "liveLog": "即時棋譜",
+    "totalPlies": "共 {{count}} 步",
+    "waitingForMove": "等待雙方落子中…",
+    "sealDraw": "和局",
+    "sealEnd": "終局",
+    "lobbyGameTitle": "{{name}}觀戰大廳",
+    "lobbyAllTitle": "全館觀戰大廳",
+    "lobbyHint": "點選任一對局即可進入現場觀戰",
+    "scopeAll": "全館對局",
+    "refreshBatch": "換一批",
+    "tableNumber": "第 {{num}} 桌",
+    "roundNumber": "第 {{round}} 回合",
+    "viewersCount": "{{count}} 人觀戰",
+    "backToLobby": "返回選局大廳",
+    "firstSidePct": "先手 {{pct}}%",
+    "secondSidePct": "後手 {{pct}}%",
+    "advantageAria": "局勢優勢：{{label}}",
+    "broadcastPace": "轉播節奏",
+    "speedAuthentic": "擬真思考 1x",
+    "speedBrisk": "快進 2x",
+    "cheerSenderSelf": "你",
+    "cheers": {
+      "clap": "鼓掌",
+      "tea": "奉茶",
+      "wow": "驚嘆",
+      "brilliant": "好棋"
+    },
+    "liveSync": "現場",
+    "reviewingPly": "回看第 {{viewPly}} 手（現場已至第 {{livePly}} 手）",
+    "backToLive": "回到現場",
+    "scrubStart": "開局",
+    "scrubPrev": "上一步",
+    "scrubNext": "下一步",
+    "clickLogHint": "點擊棋步回看先前局面，不影響現場對局",
+    "switchTable": "換桌觀戰"
+  },
+  "admin": {
+    "title": "網站管理後台",
+    "accountMeta": "管理員帳號：{{email}} · 全站設定：{{time}}",
+    "notPublished": "目前使用預設值",
+    "resetDefaults": "還原預設",
+    "publishing": "發佈中...",
+    "saveAndPublish": "儲存並發佈至全站",
+    "verifyEmailNotice": "您目前以未驗證的電子郵件登入；若要將全站設定寫入 Firestore，請先驗證信箱或改用 Google 登入。",
+    "verifySent": "驗證信已寄出",
+    "sendVerify": "寄送驗證信",
+    "logoPreviewLoaded": "已載入新 Logo 預覽，請點擊「儲存並發佈至全站」套用。",
+    "logoImportFailed": "匯入圖片失敗，請重試",
+    "publishSuccess": "全站網站設定已發佈並同步至雲端，所有玩家將套用最新外觀。",
+    "resetSuccess": "已還原為預設網站設定與預設 Logo。",
+    "brandSection": "品牌標誌與網站外觀",
+    "logoTitle": "網站 Logo 圖片",
+    "logoDesc": "支援 PNG、JPG、WebP 或 SVG，發佈後將套用於全站大廳、側邊欄與瀏覽器分頁圖示",
+    "importLogo": "匯入 Logo",
+    "restoreLogo": "恢復預設 Logo",
+    "siteName": "網站名稱",
+    "sidebarTagline": "側邊欄底部標語",
+    "lobbySubtitle": "大廳橫幅標語",
+    "announcementSection": "全站公告與賽季規則",
+    "pinnedAnnouncement": "大廳置頂公告",
+    "pinnedAnnouncementDesc": "開啟後將於所有玩家的大廳頂部顯示公告訊息",
+    "announcementContent": "公告內容",
+    "announcementPlaceholder": "例如：春季積分賽已開啟，歡迎前往各棋館挑戰升級段位！",
+    "seasonRulesTitle": "賽季規則條目",
+    "addRule": "新增規則",
+    "rulePlaceholder": "規則條目 {{index}}",
+    "deleteRuleAria": "刪除第 {{index}} 條規則",
+    "hallsSection": "大廳開放棋館",
+    "hallsEnabledCount": "已開放 {{enabled}} / {{total}} 館",
+    "hallOpen": "已開放",
+    "hallHidden": "已隱藏",
+    "defaultBoardSection": "全站預設棋盤風格",
+    "quickEntrySub": "全站外觀設定、用戶建議反饋管理與棋手總覽",
+    "kpiOpenFeedback": "待處理反饋",
+    "kpiTotalFeedback": "累計反饋",
+    "kpiOpenHalls": "開放棋館",
+    "tabFeedback": "用戶反饋",
+    "tabSite": "網站管理",
+    "tabPlayers": "棋手總覽",
+    "feedbackEmpty": "目前沒有符合條件的用戶反饋。",
+    "feedbackStatusLabel": "處理狀態",
+    "feedbackReplyPlaceholder": "輸入給這位用戶的回覆內容，儲存後用戶將於設定頁看到回覆…",
+    "saveReply": "儲存回覆與狀態",
+    "savingReply": "儲存中…",
+    "feedbackSaved": "已更新處理狀態與管理員回覆。",
+    "feedbackSaveErr": "更新失敗，請稍後再試。",
+    "feedbackPermissionErr": "目前尚無讀取／寫入用戶反饋的權限。請先將最新 firestore.rules（含 /feedback 規則）發佈至 Firebase Console，並確認以已驗證的 azi814126@gmail.com 登入。",
+    "deleteFeedback": "刪除",
+    "confirmDelete": "確認刪除",
+    "feedbackDeleted": "已刪除該筆反饋紀錄。",
+    "siteTabDesc": "自訂品牌 Logo、網站名稱、大廳公告、賽季規則、開放棋館與全站預設棋盤風格。",
+    "registeredPlayers": "已註冊棋手",
+    "communityMatches": "累計對局總數",
+    "searchPlayersPlaceholder": "搜尋棋手暱稱、雅號或 UID…",
+    "playersEmpty": "目前尚無符合搜尋條件的棋手資料。",
+    "downloadPublishLogo": "下載發佈用 Logo（<1MB）",
+    "downloadPublishLogoDone": "已下載 512×512 壓縮版 Logo（約 {{size}} KB），可直接用於發佈上傳。"
+  },
+  "profile": {
+    "editProfile": "編輯個人檔案",
+    "totalEightGames": "八藝總對局",
+    "overallWinRate": "綜合勝率",
+    "unlockedMedals": "已獲勳章",
+    "gameRanksTitle": "各棋類段位",
+    "tapForDetails": "點擊查看詳情",
+    "eloScore": "Elo 積分",
+    "matchCount": "對局數",
+    "honorsGallery": "榮譽勳章館",
+    "gold": "金 {{count}}",
+    "silver": "銀 {{count}}",
+    "bronze": "銅 {{count}}",
+    "catAll": "全部 ({{count}})",
+    "catCombat": "實戰競技",
+    "catMilestone": "里程碑與專精",
+    "catHabit": "習慣與風格",
+    "matchHistory": "對局歷史紀錄",
+    "enterGamePage": "進入{{name}}專頁",
+    "noRecords": "此棋類目前尚無對局紀錄。",
+    "recentActivity": "近期動態",
+    "playerInfo": "棋手檔案資訊",
+    "supportedHalls": "支援棋館",
+    "preferredGame": "首選擅長",
+    "registeredDate": "註冊日期",
+    "personalPrefs": "個人偏好設定",
+    "matchSound": "對局音效",
+    "matchSoundDesc": "統一控制落子、吃子、將軍與勝負提示音",
+    "autoDrawOffer": "自動提和",
+    "autoDrawOfferDesc": "形勢平手時自動提示和局",
+    "boardTheme": "棋盤主題",
+    "boardThemeDesc": "更換對局介面外觀",
+    "changeAvatar": "更換頭像",
+    "nickname": "棋手暱稱",
+    "playerTitle": "個人雅號",
+    "saveChanges": "儲存變更",
+    "avatarError": "頭像匯入失敗",
+    "genders": {
+      "male": "男",
+      "female": "女",
+      "other": "其他",
+      "prefer_not_to_say": "不願透露"
+    },
+    "noActivities": "目前尚無近期對局動態，完成對局後將自動記錄。",
+    "nicknameTaken": "此棋手暱稱已被其他玩家使用，請換一個名稱。",
+    "nicknameSaveErr": "更新暱稱時發生連線異常，請稍後再試。",
+    "lost": "失落 {{count}}",
+    "avatarGalleryTitle": "精選頭像庫",
+    "avatarGalleryHint": "點選下方動漫或典雅頭像立即套用，也可上傳自訂照片",
+    "avatarTabAnime": "動漫精選",
+    "avatarTabClassic": "典雅與萌寵",
+    "avatarPresets": {
+      "animeCatgirl": "黑貓夜燈",
+      "animeStrategist": "銀髮策士",
+      "animeSakura": "櫻吹雪",
+      "animeSamurai": "楓影棋士",
+      "animeKitsune": "白狐巫女",
+      "animeScholar": "茗茶少年",
+      "animeHero": "星夜棋手",
+      "animeTwintail": "紫櫻雙馬尾",
+      "animeMoonlight": "月下軍師",
+      "classicShiba": "萌犬柴柴",
+      "classicSakura": "春櫻盛放",
+      "classicLake": "湖光山色",
+      "classicPagoda": "古閣斜陽",
+      "classicCat": "茶杯三花貓",
+      "classicFox": "圍巾赤狐",
+      "classicMaster": "書齋國手"
+    },
+    "crossGameHonors": "跨棋種綜合榮譽",
+    "perGameHonors": "各棋種獨立勳章"
+  },
+  "auth": {
+    "loginTitle": "登入弈境帳號",
+    "signupTitle": "註冊弈境帳號",
+    "subtitle": "跨裝置同步段位、頭像、勳章與歷史對局",
+    "continueGoogle": "使用 Google 帳號繼續",
+    "orEmail": "或使用電子郵件",
+    "emailLogin": "電子郵件登入",
+    "createAccount": "註冊新帳號",
+    "nickname": "棋手暱稱",
+    "nicknamePlaceholder": "例如：明遠棋士",
+    "email": "電子郵件",
+    "password": "密碼",
+    "passwordPlaceholder": "至少 6 個字元",
+    "loginAndSync": "登入並同步雲端",
+    "signupAndSync": "建立帳號並同步",
+    "errEmailRequired": "請輸入電子郵件。",
+    "errPasswordLength": "密碼至少需要 6 個字元。",
+    "errNameRequired": "請輸入棋手暱稱。",
+    "birthday": "生日",
+    "gender": "性別",
+    "nationality": "國籍",
+    "nationalityPlaceholder": "請選擇國籍",
+    "bio": "自我介紹",
+    "bioPlaceholder": "介紹一下您的棋風、座右銘或喜愛的棋種...",
+    "errBirthdayRequired": "請選擇您的生日。",
+    "errGenderRequired": "請選擇您的性別。",
+    "errNationalityRequired": "請選擇您的國籍。",
+    "errBioRequired": "請填寫自我介紹語。",
+    "confirmPassword": "重複輸入密碼",
+    "confirmPasswordPlaceholder": "請再次輸入密碼",
+    "errPasswordMismatch": "兩次輸入的密碼不一致，請重新確認。",
+    "errNameTaken": "此棋手暱稱已被其他玩家使用，請換一個獨一無二的名稱。",
+    "nameChecking": "正在檢查暱稱是否可用…",
+    "nameAvailable": "此暱稱可以使用",
+    "nameTakenHint": "此暱稱已被使用，請更換其他名稱",
+    "errAccountNotRegistered": "此帳號尚未註冊（或已被刪除），請先前往「註冊帳號」建立新帳號。",
+    "errInvalidCredential": "此帳號尚未註冊或密碼不正確，請重新確認或先前往註冊。",
+    "signupGoogle": "使用 Google 帳號註冊"
+  },
+  "match": {
+    "toggleSoundOn": "開啟對局音效",
+    "toggleSoundOff": "關閉對局音效",
+    "winBadge": "對局獲勝",
+    "lossBadge": "對局惜敗",
+    "drawBadge": "雙方言和",
+    "eloChange": "積分變動：{{delta}} Elo",
+    "playAgain": "再來一局",
+    "goReview": "前往複盤",
+    "defaultStatus": "對局進行中 · 點擊棋子或棋位落子",
+    "moveLogTitle": "對局著法紀錄",
+    "emptyMoveLog": "開局待落子，走棋後將自動記錄棋譜",
+    "quickChat": "對局快捷語",
+    "menu": "對局選單",
+    "menuAria": "對局操作選單",
+    "abort": "棄局",
+    "abortHintAvailable": "不扣分 · 免對方同意",
+    "abortHintLocked": "雙方落子後不可棄局",
+    "turnClockPrefix": "本步 {{clock}}",
+    "drawOfferAria": "對手提出和棋請求",
+    "drawOfferText": "{{name}} 提出和棋請求",
+    "acceptDraw": "接受和棋",
+    "declineDraw": "拒絕繼續",
+    "fatalRetryBtn": "重新移動",
+    "fatalConfirmAnywayBtn": "已知風險，仍要堅持此步",
+    "tempLeaveToast": "已暫離棋盤，對局計時仍持續進行（單步限時 2 分鐘，超時將判負）",
+    "abortPracticeToast": "已自願棄局，未計入戰績",
+    "abortRankedToast": "已自願棄局，本次不扣分且不計入戰績",
+    "activeTimeoutToast": "進行中的對局已超時判負，系統已自動結算戰績",
+    "activeEndedToast": "進行中的對局已結束並完成結算",
+    "activeBannerPrefix": "進行中：{{name}} vs",
+    "returnToBoard": "返回棋盤",
+    "menuShort": "選單",
+    "continuePlay": "繼續對弈",
+    "shortWin": "勝",
+    "shortLoss": "負",
+    "shortDraw": "和",
+    "vsShort": "對",
+    "quoteWin": "十步殺一人，千里不留行。",
+    "quoteLoss": "勝敗乃兵家常事，捲土重來未可知。",
+    "quoteDraw": "棋逢對手，將遇良才。",
+    "resignConfirmTitle": "確定要認輸嗎？",
+    "resignConfirmBody": "認輸後將立即結束對局並結算勝負積分，為防止誤觸請再次確認。",
+    "resignCancel": "繼續對局",
+    "resignConfirmBtn": "確定認輸"
+  },
+  "welcome": {
+    "realmsCaption": "八大經典棋藝殿堂",
+    "loginBtn": "登入",
+    "registerBtn": "註冊",
+    "accountRequiredNote": "登入或註冊帳號即可進入棋館並保存段位與對局紀錄",
+    "loginSubtitle": "歡迎回到弈境，延續您的對弈征途",
+    "registerSubtitle": "建立個人棋手檔案，開啟八大棋種段位紀錄",
+    "switchToRegister": "還沒有帳號？立即註冊",
+    "switchToLogin": "已有帳號？返回登入",
+    "completeRegister": "完成註冊並進入",
+    "showPassword": "檢視密碼",
+    "hidePassword": "隱藏密碼"
+  },
+  "nationalities": {
+    "TW": "台灣",
+    "HK": "香港",
+    "MO": "澳門",
+    "CN": "中國大陸",
+    "JP": "日本",
+    "KR": "韓國",
+    "SG": "新加坡",
+    "MY": "馬來西亞",
+    "VN": "越南",
+    "US": "美國",
+    "CA": "加拿大",
+    "GB": "英國",
+    "FR": "法國",
+    "DE": "德國",
+    "ES": "西班牙",
+    "RU": "俄羅斯",
+    "AU": "澳洲",
+    "OTHER": "其他國家／地區"
+  },
+  "social": {
+    "tabChats": "聊天",
+    "tabFriends": "好友",
+    "tabDiscover": "尋找棋友",
+    "searchPlaceholder": "輸入棋手暱稱搜尋並加為好友…",
+    "searchEmpty": "找不到符合該暱稱的棋手，快邀請朋友一起來《弈境》下棋吧！",
+    "discoverEmpty": "目前尚無其他已註冊棋手，快邀請朋友一起來下棋吧！",
+    "refresh": "重新整理",
+    "online": "在線",
+    "offline": "離線",
+    "pendingIncoming": "收到的好友申請",
+    "pendingOutgoing": "已發出的申請",
+    "myFriends": "我的棋友",
+    "friendsCount": "{{count}} 位好友",
+    "noFriends": "還沒有好友，可透過暱稱搜尋、歷史對局或他人個人頁面新增棋友！",
+    "noChats": "尚無聊天紀錄，點選任一棋友立即開啟對話。",
+    "recentOpponents": "歷史對局對手",
+    "recentOpponentsHint": "點擊歷史對局中的對手，查看檔案或加為好友",
+    "noRecentOpponents": "尚無歷史對局對手紀錄。",
+    "addFriend": "加為好友",
+    "requestSent": "已送出申請",
+    "alreadyFriends": "已是好友",
+    "accept": "同意",
+    "decline": "婉拒",
+    "cancelRequest": "取消申請",
+    "unfriend": "移除好友",
+    "unfriendConfirm": "確定要將「{{name}}」從好友名單移除嗎？",
+    "startChat": "發訊息",
+    "viewProfile": "查看檔案",
+    "friendProfileBtn": "棋友",
+    "sourceSearch": "來自名稱搜尋",
+    "sourceHistory": "來自歷史對局",
+    "sourceProfile": "來自個人頁面",
+    "friendReqDisabled": "對方已關閉好友申請",
+    "msgFriendsOnlyNotice": "對方僅開放好友私訊，請先加為好友",
+    "msgDisabledNotice": "對方已關閉私訊功能",
+    "sendInvite": "邀約對弈",
+    "inviteCardTitle": "對弈邀約 · {{game}}",
+    "inviteGoPlay": "前往開局",
+    "inputPlaceholder": "輸入訊息與棋友交流…",
+    "send": "傳送",
+    "emptyChatHint": "與 {{name}} 打聲招呼，切磋棋藝吧！",
+    "quickGreet1": "你好！有空來下一局嗎？",
+    "quickGreet2": "剛剛那盤下得很精彩！",
+    "quickGreet3": "請多指教，一起切磋棋藝！",
+    "readLabel": "已讀",
+    "playerNotFoundTitle": "查無已註冊棋手帳號",
+    "playerNotFoundDesc": "「{{name}}」目前為電腦對手或尚未註冊帳號，無法直接加為好友。您也可以改用暱稱搜尋其他已註冊棋手。",
+    "goSearchPlayers": "前往搜尋棋友",
+    "searchingPlayer": "正在查詢棋手檔案…",
+    "toastRequestSent": "已向 {{name}} 送出好友申請",
+    "toastRequestAccepted": "已與 {{name}} 成為棋友！",
+    "toastRequestDisallowed": "對方已關閉好友申請功能",
+    "toastMsgDisallowed": "無法傳送訊息，對方已限制私訊權限",
+    "toastPermissionHint": "Firebase 權限尚未開放此集合，請先將最新 firestore.rules 發佈至您的 Firebase Console。",
+    "rulesBannerTitle": "需要發佈最新 Firestore 安全規則",
+    "rulesBannerDesc": "請將專案中的 firestore.rules 複製並發佈至 Firebase Console，即可啟用即時好友與聊天同步。"
+  },
+  "feedback": {
+    "sectionTitle": "建議與反饋",
+    "sectionDesc": "有任何功能許願、介面建議或問題回報，歡迎直接提交給網站管理員，我們將盡快處理並於此回覆您。",
+    "viewMyHistory": "查看我的反饋紀錄（{{count}}）",
+    "hideMyHistory": "收合我的反饋紀錄",
+    "categories": {
+      "feature": "功能建議",
+      "bug": "問題回報",
+      "ui": "介面優化",
+      "other": "其他建議"
+    },
+    "titlePlaceholder": "簡短主旨（選填，例如：希望新增殘局排行榜）",
+    "contentPlaceholder": "請詳細描述您的建議、遇到的問題或操作步驟…",
+    "submitBtn": "送出建議反饋",
+    "submitting": "送出中…",
+    "submitSuccess": "感謝您的寶貴意見！我們已收到您的反饋，管理員處理後將在此顯示回覆。",
+    "submitPermissionErr": "目前反饋服務尚未完成權限發佈，請稍後再試或通知管理員更新 Firestore 規則。",
+    "submitErr": "送出失敗，請檢查網路連線後重試。",
+    "myHistoryTitle": "我的反饋與回覆紀錄",
+    "adminReplyLabel": "管理員回覆",
+    "statuses": {
+      "open": "待處理",
+      "in_progress": "處理中",
+      "resolved": "已解決"
+    }
+  },
+  "matchmaking": {
+    "searchingTitle": "線上匹配中…",
+    "matchedTitle": "配對成功！",
+    "findingOpponent": "尋找對手中…",
+    "matchingEloRange": "依積分區間配對",
+    "searchingHint": "正在為您搜尋積分相近的線上棋手，請稍候…",
+    "enteringBoard": "已配對實力相當的棋手，即將進入棋盤…",
+    "cancelSearch": "取消配對",
+    "friendInviteSent": "好友邀請已送出",
+    "friendRequested": "已申請"
+  },
+  "timeControl": {
+    "title": "對局時間設定",
+    "m5": "5 分鐘",
+    "m10": "10 分鐘",
+    "m15": "15 分鐘",
+    "m20": "20 分鐘",
+    "noIncrement": "無加秒",
+    "inc5": "每步 +5 秒",
+    "inc10": "每步 +10 秒"
+  },
+  "languageNames": {
+    "zh-TW": "繁體中文",
+    "zh-CN": "簡體中文",
+    "en": "英文",
+    "es": "西班牙文",
+    "ru": "俄文",
+    "de": "德文",
+    "fr": "法文",
+    "ja": "日文",
+    "ko": "韓文",
+    "vi": "越南文"
+  },
+  "unfinishedMatch": {
+    "title": "無法開啟新對局",
+    "desc": "因還有對局未完成，無法同時開啟新對局。請先完成目前進行中的棋局，超時將自動判負。",
+    "clocking": "計時中",
+    "close": "關閉",
+    "resume": "返回進行中對局"
+  },
+  "pwa": {
+    "cardTitle": "安裝到手機桌面",
+    "cardDescDirect": "一鍵加入主畫面，享有全螢幕直式對弈體驗",
+    "cardDescIOS": "加入 iPhone / iPad 主畫面，全螢幕快速開啟",
+    "cardDescManual": "將《弈境》加入桌面，像原生 App 一樣全螢幕遊玩",
+    "installBtn": "立即安裝",
+    "guideBtn": "安裝教學",
+    "guideTitle": "將《弈境》加入主畫面",
+    "guideSubtitleIOS": "iOS Safari 全螢幕安裝步驟",
+    "guideSubtitleGeneral": "瀏覽器安裝步驟",
+    "iosStep1": "點擊瀏覽器底部的「分享」按鈕",
+    "iosStep2": "向下滑動並點選「加入主畫面」",
+    "iosStep3": "點擊右上角「新增」，即可從桌面全螢幕開啟《弈境》",
+    "generalStep1": "開啟瀏覽器右上角選單（⋮ 或 ⋯）或網址列右側安裝圖示",
+    "generalStep2": "點選「安裝應用程式」或「加入主畫面」即可全螢幕開啟",
+    "gotIt": "我知道了",
+    "offlineNotice": "目前處於離線狀態，已載入本機快取資源"
+  },
+  "interactiveTutorial": {
+    "tabInteractive": "互動學堂・一步步動手學",
+    "tabFullCourse": "完整動畫課程與戰術",
+    "modeSwitcherAria": "學習模式切換",
+    "badge": "動手學基礎",
+    "boardAria": "{{name}}互動教學棋盤",
+    "correct": "正確！",
+    "completedTitle": "恭喜完成全部 5 步基礎練習！",
+    "prev": "上一步",
+    "reset": "重置",
+    "next": "下一步",
+    "retry": "再練一次",
+    "startPractice": "和 AI 實戰對練",
+    "games": {
+      "xiangqi": {
+        "s1": {
+          "instruction": "先點紅俥看所有直線路，任選一格走！",
+          "wrongHint": "先點紅俥，再點任一個發光的直線位置。"
+        },
+        "s2": {
+          "instruction": "點紅傌看日字落點與拐馬腳，任選一格！",
+          "note": "拐馬腳：右側緊鄰的「卒」擋住了馬腳，因此不能往右跳；其餘 6 個日字方向皆可正常走。",
+          "wrongHint": "右側緊鄰的「卒」擋住了馬腳（拐馬腳），請改點其他 6 個發光的日字落點。"
+        },
+        "s3": {
+          "instruction": "先點紅炮，看直走與隔子吃黑卒的路！",
+          "wrongHint": "先點紅炮，再選任一亮格或紅框吃黑卒。"
+        },
+        "s4": {
+          "instruction": "紅兵過河可前或橫走，點兵後任選！",
+          "wrongHint": "先點紅兵，再點前方或左右任一亮格。"
+        },
+        "s5": {
+          "instruction": "先點紅俥，試著走動或上底線將軍！",
+          "wrongHint": "先點紅俥，再選任一亮格移動或將軍。"
+        }
+      },
+      "dark-chess": {
+        "s1": {
+          "instruction": "點擊任一顆背面暗棋，翻開查看棋子！",
+          "wrongHint": "請點擊棋盤上任一顆發光的背面棋子翻開。"
+        },
+        "s2": {
+          "instruction": "點紅俥看可走格，可移動或吃掉黑馬！",
+          "wrongHint": "先點紅俥，再選任一亮格移動或吃黑馬。"
+        },
+        "s3": {
+          "instruction": "紅兵能吃黑將，點紅兵後任選一格！",
+          "wrongHint": "先點紅兵，再選任一亮格移動或吃黑將。"
+        },
+        "s4": {
+          "instruction": "點紅炮看路線，可平移或隔子吃黑象！",
+          "wrongHint": "先點紅炮，再選亮格移動或紅框吃黑象。"
+        },
+        "s5": {
+          "instruction": "黑車比紅傌大，點紅傌挑安全格移動！",
+          "wrongHint": "先點紅傌，再點任一個發光的空位避開。"
+        }
+      },
+      "go": {
+        "s1": {
+          "instruction": "圍棋下在交叉點，任選空點落下黑子！",
+          "wrongHint": "請點擊棋盤上任一個線條交叉點落子。"
+        },
+        "s2": {
+          "instruction": "堵住白子最後一氣，點發光交叉點提子！",
+          "wrongHint": "請點擊白子右方發光的最後一氣交叉點。"
+        },
+        "s3": {
+          "instruction": "黑子只剩一氣，點亮點延伸出更多氣！",
+          "wrongHint": "請點擊發光空點，幫黑子往外長出新氣。"
+        },
+        "s4": {
+          "instruction": "點兩顆黑子中間亮點，連成堅固一排！",
+          "wrongHint": "請點擊兩顆黑子之間發光的交叉點連接。"
+        },
+        "s5": {
+          "instruction": "圍住兩顆白子，點最後一氣全部提掉！",
+          "wrongHint": "請點擊白子右側發光的最後一氣交叉點。"
+        }
+      },
+      "chess": {
+        "s1": {
+          "instruction": "先點白兵，首次可直走一格或兩格！",
+          "wrongHint": "先點白兵，再點前方任一個發光的格子。"
+        },
+        "s2": {
+          "instruction": "先點城堡看全直線路，可走或吃黑兵！",
+          "wrongHint": "先點城堡，再選任一亮格移動或吃黑兵。"
+        },
+        "s3": {
+          "instruction": "騎士走L字可越子，點騎士後任選一格！",
+          "wrongHint": "先點騎士，再點任一個發光的L字落點。"
+        },
+        "s4": {
+          "instruction": "先點主教看全斜線路，可走或吃黑馬！",
+          "wrongHint": "先點主教，再選任一斜線亮格或吃黑馬。"
+        },
+        "s5": {
+          "instruction": "先點皇后看八方路線，任選或直衝將殺！",
+          "wrongHint": "先點白方棋子，再點任一個發光合法格。"
+        }
+      },
+      "gomoku": {
+        "s1": {
+          "instruction": "五子棋下交叉點，任選空點落下第一手！",
+          "wrongHint": "請點擊棋盤上任一個線條交叉點落子。"
+        },
+        "s2": {
+          "instruction": "黑子已四連，點任一端亮點連成五子！",
+          "wrongHint": "請點擊橫排左右任一端發光的交叉點。"
+        },
+        "s3": {
+          "instruction": "斜線也能成五，點斜線任一端亮點！",
+          "wrongHint": "請點擊斜線兩端任一個發光的交叉點。"
+        },
+        "s4": {
+          "instruction": "白子三連威脅，點兩側任一亮點擋住！",
+          "wrongHint": "請點擊白子兩側任一個發光點進行防守。"
+        },
+        "s5": {
+          "instruction": "點黑子兩端任一亮點，延伸成活四！",
+          "wrongHint": "請點擊黑子左右任一端發光的交叉點。"
+        }
+      },
+      "othello": {
+        "s1": {
+          "instruction": "任選一個亮格落子，夾住白子即翻轉！",
+          "wrongHint": "請點擊任一個發光格，夾住中間的白子。"
+        },
+        "s2": {
+          "instruction": "點發光格橫向夾擊，一次翻兩顆白子！",
+          "wrongHint": "請點擊白子最右側發光的格子完成夾擊。"
+        },
+        "s3": {
+          "instruction": "點斜線末端發光格，斜向翻轉兩顆子！",
+          "wrongHint": "請點擊斜線末端發光的格子完成夾擊。"
+        },
+        "s4": {
+          "instruction": "角落最穩固，點擊角落亮格夾翻白子！",
+          "wrongHint": "請點擊左上角發光的角落格搶佔先機。"
+        },
+        "s5": {
+          "instruction": "點交會處亮格，同時夾翻兩條線白子！",
+          "wrongHint": "請點擊兩排白子交會的發光格同時夾擊。"
+        }
+      },
+      "checkers": {
+        "s1": {
+          "instruction": "先點白子看斜前格，任選一格往前走！",
+          "wrongHint": "先點白子，再點斜前方任一個發光深格。"
+        },
+        "s2": {
+          "instruction": "先點白子，可斜走或斜跳吃掉黑子！",
+          "wrongHint": "先點白子，再選亮格斜走或紅框跳吃。"
+        },
+        "s3": {
+          "instruction": "先點白子走到最頂端，立即升級成王！",
+          "wrongHint": "先點白子，再點最上方一排任一亮格。"
+        },
+        "s4": {
+          "instruction": "王棋可四向斜走，點王棋後任選一格！",
+          "wrongHint": "先點王棋，再點四個斜向任一個發光格。"
+        },
+        "s5": {
+          "instruction": "先點王棋，可四向斜走或向後跳吃黑子！",
+          "wrongHint": "先點王棋，再選亮格移動或紅框跳吃。"
+        }
+      },
+      "shogi": {
+        "s1": {
+          "instruction": "先點步兵，看看它每次往前一格的走法！",
+          "wrongHint": "先點步兵，再點正前方發光的一格。"
+        },
+        "s2": {
+          "instruction": "先點飛車看全直線路，可走或吃敵步！",
+          "wrongHint": "先點飛車，再選任一亮格移動或吃敵步。"
+        },
+        "s3": {
+          "instruction": "先點角行看全斜線路，任選一格移動！",
+          "wrongHint": "先點角行，再點任一個發光的斜線格。"
+        },
+        "s4": {
+          "instruction": "點飛車看路線，走進最上三排即升為龍！",
+          "wrongHint": "先點飛車，再選任一亮格或進敵陣升變。"
+        },
+        "s5": {
+          "instruction": "先點金將看六個可走方向，任選一格！",
+          "wrongHint": "先點金將，再點周圍任一個發光可走格。"
+        }
+      }
+    },
+    "selectPieceFirst": "請先點擊棋子，即可查看所有能走的位置！"
+  },
+  "practiceBot": {
+    "rankLabel": "系統練習 AI",
+    "subLine": "預設對練機器人 · CPU",
+    "names": {
+      "xiangqi": "練習機器人 BOT-01",
+      "dark-chess": "練習機器人 BOT-02",
+      "go": "練習機器人 BOT-03",
+      "chess": "練習機器人 BOT-04",
+      "shogi": "練習機器人 BOT-05",
+      "checkers": "練習機器人 BOT-06",
+      "othello": "練習機器人 BOT-07",
+      "gomoku": "練習機器人 BOT-08"
+    }
+  },
+  "rematch": {
+    "waiting": "等待對方回應…",
+    "declinedShort": "對方已拒絕",
+    "declinedNotice": "對方拒絕了再來一局邀請",
+    "incomingPrompt": "向你發起再戰一局邀請",
+    "accept": "接受",
+    "decline": "拒絕"
+  },
+  "resumeMatch": {
+    "sectionTitle": "繼續對局",
+    "badge": "對局進行中",
+    "yourTurn": "輪到你落子",
+    "opponentTurn": "等待對手落子",
+    "moveClock": "單步 {{clock}}",
+    "yourClock": "你的剩餘 {{clock}}",
+    "oppClock": "對手 {{clock}}",
+    "cta": "繼續對局",
+    "timeoutHint": "離開或重新載入後對局仍會持續計時，若未於時限內返回將自動判負。"
+  },
+  "cultivation": {
+    "title": "潛修閣",
+    "mottoTitle": "吳下阿蒙，沉心潛修",
+    "mottoSubtitle": "推演古典陣法，每破一陣回升 15 分，直至重返 600 分布網一段",
+    "portalOpenDesc": "低谷潛修補分 · {{elo}}/{{ceiling}}",
+    "portalAdminDesc": "管理員測試常駐開放 · {{elo}}",
+    "lockedMessage": "境已登堂，閣門靜掩",
+    "lockedSubtitle": "「{{game}}」積分 {{elo}} 已在 {{ceiling}} 分之上，且赴棋局對弈吧。",
+    "lockedThresholdSubtitle": "「{{game}}」目前積分 {{elo}}，須低於 {{unlock}} 分方啟潛修閣（開啟後可持續潛修至 {{ceiling}} 分）。",
+    "returnToRanked": "重返排位對弈",
+    "randomChallenge": "隨機推演",
+    "allFormations": "六大陣法",
+    "newPuzzle": "換一題",
+    "resetLevel": "重置本局",
+    "clearCell": "清除",
+    "progress": "已填 {{current}}/{{total}}",
+    "conflictWarning": "有衝突",
+    "litCount": "已亮 {{lit}}/{{total}}",
+    "movesCount": "{{count}} 步",
+    "linesMatched": "行列吻合 {{matched}}/{{total}}",
+    "toolFill": "點亮金格",
+    "toolMarkX": "標記排除",
+    "nodesMatched": "星位達標 {{matched}}/{{total}}",
+    "crossingWarning": "連線不可交叉",
+    "connectAllWarning": "須全部相連成一體",
+    "klotskiExit": "出口",
+    "clearTitle": "陣法已破",
+    "clearBody": "沉心推演有成，「{{game}}」已回升 +{{delta}} 分。",
+    "adminTestClearBody": "陣法推演完成（管理員測試模式，「{{game}}」當前積分維持不變）。",
+    "graduationTitle": "士別三日，刮目相看",
+    "graduationBody": "士別三日，當刮目相待！已重返布網一段",
+    "continueSame": "再演一局",
+    "randomNext": "隨機換陣",
+    "backToPavilion": "返回潛修閣",
+    "formations": {
+      "sudoku": {
+        "name": "佈陣",
+        "rule": "每行、每列與各 2×3 宮格填入 1～6 且不重複"
+      },
+      "lightsOut": {
+        "name": "孔明燈",
+        "rule": "點擊翻轉自身與上下左右明暗，點亮全部 16 盞燈"
+      },
+      "nonogram": {
+        "name": "河圖推演",
+        "rule": "依邊緣數字提示推理，點亮所有正確的金色方格"
+      },
+      "hashi": {
+        "name": "八卦連星",
+        "rule": "點擊兩星或虛線連出單／雙橋（不交叉），符合數字並連成一體"
+      },
+      "futoshiki": {
+        "name": "五行歸位",
+        "rule": "每行每列填入 1～4 不重複，並符合格間大於／小於提示"
+      },
+      "klotski": {
+        "name": "乾坤挪移",
+        "rule": "滑動或點擊移動木塊，助 2×2 金色主將從下方出口脫困"
+      }
+    }
+  }
+}

@@ -1,0 +1,1527 @@
+{
+  "common": {
+    "brandDefault": "Dịch Cảnh",
+    "brandTagline": "Bát Nghệ Kỳ Đạo",
+    "notifications": "Thông báo",
+    "settings": "Cài đặt",
+    "back": "Quay lại",
+    "backToLobby": "Về Sảnh Chính",
+    "close": "Đóng",
+    "cancel": "Hủy",
+    "save": "Lưu thay đổi",
+    "all": "Tất cả",
+    "on": "Bật",
+    "off": "Tắt",
+    "unread": "Chưa đọc",
+    "markAllRead": "Đánh dấu đã đọc",
+    "systemNotifications": "Thông báo hệ thống",
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất",
+    "signedIn": "Đã đăng nhập",
+    "signedInPlayer": "Kỳ thủ",
+    "admin": "Quản trị viên",
+    "processing": "Đang xử lý...",
+    "elo": "Elo",
+    "winRate": "Tỷ lệ thắng",
+    "totalGames": "Tổng số ván",
+    "rank": "Đẳng cấp",
+    "score": "Điểm Elo",
+    "win": "Thắng",
+    "loss": "Thua",
+    "draw": "Hòa",
+    "opponent": "Đối thủ",
+    "movesCount": "{{count}} nước",
+    "closeWindow": "Đóng cửa sổ",
+    "listSeparator": ", ",
+    "noNotifications": "Hiện chưa có thông báo nào."
+  },
+  "brand": {
+    "siteSubtitle": "Một tay cầm quân, tấc đất phân tranh · Đối cục & thẩm kỳ tám môn cổ kim",
+    "sidebarTagline": "Bát Nghệ Kỳ Đạo · Chấp Tử Luận Đạo",
+    "defaultPlayerTitle": "Bát Nghệ Danh Gia",
+    "seasonRules": [
+      "Tám môn cờ đều áp dụng chung hệ thống điểm ELO chuẩn, tăng giảm theo chênh lệch thực lực và tính tách biệt hoàn toàn cho từng môn.",
+      "Đẳng cấp từ thấp đến cao gồm 8 cảnh giới: Sơ Ngộ, Bố Võng, Tỏa Cục, Phá Trận, Đoạt Soái, Quỷ Tài, Trủng Hổ, Chấp Kỳ Giả — mỗi cảnh giới chia 3 bậc I, II, III (mỗi 100 Elo thăng 1 bậc).",
+      "Kỳ phổ mỗi ván đấu được lưu trữ riêng theo từng môn, dễ dàng tra cứu và thẩm lại bất cứ lúc nào."
+    ]
+  },
+  "ranks": {
+    "format": "{{group}} {{level}}",
+    "levels": {
+      "1": "I",
+      "2": "II",
+      "3": "III"
+    },
+    "status": {
+      "cleared": "Đã vượt qua",
+      "locked": "Chưa mở khóa",
+      "start": "Khởi đầu",
+      "max": "ĐỈNH CAO"
+    },
+    "groups": {
+      "chukui": {
+        "name": "Sơ Ngộ",
+        "crest": "窺",
+        "motto": "Bước vào cửa đạo, lần đầu hé thấy huyền cơ bàn cờ"
+      },
+      "buwang": {
+        "name": "Bố Võng",
+        "crest": "網",
+        "motto": "Hạ quân giăng lưới, âm thầm bày sẵn thiên la địa võng"
+      },
+      "suoju": {
+        "name": "Tỏa Cục",
+        "crest": "鎖",
+        "motto": "Khóa chặt yết hầu, bóp nghẹt mọi đường phản công của địch"
+      },
+      "pozhen": {
+        "name": "Phá Trận",
+        "crest": "陣",
+        "motto": "Sắc bén xung phong, chẻ toang trung quân đối thủ"
+      },
+      "duoshuai": {
+        "name": "Đoạt Soái",
+        "crest": "帥",
+        "motto": "Giữa vạn quân trùng điệp, trực chỉ đoạt ấn chủ soái"
+      },
+      "guicai": {
+        "name": "Quỷ Tài",
+        "crest": "鬼",
+        "motto": "Kỳ mưu quỷ biến, diệu thủ khiến quỷ thần khôn lường"
+      },
+      "zhonghu": {
+        "name": "Trủng Hổ",
+        "crest": "虎",
+        "motto": "Nhẫn nại ẩn mình chờ thời, một tiếng gầm chấn động thiên hạ"
+      },
+      "zhiqizhe": {
+        "name": "Chấp Kỳ Giả",
+        "crest": "執",
+        "motto": "Siêu nhiên ngoài cục diện, vạn quân thiên hạ đều trong lòng bàn tay"
+      }
+    }
+  },
+  "badges": {
+    "tiers": {
+      "locked": "Chưa mở",
+      "bronze": "Đồng",
+      "silver": "Bạc",
+      "gold": "Vàng",
+      "lost": "Đã mất"
+    },
+    "categories": {
+      "combat": "Chiến Công Thực Chiến",
+      "milestone": "Cột Mốc & Tinh Thông",
+      "habit": "Kỳ Phong & Rèn Luyện"
+    },
+    "darkChessExclusive": "Riêng Cờ Úp",
+    "unlockedDate": "Ngày đạt: {{date}}",
+    "progress": {
+      "goldReached": "Đạt bậc Vàng ({{value}} {{unit}})",
+      "ratio": "{{value}} / {{target}} {{unit}}",
+      "allRounderGold": "Đạt bậc Vàng ({{total}} / {{total}} môn)",
+      "allRounderSilver": "{{current}} / {{total}} môn đạt 10 thắng",
+      "allRounderBronze": "{{current}} / {{target}} môn đạt 5 thắng",
+      "allRounderLocked": "{{current}} / {{target}} môn đạt 3 thắng"
+    },
+    "items": {
+      "badge-fast-blade": {
+        "title": "Khoái Đao Thủ",
+        "desc": "Tư duy chớp nhoáng, tốc chiến tốc thắng",
+        "bronze": "Thắng ván với trung bình dưới 5 giây/nước (3 lần)",
+        "silver": "Tích lũy 15 lần",
+        "gold": "Tích lũy 50 lần",
+        "unit": "lần"
+      },
+      "badge-giant-slayer": {
+        "title": "Vượt Cấp Trảm Tướng",
+        "desc": "Đánh bại đối thủ có đẳng cấp hoặc Elo cao hơn mình",
+        "bronze": "Thắng đối thủ cao hơn 1 đại cảnh giới (1 lần)",
+        "silver": "Tích lũy 5 lần (hoặc thắng cao hơn 2 cảnh giới 1 lần)",
+        "gold": "Tích lũy 15 lần (hoặc đánh bại cảnh giới cao nhất)",
+        "unit": "lần"
+      },
+      "badge-unyielding": {
+        "title": "Bất Khuất Bất Nao",
+        "desc": "Dù trải qua chuỗi thua vẫn kiên cường chiến đấu và giành thắng lợi",
+        "bronze": "Thắng ngay ván kế tiếp sau chuỗi 3 trận thua (1 lần)",
+        "silver": "Tích lũy 5 lần",
+        "gold": "Tích lũy 15 lần",
+        "unit": "lần"
+      },
+      "badge-comeback": {
+        "title": "Tuyệt Địa Phản Bàn",
+        "desc": "Lật ngược thế cờ ngoạn mục khi bị dẫn sâu về lực lượng",
+        "bronze": "Lội ngược dòng thắng từ thế kém rõ rệt (1 lần)",
+        "silver": "Tích lũy 5 lần",
+        "gold": "Tích lũy 15 lần",
+        "unit": "lần"
+      },
+      "badge-win-streak": {
+        "title": "Liên Chiến Liên Tiệp",
+        "desc": "Chuỗi chiến thắng liên tiếp như chẻ tre",
+        "bronze": "Đạt chuỗi 3 trận thắng liên tiếp",
+        "silver": "Đạt chuỗi 6 trận thắng liên tiếp",
+        "gold": "Đạt chuỗi 10 trận thắng liên tiếp",
+        "unit": "chuỗi thắng"
+      },
+      "badge-flawless": {
+        "title": "Vô Giải Khả Kích",
+        "desc": "Cả ván không mắc sai lầm lớn, áp đảo hoàn toàn đối phương",
+        "bronze": "Thắng mà không mất quân chủ lực nào (Xe, Hậu, Tướng...) 1 lần",
+        "silver": "Tích lũy 5 lần",
+        "gold": "Tích lũy 15 lần",
+        "unit": "lần"
+      },
+      "badge-all-rounder": {
+        "title": "Kỳ Thủ Toàn Năng",
+        "desc": "Chinh phục nhiều môn cờ khác nhau và liên tiếp giành thắng lợi",
+        "bronze": "Thắng 3 ván ở 2 môn cờ khác nhau",
+        "silver": "Thắng 5 ván ở 4 môn cờ khác nhau",
+        "gold": "Thắng 10 ván ở toàn bộ 8 môn cờ",
+        "unit": "môn cờ"
+      },
+      "badge-ever-victorious": {
+        "title": "Thường Thắng Tướng Quân",
+        "desc": "Tích lũy tổng số trận thắng qua mọi kỳ đài",
+        "bronze": "Tích lũy 10 trận thắng",
+        "silver": "Tích lũy 50 trận thắng",
+        "gold": "Tích lũy 200 trận thắng",
+        "unit": "thắng"
+      },
+      "badge-endgame-master": {
+        "title": "Phá Cục Đại Sư",
+        "desc": "Chinh phục cờ tàn hóc búa và vượt qua các kỳ thủ cao cấp",
+        "bronze": "Đánh bại kỳ thủ cao cấp (1500+ Elo) 1 lần",
+        "silver": "Tích lũy 5 trận thắng (hoặc thắng kỳ thủ 1800+ Elo 1 lần)",
+        "gold": "Tích lũy 10 trận thắng (hoặc thắng cao thủ 2100+ Elo 1 lần)",
+        "unit": "lần"
+      },
+      "badge-dark-chess-god": {
+        "title": "Đổ Thần Cờ Úp",
+        "desc": "Thành tựu vận may huyền thoại dành riêng cho Cờ Úp",
+        "bronze": "Mở màn lật liên tiếp 3 đại quân phe mình (Tướng/Sĩ/Tượng)",
+        "silver": "Tích lũy 5 lần",
+        "gold": "Tích lũy 15 lần",
+        "unit": "lần"
+      },
+      "badge-perseverance": {
+        "title": "Trì Chí Dĩ Hằng",
+        "desc": "Đăng nhập đều đặn và hoàn thành ván đấu mỗi ngày",
+        "bronze": "3 ngày liên tiếp hoàn thành ít nhất 1 ván",
+        "silver": "14 ngày liên tiếp hoàn thành ít nhất 1 ván",
+        "gold": "30 ngày liên tiếp hoàn thành ít nhất 1 ván",
+        "unit": "ngày"
+      },
+      "badge-indomitable": {
+        "title": "Bách Chiết Bất Nao",
+        "desc": "Thua không nản chí, kiên trì tích lũy tổng số ván đấu",
+        "bronze": "Hoàn thành tổng cộng 20 ván đấu (bất kể thắng thua)",
+        "silver": "Hoàn thành tổng cộng 100 ván đấu",
+        "gold": "Hoàn thành tổng cộng 500 ván đấu",
+        "unit": "ván"
+      },
+      "badge-deep-thinker": {
+        "title": "Thâm Tư Thục Lự",
+        "desc": "Kỳ thủ trầm tĩnh, tính sâu từng bước trong các trận trường kỳ",
+        "bronze": "Thắng ván đấu dài hơn 60 nước (3 lần)",
+        "silver": "Tích lũy 15 lần",
+        "gold": "Tích lũy 40 lần",
+        "unit": "lần"
+      },
+      "badge-night-owl": {
+        "title": "Kỳ Sĩ Đêm Khuya",
+        "desc": "Miệt mài luận cờ giữa màn đêm tĩnh lặng",
+        "bronze": "Hoàn thành 3 ván trong khung 23:00 – 03:00",
+        "silver": "Tích lũy 15 ván",
+        "gold": "Tích lũy 50 ván",
+        "unit": "ván"
+      },
+      "badge-worthy-rival": {
+        "title": "Kỳ Phùng Địch Thủ",
+        "desc": "Giao đấu trực tiếp cùng bạn bè hoặc đối thủ ngang tài",
+        "bronze": "Đấu chế độ Bạn bè / 2 người 3 ván",
+        "silver": "Tích lũy 15 ván",
+        "gold": "Tích lũy 50 ván",
+        "unit": "ván"
+      }
+    },
+    "inspectAria": "Chiêm ngưỡng huy chương {{title}}",
+    "previewHeading": "Xem trước chế tác huy chương",
+    "currentStatus": "Bậc hiện tại",
+    "tapToInspect": "Xem",
+    "status": {
+      "lostEver": "Từng đạt · Đã mất",
+      "demoted": "Bị tụt hạng",
+      "peakTier": "Cao nhất: {{tier}}",
+      "reclaimHint": "Đạt lại điều kiện để giành lại huy chương",
+      "lostDate": "Mất ngày {{date}}",
+      "demotedDate": "Tụt hạng ngày {{date}}"
+    },
+    "decay": {
+      "lossStreak": "Giảm 1 bậc sau {{count}} trận thua liên tiếp ở môn này",
+      "slowMatchStreak": "Giảm 1 bậc sau {{count}} ván suy nghĩ trung bình >15 giây/nước",
+      "lowerTierLossStreak": "Giảm 1 bậc sau {{count}} trận thua liên tiếp trước đối thủ bậc thấp hơn",
+      "quickCollapseStreak": "Giảm 1 bậc sau {{count}} trận thua trong vòng 20 nước",
+      "earlyDefeatStreak": "Giảm 1 bậc sau {{count}} trận thua trước nước 40",
+      "flawlessCollapseStreak": "Giảm 1 bậc sau {{count}} trận thua vỡ thế trận",
+      "singleGameStreak": "Giảm 1 bậc sau {{count}} ván liên tiếp chỉ chơi một môn cờ",
+      "highRankLoss": "Giảm 1 bậc sau {{count}} lần thua kỳ thủ cao cấp liên tiếp",
+      "darkChessDryStreak": "Giảm 1 bậc sau {{count}} ván Cờ Úp không mở 3 quân lớn đầu ván",
+      "streakBreak": "Giảm 1 bậc khi đứt chuỗi ngày chơi liên tiếp của môn này",
+      "blitzMatchStreak": "Giảm 1 bậc sau {{count}} ván ngắn kết thúc trong 30 nước",
+      "daytimeStreak": "Giảm 1 bậc sau {{count}} ván liên tiếp chơi ngoài khung giờ khuya",
+      "soloMatchStreak": "Giảm 1 bậc sau {{count}} ván liên tiếp không đấu Bạn bè/2 người",
+      "permanent": "Vinh dự vĩnh viễn · Không giáng bậc"
+    },
+    "crossGameScope": "Tổng hợp đa môn"
+  },
+  "notifications": {
+    "notif-1": {
+      "title": "Mở rộng trọn bộ 8 Kỳ Quán",
+      "body": "Trọn bộ 8 Kỳ Quán đã mở cửa: Cờ Tướng, Cờ Úp, Cờ Vây, Cờ Vua, Shogi, Cờ Đam, Cờ Lật và Cờ Ca-rô — mỗi môn đều có thang Elo, huân chương và học viện riêng.",
+      "time": "Vừa xong"
+    },
+    "notif-2": {
+      "title": "Ra mắt giáo trình Học Viện mới",
+      "body": "Cả 8 môn cờ đều có lộ trình hoàn chỉnh: luật minh họa, thử đi quân, ván thực hành hướng dẫn và khai cuộc kinh điển.",
+      "time": "2 giờ trước"
+    },
+    "notif-3": {
+      "title": "Đã đồng bộ kỳ phổ đối cục",
+      "body": "Biên bản ván Cờ Tướng của bạn với Lâm Bách Hàn đã được lưu vào kho lưu trữ.",
+      "time": "Hôm qua"
+    }
+  },
+  "nav": {
+    "lobby": "Sảnh",
+    "academy": "Học viện",
+    "profile": "Hồ sơ",
+    "settings": "Cài đặt",
+    "admin": "Quản trị",
+    "adminShort": "Quản trị",
+    "mainNav": "Điều hướng chính",
+    "social": "Kỳ hữu"
+  },
+  "routes": {
+    "lobby": "Sảnh",
+    "academy": "Học viện",
+    "profile": "Hồ sơ",
+    "settings": "Cài đặt",
+    "admin": "Bảng quản trị",
+    "game-review": "Thẩm lại ván đấu",
+    "game-hub": "Kỳ quán",
+    "game-profile": "Đẳng cấp & Huân chương",
+    "spectate": "Xem trực tiếp",
+    "match-xiangqi": "Đấu Cờ Tướng",
+    "match-dark-chess": "Đấu Cờ Úp",
+    "match-go": "Đấu Cờ Vây",
+    "match-chess": "Đấu Cờ Vua",
+    "match-shogi": "Đấu Shogi",
+    "match-checkers": "Đấu Cờ Đam",
+    "match-othello": "Đấu Cờ Lật",
+    "match-gomoku": "Đấu Cờ Ca-rô",
+    "gameHallSuffix": " Quán",
+    "rankMedalSuffix": " Đẳng cấp & Huân chương",
+    "spectateSuffix": " Trực tiếp",
+    "social": "Kỳ hữu & Trò chuyện",
+    "privacy": "Chính sách quyền riêng tư",
+    "terms": "Điều khoản dịch vụ",
+    "deleteAccount": "Xóa tài khoản",
+    "cultivation": "Tiềm Tu Các"
+  },
+  "games": {
+    "xiangqi": {
+      "name": "Cờ Tướng",
+      "shortName": "Cờ Tướng",
+      "subtitle": "9×10 Sở Hà · Kinh điển",
+      "eraTag": "Sở Hán Tranh Hùng · Soái Ấn",
+      "rulesSummary": "Điều binh Xe, Mã, Pháo, Tốt vượt sông Sở Hà, phối hợp sát cục chiếu bí Tướng đối phương."
+    },
+    "dark-chess": {
+      "name": "Cờ Úp (Ám Kỳ)",
+      "shortName": "Cờ Úp",
+      "subtitle": "Bàn 4×8 · Ẩn quân đấu trí",
+      "eraTag": "Cung Đình Ám Cục · Kỳ Tập",
+      "rulesSummary": "Lật quân định phe; Tốt diệt được Tướng, Pháo nhảy cách quân ăn địch, mưu lược hư thực toàn diệt."
+    },
+    "go": {
+      "name": "Cờ Vây",
+      "shortName": "Cờ Vây",
+      "subtitle": "Bàn 13×13 · Vây đất đếm quân",
+      "eraTag": "Thủ Đàm Nhã Tập · Hắc Bạch Càn Khôn",
+      "rulesSummary": "Bàn gỗ Kaya 13×13, Đen đi trước Trắng cộng 6,5 mục; cân bằng ngoại thế, vây đất và tranh cướp."
+    },
+    "chess": {
+      "name": "Cờ Vua",
+      "shortName": "Cờ Vua",
+      "subtitle": "Bàn 8×8 · Hoàng gia",
+      "eraTag": "Vương Đình · Quyền Trượng Vinh Quang",
+      "rulesSummary": "Bàn 8×8 hỗ trợ nhập thành và phong cấp Tốt; vận dụng chiến thuật chiếu hết Vua đối phương."
+    },
+    "shogi": {
+      "name": "Cờ Shogi Nhật",
+      "shortName": "Shogi",
+      "subtitle": "Bàn 9×9 · Phong cấp & Thả quân",
+      "eraTag": "Thành Edo · Ngọc Tướng Long Mã",
+      "rulesSummary": "Quân bắt được có thể thả lại xuống bàn theo phe mình; vào đất địch phong cấp để chiếu bí Ngọc Tướng."
+    },
+    "checkers": {
+      "name": "Cờ Đam Quốc Tế",
+      "shortName": "Cờ Đam",
+      "subtitle": "Bàn 8×8 · Nhảy liên hoàn",
+      "eraTag": "Hội Quán Âu Lục · Vương Miện Liên Dược",
+      "rulesSummary": "Đi chéo và bắt buộc ăn quân khi có cơ hội; nhảy liên hoàn quét sạch trận địa và phong Vua ở hàng cuối."
+    },
+    "othello": {
+      "name": "Cờ Lật (Othello)",
+      "shortName": "Cờ Lật",
+      "subtitle": "Bàn 8×8 · Kẹp lật đảo chiều",
+      "eraTag": "Bàn Phỉ Thúy · Nghịch Chuyển Càn Khôn",
+      "rulesSummary": "Kẹp hai đầu lật màu quân địch; chiếm bốn góc vững biên để giành nhiều quân hơn lúc tàn cuộc."
+    },
+    "gomoku": {
+      "name": "Cờ Ca-rô (Ngũ Tử)",
+      "shortName": "Ngũ Tử",
+      "subtitle": "Bàn 15×15 · Năm quân liên châu",
+      "eraTag": "Thanh Phong Trà Xá · Liên Châu Diệu Thủ",
+      "rulesSummary": "Luân phiên đặt quân đen trắng lên giao điểm 15×15; ai tạo thành 5 quân thẳng hàng trước sẽ thắng."
+    }
+  },
+  "lobby": {
+    "headerSummary": "{{halls}} kỳ quán · Tổng {{games}} ván",
+    "announcement": "Thông báo trang",
+    "selectHall": "Chọn Kỳ Quán",
+    "hallCount": "· {{count}} quán",
+    "seasonRules": "Thể lệ mùa giải",
+    "seasonRulesTitle": "Thể lệ mùa giải {{siteName}}",
+    "gotIt": "Đã hiểu",
+    "rankEloWinRate": "{{rank}} · Elo {{elo}} · Thắng {{winRate}}%",
+    "hallListAria": "Danh sách kỳ quán",
+    "unreadNotice": "{{count}} thông báo chưa đọc"
+  },
+  "settings": {
+    "languageSection": "Ngôn ngữ",
+    "languageTitle": "Ngôn ngữ hiển thị",
+    "languageDesc": "Chuyển đổi ngôn ngữ giao diện (hỗ trợ 10 ngôn ngữ)",
+    "languageModalTitle": "Chọn ngôn ngữ hiển thị",
+    "preferencesSection": "Tùy chọn ván đấu",
+    "pieceSound": "Âm thanh quân cờ",
+    "pieceSoundDesc": "6 phong cách âm thanh khác biệt rõ rệt — chạm để nghe thử",
+    "pieceSoundModalTitle": "Chọn âm thanh quân cờ",
+    "boardTheme": "Giao diện bàn cờ",
+    "boardThemeDesc": "Áp dụng cho cả 8 môn cờ",
+    "boardThemeModalTitle": "Chọn giao diện bàn cờ",
+    "alertSound": "Âm báo trong ván",
+    "alertSoundDesc": "Phát chuông khi bị chiếu hoặc sắp hết giờ",
+    "volume": "Âm lượng ván đấu",
+    "soundStyles": {
+      "wood": {
+        "label": "Gỗ Cổ Trầm Ấm",
+        "desc": "Tiếng đập gỗ đặc chắc tay cùng độ vang trầm của bàn cờ"
+      },
+      "jade": {
+        "label": "Ngọc Bích Thanh Cao",
+        "desc": "Tiếng va chạm ngọc trong trẻo kèm ngân vang pha lê"
+      },
+      "bamboo": {
+        "label": "Trúc Thanh Nhịp Nhàng",
+        "desc": "Tiếng gõ ống trúc rỗng khô giòn, thanh thoát và sắc nét"
+      },
+      "bronze": {
+        "label": "Chuông Đồng Cổ",
+        "desc": "Âm kim khí đồng đúc uy nghiêm và ngân dài đầy khí thế"
+      },
+      "guzheng": {
+        "label": "Đàn Tranh Ngũ Cung",
+        "desc": "Mỗi nước cờ ngân lên một nốt đàn tranh ngũ cung tao nhã"
+      },
+      "arcade": {
+        "label": "Điện Tử Sôi Động",
+        "desc": "Âm thanh điện tử retro vui tai, rõ nhịp và sống động"
+      },
+      "mute": {
+        "label": "Tắt tiếng",
+        "desc": "Tắt âm thanh quân cờ"
+      }
+    },
+    "boardThemes": {
+      "rosewood": {
+        "label": "Gỗ Trắc Cổ Điển",
+        "desc": "Vân gỗ hoàng đàn ấm áp truyền thống"
+      },
+      "kaya": {
+        "label": "Gỗ Kaya Vàng Ấm",
+        "desc": "Vân gỗ Kaya vàng chuẩn Nhật Bản"
+      },
+      "walnut": {
+        "label": "Gỗ Óc Chó Đậm",
+        "desc": "Sắc gỗ nâu trầm sang trọng"
+      }
+    },
+    "previewSound": "Nghe thử",
+    "socialSection": "Cài đặt Bạn bè & Trò chuyện",
+    "allowFriendRequests": "Cho phép lời mời kết bạn",
+    "allowFriendRequestsDesc": "Khi tắt, người khác không thể gửi lời mời từ tìm kiếm, lịch sử đấu hoặc hồ sơ",
+    "messagePrivacy": "Ai có thể nhắn tin cho tôi",
+    "messagePrivacyDesc": "Chọn ai được phép bắt đầu trò chuyện trực tiếp",
+    "msgEveryone": "Mọi người",
+    "msgFriendsOnly": "Chỉ bạn bè",
+    "msgNone": "Không ai",
+    "chatSound": "Âm báo tin nhắn",
+    "chatSoundDesc": "Phát chuông hai âm trong trẻo khi có tin nhắn mới",
+    "showOnlineStatus": "Hiển thị trạng thái trực tuyến",
+    "showOnlineStatusDesc": "Cho phép kỳ hữu thấy khi bạn đang trực tuyến",
+    "showReadReceipts": "Hiển thị đã đọc",
+    "showReadReceiptsDesc": "Cập nhật trạng thái đã đọc khi mở cuộc trò chuyện",
+    "legal": {
+      "sectionTitle": "Pháp lý & quản lý tài khoản",
+      "privacyTitle": "Chính sách quyền riêng tư",
+      "privacyDesc": "Xác thực Firebase và lưu trữ chiến tích (/privacy)",
+      "termsTitle": "Điều khoản dịch vụ",
+      "termsDesc": "Quy định sử dụng và chơi công bằng (/terms)",
+      "deleteAccountTitle": "Xóa tài khoản",
+      "deleteAccountDesc": "Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu đám mây (/delete-account)"
+    }
+  },
+  "academy": {
+    "selectGameTitle": "Chọn Môn Cờ · Học Viện Thực Chiến",
+    "fullBoardTag": "Luyện tập trên bàn cờ chuẩn kích thước thật",
+    "practicedCount": "{{done}}/{{total}} đã luyện",
+    "academySuffix": "Học Viện {{name}}",
+    "overviewDesc": "Làm chủ từng môn cờ theo lộ trình bài bản: nắm luật cơ bản, thử di chuyển quân, học khai cuộc kinh điển, chiến thuật, cờ tàn và đấu tập cùng AI bất cứ lúc nào.",
+    "progressText": "Tiến độ {{done}} / {{total}} ({{pct}}%)",
+    "enterHall": "Vào {{name}} Quán",
+    "modules": {
+      "rules": "Luật chơi",
+      "rulesSub": "Luật minh họa · Thử quân · Ván mẫu",
+      "rulesCount": "{{count}} bài tập quân & luật",
+      "openings": "Khai cuộc",
+      "openingsSub": "Trận hình & thế mở màn",
+      "openingsCount": "{{count}} thế khai cuộc chuẩn",
+      "practice": "Đấu tập AI",
+      "practiceSub": "Đấu tập cùng AI",
+      "practiceCount": "Thực chiến không trừ điểm",
+      "tactics": "Chiến thuật",
+      "tacticsSub": "Đòn phối hợp & sát chiêu",
+      "tacticsCount": "{{count}} đòn chiến thuật",
+      "endgame": "Cờ tàn",
+      "endgameSub": "Giải thế & chiếu bí chuẩn",
+      "endgameCount": "{{count}} thế cờ tàn kinh điển",
+      "tacticsEndgame": "Chiến Thuật & Tàn Cuộc"
+    },
+    "practiceBadge": "Chế độ luyện tập · Không tính Elo",
+    "practiceHeading": "{{name}} · Đấu Tập Thực Chiến Với AI",
+    "practiceDesc": "Thi đấu trọn ván trên bàn chuẩn «{{boardSpec}}» với AI có khai cuộc bài bản và công thủ sắc bén. Xem lại kỳ phổ ngay sau ván mà không ảnh hưởng điểm xếp hạng (Elo ±0).",
+    "startPracticeNow": "Bắt đầu đấu tập ngay",
+    "winRulesTitle": "Cần nhớ trước khi vào trận: Điều kiện thắng thua",
+    "coachTipsTitle": "Tâm pháp thực chiến của danh sư",
+    "learnOpeningsFirst": "Học khai cuộc trước",
+    "enterFullPractice": "Vào bàn cờ đấu tập →",
+    "rulesTabs": {
+      "basics": "01. Luật cơ bản",
+      "initialGuide": "02. Bàn cờ & thử đi quân",
+      "guidedFirstGame": "03. Ván thực hành hướng dẫn",
+      "drills": "04. Luật đặc biệt ({{count}} bài)",
+      "basicsHint": "Bắt đầu từ điều kiện thắng, thứ tự đi quân và cấu trúc bàn cờ qua hình minh họa.",
+      "initialGuideHint": "Chạm từng quân trên bàn chuẩn để xem nước đi hợp lệ và tự tay thử nghiệm.",
+      "guidedFirstGameHint": "Theo dõi hướng dẫn từng bước để làm quen nhịp độ khai cuộc và công thủ.",
+      "drillsHint": "Thực hành các luật đặc biệt, phong cấp và nước cấm qua bài tập tương tác.",
+      "overview": "Luật & Mục Tiêu",
+      "boardPieces": "Bàn Cờ & Đi Thử",
+      "drillsShort": "Luật Đặc Biệt ({{count}})",
+      "glossary": "Từ Điển Thuật Ngữ"
+    },
+    "pieceReadyTitle": "Đã quen cách đi của các quân?",
+    "pieceReadyDesc": "Bước vào ván thực hành hướng dẫn để trải nghiệm trọn vẹn từ khai cuộc đến tàn cuộc.",
+    "backToBasics": "← Quay lại giải thích luật",
+    "nextGuidedGame": "Tiếp theo: Ván đầu có thầy dẫn →",
+    "sidebar": {
+      "rules": "Chọn quân / luật để xem minh họa",
+      "openings": "Chọn thế khai cuộc kinh điển",
+      "tactics": "Chọn chủ đề chiến thuật",
+      "endgame": "Chọn thế cờ tàn",
+      "quickPractice": "Đấu tập với AI ngay",
+      "completedBadge": "Đã hoàn thành",
+      "keyTakeaway": "Khẩu quyết: ",
+      "tacticsEndgame": "Chọn chủ đề chiến thuật / tàn cuộc"
+    },
+    "practiceModes": {
+      "guided": "Thực Chiến Có Hướng Dẫn",
+      "bot": "Luyện Đấu AI"
+    },
+    "handbook": {
+      "manualTitle": "{{name}} · Học viện hoạt ảnh tương tác",
+      "manualSubtitle": "Học bàn cờ, nước đi và chiến thuật qua các cảnh hoạt ảnh liền mạch có thể chạm thử.",
+      "tocTitle": "Mục lục chương",
+      "tocHint": "Tự do chọn bất kỳ chương nào để xem lại khi cần",
+      "chapterProgress": "Chặng {{current}} / {{total}}",
+      "chapterProgressShort": "Ch. {{current}} / {{total}}",
+      "piecesCount": "{{count}} loại quân",
+      "ch1Num": "Chương 1",
+      "ch1Title": "Bàn cờ & Luật cơ bản",
+      "ch1Desc": "Hiểu cấu trúc bàn cờ, lượt đi và điều kiện thắng",
+      "ch1Goal": "Bắt đầu từ đầu: làm quen bàn cờ, ai đi trước và cách tính thắng hoặc hòa.",
+      "ch2Num": "Chương 2",
+      "ch2Title": "Cách đi từng quân cờ",
+      "ch2Desc": "Xem minh họa và đi thử mọi quân cờ trên bàn",
+      "ch2Goal": "Chạm vào từng quân cờ để xem sơ đồ cách đi, cách ăn hoặc chuyển sang bàn cờ tự thử nước.",
+      "ch3Num": "Chương 3",
+      "ch3Title": "Luật đặc biệt & Lưu ý",
+      "ch3Desc": "Các luật đặc biệt, phong cấp và nước cấm dễ nhầm",
+      "ch3Goal": "Xem hoạt ảnh liên mạch về các luật đặc biệt, phong cấp và lỗi phạm quy người mới hay gặp.",
+      "ch4Num": "Chương 4",
+      "ch4Title": "Khai cuộc, Chiến thuật & Tàn cuộc",
+      "ch4Desc": "Tham khảo khai cuộc kinh điển, chiến thuật trung cuộc và tàn cuộc",
+      "ch4Goal": "Tự do chọn xem các thế khai cuộc kinh điển, đòn chiến thuật trung cuộc và kỹ thuật tàn cuộc.",
+      "ch5Num": "Chương 5",
+      "ch5Title": "Thực chiến có hướng dẫn",
+      "ch5Desc": "Chơi ván hướng dẫn từng bước, rồi đấu tự do với AI",
+      "ch5Goal": "Đi trọn một ván cùng huấn luyện viên trước khi chuyển sang luyện tự do với AI.",
+      "ch6Num": "Phụ lục",
+      "ch6Title": "Từ điển thuật ngữ",
+      "ch6Desc": "Giải thích dễ hiểu các thuật ngữ cờ thường gặp khi cần tra cứu",
+      "ch6Goal": "Bất cứ khi nào gặp thuật ngữ lạ lúc chơi hay xem lại ván cờ, hãy mở trang này để tra nhanh.",
+      "strategySidebarTitle": "Khai cuộc, Chiến thuật & Tàn cuộc",
+      "filterOpenings": "Khai cuộc",
+      "filterTactics": "Chiến thuật",
+      "filterEndgame": "Tàn cuộc",
+      "stepALabel": "Bước A · Dành cho người mới",
+      "stepADesc": "Gợi ý nước đi và giải thích ở mỗi lượt giúp bạn hoàn thành ván đầu tiên.",
+      "stepBLabel": "Bước B · Đấu tự do",
+      "stepBDesc": "Đấu trọn ván với AI không tính điểm xếp hạng sau khi đã quen luật.",
+      "prevChapter": "Chương trước",
+      "nextChapter": "Chương tiếp"
+    },
+    "sections": {
+      "demoBoardTitle": "2.1 Bàn cờ minh họa nước đi",
+      "demoBoardDesc": "Chọn quân cờ bên phải để xem minh họa hoặc chuyển sang bàn thử tự do.",
+      "specialDrillTitle": "3.2 Thực hành luật đặc biệt",
+      "specialDrillDesc": "Sau khi đọc luật ở trên, hãy trực tiếp luyện tập từng thế cờ quan trọng trên bàn đầy đủ."
+    }
+  },
+  "gameHub": {
+    "nextRankDiff": "Còn thiếu {{diff}} Elo để đạt «{{title}}»",
+    "maxRankReached": "Đã đạt đẳng cấp cao nhất của môn cờ này",
+    "playNow": "Vào ván đấu ngay",
+    "spectate": "Xem trực tiếp",
+    "rankAndMedals": "Đẳng cấp & Huân chương",
+    "spectateCardTitle": "Xem trực tiếp {{name}}",
+    "spectateCardDesc": "Theo dõi cao thủ đối cục theo thời gian thực",
+    "medalCardTitle": "Đẳng cấp & Huân chương {{name}}",
+    "medalCardDesc": "Đã mở khóa {{unlocked}} / {{total}} huân chương",
+    "academyCardTitle": "Học viện {{name}}",
+    "academyCardDesc": "Luyện khai cuộc, trung cuộc và cờ tàn",
+    "recentRecordsTitle": "Lịch sử đấu {{name}} gần đây",
+    "reviewLatest": "Thẩm ván gần nhất",
+    "emptyRecords": "Chưa có ván {{name}} nào. Hãy khai cuộc ván đầu tiên ngay!",
+    "onlineTitle": "{{name}} Quán",
+    "playedCountLabel": "Tổng {{count}} ván",
+    "startDuelCta": "Đấu cờ",
+    "higherThanPrefix": "Cao hơn",
+    "higherThanSuffix": "người chơi",
+    "latestBadgesTitle": "Huy hiệu mới nhất",
+    "noBadgesYet": "Chưa có huy hiệu"
+  },
+  "gameProfile": {
+    "headerTitle": "{{name}} · Đẳng cấp & Huân chương",
+    "headerSub": "Thang điểm ELO và Huân chương vinh dự",
+    "playShort": "Đấu ngay",
+    "switchGameAria": "Chuyển hồ sơ môn cờ",
+    "rankLabel": "Đẳng cấp {{name}}",
+    "eloPeak": "Elo hiện tại {{elo}} · Đỉnh cao {{peak}}",
+    "weeklyElo": "Biến động tuần",
+    "progressTo": "Tiến độ thăng «{{title}}»",
+    "maxRankHall": "Đã chạm đỉnh vinh quang của môn cờ này",
+    "statsAria": "Thành tích {{name}}",
+    "totalMatches": "Tổng số ván",
+    "weeklyGames": "Tuần này +{{count}} ván",
+    "wld": "Thắng / Thua / Hòa",
+    "winRateText": "Tỷ lệ thắng {{rate}}%",
+    "streakTitle": "Chuỗi thắng cao nhất",
+    "bestStreak": "{{count}} thắng liên tiếp",
+    "currentStreak": "Hiện tại {{count}} liên thắng",
+    "medalsTitle": "Huân chương",
+    "medalsCollected": "Vinh dự đã sưu tầm",
+    "ladderTitle": "Thang đẳng cấp {{name}}",
+    "ladderSub": "Chuẩn ELO thống nhất · Tính riêng từng môn",
+    "honorsTitle": "Bảo tàng Huân chương",
+    "honorsProgress": "Đã mở {{unlocked}} / {{total}} · 3 bậc Đồng / Bạc / Vàng",
+    "allMedals": "Tất cả huân chương",
+    "recordsTitle": "Kỳ phổ lưu trữ {{name}}",
+    "playAgain": "Đấu thêm ván nữa",
+    "emptyRecords": "Chưa có kỳ phổ {{name}} nào được lưu."
+  },
+  "review": {
+    "title": "Thẩm lại kỳ phổ",
+    "shareCopied": "Đã sao chép tóm tắt kỳ phổ vào bộ nhớ tạm",
+    "shareFallback": "Đã tạo liên kết chia sẻ kỳ phổ",
+    "downloaded": "Đã tải xuống tệp văn bản kỳ phổ",
+    "bookmarkRemoved": "Đã bỏ đánh dấu kỳ phổ",
+    "bookmarkAdded": "Đã lưu vào kỳ phổ tinh tuyển",
+    "bookmarkAriaAdd": "Lưu kỳ phổ",
+    "bookmarkAriaRemove": "Bỏ lưu kỳ phổ",
+    "shareAria": "Chia sẻ kỳ phổ",
+    "downloadAria": "Tải xuống kỳ phổ",
+    "gameElo": "Elo {{name}}",
+    "gameWinRate": "Thắng {{name}}",
+    "totalMoves": "Tổng số nước",
+    "movesUnit": "{{count}} nước",
+    "replayTitle": "Diễn biến nước đi",
+    "stepCounter": "Nước {{step}} / {{max}}",
+    "moveHeading": "Nước {{ply}} · {{notation}}",
+    "initialBoard": "Bàn cờ khởi đầu",
+    "ready": "Sẵn sàng",
+    "initialHint": "Nhấn nút điều khiển bên dưới hoặc chọn bất kỳ nước đi nào để thẩm lại bước ngoặt ván đấu.",
+    "firstMove": "Về đầu ván",
+    "prevMove": "Nước trước",
+    "pausePlay": "Tạm dừng",
+    "autoPlay": "Tự động phát",
+    "nextMove": "Nước sau",
+    "lastMove": "Đến cuối ván",
+    "noMoves": "Ván đấu này chưa lưu biên bản nước đi.",
+    "rematchSame": "Đấu lại môn cờ này",
+    "exportTitle": "Tên kỳ phổ",
+    "exportInfo": "Thông tin ván đấu",
+    "exportOpponent": "Đối thủ",
+    "exportTotal": "Tổng số nước",
+    "exportHeader": "--- Biên bản nước đi ---",
+    "winProbLabel": "Thanh đánh giá tỷ lệ thắng",
+    "boardAria": "Bàn cờ phân tích tại nước {{ply}}",
+    "winCurveTitle": "Biểu đồ tỷ lệ thắng",
+    "winCurveHint": "Chạm biểu đồ để nhảy tới",
+    "jumpTurningPoint": "Tới bước ngoặt #{{ply}}",
+    "timelineAria": "Thanh tua diễn biến ván cờ",
+    "speedLabel": "Tốc độ {{speed}}x",
+    "flipBoard": "Xoay bàn cờ",
+    "keyboardHint": "Phím ← / → lùi tiến · Space phát",
+    "lossDiagnosisTitle": "Phân tích nguyên nhân thua",
+    "diagnosisTitle": "Đánh giá tổng quan ván đấu",
+    "accuracyMetric": "Độ chính xác {{pct}}%",
+    "statGood": "Nước hay",
+    "statSteady": "Ổn định",
+    "statMistake": "Sai sót",
+    "statBlunder": "Sai lầm lớn",
+    "keyReasonsHeading": "Bước ngoặt & nguyên nhân chính",
+    "inspectPlyBtn": "Xem nước #{{ply}}",
+    "nextGameTipTitle": "Gợi ý cho ván tiếp theo",
+    "notationListTitle": "Biên bản đầy đủ",
+    "qBlunder": "Sai lầm lớn",
+    "qMistake": "Sai sót",
+    "qInaccuracy": "Chưa chuẩn",
+    "qSteady": "Ổn định",
+    "qGood": "Tốt",
+    "qBrilliant": "Tuyệt chiêu",
+    "summaryMaterialEven": "Lực lượng cân bằng",
+    "summaryMaterialAhead": "Hơn quân +{{val}}",
+    "summaryMaterialBehind": "Kém quân -{{val}}",
+    "summaryPieceCount": "Bạn {{mine}} : Đối thủ {{opp}}",
+    "summaryGoScore": "Đen {{mine}} : Trắng {{opp}}",
+    "summaryDarkChess": "Còn {{hidden}} quân úp",
+    "summaryPly": "Thế cờ tại nước #{{ply}}",
+    "rawNote": "{{note}}",
+    "noteMissedBlock": "{{notation}} đã bỏ lỡ nước chặn mũi tấn công chí mạng của đối thủ.",
+    "noteMissedWin": "{{notation}} bỏ qua đòn kết liễu ngay lập tức, để đối thủ thoát hiểm.",
+    "noteHungPiece": "{{notation}} để hở quân chủ lực không có quân bảo vệ.",
+    "noteLostMajor": "Đối thủ đi {{notation}} ăn mất quân chủ lực, tỷ lệ thắng tụt {{drop}}%.",
+    "noteWonMajor": "{{notation}} bắt gọn quân chủ lực đối phương! Tỷ lệ thắng tăng +{{gain}}%.",
+    "noteOthelloXSquare": "{{notation}} đánh vào ô X sát góc, dễ dâng góc quan trọng cho đối thủ.",
+    "noteCornerGain": "{{notation}} chiếm được góc vàng, tạo nền tảng quân cố định vững chắc.",
+    "noteCornerLost": "Đối thủ chiếm mất góc bằng {{notation}}, gây áp lực lớn lên thế trận.",
+    "noteEarlyKing": "{{notation}} di chuyển Vua quá sớm mà chưa nhập thành, khiến Vua lộ diện ở trung tâm.",
+    "noteCastled": "{{notation}} hoàn tất nhập thành, đưa Vua về nơi an toàn và xuất Xe.",
+    "noteCheck": "{{notation}} chiếu tướng gây áp lực, buộc đối thủ phải phòng thủ bị động.",
+    "notePlayerBlunder": "{{notation}} là sai lầm nghiêm trọng (biến động {{swing}}%) làm đổi chiều ván đấu.",
+    "noteOppBlunder": "Đối thủ mắc sai lầm lớn với {{notation}}, tỷ lệ thắng của bạn tăng vọt {{swing}}%!",
+    "notePlayerMistake": "{{notation}} hơi vội vàng, đánh mất khoảng {{swing}}% ưu thế và quyền chủ động.",
+    "noteOppMistake": "Đối thủ xử lý lỗi với {{notation}}, giúp bạn nới rộng ưu thế thêm {{swing}}%.",
+    "notePlayerGood": "{{notation}} rất chuẩn xác, đẩy thế trận nghiêng thêm {{swing}}% về phía bạn.",
+    "noteOppGood": "Đối thủ tung đòn {{notation}} sắc bén gây sức ép (biến động {{swing}}%).",
+    "noteCapture": "{{notation}} tiến hành đổi quân, định hình lại cục diện công thủ.",
+    "noteSteady": "{{notation}} đi chắc chắn, giữ vững cấu trúc và nhịp phát triển.",
+    "diagEmptyHeadline": "Chưa có nước đi nào được ghi lại để phân tích.",
+    "diagLossMissedBlockHeadline": "Nguyên nhân thua: Bỏ sót nước chặn nguy hiểm quanh nước #{{ply}}.",
+    "diagLossMaterialHeadline": "Nguyên nhân thua: Mất quân chủ lực quanh nước #{{ply}} tạo chênh lệch quá lớn.",
+    "diagLossThrownLeadHeadline": "Nguyên nhân thua: Từng dẫn tới {{peak}}% cơ hội thắng nhưng bị lật ngược quanh nước #{{ply}}.",
+    "diagLossBlunderHeadline": "Nguyên nhân thua: {{count}} sai lầm lớn đã trao đòn kết liễu cho đối thủ.",
+    "diagLossGradualHeadline": "Nguyên nhân thua: Thế trận dần thất thế ở trung cuộc trước sức ép liên tục.",
+    "diagWinHeadline": "Chiến thắng thuyết phục! Độ chính xác đạt {{accuracy}}% với kiểm soát tốt.",
+    "diagDrawHeadline": "Ván hòa ngang tài ngang sức với độ chính xác {{accuracy}}%.",
+    "reasonHungMajor": "Nước #{{ply}} ({{notation}}) để treo quân chủ lực mà không đủ bảo vệ.",
+    "reasonLostMajor": "Ở nước #{{ply}}, đối thủ đi {{notation}} ăn quân chủ lực khiến tỷ lệ thắng tụt từ {{before}}% xuống {{after}}%.",
+    "reasonMissedBlock": "Nước #{{ply}} ({{notation}}) bỏ qua tuyến đe dọa trực tiếp của đối thủ.",
+    "reasonEarlyKing": "Nước #{{ply}} ({{notation}}) di chuyển Vua sớm không nhập thành, làm mất an toàn cho Vua.",
+    "reasonOthelloXSquare": "Nước #{{ply}} ({{notation}}) rơi vào ô X sát góc, mở đường cho đối thủ chiếm góc.",
+    "reasonTurningDrop": "Bước ngoặt lớn nhất ở nước #{{ply}} ({{notation}}): tỷ lệ thắng rơi từ {{before}}% xuống {{after}}%.",
+    "reasonHadLead": "Bạn từng tạo lợi thế lên đến {{peak}}% tại nước #{{ply}} nhờ khai cuộc rất tốt.",
+    "reasonGradualPressure": "Không sụp đổ trong một nước, nhưng độ chính xác {{accuracy}}% khiến các bất lợi nhỏ tích tụ.",
+    "reasonWinSurge": "Đòn quyết định tại nước #{{ply}} ({{notation}}): tỷ lệ thắng bật từ {{before}}% lên {{after}}%.",
+    "reasonWinMinorErrors": "Dù giành chiến thắng, vẫn có {{count}} nước chưa chuẩn (từ nước #{{ply}}) đáng xem lại.",
+    "reasonCleanGame": "Lối chơi mạch lạc, chặt chẽ, gần như không cho đối thủ cơ hội phản công.",
+    "reasonDrawMissedWin": "Bạn từng đạt {{peak}}% cơ hội thắng ở nước #{{ply}} — thêm chút quyết đoán là có thể thắng.",
+    "reasonBalancedDraw": "Cả hai bên chơi rất chắc chắn, không mắc sai lầm nghiêm trọng nào.",
+    "tipCheckCaptures": "Tạo thói quen kiểm tra 3 giây trước khi đi: rà xem mọi quân giá trị cao có đang bị đe dọa hay bỏ trống không.",
+    "tipKingSafety": "Ưu tiên phát triển quân nhẹ và nhập thành sớm để bảo vệ Vua khỏi các đòn đánh trung tâm.",
+    "tipScanThreats": "Luôn kiểm tra nước vừa đi của đối thủ có tạo đe dọa trực tiếp không trước khi tiếp tục tấn công.",
+    "tipOthelloCorners": "Tránh các ô X cạnh góc trống ở trung cuộc và ưu tiên giữ nhiều nước đi hơn là ăn nhiều quân.",
+    "tipGeneral": "Nhấn vào điểm tụt tỷ lệ thắng mạnh nhất ở trên để xem lại bàn cờ và tìm phương án phòng thủ chắc hơn.",
+    "tipKeepSharp": "Phong độ chiến thuật rất sắc bén! Hãy thử thách đối thủ cấp cao hơn ở ván tới.",
+    "tipEndgameConvert": "Ở cờ tàn cân bằng, hãy tạo đe dọa kép nhắm vào điểm yếu đối thủ để biến hòa thành thắng.",
+    "initializingAnalysis": "Đang khởi tạo phân tích ...",
+    "playerColLabel": "Kỳ thủ",
+    "performanceColLabel": "Điểm",
+    "qBest": "Nước chuẩn",
+    "qExcellent": "Xuất sắc",
+    "detailedReviewBtn": "Phân tích chi tiết",
+    "summaryTabBtn": "Tổng quan",
+    "coachIntro": "Hãy cùng xem lại ván đấu và sửa những nước đi sai lầm.",
+    "forwardBtn": "Tiến tiếp",
+    "restartReviewBtn": "Xem từ đầu",
+    "nextMistakeBtn": "Lỗi tiếp theo",
+    "bestMoveSuggestion": "Nước nên đi: {{notation}}",
+    "showBestMoveBtn": "Xem nước tốt nhất",
+    "hideBestMoveBtn": "Ẩn gợi ý",
+    "expandReasons": "Xem chi tiết",
+    "collapseReasons": "Thu gọn"
+  },
+  "spectate": {
+    "headerTitle": "{{name}} · Xem trực tiếp",
+    "headerSub": "Xem trực tiếp ván đấu · Nhấn nước đi để xem lại thế cờ",
+    "backToHall": "Về kỳ quán",
+    "tablesAria": "Danh sách bàn quan chiến",
+    "won": "Thắng",
+    "draw": "Hòa",
+    "lost": "Thua",
+    "thinking": "Đang suy nghĩ…",
+    "waiting": "Đang chờ",
+    "plyCount": "Nước {{ply}}",
+    "boardAria": "Bàn quan chiến {{name}}",
+    "controlTitle": "Bảng điều khiển quan chiến",
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục xem",
+    "stepForward": "Tiến 1 nước",
+    "pace": "Tốc độ phát",
+    "speedSlow": "Chậm",
+    "speedNormal": "Chuẩn",
+    "speedFast": "Nhanh",
+    "restart": "Xem ván mới",
+    "playMyOwn": "Tự vào đấu",
+    "liveLog": "Kỳ phổ trực tiếp",
+    "totalPlies": "Tổng {{count}} nước",
+    "waitingForMove": "Đang chờ nước khai cuộc…",
+    "sealDraw": "Hòa",
+    "sealEnd": "Kết thúc",
+    "lobbyGameTitle": "Sảnh xem {{name}}",
+    "lobbyAllTitle": "Sảnh xem toàn quán",
+    "lobbyHint": "Chọn bất kỳ bàn đấu nào để vào xem trực tiếp",
+    "scopeAll": "Tất cả môn cờ",
+    "refreshBatch": "Đổi danh sách",
+    "tableNumber": "Bàn {{num}}",
+    "roundNumber": "Hiệp {{round}}",
+    "viewersCount": "{{count}} người xem",
+    "backToLobby": "Về danh sách bàn",
+    "firstSidePct": "Đi trước {{pct}}%",
+    "secondSidePct": "Đi sau {{pct}}%",
+    "advantageAria": "Ưu thế thế trận: {{label}}",
+    "broadcastPace": "Nhịp phát trực tiếp",
+    "speedAuthentic": "Tự nhiên 1x",
+    "speedBrisk": "Nhanh 2x",
+    "cheerSenderSelf": "Bạn",
+    "cheers": {
+      "clap": "Vỗ tay",
+      "tea": "Mời trà",
+      "wow": "Kinh ngạc",
+      "brilliant": "Nước hay"
+    },
+    "liveSync": "Trực tiếp",
+    "reviewingPly": "Đang xem nước {{viewPly}} (Trực tiếp ở nước {{livePly}})",
+    "backToLive": "Về trực tiếp",
+    "scrubStart": "Mở màn",
+    "scrubPrev": "Trước",
+    "scrubNext": "Sau",
+    "clickLogHint": "Nhấn nước đi để xem lại trên màn hình của bạn, ván đấu vẫn tiếp diễn",
+    "switchTable": "Đổi bàn xem"
+  },
+  "admin": {
+    "title": "Bảng Quản Trị Hệ Thống",
+    "accountMeta": "Quản trị viên: {{email}} · Xuất bản gần nhất: {{time}}",
+    "notPublished": "Chưa xuất bản lên đám mây",
+    "resetDefaults": "Khôi phục mặc định",
+    "publishing": "Đang xuất bản...",
+    "saveAndPublish": "Lưu & Xuất bản toàn trang",
+    "verifyEmailNotice": "Bạn đang đăng nhập bằng email chưa xác minh. Hãy xác minh email hoặc đăng nhập Google để lưu cấu hình lên Firestore.",
+    "verifySent": "Đã gửi email xác minh",
+    "sendVerify": "Gửi email xác minh",
+    "logoPreviewLoaded": "Đã tải bản xem trước Logo mới. Nhấn «Lưu & Xuất bản toàn trang» để áp dụng.",
+    "logoImportFailed": "Nhập ảnh thất bại, vui lòng thử lại",
+    "publishSuccess": "Đã xuất bản cấu hình toàn trang và đồng bộ đám mây.",
+    "resetSuccess": "Đã khôi phục cấu hình và Logo mặc định.",
+    "brandSection": "Logo Thương Hiệu & Giao Diện",
+    "logoTitle": "Ảnh Logo Trang Web",
+    "logoDesc": "Hỗ trợ PNG, JPG, WebP hoặc SVG; áp dụng cho sảnh chính, thanh bên và biểu tượng tab trình duyệt.",
+    "importLogo": "Tải lên Logo",
+    "restoreLogo": "Khôi phục Logo mặc định",
+    "siteName": "Tên trang web",
+    "sidebarTagline": "Khẩu hiệu thanh bên",
+    "lobbySubtitle": "Khẩu hiệu biểu ngữ sảnh chính",
+    "announcementSection": "Thông báo toàn trang & Thể lệ mùa giải",
+    "pinnedAnnouncement": "Ghim thông báo trên sảnh",
+    "pinnedAnnouncementDesc": "Hiển thị biểu ngữ thông báo ở đầu sảnh cho mọi người chơi",
+    "announcementContent": "Nội dung thông báo",
+    "announcementPlaceholder": "Ví dụ: Giải xếp hạng mùa xuân đã mở, hãy vào kỳ quán chinh phục đẳng cấp mới!",
+    "seasonRulesTitle": "Các mục thể lệ mùa giải",
+    "addRule": "Thêm điều lệ",
+    "rulePlaceholder": "Điều lệ số {{index}}",
+    "deleteRuleAria": "Xóa điều lệ số {{index}}",
+    "hallsSection": "Quản lý kỳ quán mở cửa",
+    "hallsEnabledCount": "Đang mở {{enabled}} / {{total}} quán",
+    "hallOpen": "Đang mở",
+    "hallHidden": "Đang ẩn",
+    "defaultBoardSection": "Giao diện bàn cờ mặc định",
+    "quickEntrySub": "Quản lý trang web, hộp thư góp ý & danh sách kỳ thủ",
+    "kpiOpenFeedback": "Chờ xử lý",
+    "kpiTotalFeedback": "Tổng góp ý",
+    "kpiOpenHalls": "Phòng đang mở",
+    "tabFeedback": "Góp ý người dùng",
+    "tabSite": "Quản lý trang",
+    "tabPlayers": "Kỳ thủ",
+    "feedbackEmpty": "Không có góp ý nào khớp với bộ lọc.",
+    "feedbackStatusLabel": "Trạng thái",
+    "feedbackReplyPlaceholder": "Nhập phản hồi cho người chơi (hiển thị trong mục Cài đặt của họ)…",
+    "saveReply": "Lưu phản hồi",
+    "savingReply": "Đang lưu…",
+    "feedbackSaved": "Đã cập nhật trạng thái và phản hồi.",
+    "feedbackSaveErr": "Cập nhật thất bại, vui lòng thử lại.",
+    "feedbackPermissionErr": "Cần cập nhật quyền truy cập góp ý. Hãy xuất bản firestore.rules mới nhất trong Firebase Console và đăng nhập bằng tài khoản azi814126@gmail.com đã xác minh.",
+    "deleteFeedback": "Xóa",
+    "confirmDelete": "Xác nhận xóa",
+    "feedbackDeleted": "Đã xóa góp ý.",
+    "siteTabDesc": "Quản lý logo, tên trang web, thông báo ghim, thể lệ mùa giải, các phòng cờ mở và giao diện bàn cờ mặc định.",
+    "registeredPlayers": "Kỳ thủ đã đăng ký",
+    "communityMatches": "Tổng số ván đấu",
+    "searchPlayersPlaceholder": "Tìm tên kỳ thủ, danh hiệu hoặc UID…",
+    "playersEmpty": "Không tìm thấy kỳ thủ phù hợp.",
+    "downloadPublishLogo": "Tải logo xuất bản (<1MB)",
+    "downloadPublishLogoDone": "Đã tải logo nén 512×512 (~{{size}} KB), sẵn sàng để xuất bản."
+  },
+  "profile": {
+    "editProfile": "Chỉnh sửa hồ sơ",
+    "totalEightGames": "Tổng số ván",
+    "overallWinRate": "Tỷ lệ thắng chung",
+    "unlockedMedals": "Huân chương",
+    "gameRanksTitle": "Đẳng cấp theo từng môn",
+    "tapForDetails": "Chạm để xem chi tiết",
+    "eloScore": "Điểm Elo",
+    "matchCount": "Số ván",
+    "honorsGallery": "Bảo tàng Huân chương",
+    "gold": "Vàng {{count}}",
+    "silver": "Bạc {{count}}",
+    "bronze": "Đồng {{count}}",
+    "catAll": "Tất cả ({{count}})",
+    "catCombat": "Chiến Công Thực Chiến",
+    "catMilestone": "Cột Mốc & Tinh Thông",
+    "catHabit": "Kỳ Phong & Rèn Luyện",
+    "matchHistory": "Lịch sử ván đấu",
+    "enterGamePage": "Trang chi tiết {{name}}",
+    "noRecords": "Chưa có lịch sử đấu cho môn cờ này.",
+    "recentActivity": "Hoạt động gần đây",
+    "playerInfo": "Thông tin kỳ thủ",
+    "supportedHalls": "Các môn hỗ trợ",
+    "preferredGame": "Sở trường",
+    "registeredDate": "Ngày tham gia",
+    "personalPrefs": "Tùy chọn nhanh",
+    "matchSound": "Âm thanh ván đấu",
+    "matchSoundDesc": "Điều khiển chung âm đi quân, ăn quân, chiếu tướng và thắng thua",
+    "autoDrawOffer": "Gợi ý hòa tự động",
+    "autoDrawOfferDesc": "Đề nghị hòa khi thế trận cân bằng tuyệt đối",
+    "boardTheme": "Giao diện bàn cờ",
+    "boardThemeDesc": "Tùy chỉnh màu sắc bàn cờ",
+    "changeAvatar": "Đổi ảnh đại diện",
+    "nickname": "Biệt danh",
+    "playerTitle": "Danh hiệu",
+    "saveChanges": "Lưu thay đổi",
+    "avatarError": "Không thể tải ảnh đại diện",
+    "genders": {
+      "male": "Nam",
+      "female": "Nữ",
+      "other": "Khác",
+      "prefer_not_to_say": "Không muốn tiết lộ"
+    },
+    "noActivities": "Chưa có hoạt động gần đây. Các ván đấu hoàn thành sẽ được ghi lại tại đây.",
+    "nicknameTaken": "Biệt danh này đã có người chơi khác sử dụng. Vui lòng chọn tên khác.",
+    "nicknameSaveErr": "Không thể xác minh biệt danh lúc này. Vui lòng thử lại sau.",
+    "lost": "Mất {{count}}",
+    "avatarGalleryTitle": "Thư viện ảnh đại diện",
+    "avatarGalleryHint": "Chọn ảnh anime hoặc cổ điển bên dưới, hoặc tải lên ảnh của bạn",
+    "avatarTabAnime": "Anime chọn lọc",
+    "avatarTabClassic": "Cổ điển & Thú cưng",
+    "avatarPresets": {
+      "animeCatgirl": "Mèo đen đêm đèn",
+      "animeStrategist": "Quân sư tóc bạc",
+      "animeSakura": "Thiếu nữ hoa anh đào",
+      "animeSamurai": "Kỳ thủ lá phong",
+      "animeKitsune": "Vu nữ bạch hồ",
+      "animeScholar": "Thiếu niên thưởng trà",
+      "animeHero": "Kỳ thủ đêm sao",
+      "animeTwintail": "Anh đào tím",
+      "animeMoonlight": "Quân sư ánh trăng",
+      "classicShiba": "Cún Shiba",
+      "classicSakura": "Hoa anh đào",
+      "classicLake": "Hồ núi",
+      "classicPagoda": "Cổ lâu hoàng hôn",
+      "classicCat": "Mèo tam thể",
+      "classicFox": "Cáo khăn choàng",
+      "classicMaster": "Quốc thủ thư phòng"
+    },
+    "crossGameHonors": "Vinh danh đa môn cờ",
+    "perGameHonors": "Huy chương riêng từng môn"
+  },
+  "auth": {
+    "loginTitle": "Đăng nhập tài khoản",
+    "signupTitle": "Tạo tài khoản mới",
+    "subtitle": "Đồng bộ đẳng cấp, ảnh đại diện, huân chương và kỳ phổ giữa các thiết bị",
+    "continueGoogle": "Tiếp tục với Google",
+    "orEmail": "Hoặc dùng Email",
+    "emailLogin": "Đăng nhập Email",
+    "createAccount": "Đăng ký mới",
+    "nickname": "Tên kỳ thủ",
+    "nicknamePlaceholder": "VD: Minh Viễn Kỳ Sĩ",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "passwordPlaceholder": "Ít nhất 6 ký tự",
+    "loginAndSync": "Đăng nhập & Đồng bộ",
+    "signupAndSync": "Tạo tài khoản & Đồng bộ",
+    "errEmailRequired": "Vui lòng nhập địa chỉ email.",
+    "errPasswordLength": "Mật khẩu cần ít nhất 6 ký tự.",
+    "errNameRequired": "Vui lòng nhập tên kỳ thủ.",
+    "birthday": "Ngày sinh",
+    "gender": "Giới tính",
+    "nationality": "Quốc tịch",
+    "nationalityPlaceholder": "Chọn quốc tịch",
+    "bio": "Giới thiệu bản thân",
+    "bioPlaceholder": "Chia sẻ phong cách chơi cờ, châm ngôn hoặc môn cờ yêu thích...",
+    "errBirthdayRequired": "Vui lòng chọn ngày sinh của bạn.",
+    "errGenderRequired": "Vui lòng chọn giới tính.",
+    "errNationalityRequired": "Vui lòng chọn quốc tịch.",
+    "errBioRequired": "Vui lòng nhập lời giới thiệu bản thân.",
+    "confirmPassword": "Nhập lại mật khẩu",
+    "confirmPasswordPlaceholder": "Nhập lại mật khẩu để xác nhận",
+    "errPasswordMismatch": "Mật khẩu nhập lại không khớp. Vui lòng kiểm tra lại.",
+    "errNameTaken": "Biệt danh này đã có người chơi khác sử dụng. Vui lòng chọn tên duy nhất.",
+    "nameChecking": "Đang kiểm tra tính khả dụng của biệt danh…",
+    "nameAvailable": "Biệt danh này có thể sử dụng",
+    "nameTakenHint": "Biệt danh này đã được sử dụng",
+    "errAccountNotRegistered": "Tài khoản này chưa được đăng ký (hoặc đã bị xóa). Vui lòng đăng ký tài khoản mới trước.",
+    "errInvalidCredential": "Tài khoản chưa đăng ký hoặc mật khẩu không đúng. Vui lòng kiểm tra lại hoặc đăng ký mới.",
+    "signupGoogle": "Đăng ký bằng Google"
+  },
+  "match": {
+    "toggleSoundOn": "Bật âm thanh ván đấu",
+    "toggleSoundOff": "Tắt âm thanh ván đấu",
+    "winBadge": "Chiến thắng",
+    "lossBadge": "Thất bại",
+    "drawBadge": "Hòa cờ",
+    "eloChange": "Biến động điểm: {{delta}} Elo",
+    "playAgain": "Đấu ván mới",
+    "goReview": "Thẩm lại ván đấu",
+    "defaultStatus": "Đang thi đấu · Chạm quân cờ hoặc ô bàn cờ để đi",
+    "moveLogTitle": "Biên bản nước đi",
+    "emptyMoveLog": "Đang chờ nước đi mở màn...",
+    "quickChat": "Chat nhanh",
+    "menu": "Menu ván đấu",
+    "menuAria": "Menu thao tác ván đấu",
+    "abort": "Hủy ván",
+    "abortHintAvailable": "Không trừ điểm · Không cần đối thủ duyệt",
+    "abortHintLocked": "Không thể hủy sau khi cả hai bên đã đi",
+    "turnClockPrefix": "Nước này {{clock}}",
+    "drawOfferAria": "Đối thủ đề nghị hòa",
+    "drawOfferText": "{{name}} đề nghị hòa cờ",
+    "acceptDraw": "Chấp nhận hòa",
+    "declineDraw": "Từ chối",
+    "fatalRetryBtn": "Chọn nước đi khác",
+    "fatalConfirmAnywayBtn": "Đã hiểu rủi ro, vẫn đi nước này",
+    "tempLeaveToast": "Bạn đã tạm rời bàn cờ, đồng hồ vẫn đang chạy (giới hạn 2 phút/nước, hết giờ sẽ bị xử thua).",
+    "abortPracticeToast": "Đã tự nguyện hủy ván tập, không tính vào thành tích.",
+    "abortRankedToast": "Đã hủy ván không trừ điểm và không ghi nhận thành tích.",
+    "activeTimeoutToast": "Ván đang diễn ra đã hết giờ và được hệ thống xử thua.",
+    "activeEndedToast": "Ván đang diễn ra đã kết thúc và hoàn tất tính điểm.",
+    "activeBannerPrefix": "Đang đấu: {{name}} vs",
+    "returnToBoard": "Về bàn cờ",
+    "menuShort": "Menu",
+    "continuePlay": "Ván mới",
+    "shortWin": "THẮNG",
+    "shortLoss": "THUA",
+    "shortDraw": "HÒA",
+    "vsShort": "VS",
+    "quoteWin": "Mười bước một đòn, quyết thắng không chùn bước.",
+    "quoteLoss": "Thắng bại là chuyện thường tình, ván sau phục thù.",
+    "quoteDraw": "Kỳ phùng địch thủ, bất phân thắng bại.",
+    "resignConfirmTitle": "Xác nhận đầu hàng?",
+    "resignConfirmBody": "Đầu hàng sẽ kết thúc ván đấu ngay lập tức với kết quả thua. Vui lòng xác nhận để tránh bấm nhầm.",
+    "resignCancel": "Tiếp tục chơi",
+    "resignConfirmBtn": "Xác nhận đầu hàng"
+  },
+  "welcome": {
+    "realmsCaption": "Bát Đại Kỳ Điện Kinh Điển",
+    "loginBtn": "Đăng nhập",
+    "registerBtn": "Đăng ký",
+    "accountRequiredNote": "Đăng nhập hoặc đăng ký tài khoản để vào kỳ quán và lưu bậc hạng cùng kỳ phổ",
+    "loginSubtitle": "Chào mừng trở lại Dịch Cảnh — tiếp tục hành trình kỳ đạo",
+    "registerSubtitle": "Tạo hồ sơ kỳ thủ và mở sổ xếp hạng cho cả tám môn cờ",
+    "switchToRegister": "Chưa có tài khoản? Đăng ký ngay",
+    "switchToLogin": "Đã có tài khoản? Quay lại đăng nhập",
+    "completeRegister": "Hoàn tất đăng ký & vào quán",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu"
+  },
+  "nationalities": {
+    "TW": "Đài Loan",
+    "HK": "Hồng Kông",
+    "MO": "Ma Cao",
+    "CN": "Trung Quốc",
+    "JP": "Nhật Bản",
+    "KR": "Hàn Quốc",
+    "SG": "Singapore",
+    "MY": "Malaysia",
+    "VN": "Việt Nam",
+    "US": "Hoa Kỳ",
+    "CA": "Canada",
+    "GB": "Vương quốc Anh",
+    "FR": "Pháp",
+    "DE": "Đức",
+    "ES": "Tây Ban Nha",
+    "RU": "Nga",
+    "AU": "Úc",
+    "OTHER": "Quốc gia / vùng lãnh thổ khác"
+  },
+  "social": {
+    "tabChats": "Trò chuyện",
+    "tabFriends": "Bạn bè",
+    "tabDiscover": "Tìm kỳ hữu",
+    "searchPlaceholder": "Tìm kỳ thủ theo biệt danh…",
+    "searchEmpty": "Không tìm thấy kỳ thủ nào khớp biệt danh — hãy mời bạn bè cùng vào chơi nhé!",
+    "discoverEmpty": "Chưa có kỳ thủ nào khác đăng ký.",
+    "refresh": "Làm mới",
+    "online": "Trực tuyến",
+    "offline": "Ngoại tuyến",
+    "pendingIncoming": "Lời mời kết bạn",
+    "pendingOutgoing": "Lời mời đã gửi",
+    "myFriends": "Danh sách kỳ hữu",
+    "friendsCount": "{{count}} bạn bè",
+    "noFriends": "Chưa có bạn bè. Hãy thêm qua tìm kiếm, lịch sử đấu hoặc trang cá nhân!",
+    "noChats": "Chưa có cuộc trò chuyện nào. Chọn một kỳ hữu để bắt đầu.",
+    "recentOpponents": "Đối thủ gần đây",
+    "recentOpponentsHint": "Chạm vào đối thủ trong lịch sử đấu để xem hồ sơ hoặc kết bạn",
+    "noRecentOpponents": "Chưa có đối thủ gần đây.",
+    "addFriend": "Kết bạn",
+    "requestSent": "Đã gửi",
+    "alreadyFriends": "Bạn bè",
+    "accept": "Chấp nhận",
+    "decline": "Từ chối",
+    "cancelRequest": "Hủy",
+    "unfriend": "Hủy kết bạn",
+    "unfriendConfirm": "Xóa {{name}} khỏi danh sách bạn bè?",
+    "startChat": "Nhắn tin",
+    "viewProfile": "Hồ sơ",
+    "friendProfileBtn": "Kỳ hữu",
+    "sourceSearch": "Từ tìm kiếm",
+    "sourceHistory": "Từ lịch sử đấu",
+    "sourceProfile": "Từ hồ sơ",
+    "friendReqDisabled": "Người này đã tắt lời mời kết bạn",
+    "msgFriendsOnlyNotice": "Chỉ nhận tin nhắn từ bạn bè",
+    "msgDisabledNotice": "Người này đã tắt tin nhắn riêng",
+    "sendInvite": "Mời đấu",
+    "inviteCardTitle": "Lời mời đấu · {{game}}",
+    "inviteGoPlay": "Vào ván",
+    "inputPlaceholder": "Nhập tin nhắn…",
+    "send": "Gửi",
+    "emptyChatHint": "Hãy chào {{name}} và cùng đàm đạo kỳ nghệ!",
+    "quickGreet1": "Chào bạn! Làm một ván nhé?",
+    "quickGreet2": "Ván vừa rồi đánh hay quá!",
+    "quickGreet3": "Rất vui được giao lưu cùng bạn!",
+    "readLabel": "Đã đọc",
+    "playerNotFoundTitle": "Không tìm thấy tài khoản",
+    "playerNotFoundDesc": "«{{name}}» là đối thủ AI hoặc chưa đăng ký tài khoản. Bạn có thể tìm kỳ thủ khác theo biệt danh.",
+    "goSearchPlayers": "Tìm kỳ hữu",
+    "searchingPlayer": "Đang tải hồ sơ…",
+    "toastRequestSent": "Đã gửi lời mời kết bạn tới {{name}}",
+    "toastRequestAccepted": "Bạn và {{name}} đã trở thành kỳ hữu!",
+    "toastRequestDisallowed": "Người này không nhận lời mời kết bạn",
+    "toastMsgDisallowed": "Không thể gửi do cài đặt quyền riêng tư của đối phương",
+    "toastPermissionHint": "Hãy phát hành firestore.rules mới nhất lên Firebase Console để kích hoạt.",
+    "rulesBannerTitle": "Cần cập nhật quy tắc Firestore",
+    "rulesBannerDesc": "Sao chép firestore.rules lên Firebase Console để bật tính năng bạn bè và trò chuyện trực tuyến."
+  },
+  "feedback": {
+    "sectionTitle": "Góp ý & Phản hồi",
+    "sectionDesc": "Gửi đề xuất tính năng, góp ý giao diện hoặc báo lỗi trực tiếp cho quản trị viên. Phản hồi sẽ hiển thị ngay tại đây.",
+    "viewMyHistory": "Xem góp ý của tôi ({{count}})",
+    "hideMyHistory": "Ẩn góp ý của tôi",
+    "categories": {
+      "feature": "Đề xuất tính năng",
+      "bug": "Báo lỗi",
+      "ui": "Giao diện",
+      "other": "Khác"
+    },
+    "titlePlaceholder": "Tiêu đề ngắn (không bắt buộc)",
+    "contentPlaceholder": "Mô tả chi tiết góp ý hoặc sự cố bạn gặp phải…",
+    "submitBtn": "Gửi góp ý",
+    "submitting": "Đang gửi…",
+    "submitSuccess": "Cảm ơn bạn! Góp ý đã được gửi đến quản trị viên.",
+    "submitPermissionErr": "Cần cập nhật quy tắc Firestore mới để gửi góp ý. Vui lòng thử lại sau.",
+    "submitErr": "Gửi thất bại, vui lòng kiểm tra kết nối và thử lại.",
+    "myHistoryTitle": "Lịch sử góp ý & phản hồi",
+    "adminReplyLabel": "Phản hồi của quản trị viên",
+    "statuses": {
+      "open": "Chờ xử lý",
+      "in_progress": "Đang xử lý",
+      "resolved": "Đã giải quyết"
+    }
+  },
+  "matchmaking": {
+    "searchingTitle": "Đang ghép trận trực tuyến…",
+    "matchedTitle": "Đã tìm thấy đối thủ!",
+    "findingOpponent": "Đang tìm đối thủ…",
+    "matchingEloRange": "Ghép theo mức điểm Elo",
+    "searchingHint": "Đang tìm kỳ thủ trực tuyến có trình độ tương đương…",
+    "enteringBoard": "Đã ghép đối thủ xứng tầm, sắp vào bàn cờ…",
+    "cancelSearch": "Hủy tìm trận",
+    "friendInviteSent": "Đã gửi lời mời kết bạn",
+    "friendRequested": "Đã gửi"
+  },
+  "timeControl": {
+    "title": "Thời gian ván đấu",
+    "m5": "5 phút",
+    "m10": "10 phút",
+    "m15": "15 phút",
+    "m20": "20 phút",
+    "noIncrement": "Không cộng giây",
+    "inc5": "+5 giây / nước",
+    "inc10": "+10 giây / nước"
+  },
+  "languageNames": {
+    "zh-TW": "Tiếng Trung phồn thể",
+    "zh-CN": "Tiếng Trung giản thể",
+    "en": "Tiếng Anh",
+    "es": "Tiếng Tây Ban Nha",
+    "ru": "Tiếng Nga",
+    "de": "Tiếng Đức",
+    "fr": "Tiếng Pháp",
+    "ja": "Tiếng Nhật",
+    "ko": "Tiếng Hàn",
+    "vi": "Tiếng Việt"
+  },
+  "unfinishedMatch": {
+    "title": "Không thể mở ván mới",
+    "desc": "Bạn vẫn còn một ván đấu chưa hoàn tất. Vui lòng hoàn thành ván hiện tại trước, hết giờ sẽ tự động xử thua.",
+    "clocking": "Đang tính giờ",
+    "close": "Đóng",
+    "resume": "Quay lại ván đang đấu"
+  },
+  "pwa": {
+    "cardTitle": "Cài đặt lên màn hình chính",
+    "cardDescDirect": "Chạm một lần để cài đặt và chơi toàn màn hình dọc",
+    "cardDescIOS": "Thêm vào Màn hình chính iPhone / iPad để mở toàn màn hình",
+    "cardDescManual": "Thêm Dịch Cảnh vào màn hình chính như ứng dụng gốc",
+    "installBtn": "Cài đặt",
+    "guideBtn": "Hướng dẫn",
+    "guideTitle": "Thêm Dịch Cảnh vào Màn hình chính",
+    "guideSubtitleIOS": "Hướng dẫn cài đặt toàn màn hình trên iOS Safari",
+    "guideSubtitleGeneral": "Hướng dẫn cài đặt trên trình duyệt",
+    "iosStep1": "Chạm nút Chia sẻ ở thanh dưới cùng của Safari",
+    "iosStep2": "Cuộn xuống và chọn \"Thêm vào Màn hình chính\"",
+    "iosStep3": "Chạm \"Thêm\" ở góc trên bên phải để mở toàn màn hình",
+    "generalStep1": "Mở menu trình duyệt (⋮ hoặc ⋯) hoặc biểu tượng cài đặt trên thanh địa chỉ",
+    "generalStep2": "Chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\"",
+    "gotIt": "Đã hiểu",
+    "offlineNotice": "Đang ngoại tuyến — sử dụng tài nguyên đã lưu đệm"
+  },
+  "interactiveTutorial": {
+    "tabInteractive": "Học Tương Tác Từng Bước",
+    "tabFullCourse": "Khóa Hoạt Hình & Chiến Thuật",
+    "modeSwitcherAria": "Chuyển chế độ học",
+    "badge": "Thực Hành Cơ Bản",
+    "boardAria": "Bàn học tương tác {{name}}",
+    "correct": "Chính xác!",
+    "completedTitle": "Tuyệt vời! Bạn đã hoàn thành đủ 5 bước!",
+    "prev": "Trước",
+    "reset": "Làm lại",
+    "next": "Tiếp",
+    "retry": "Luyện lại",
+    "startPractice": "Đấu tập với AI",
+    "games": {
+      "xiangqi": {
+        "s1": {
+          "instruction": "Chạm Xe Đỏ để hiện mọi đường thẳng, rồi chọn 1 ô!",
+          "wrongHint": "Chạm Xe Đỏ trước, sau đó chọn bất kỳ điểm sáng nào trên đường thẳng."
+        },
+        "s2": {
+          "instruction": "Chạm Mã Đỏ để thấy nước chữ Nhật và luật cản chân Mã!",
+          "note": "Cản chân Mã: Quân Tốt nằm sát bên phải chặn chân Mã nên không thể nhảy sang phải; 6 hướng còn lại đi bình thường.",
+          "wrongHint": "Quân Tốt sát bên phải đang cản chân Mã—hãy chọn một trong 6 điểm phát sáng còn lại."
+        },
+        "s3": {
+          "instruction": "Chạm Pháo Đỏ để đi thẳng hoặc nhảy ăn Tốt Đen!",
+          "wrongHint": "Chạm Pháo Đỏ trước, rồi chọn ô sáng hoặc khung đỏ ăn quân."
+        },
+        "s4": {
+          "instruction": "Tốt qua sông đi thẳng hoặc ngang—chạm Tốt rồi chọn ô!",
+          "wrongHint": "Chạm Tốt Đỏ trước, rồi chọn ô sáng phía trước hoặc hai bên."
+        },
+        "s5": {
+          "instruction": "Chạm Xe Đỏ để di chuyển tự do hoặc lên hàng đáy chiếu!",
+          "wrongHint": "Chạm Xe Đỏ trước, rồi chọn bất kỳ điểm sáng hợp lệ nào."
+        }
+      },
+      "dark-chess": {
+        "s1": {
+          "instruction": "Chạm bất kỳ quân úp nào để lật mở xem quân cờ!",
+          "wrongHint": "Hãy chạm vào bất kỳ quân cờ úp đang phát sáng nào để lật."
+        },
+        "s2": {
+          "instruction": "Chạm Xe Đỏ để di chuyển hoặc ăn Mã Đen cấp thấp hơn!",
+          "wrongHint": "Chạm Xe Đỏ trước, rồi chọn ô sáng hoặc ăn Mã Đen."
+        },
+        "s3": {
+          "instruction": "Tốt Đỏ ăn được Tướng Đen—chạm Tốt rồi chọn ô!",
+          "wrongHint": "Chạm Tốt Đỏ trước, rồi di chuyển hoặc ăn Tướng Đen."
+        },
+        "s4": {
+          "instruction": "Chạm Pháo Đỏ để di chuyển hoặc nhảy qua 1 quân ăn Tượng!",
+          "wrongHint": "Chạm Pháo Đỏ trước, rồi chọn ô sáng hoặc khung đỏ ăn Tượng."
+        },
+        "s5": {
+          "instruction": "Xe Đen mạnh hơn Mã Đỏ—chạm Mã để chạy sang ô an toàn!",
+          "wrongHint": "Chạm Mã Đỏ trước, rồi chọn bất kỳ ô trống phát sáng nào."
+        }
+      },
+      "go": {
+        "s1": {
+          "instruction": "Cờ vây đặt ở giao điểm—chạm bất kỳ giao điểm trống nào!",
+          "wrongHint": "Hãy chạm vào bất kỳ giao điểm trống nào trên bàn cờ."
+        },
+        "s2": {
+          "instruction": "Bịt khí cuối của quân Trắng tại điểm sáng để bắt quân!",
+          "wrongHint": "Chạm vào giao điểm phát sáng bên phải quân Trắng."
+        },
+        "s3": {
+          "instruction": "Quân Đen còn 1 khí—chạm điểm sáng để mở thêm đường thở!",
+          "wrongHint": "Chạm vào giao điểm trống phát sáng để cứu quân Đen."
+        },
+        "s4": {
+          "instruction": "Chạm điểm sáng giữa hai quân Đen để nối liền vững chắc!",
+          "wrongHint": "Chạm vào giao điểm phát sáng ở giữa hai quân Đen."
+        },
+        "s5": {
+          "instruction": "Bịt khí cuối tại điểm sáng để bắt cả hai quân Trắng!",
+          "wrongHint": "Chạm vào giao điểm phát sáng bên phải cặp quân Trắng."
+        }
+      },
+      "chess": {
+        "s1": {
+          "instruction": "Chạm Tốt Trắng—nước đầu có thể tiến 1 hoặc 2 ô!",
+          "wrongHint": "Chạm Tốt Trắng trước, rồi chọn một trong hai ô sáng phía trước."
+        },
+        "s2": {
+          "instruction": "Chạm Xe Trắng xem đường thẳng—đi hoặc ăn Tốt Đen!",
+          "wrongHint": "Chạm Xe Trắng trước, rồi chọn ô sáng hoặc ăn quân."
+        },
+        "s3": {
+          "instruction": "Mã nhảy hình chữ L vượt quân—chạm Mã rồi chọn ô!",
+          "wrongHint": "Chạm Mã Trắng trước, rồi chọn bất kỳ ô sáng chữ L nào."
+        },
+        "s4": {
+          "instruction": "Chạm Tượng Trắng xem đường chéo—đi hoặc ăn Mã Đen!",
+          "wrongHint": "Chạm Tượng Trắng trước, rồi chọn bất kỳ ô sáng đường chéo nào."
+        },
+        "s5": {
+          "instruction": "Chạm Hậu Trắng xem 8 hướng, di chuyển hoặc chiếu hết!",
+          "wrongHint": "Chạm quân Trắng trước, rồi chọn bất kỳ ô sáng hợp lệ nào."
+        }
+      },
+      "gomoku": {
+        "s1": {
+          "instruction": "Đặt quân trên giao điểm—chạm bất kỳ điểm trống nào!",
+          "wrongHint": "Hãy chạm vào bất kỳ giao điểm trống nào trên bàn cờ."
+        },
+        "s2": {
+          "instruction": "Đã có 4 quân Đen—chạm một trong hai đầu sáng để thành 5!",
+          "wrongHint": "Chạm vào một trong hai giao điểm sáng ở hai đầu hàng Đen."
+        },
+        "s3": {
+          "instruction": "Đường chéo cũng thắng—chạm một trong hai đầu sáng!",
+          "wrongHint": "Chạm vào một trong hai giao điểm sáng ở đầu đường chéo."
+        },
+        "s4": {
+          "instruction": "Trắng có 3 quân liên tiếp—chạm một bên sáng để chặn!",
+          "wrongHint": "Chạm vào một trong hai điểm sáng hai bên hàng Trắng."
+        },
+        "s5": {
+          "instruction": "Chạm một trong hai đầu sáng để tạo hàng 4 mở tất thắng!",
+          "wrongHint": "Chạm vào một trong hai giao điểm sáng ở hai đầu hàng Đen."
+        }
+      },
+      "othello": {
+        "s1": {
+          "instruction": "Chọn bất kỳ ô sáng nào để kẹp và lật quân Trắng!",
+          "wrongHint": "Chạm bất kỳ ô phát sáng nào để kẹp quân Trắng ở giữa."
+        },
+        "s2": {
+          "instruction": "Chạm ô sáng để kẹp ngang và lật cùng lúc 2 quân Trắng!",
+          "wrongHint": "Chạm ô phát sáng bên phải dãy quân Trắng."
+        },
+        "s3": {
+          "instruction": "Chạm ô sáng cuối đường chéo để lật cả 2 quân Trắng!",
+          "wrongHint": "Chạm ô phát sáng ở cuối hàng chéo."
+        },
+        "s4": {
+          "instruction": "Ô góc không thể bị lật—chạm ô góc sáng để chiếm lấy!",
+          "wrongHint": "Chạm vào ô góc trên bên trái đang phát sáng."
+        },
+        "s5": {
+          "instruction": "Chạm ô giao sáng để lật đồng thời 2 hàng quân Trắng!",
+          "wrongHint": "Chạm ô phát sáng nơi hai hàng quân Trắng giao nhau."
+        }
+      },
+      "checkers": {
+        "s1": {
+          "instruction": "Chạm quân Trắng xem ô chéo phía trước, rồi chọn 1 ô!",
+          "wrongHint": "Chạm quân Trắng trước, rồi chọn ô tối sáng phía trước."
+        },
+        "s2": {
+          "instruction": "Chạm quân Trắng để đi chéo hoặc nhảy ăn quân Đen!",
+          "wrongHint": "Chạm quân Trắng trước, rồi chọn ô sáng hoặc khung đỏ nhảy ăn."
+        },
+        "s3": {
+          "instruction": "Chạm quân Trắng đi tới hàng đỉnh để phong Vua ngay!",
+          "wrongHint": "Chạm quân Trắng trước, rồi chọn ô sáng ở hàng trên cùng."
+        },
+        "s4": {
+          "instruction": "Quân Vua đi chéo cả 4 hướng—chạm Vua rồi chọn 1 ô!",
+          "wrongHint": "Chạm quân Vua trước, rồi chọn bất kỳ ô chéo phát sáng nào."
+        },
+        "s5": {
+          "instruction": "Chạm quân Vua để đi 4 hướng chéo hoặc nhảy lùi ăn quân!",
+          "wrongHint": "Chạm quân Vua trước, rồi chọn ô sáng hoặc khung đỏ nhảy ăn."
+        }
+      },
+      "shogi": {
+        "s1": {
+          "instruction": "Chạm Tốt (歩) để xem bước tiến 1 ô, rồi di chuyển!",
+          "wrongHint": "Chạm Tốt trước, rồi chạm ô phát sáng ngay phía trước."
+        },
+        "s2": {
+          "instruction": "Chạm Xe (飛) xem mọi đường thẳng—đi hoặc ăn Tốt địch!",
+          "wrongHint": "Chạm Xe trước, rồi chọn bất kỳ ô sáng nào hoặc ăn quân."
+        },
+        "s3": {
+          "instruction": "Chạm Tượng (角) xem mọi đường chéo, rồi chọn 1 ô!",
+          "wrongHint": "Chạm Tượng trước, rồi chọn bất kỳ ô sáng đường chéo nào."
+        },
+        "s4": {
+          "instruction": "Chạm Xe—tiến vào 3 hàng trên cùng sẽ phong thành Rồng!",
+          "wrongHint": "Chạm Xe trước, rồi chọn ô sáng hoặc khung xanh để phong cấp."
+        },
+        "s5": {
+          "instruction": "Chạm Kim Tướng (金) xem 6 hướng đi, rồi chọn 1 ô!",
+          "wrongHint": "Chạm Kim Tướng trước, rồi chọn bất kỳ ô sáng xung quanh."
+        }
+      }
+    },
+    "selectPieceFirst": "Hãy chạm vào quân cờ trước để hiện tất cả các nước đi hợp lệ!"
+  },
+  "practiceBot": {
+    "rankLabel": "AI Luyện Tập CPU",
+    "subLine": "Bot Luyện Tập Mặc Định · CPU",
+    "names": {
+      "xiangqi": "Bot Luyện Tập BOT-01",
+      "dark-chess": "Bot Luyện Tập BOT-02",
+      "go": "Bot Luyện Tập BOT-03",
+      "chess": "Bot Luyện Tập BOT-04",
+      "shogi": "Bot Luyện Tập BOT-05",
+      "checkers": "Bot Luyện Tập BOT-06",
+      "othello": "Bot Luyện Tập BOT-07",
+      "gomoku": "Bot Luyện Tập BOT-08"
+    }
+  },
+  "rematch": {
+    "waiting": "Đang chờ phản hồi…",
+    "declinedShort": "Đã từ chối",
+    "declinedNotice": "Đối thủ đã từ chối lời mời tái đấu",
+    "incomingPrompt": "mời bạn tái đấu thêm một ván",
+    "accept": "Chấp nhận",
+    "decline": "Từ chối"
+  },
+  "resumeMatch": {
+    "sectionTitle": "Tiếp tục ván đấu",
+    "badge": "Ván đấu đang diễn ra",
+    "yourTurn": "Lượt của bạn",
+    "opponentTurn": "Lượt đối thủ",
+    "moveClock": "Nước đi {{clock}}",
+    "yourClock": "Bạn còn {{clock}}",
+    "oppClock": "Đối thủ {{clock}}",
+    "cta": "Tiếp tục ván đấu",
+    "timeoutHint": "Đồng hồ vẫn tiếp tục đếm ngược khi rời trang hoặc tải lại; hết giờ sẽ tự động xử thua."
+  },
+  "cultivation": {
+    "title": "Tiềm Tu Các",
+    "mottoTitle": "Tĩnh Tâm Rèn Luyện, Trở Lại Đỉnh Cao",
+    "mottoSubtitle": "Giải trận pháp cổ điển để hồi +15 điểm mỗi ván, tối đa 600 điểm (Bố Võng Nhất Đoạn).",
+    "portalOpenDesc": "Phục hồi điểm · {{elo}}/{{ceiling}}",
+    "portalAdminDesc": "Mở thường trực cho quản trị · {{elo}}",
+    "lockedMessage": "Cảnh giới đã vững, cửa các lặng khép",
+    "lockedSubtitle": "Điểm {{game}} ({{elo}}) đang trên ngưỡng {{ceiling}} — hãy trở lại bàn cờ và tiếp tục đối cục.",
+    "lockedThresholdSubtitle": "Điểm {{game}} hiện tại là {{elo}}. Tiềm Tu Các chỉ mở khi tụt dưới {{unlock}} điểm và duy trì cho đến khi đạt {{ceiling}} điểm.",
+    "returnToRanked": "Trở lại Đấu Hạng",
+    "randomChallenge": "Thử thách ngẫu nhiên",
+    "allFormations": "Lục Đại Trận Pháp",
+    "newPuzzle": "Đề khác",
+    "resetLevel": "Đặt lại",
+    "clearCell": "Xóa",
+    "progress": "Đã điền {{current}}/{{total}}",
+    "conflictWarning": "Trùng lặp",
+    "litCount": "Đã sáng {{lit}}/{{total}}",
+    "movesCount": "{{count}} nước",
+    "linesMatched": "Khớp {{matched}}/{{total}}",
+    "toolFill": "Tô vàng",
+    "toolMarkX": "Đánh dấu X",
+    "nodesMatched": "Đạt {{matched}}/{{total}}",
+    "crossingWarning": "Cầu không được cắt nhau",
+    "connectAllWarning": "Phải nối liền thành một khối",
+    "klotskiExit": "LỐI RA",
+    "clearTitle": "Phá Trận Thành Công",
+    "clearBody": "Nỗ lực đền đáp — {{game}} đã hồi phục +{{delta}} điểm.",
+    "adminTestClearBody": "Đã phá trận (chế độ thử nghiệm quản trị — điểm {{game}} giữ nguyên).",
+    "graduationTitle": "Sĩ Biệt Tam Nhật, Quát Mục Tương Khán",
+    "graduationBody": "Chúc mừng trở lại Bố Võng Nhất Đoạn (600 điểm)!",
+    "continueSame": "Giải ván nữa",
+    "randomNext": "Trận ngẫu nhiên",
+    "backToPavilion": "Về Tiềm Tu Các",
+    "formations": {
+      "sudoku": {
+        "name": "Bố Trận",
+        "rule": "Điền 1–6 vào mỗi hàng, cột và ô 2×3 không trùng lặp."
+      },
+      "lightsOut": {
+        "name": "Đèn Khổng Minh",
+        "rule": "Chạm để đảo trạng thái ô đó và 4 ô kề; thắp sáng cả 16 ô."
+      },
+      "nonogram": {
+        "name": "Hà Đồ Suy Diễn",
+        "rule": "Dựa vào số gợi ý ở viền để tô đúng các ô vàng."
+      },
+      "hashi": {
+        "name": "Bát Quái Liên Tinh",
+        "rule": "Nối các sao bằng cầu đơn/đôi không cắt nhau, đúng số và liên thông."
+      },
+      "futoshiki": {
+        "name": "Ngũ Hành Quy Vị",
+        "rule": "Điền 1–4 không trùng hàng/cột và thỏa mãn dấu > / <."
+      },
+      "klotski": {
+        "name": "Càn Khôn Na Di",
+        "rule": "Trượt các khối để đưa Chủ Tướng 2×2 vàng ra cửa dưới."
+      }
+    }
+  }
+}

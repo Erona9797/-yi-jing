@@ -1,0 +1,1375 @@
+import {
+  computeMatchmakingEloBounds,
+  MIN_ELO_FLOOR,
+  resolveRankByElo,
+  type MatchmakingStreakInfo,
+} from '../utils/eloRanking';
+import { resolveBotAvatar } from '../utils/botAvatars';
+import { GAME_ORDER } from './initialData';
+import type { BadgeTier, GameType, PublicGameRankSummary, PublicPlayerProfile } from '../types';
+
+export interface BotEquippedBadge {
+  badgeId: string;
+  name: string;
+  tier: Exclude<BadgeTier, 'locked'>;
+}
+
+export interface BotPoolProfile {
+  id: string;
+  nickname: string;
+  countryCode: string;
+  flag: string;
+  elo: number;
+  rankTitle: string;
+  badges: BotEquippedBadge[];
+  avatarUrl: string;
+  bio: string;
+  winRate: number;
+  totalGames: number;
+  preferredGames: GameType[];
+}
+
+interface RawBotSeed {
+  id: string;
+  nickname: string;
+  countryCode: string;
+  flag: string;
+  elo: number;
+  badges: BotEquippedBadge[];
+  bio: string;
+  winRate: number;
+  totalGames: number;
+  preferredGames: GameType[];
+  palette: [string, string, string, string]; // retained for seed metadata
+  skin: string;
+}
+
+const RAW_BOT_SEEDS: RawBotSeed[] = [
+  // === Low Elo Tier (540 – 1150: 初窺 / 布網) ===
+  {
+    id: 'vp-tw-01',
+    nickname: '夜風殘局',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 620,
+    badges: [{ badgeId: 'badge-indomitable', name: '百折不撓', tier: 'bronze' }],
+    bio: '下班放鬆殺兩盤，請各位棋友多多指教！',
+    winRate: 46,
+    totalGames: 28,
+    preferredGames: ['xiangqi', 'dark-chess', 'gomoku'],
+    palette: ['#6D4530', '#2B180F', '#8A3028', '#1F1815'],
+    skin: '#E9C5A2',
+  },
+  {
+    id: 'vp-vn-01',
+    nickname: 'RongViet_88',
+    countryCode: 'VN',
+    flag: '🇻🇳',
+    elo: 710,
+    badges: [
+      { badgeId: 'badge-fast-blade', name: '快刀手', tier: 'bronze' },
+      { badgeId: 'badge-perseverance', name: '持之以恆', tier: 'bronze' },
+    ],
+    bio: 'Love casual Xiangqi & Gomoku after work.',
+    winRate: 48,
+    totalGames: 34,
+    preferredGames: ['xiangqi', 'gomoku', 'checkers'],
+    palette: ['#395645', '#17261E', '#254233', '#191614'],
+    skin: '#E1B994',
+  },
+  {
+    id: 'vp-jp-01',
+    nickname: 'Aoi_Tsuki',
+    countryCode: 'JP',
+    flag: '🇯🇵',
+    elo: 780,
+    badges: [{ badgeId: 'badge-night-owl', name: '夜貓棋士', tier: 'bronze' }],
+    bio: '楽しく一局指しましょう！',
+    winRate: 49,
+    totalGames: 41,
+    preferredGames: ['shogi', 'othello', 'gomoku'],
+    palette: ['#4D4264', '#1E182B', '#392E52', '#201924'],
+    skin: '#F0D0B4',
+  },
+  {
+    id: 'vp-tw-02',
+    nickname: '霜月十三',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 840,
+    badges: [
+      { badgeId: 'badge-perseverance', name: '持之以恆', tier: 'bronze' },
+      { badgeId: 'badge-unyielding', name: '不屈不撓', tier: 'bronze' },
+    ],
+    bio: '暗棋跟五子棋常駐玩家，慢慢爬分中～',
+    winRate: 50,
+    totalGames: 45,
+    preferredGames: ['dark-chess', 'gomoku', 'othello'],
+    palette: ['#7A4954', '#31191F', '#612B39', '#251B19'],
+    skin: '#F1CFB2',
+  },
+  {
+    id: 'vp-kr-01',
+    nickname: 'Seol_KR',
+    countryCode: 'KR',
+    flag: '🇰🇷',
+    elo: 920,
+    badges: [
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'bronze' },
+      { badgeId: 'badge-all-rounder', name: '全能棋手', tier: 'bronze' },
+    ],
+    bio: '오목과 바둑 좋아해요. 즐거운 대국 해요!',
+    winRate: 51,
+    totalGames: 53,
+    preferredGames: ['go', 'gomoku', 'othello'],
+    palette: ['#3C556A', '#17222D', '#2A4054', '#1C1A20'],
+    skin: '#F2D3B8',
+  },
+  {
+    id: 'vp-us-01',
+    nickname: 'NightRook',
+    countryCode: 'US',
+    flag: '🇺🇸',
+    elo: 980,
+    badges: [{ badgeId: 'badge-fast-blade', name: '快刀手', tier: 'bronze' }],
+    bio: 'Weekend chess & checkers player from Seattle.',
+    winRate: 50,
+    totalGames: 58,
+    preferredGames: ['chess', 'checkers', 'othello'],
+    palette: ['#4E586B', '#1D222C', '#343D4F', '#66482E'],
+    skin: '#EFCFB4',
+  },
+  {
+    id: 'vp-tw-03',
+    nickname: '孤星落子',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 1050,
+    badges: [
+      { badgeId: 'badge-dark-chess-god', name: '暗棋賭神', tier: 'bronze' },
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'bronze' },
+    ],
+    bio: '暗棋翻牌看手感，象棋看算路！',
+    winRate: 52,
+    totalGames: 69,
+    preferredGames: ['dark-chess', 'xiangqi'],
+    palette: ['#725132', '#2E1E10', '#5C3B1E', '#1E1713'],
+    skin: '#E4BC96',
+  },
+  {
+    id: 'vp-vn-02',
+    nickname: 'PhongVan_VN',
+    countryCode: 'VN',
+    flag: '🇻🇳',
+    elo: 1120,
+    badges: [
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'bronze' },
+      { badgeId: 'badge-indomitable', name: '百折不撓', tier: 'bronze' },
+    ],
+    bio: 'Cờ tướng & Cờ caro mỗi tối.',
+    winRate: 53,
+    totalGames: 74,
+    preferredGames: ['xiangqi', 'gomoku', 'dark-chess'],
+    palette: ['#5D4735', '#241911', '#7A3529', '#191412'],
+    skin: '#E6BF9B',
+  },
+
+  // === Mid-Low Elo Tier (1200 – 1580: 鎖局 / 破陣) ===
+  {
+    id: 'vp-jp-02',
+    nickname: 'KuroKishi_99',
+    countryCode: 'JP',
+    flag: '🇯🇵',
+    elo: 1215,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'bronze' },
+      { badgeId: 'badge-fast-blade', name: '快刀手', tier: 'silver' },
+    ],
+    bio: '将棋とオセロを中心に遊んでいます。よろしくお願いします。',
+    winRate: 54,
+    totalGames: 92,
+    preferredGames: ['shogi', 'othello', 'go'],
+    palette: ['#2F4D5A', '#112027', '#203843', '#18181A'],
+    skin: '#ECC8A6',
+  },
+  {
+    id: 'vp-us-02',
+    nickname: 'FrostGambit',
+    countryCode: 'US',
+    flag: '🇺🇸',
+    elo: 1280,
+    badges: [
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'bronze' },
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'bronze' },
+    ],
+    bio: '1.e4 player. Always down for a sharp tactical game.',
+    winRate: 55,
+    totalGames: 108,
+    preferredGames: ['chess', 'checkers'],
+    palette: ['#3A4660', '#161B28', '#293349', '#5A3E27'],
+    skin: '#EECDB2',
+  },
+  {
+    id: 'vp-tw-04',
+    nickname: '赤焰砲手',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 1340,
+    badges: [
+      { badgeId: 'badge-dark-chess-god', name: '暗棋賭神', tier: 'silver' },
+      { badgeId: 'badge-comeback', name: '絕地翻盤', tier: 'bronze' },
+    ],
+    bio: '砲打隔山，小兵立大功，來切磋一盤！',
+    winRate: 56,
+    totalGames: 136,
+    preferredGames: ['dark-chess', 'xiangqi'],
+    palette: ['#693F2C', '#29150E', '#7D2C24', '#2F2A28'],
+    skin: '#E5BE9A',
+  },
+  {
+    id: 'vp-kr-02',
+    nickname: 'ShadowJin_07',
+    countryCode: 'KR',
+    flag: '🇰🇷',
+    elo: 1390,
+    badges: [
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' },
+      { badgeId: 'badge-perseverance', name: '持之以恆', tier: 'silver' },
+    ],
+    bio: '천천히 수읽기하는 스타일입니다.',
+    winRate: 55,
+    totalGames: 124,
+    preferredGames: ['go', 'gomoku', 'chess'],
+    palette: ['#324D47', '#13211E', '#213934', '#171719'],
+    skin: '#EFCDB0',
+  },
+  {
+    id: 'vp-fr-01',
+    nickname: 'Zephyr_94',
+    countryCode: 'FR',
+    flag: '🇫🇷',
+    elo: 1440,
+    badges: [
+      { badgeId: 'badge-all-rounder', name: '全能棋手', tier: 'silver' },
+      { badgeId: 'badge-fast-blade', name: '快刀手', tier: 'bronze' },
+    ],
+    bio: 'Bonne partie ! Échecs, Dames et Othello.',
+    winRate: 56,
+    totalGames: 142,
+    preferredGames: ['chess', 'checkers', 'othello'],
+    palette: ['#46516E', '#1B2030', '#313B55', '#4C3625'],
+    skin: '#F1D2B8',
+  },
+  {
+    id: 'vp-sg-01',
+    nickname: 'DragonPawn_SG',
+    countryCode: 'SG',
+    flag: '🇸🇬',
+    elo: 1495,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'silver' },
+      { badgeId: 'badge-worthy-rival', name: '棋逢對手', tier: 'bronze' },
+    ],
+    bio: 'Xiangqi & Othello enthusiast from Singapore.',
+    winRate: 57,
+    totalGames: 159,
+    preferredGames: ['xiangqi', 'othello', 'gomoku'],
+    palette: ['#5A4834', '#221A11', '#3E3323', '#1A1816'],
+    skin: '#E6C09D',
+  },
+  {
+    id: 'vp-gb-01',
+    nickname: 'VelvetQueen',
+    countryCode: 'GB',
+    flag: '🇬🇧',
+    elo: 1540,
+    badges: [
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'bronze' },
+      { badgeId: 'badge-indomitable', name: '百折不撓', tier: 'silver' },
+    ],
+    bio: 'Good luck, have fun! Big fan of Checkers & Chess.',
+    winRate: 58,
+    totalGames: 171,
+    preferredGames: ['checkers', 'chess', 'othello'],
+    palette: ['#5D435B', '#231722', '#472E45', '#6B472B'],
+    skin: '#F3D5BC',
+  },
+  {
+    id: 'vp-tw-05',
+    nickname: '墨染青衫',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 1585,
+    badges: [
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' },
+      { badgeId: 'badge-comeback', name: '絕地翻盤', tier: 'silver' },
+    ],
+    bio: '以棋會友，勝敗乃兵家常事。',
+    winRate: 58,
+    totalGames: 188,
+    preferredGames: ['xiangqi', 'go', 'gomoku'],
+    palette: ['#2D4C45', '#10201C', '#1D3731', '#1B1A19'],
+    skin: '#E8C2A0',
+  },
+
+  // === Mid-High Elo Tier (1620 – 2050: 破陣 / 奪帥) ===
+  {
+    id: 'vp-jp-03',
+    nickname: 'Kage_Shogi',
+    countryCode: 'JP',
+    flag: '🇯🇵',
+    elo: 1640,
+    badges: [
+      { badgeId: 'badge-endgame-master', name: '破局大師', tier: 'silver' },
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'silver' },
+    ],
+    bio: '居飛車党です。終盤の寄せを磨いています。',
+    winRate: 60,
+    totalGames: 214,
+    preferredGames: ['shogi', 'go'],
+    palette: ['#39495E', '#141C27', '#263447', '#18191C'],
+    skin: '#ECC9AA',
+  },
+  {
+    id: 'vp-vn-03',
+    nickname: 'LinhStorm',
+    countryCode: 'VN',
+    flag: '🇻🇳',
+    elo: 1690,
+    badges: [
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'silver' },
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'silver' },
+    ],
+    bio: 'Cờ tướng đỉnh cao, giao lưu học hỏi!',
+    winRate: 61,
+    totalGames: 229,
+    preferredGames: ['xiangqi', 'dark-chess'],
+    palette: ['#6F3D2B', '#2A140C', '#822D22', '#1B1513'],
+    skin: '#E2BA95',
+  },
+  {
+    id: 'vp-tw-06',
+    nickname: '零度絕殺',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 1735,
+    badges: [
+      { badgeId: 'badge-all-rounder', name: '全能棋手', tier: 'silver' },
+      { badgeId: 'badge-fast-blade', name: '快刀手', tier: 'silver' },
+      { badgeId: 'badge-night-owl', name: '夜貓棋士', tier: 'bronze' },
+    ],
+    bio: '八藝皆有涉獵，尤其喜歡快節奏攻殺！',
+    winRate: 62,
+    totalGames: 260,
+    preferredGames: ['xiangqi', 'dark-chess', 'gomoku', 'othello'],
+    palette: ['#5D4728', '#23190C', '#463318', '#1A1613'],
+    skin: '#E9C4A2',
+  },
+  {
+    id: 'vp-de-01',
+    nickname: 'IronBishop',
+    countryCode: 'DE',
+    flag: '🇩🇪',
+    elo: 1785,
+    badges: [
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'silver' },
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' },
+    ],
+    bio: 'Positionsspiel & Endspiele. Viel Erfolg!',
+    winRate: 62,
+    totalGames: 245,
+    preferredGames: ['chess', 'checkers'],
+    palette: ['#3F4A59', '#171C24', '#2A3340', '#634A31'],
+    skin: '#F2D4BA',
+  },
+  {
+    id: 'vp-tw-07',
+    nickname: '白鶴踏雪',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 1835,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'silver' },
+      { badgeId: 'badge-unyielding', name: '不屈不撓', tier: 'silver' },
+    ],
+    bio: '靜心落子，每局皆為修行。',
+    winRate: 63,
+    totalGames: 295,
+    preferredGames: ['xiangqi', 'go', 'shogi'],
+    palette: ['#32504A', '#12221F', '#213B36', '#18181A'],
+    skin: '#ECC8A8',
+  },
+  {
+    id: 'vp-kr-03',
+    nickname: 'Vortex_Go',
+    countryCode: 'KR',
+    flag: '🇰🇷',
+    elo: 1880,
+    badges: [
+      { badgeId: 'badge-endgame-master', name: '破局大師', tier: 'silver' },
+      { badgeId: 'badge-comeback', name: '絕地翻盤', tier: 'silver' },
+      { badgeId: 'badge-perseverance', name: '持之以恆', tier: 'silver' },
+    ],
+    bio: '13줄 바둑 전투 좋아합니다. 한 수 배우겠습니다.',
+    winRate: 64,
+    totalGames: 312,
+    preferredGames: ['go', 'gomoku'],
+    palette: ['#3A4B63', '#141C29', '#253348', '#17181B'],
+    skin: '#EFCDB0',
+  },
+  {
+    id: 'vp-es-01',
+    nickname: 'CrimsonKnight',
+    countryCode: 'ES',
+    flag: '🇪🇸',
+    elo: 1925,
+    badges: [
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'silver' },
+      { badgeId: 'badge-fast-blade', name: '快刀手', tier: 'silver' },
+    ],
+    bio: '¡Buena partida! Ajedrez y Reversi.',
+    winRate: 65,
+    totalGames: 328,
+    preferredGames: ['chess', 'othello', 'checkers'],
+    palette: ['#6F3B42', '#2B1418', '#55252D', '#2A1B16'],
+    skin: '#EAC3A2',
+  },
+  {
+    id: 'vp-hk-01',
+    nickname: '幻影飛車',
+    countryCode: 'HK',
+    flag: '🇭🇰',
+    elo: 1975,
+    badges: [
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'silver' },
+      { badgeId: 'badge-dark-chess-god', name: '暗棋賭神', tier: 'silver' },
+    ],
+    bio: '中炮屏風馬最拿手，歡迎來戰！',
+    winRate: 65,
+    totalGames: 344,
+    preferredGames: ['xiangqi', 'dark-chess', 'othello'],
+    palette: ['#68432C', '#27170D', '#782C25', '#1B1715'],
+    skin: '#E6BF9C',
+  },
+  {
+    id: 'vp-jp-04',
+    nickname: 'Hayabusa_77',
+    countryCode: 'JP',
+    flag: '🇯🇵',
+    elo: 2020,
+    badges: [
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'silver' },
+      { badgeId: 'badge-all-rounder', name: '全能棋手', tier: 'silver' },
+    ],
+    bio: '丁寧な指し回しを心がけています。',
+    winRate: 66,
+    totalGames: 365,
+    preferredGames: ['shogi', 'othello', 'go'],
+    palette: ['#4E4266', '#1D172B', '#3A2E52', '#1C1720'],
+    skin: '#F2D2B6',
+  },
+
+  // === High / Master Elo Tier (2100 – 2820: 鬼才 / 塚虎 / 執棋者) ===
+  {
+    id: 'vp-ca-01',
+    nickname: 'Valkyrie_X',
+    countryCode: 'CA',
+    flag: '🇨🇦',
+    elo: 2110,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'gold' },
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' },
+    ],
+    bio: 'Competitive Chess & Checkers. Respect the endgame.',
+    winRate: 68,
+    totalGames: 412,
+    preferredGames: ['chess', 'checkers'],
+    palette: ['#3F5368', '#16202B', '#293A4D', '#543824'],
+    skin: '#F1D2B8',
+  },
+  {
+    id: 'vp-tw-08',
+    nickname: '赤霄弈客',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 2180,
+    badges: [
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'gold' },
+      { badgeId: 'badge-endgame-master', name: '破局大師', tier: 'silver' },
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'silver' },
+    ],
+    bio: '殘局一子定勝負，專攻象棋與五子棋。',
+    winRate: 69,
+    totalGames: 448,
+    preferredGames: ['xiangqi', 'gomoku'],
+    palette: ['#6E4A29', '#291A0C', '#523419', '#1A1614'],
+    skin: '#E6C09D',
+  },
+  {
+    id: 'vp-my-01',
+    nickname: 'SkyBlade_MY',
+    countryCode: 'MY',
+    flag: '🇲🇾',
+    elo: 2240,
+    badges: [
+      { badgeId: 'badge-all-rounder', name: '全能棋手', tier: 'gold' },
+      { badgeId: 'badge-comeback', name: '絕地翻盤', tier: 'silver' },
+    ],
+    bio: '馬來西亞象棋俱樂部成員，喜歡快棋切磋。',
+    winRate: 70,
+    totalGames: 472,
+    preferredGames: ['xiangqi', 'dark-chess', 'othello'],
+    palette: ['#335548', '#12241D', '#223E33', '#181614'],
+    skin: '#E2BA96',
+  },
+  {
+    id: 'vp-ru-01',
+    nickname: 'ObsidianKing',
+    countryCode: 'RU',
+    flag: '🇷🇺',
+    elo: 2310,
+    badges: [
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'gold' },
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'gold' },
+    ],
+    bio: 'Tactics flow from a superior position.',
+    winRate: 71,
+    totalGames: 518,
+    preferredGames: ['chess', 'checkers'],
+    palette: ['#384359', '#131823', '#252E40', '#503B2A'],
+    skin: '#F1D4BC',
+  },
+  {
+    id: 'vp-jp-05',
+    nickname: 'Shirogane_JP',
+    countryCode: 'JP',
+    flag: '🇯🇵',
+    elo: 2380,
+    badges: [
+      { badgeId: 'badge-endgame-master', name: '破局大師', tier: 'gold' },
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'gold' },
+    ],
+    bio: '囲碁と将棋の高段戦を求めています。',
+    winRate: 72,
+    totalGames: 540,
+    preferredGames: ['go', 'shogi'],
+    palette: ['#2B464F', '#0F1D22', '#1C3239', '#17181B'],
+    skin: '#ECC8A7',
+  },
+  {
+    id: 'vp-kr-04',
+    nickname: 'Haneul_Zero',
+    countryCode: 'KR',
+    flag: '🇰🇷',
+    elo: 2450,
+    badges: [
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'gold' },
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'gold' },
+      { badgeId: 'badge-indomitable', name: '百折不撓', tier: 'gold' },
+    ],
+    bio: '강한 상대와 두는 것을 즐깁니다.',
+    winRate: 74,
+    totalGames: 589,
+    preferredGames: ['go', 'gomoku', 'othello'],
+    palette: ['#424468', '#17182B', '#2E3050', '#19191E'],
+    skin: '#EFCDB1',
+  },
+  {
+    id: 'vp-au-01',
+    nickname: 'NovaCheck',
+    countryCode: 'AU',
+    flag: '🇦🇺',
+    elo: 2520,
+    badges: [
+      { badgeId: 'badge-fast-blade', name: '快刀手', tier: 'gold' },
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'gold' },
+    ],
+    bio: 'Sharp openings, clean endgames. GGs!',
+    winRate: 75,
+    totalGames: 622,
+    preferredGames: ['chess', 'checkers', 'othello'],
+    palette: ['#5D473A', '#241913', '#433026', '#72502E'],
+    skin: '#F3D4B9',
+  },
+  {
+    id: 'vp-vn-04',
+    nickname: 'Khai_Ace',
+    countryCode: 'VN',
+    flag: '🇻🇳',
+    elo: 2595,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'gold' },
+      { badgeId: 'badge-comeback', name: '絕地翻盤', tier: 'gold' },
+    ],
+    bio: 'Kỳ thủ cờ tướng kỳ cựu. Rất vui được giao đấu!',
+    winRate: 76,
+    totalGames: 675,
+    preferredGames: ['xiangqi', 'dark-chess', 'gomoku'],
+    palette: ['#6A3B28', '#28130B', '#7C2B22', '#1A1513'],
+    skin: '#E1B994',
+  },
+  {
+    id: 'vp-tw-09',
+    nickname: '劍指楚河',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 2675,
+    badges: [
+      { badgeId: 'badge-endgame-master', name: '破局大師', tier: 'gold' },
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'gold' },
+      { badgeId: 'badge-all-rounder', name: '全能棋手', tier: 'gold' },
+    ],
+    bio: '車馬炮齊驅，專研象棋與圍棋高段實戰。',
+    winRate: 78,
+    totalGames: 734,
+    preferredGames: ['xiangqi', 'go', 'shogi'],
+    palette: ['#4D3B22', '#1B1308', '#392913', '#181513'],
+    skin: '#E8C29E',
+  },
+  {
+    id: 'vp-jp-06',
+    nickname: 'Rei_Phantom',
+    countryCode: 'JP',
+    flag: '🇯🇵',
+    elo: 2745,
+    badges: [
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'gold' },
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'gold' },
+    ],
+    bio: '極限の一手を追い求めて。',
+    winRate: 79,
+    totalGames: 810,
+    preferredGames: ['shogi', 'go', 'chess'],
+    palette: ['#2E3B52', '#101622', '#1E283B', '#16171A'],
+    skin: '#EDD0B4',
+  },
+  {
+    id: 'vp-us-03',
+    nickname: 'BlitzPhantom',
+    countryCode: 'US',
+    flag: '🇺🇸',
+    elo: 2810,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'gold' },
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'gold' },
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'gold' },
+    ],
+    bio: 'Top-ladder strategist across classic board games.',
+    winRate: 81,
+    totalGames: 892,
+    preferredGames: ['checkers', 'chess', 'othello', 'gomoku'],
+    palette: ['#454E63', '#181C26', '#2D3546', '#4E3724'],
+    skin: '#EFCFB4',
+  },
+
+  // === Expanded Multi-Country Pool (32 additional bots -> 68 total, balanced across all Elo tiers) ===
+
+  // --- Low Elo Expansion (550 – 1170) ---
+  {
+    id: 'vp-de-02',
+    nickname: 'Kestrel_DE',
+    countryCode: 'DE',
+    flag: '🇩🇪',
+    elo: 580,
+    badges: [{ badgeId: 'badge-first-win', name: '初試啼聲', tier: 'bronze' }],
+    bio: 'Learning classic strategy one opening at a time.',
+    winRate: 45,
+    totalGames: 14,
+    preferredGames: ['chess', 'checkers', 'gomoku'],
+    palette: ['#3A4A5B', '#18202B', '#283645', '#5C432A'],
+    skin: '#F0D3B8',
+  },
+  {
+    id: 'vp-ru-02',
+    nickname: 'Sneg_Volk',
+    countryCode: 'RU',
+    flag: '🇷🇺',
+    elo: 660,
+    badges: [{ badgeId: 'badge-first-win', name: '初試啼聲', tier: 'bronze' }],
+    bio: 'Спокойная игра в дебюте и поиск тактики.',
+    winRate: 47,
+    totalGames: 22,
+    preferredGames: ['chess', 'checkers', 'othello'],
+    palette: ['#374759', '#161E29', '#273444', '#4B3624'],
+    skin: '#F2D6BD',
+  },
+  {
+    id: 'vp-hk-02',
+    nickname: '星夜殘棋',
+    countryCode: 'HK',
+    flag: '🇭🇰',
+    elo: 745,
+    badges: [{ badgeId: 'badge-first-win', name: '初試啼聲', tier: 'bronze' }],
+    bio: '夜間休閒切磋，暗棋與五子棋常客。',
+    winRate: 48,
+    totalGames: 29,
+    preferredGames: ['dark-chess', 'gomoku', 'xiangqi'],
+    palette: ['#4D3B2C', '#20160E', '#392B1E', '#1F1B18'],
+    skin: '#ECC8A6',
+  },
+  {
+    id: 'vp-fr-02',
+    nickname: 'LuneClaire',
+    countryCode: 'FR',
+    flag: '🇫🇷',
+    elo: 810,
+    badges: [{ badgeId: 'badge-first-win', name: '初試啼聲', tier: 'bronze' }],
+    bio: 'Joueuse curieuse de Go et de dames.',
+    winRate: 49,
+    totalGames: 34,
+    preferredGames: ['othello', 'checkers', 'chess'],
+    palette: ['#473B59', '#1D1729', '#342A45', '#422C1E'],
+    skin: '#F1D4BA',
+  },
+  {
+    id: 'vp-my-02',
+    nickname: 'NagaKecil',
+    countryCode: 'MY',
+    flag: '🇲🇾',
+    elo: 885,
+    badges: [{ badgeId: 'badge-ten-wins', name: '十戰功成', tier: 'bronze' }],
+    bio: 'Casual blitz player from Kuala Lumpur.',
+    winRate: 50,
+    totalGames: 41,
+    preferredGames: ['xiangqi', 'dark-chess', 'gomoku'],
+    palette: ['#2F4F44', '#13241E', '#213B32', '#1C1917'],
+    skin: '#DFB690',
+  },
+  {
+    id: 'vp-it-01',
+    nickname: 'VentoNero',
+    countryCode: 'IT',
+    flag: '🇮🇹',
+    elo: 955,
+    badges: [{ badgeId: 'badge-ten-wins', name: '十戰功成', tier: 'bronze' }],
+    bio: 'Amo gli attacchi rapidi e le posizioni aperte.',
+    winRate: 51,
+    totalGames: 48,
+    preferredGames: ['chess', 'othello', 'checkers'],
+    palette: ['#5A3832', '#261412', '#442823', '#2B1D14'],
+    skin: '#EAC5A3',
+  },
+  {
+    id: 'vp-th-01',
+    nickname: 'SiamLotus',
+    countryCode: 'TH',
+    flag: '🇹🇭',
+    elo: 1020,
+    badges: [{ badgeId: 'badge-ten-wins', name: '十戰功成', tier: 'bronze' }],
+    bio: 'Enjoying calm evening matches across classic boards.',
+    winRate: 52,
+    totalGames: 56,
+    preferredGames: ['gomoku', 'go', 'xiangqi'],
+    palette: ['#57462B', '#241B0E', '#41331D', '#1E1A17'],
+    skin: '#E0B892',
+  },
+  {
+    id: 'vp-br-01',
+    nickname: 'SolDourado',
+    countryCode: 'BR',
+    flag: '🇧🇷',
+    elo: 1160,
+    badges: [{ badgeId: 'badge-ten-wins', name: '十戰功成', tier: 'silver' }],
+    bio: 'Always up for bold tactical sacrifices.',
+    winRate: 53,
+    totalGames: 68,
+    preferredGames: ['chess', 'checkers', 'gomoku'],
+    palette: ['#2D5242', '#12261E', '#203E31', '#2B1F16'],
+    skin: '#DAA980',
+  },
+
+  // --- Mid Elo Expansion (1200 – 1615) ---
+  {
+    id: 'vp-tw-10',
+    nickname: '青鋒破陣',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 1245,
+    badges: [{ badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'bronze' }],
+    bio: '偏好中盤快攻，善用雙車連動。',
+    winRate: 54,
+    totalGames: 94,
+    preferredGames: ['xiangqi', 'dark-chess', 'gomoku'],
+    palette: ['#324D4B', '#142423', '#243B39', '#1D1A18'],
+    skin: '#EBC8A6',
+  },
+  {
+    id: 'vp-de-03',
+    nickname: 'SilberTurm',
+    countryCode: 'DE',
+    flag: '🇩🇪',
+    elo: 1310,
+    badges: [{ badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'bronze' }],
+    bio: 'Strukturierte Endspiele sind meine Stärke.',
+    winRate: 55,
+    totalGames: 108,
+    preferredGames: ['chess', 'othello', 'checkers'],
+    palette: ['#3E485C', '#181E2B', '#2C3546', '#5A442C'],
+    skin: '#F1D4BA',
+  },
+  {
+    id: 'vp-jp-07',
+    nickname: 'Kazehaya_04',
+    countryCode: 'JP',
+    flag: '🇯🇵',
+    elo: 1365,
+    badges: [{ badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'silver' }],
+    bio: '居飛車も振り飛車も気分次第で指します。',
+    winRate: 56,
+    totalGames: 126,
+    preferredGames: ['shogi', 'go', 'gomoku'],
+    palette: ['#33435E', '#141B29', '#243147', '#1B1C20'],
+    skin: '#EED0B4',
+  },
+  {
+    id: 'vp-ru-03',
+    nickname: 'Burya_RU',
+    countryCode: 'RU',
+    flag: '🇷🇺',
+    elo: 1415,
+    badges: [{ badgeId: 'badge-tactician', name: '謀定後動', tier: 'silver' }],
+    bio: 'Люблю острые контратаки в миттельшпиле.',
+    winRate: 57,
+    totalGames: 138,
+    preferredGames: ['chess', 'checkers', 'gomoku'],
+    palette: ['#4D3744', '#21141C', '#3B2833', '#3E2B1E'],
+    skin: '#F2D7BF',
+  },
+  {
+    id: 'vp-nl-01',
+    nickname: 'OranjeRook',
+    countryCode: 'NL',
+    flag: '🇳🇱',
+    elo: 1465,
+    badges: [{ badgeId: 'badge-tactician', name: '謀定後動', tier: 'silver' }],
+    bio: 'Positional squeezes and clean endgame technique.',
+    winRate: 57,
+    totalGames: 151,
+    preferredGames: ['chess', 'othello', 'checkers'],
+    palette: ['#5E442B', '#281A0E', '#48331E', '#6C4B28'],
+    skin: '#F1D4B8',
+  },
+  {
+    id: 'vp-kr-05',
+    nickname: 'Bada_Stone',
+    countryCode: 'KR',
+    flag: '🇰🇷',
+    elo: 1515,
+    badges: [{ badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' }],
+    bio: '바둑과 오목에서 균형 감각을 중시합니다.',
+    winRate: 58,
+    totalGames: 166,
+    preferredGames: ['go', 'gomoku', 'othello'],
+    palette: ['#2D4A5E', '#11202B', '#203747', '#1B1C1F'],
+    skin: '#EED0B5',
+  },
+  {
+    id: 'vp-se-01',
+    nickname: 'NordicPulse',
+    countryCode: 'SE',
+    flag: '🇸🇪',
+    elo: 1560,
+    badges: [{ badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'silver' }],
+    bio: 'Calm under clock pressure, sharp in tactics.',
+    winRate: 59,
+    totalGames: 179,
+    preferredGames: ['chess', 'othello', 'go'],
+    palette: ['#324A61', '#141F2B', '#24374A', '#7A5E37'],
+    skin: '#F3D8C0',
+  },
+  {
+    id: 'vp-sg-02',
+    nickname: 'MerlionGambit',
+    countryCode: 'SG',
+    flag: '🇸🇬',
+    elo: 1610,
+    badges: [{ badgeId: 'badge-tactician', name: '謀定後動', tier: 'silver' }],
+    bio: 'Mixing Eastern and Western board openings daily.',
+    winRate: 60,
+    totalGames: 196,
+    preferredGames: ['xiangqi', 'chess', 'dark-chess'],
+    palette: ['#57382F', '#251510', '#412821', '#1E1A18'],
+    skin: '#E6C19D',
+  },
+
+  // --- High Elo Expansion (1660 – 2060) ---
+  {
+    id: 'vp-us-04',
+    nickname: 'ApexKnight',
+    countryCode: 'US',
+    flag: '🇺🇸',
+    elo: 1665,
+    badges: [{ badgeId: 'badge-tactician', name: '謀定後動', tier: 'silver' }],
+    bio: 'Fast calculation and relentless center control.',
+    winRate: 61,
+    totalGames: 224,
+    preferredGames: ['chess', 'checkers', 'othello'],
+    palette: ['#35455C', '#141C29', '#253245', '#4B3423'],
+    skin: '#ECC9A8',
+  },
+  {
+    id: 'vp-tw-11',
+    nickname: '玄墨飛將',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 1715,
+    badges: [
+      { badgeId: 'badge-tactician', name: '謀定後動', tier: 'silver' },
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'silver' },
+    ],
+    bio: '沉著佈局，中後盤擅長轉守為攻。',
+    winRate: 62,
+    totalGames: 248,
+    preferredGames: ['xiangqi', 'go', 'dark-chess'],
+    palette: ['#403A2E', '#191611', '#2E2920', '#1A1816'],
+    skin: '#EAC7A4',
+  },
+  {
+    id: 'vp-pl-01',
+    nickname: 'Orzel_PL',
+    countryCode: 'PL',
+    flag: '🇵🇱',
+    elo: 1760,
+    badges: [{ badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' }],
+    bio: 'Tactical precision from opening to endgame.',
+    winRate: 63,
+    totalGames: 268,
+    preferredGames: ['chess', 'checkers', 'gomoku'],
+    palette: ['#59343A', '#261316', '#43252A', '#4E3824'],
+    skin: '#F1D4BB',
+  },
+  {
+    id: 'vp-gb-02',
+    nickname: 'CrownSentinel',
+    countryCode: 'GB',
+    flag: '🇬🇧',
+    elo: 1810,
+    badges: [
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' },
+      { badgeId: 'badge-tactician', name: '謀定後動', tier: 'silver' },
+    ],
+    bio: 'Solid structure first, decisive breakthrough second.',
+    winRate: 64,
+    totalGames: 295,
+    preferredGames: ['chess', 'othello', 'checkers'],
+    palette: ['#323E54', '#131824', '#232C3D', '#4A3625'],
+    skin: '#F0D3B9',
+  },
+  {
+    id: 'vp-vn-05',
+    nickname: 'HuyenVu_VN',
+    countryCode: 'VN',
+    flag: '🇻🇳',
+    elo: 1860,
+    badges: [{ badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'gold' }],
+    bio: 'Cờ tướng và cờ vây — thích những ván đấu kịch tính.',
+    winRate: 65,
+    totalGames: 318,
+    preferredGames: ['xiangqi', 'dark-chess', 'go'],
+    palette: ['#2F4C46', '#12211E', '#213834', '#1B1917'],
+    skin: '#E3BC97',
+  },
+  {
+    id: 'vp-fr-03',
+    nickname: 'Chevalier_FR',
+    countryCode: 'FR',
+    flag: '🇫🇷',
+    elo: 1905,
+    badges: [
+      { badgeId: 'badge-tactician', name: '謀定後動', tier: 'gold' },
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' },
+    ],
+    bio: 'Élégance tactique et maîtrise du temps.',
+    winRate: 66,
+    totalGames: 342,
+    preferredGames: ['chess', 'go', 'othello'],
+    palette: ['#384361', '#161B2B', '#28314A', '#3B291C'],
+    skin: '#F0D3B8',
+  },
+  {
+    id: 'vp-jp-08',
+    nickname: 'Tatsumaki_88',
+    countryCode: 'JP',
+    flag: '🇯🇵',
+    elo: 1955,
+    badges: [{ badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'gold' }],
+    bio: '鋭い攻めで一気に流れを掴みます。',
+    winRate: 67,
+    totalGames: 376,
+    preferredGames: ['shogi', 'othello', 'go'],
+    palette: ['#4E3740', '#21151A', '#3B2830', '#191A1D'],
+    skin: '#EED0B4',
+  },
+  {
+    id: 'vp-ca-02',
+    nickname: 'MapleStrat',
+    countryCode: 'CA',
+    flag: '🇨🇦',
+    elo: 2050,
+    badges: [
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'silver' },
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'gold' },
+    ],
+    bio: 'Patient calculation and clean conversion.',
+    winRate: 68,
+    totalGames: 412,
+    preferredGames: ['chess', 'gomoku', 'checkers'],
+    palette: ['#57362E', '#251510', '#412720', '#513B27'],
+    skin: '#EFD1B7',
+  },
+
+  // --- Master & Legend Elo Expansion (2090 – 2860) ---
+  {
+    id: 'vp-de-04',
+    nickname: 'StahlMeister',
+    countryCode: 'DE',
+    flag: '🇩🇪',
+    elo: 2145,
+    badges: [
+      { badgeId: 'badge-tactician', name: '謀定後動', tier: 'gold' },
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'gold' },
+    ],
+    bio: 'Präzision im Endspiel entscheidet jede Partie.',
+    winRate: 70,
+    totalGames: 468,
+    preferredGames: ['chess', 'othello', 'go'],
+    palette: ['#394452', '#151A22', '#28313D', '#4A3928'],
+    skin: '#F1D4BA',
+  },
+  {
+    id: 'vp-ru-04',
+    nickname: 'TsarGambit',
+    countryCode: 'RU',
+    flag: '🇷🇺',
+    elo: 2215,
+    badges: [
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'gold' },
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'gold' },
+    ],
+    bio: 'Глубокий расчёт и давление по всей доске.',
+    winRate: 71,
+    totalGames: 504,
+    preferredGames: ['chess', 'checkers', 'xiangqi'],
+    palette: ['#4D353C', '#1F1317', '#3B262C', '#3A2A1E'],
+    skin: '#F2D7BF',
+  },
+  {
+    id: 'vp-tw-12',
+    nickname: '蒼穹弈聖',
+    countryCode: 'TW',
+    flag: '🇹🇼',
+    elo: 2285,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'silver' },
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'gold' },
+    ],
+    bio: '縱橫象棋與圍棋，講究大局觀與先手效率。',
+    winRate: 72,
+    totalGames: 546,
+    preferredGames: ['xiangqi', 'go', 'dark-chess'],
+    palette: ['#4D3D24', '#1E160B', '#3A2D19', '#191715'],
+    skin: '#EAC7A4',
+  },
+  {
+    id: 'vp-kr-06',
+    nickname: 'Taepung_KR',
+    countryCode: 'KR',
+    flag: '🇰🇷',
+    elo: 2350,
+    badges: [
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'gold' },
+      { badgeId: 'badge-tactician', name: '謀定後動', tier: 'gold' },
+    ],
+    bio: '초반 포석부터 끝내기까지 흔들림 없는 수읽기.',
+    winRate: 73,
+    totalGames: 589,
+    preferredGames: ['go', 'gomoku', 'shogi'],
+    palette: ['#2D4059', '#111926', '#202F44', '#191A1D'],
+    skin: '#EED0B5',
+  },
+  {
+    id: 'vp-es-02',
+    nickname: 'HalconRey',
+    countryCode: 'ES',
+    flag: '🇪🇸',
+    elo: 2420,
+    badges: [
+      { badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'gold' },
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'silver' },
+    ],
+    bio: 'Control posicional y remates tácticos precisos.',
+    winRate: 74,
+    totalGames: 622,
+    preferredGames: ['chess', 'checkers', 'othello'],
+    palette: ['#5E342D', '#261310', '#46241F', '#291D15'],
+    skin: '#E6BF9A',
+  },
+  {
+    id: 'vp-au-02',
+    nickname: 'SouthernStar',
+    countryCode: 'AU',
+    flag: '🇦🇺',
+    elo: 2490,
+    badges: [
+      { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'gold' },
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'gold' },
+    ],
+    bio: 'High-tempo board control across multiple disciplines.',
+    winRate: 75,
+    totalGames: 664,
+    preferredGames: ['chess', 'othello', 'gomoku'],
+    palette: ['#2B4C52', '#101F24', '#1E383D', '#5B442A'],
+    skin: '#EFCFB4',
+  },
+  {
+    id: 'vp-hk-03',
+    nickname: '紫禁殘陽',
+    countryCode: 'HK',
+    flag: '🇭🇰',
+    elo: 2635,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'gold' },
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'gold' },
+    ],
+    bio: '高段殘局研習者，寸土必爭。',
+    winRate: 77,
+    totalGames: 748,
+    preferredGames: ['xiangqi', 'dark-chess', 'go'],
+    palette: ['#4D2D3B', '#1E0F16', '#3A202C', '#181615'],
+    skin: '#EAC8A5',
+  },
+  {
+    id: 'vp-us-05',
+    nickname: 'SovereignArc',
+    countryCode: 'US',
+    flag: '🇺🇸',
+    elo: 2855,
+    badges: [
+      { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'gold' },
+      { badgeId: 'badge-giant-slayer', name: '越級斬將', tier: 'gold' },
+      { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'gold' },
+    ],
+    bio: 'Grandmaster-tier calculation across classic strategy arenas.',
+    winRate: 82,
+    totalGames: 938,
+    preferredGames: ['chess', 'go', 'othello', 'checkers'],
+    palette: ['#3A334D', '#161321', '#2A243A', '#443222'],
+    skin: '#EED0B5',
+  },
+];
+
+export const BOT_POOL: BotPoolProfile[] = RAW_BOT_SEEDS.map((seed, idx) => {
+  const rank = resolveRankByElo(seed.elo);
+  return {
+    id: seed.id,
+    nickname: seed.nickname,
+    countryCode: seed.countryCode,
+    flag: seed.flag,
+    elo: seed.elo,
+    rankTitle: rank.title,
+    badges: seed.badges,
+    avatarUrl: resolveBotAvatar(seed.id, idx),
+    bio: seed.bio,
+    winRate: seed.winRate,
+    totalGames: seed.totalGames,
+    preferredGames: seed.preferredGames,
+  };
+});
+
+/**
+ * Selects a virtual opponent strictly excluding all IDs in `excludeIds` (last 20 opponents)
+ * and strictly respecting the matchmaking Elo bounds:
+ * - Default: [playerElo - 200, playerElo + 200]
+ * - Consecutive losses > 3: [playerElo - 500, playerElo + 200] (biased toward lower-Elo relief)
+ * - Consecutive wins > 3: [playerElo - 200, playerElo + 500] (biased toward higher-Elo challengers)
+ */
+export function selectClosestBotOpponent(
+  playerElo: number,
+  gameType: GameType,
+  excludeIds: string[] = [],
+  streaks?: MatchmakingStreakInfo
+): BotPoolProfile {
+  const { minElo, maxElo, formDirection, recommendedTargetOffset } = computeMatchmakingEloBounds(
+    playerElo,
+    streaks
+  );
+  const blocked = new Set(excludeIds.slice(0, 20));
+  const notRecentlyPlayed = BOT_POOL.filter((b) => !blocked.has(b.id));
+  // With 68 bots and a 20-opponent cooldown, notRecentlyPlayed always has >= 48 bots.
+  // Keep full-pool fallback purely as a defensive safeguard against any custom caller passing 68+ IDs.
+  const basePool = notRecentlyPlayed.length > 0 ? notRecentlyPlayed : BOT_POOL;
+
+  // Strictly filter candidates inside [minElo, maxElo]
+  const inRangePool = basePool.filter((bot) => bot.elo >= minElo && bot.elo <= maxElo);
+
+  // Determine a realistic target Elo inside [minElo, maxElo] driven by recent win/loss form
+  const targetSpread = Math.floor(Math.random() * 71) - 35; // -35 .. +35 natural variation
+  const targetElo = Math.max(
+    minElo,
+    Math.min(maxElo, Math.round(playerElo + recommendedTargetOffset + targetSpread))
+  );
+
+  if (inRangePool.length > 0) {
+    // Strictly prefer bots matching the form direction ('down' -> <= playerElo, 'up' -> >= playerElo)
+    const directionalPool =
+      formDirection === 'down'
+        ? inRangePool.filter((b) => b.elo <= playerElo)
+        : formDirection === 'up'
+        ? inRangePool.filter((b) => b.elo >= playerElo)
+        : inRangePool;
+    const activePool = directionalPool.length > 0 ? directionalPool : inRangePool;
+
+    const scored = activePool.map((bot) => {
+      const eloDiff = Math.abs(bot.elo - targetElo);
+      const prefBonus = bot.preferredGames.includes(gameType) ? -35 : 0;
+      return { bot, score: eloDiff + prefBonus };
+    });
+    scored.sort((a, b) => a.score - b.score);
+    const topCandidates = scored.slice(0, Math.min(4, scored.length));
+    const picked = topCandidates[Math.floor(Math.random() * topCandidates.length)].bot;
+
+    // Small natural variance (+/- 18), strictly clamped within [minElo, maxElo]
+    const jitter = Math.floor(Math.random() * 37) - 18;
+    const effectiveElo = Math.max(
+      minElo,
+      Math.min(maxElo, Math.max(MIN_ELO_FLOOR, picked.elo + jitter))
+    );
+    const resolvedRank = resolveRankByElo(effectiveElo);
+
+    return {
+      ...picked,
+      elo: effectiveElo,
+      rankTitle: resolvedRank.title,
+    };
+  }
+
+  // Edge case (e.g. player Elo < 380 where lowest static bot seed is 580, or Elo > 2855):
+  // pick the closest non-recent bot persona and calibrate its Elo strictly inside [minElo, maxElo].
+  const fallbackScored = basePool.map((bot) => {
+    const eloDiff = Math.abs(bot.elo - targetElo);
+    const prefBonus = bot.preferredGames.includes(gameType) ? -35 : 0;
+    return { bot, score: eloDiff + prefBonus };
+  });
+  fallbackScored.sort((a, b) => a.score - b.score);
+  const topFallback = fallbackScored.slice(0, Math.min(4, fallbackScored.length));
+  const picked = topFallback[Math.floor(Math.random() * topFallback.length)].bot;
+
+  const effectiveElo = Math.max(
+    minElo,
+    Math.min(maxElo, Math.max(MIN_ELO_FLOOR, targetElo))
+  );
+  const resolvedRank = resolveRankByElo(effectiveElo);
+
+  return {
+    ...picked,
+    elo: effectiveElo,
+    rankTitle: resolvedRank.title,
+  };
+}
+
+export function findBotProfileByIdOrName(
+  uid?: string,
+  name?: string
+): BotPoolProfile | null {
+  if (uid) {
+    const byId = BOT_POOL.find((b) => b.id === uid);
+    if (byId) return byId;
+  }
+  if (name) {
+    const normalized = name.trim().toLowerCase();
+    const byName = BOT_POOL.find((b) => b.nickname.trim().toLowerCase() === normalized);
+    if (byName) return byName;
+  }
+  return null;
+}
+
+export function isBotProfileUid(uid?: string | null): boolean {
+  if (!uid) return false;
+  return BOT_POOL.some((b) => b.id === uid);
+}
+
+/**
+ * Converts a BotPoolProfile into a seamless PublicPlayerProfile for profile inspection
+ * from Match History or Post-Match screens without ever revealing virtual status.
+ */
+export function botToPublicPlayerProfile(bot: BotPoolProfile): PublicPlayerProfile {
+  const goldBadges = bot.badges.filter((b) => b.tier === 'gold').length;
+  const silverBadges = bot.badges.filter((b) => b.tier === 'silver').length;
+  const bronzeBadges = bot.badges.filter((b) => b.tier === 'bronze').length;
+
+  const gameRanks: Partial<Record<GameType, PublicGameRankSummary>> = {};
+  GAME_ORDER.forEach((gType, idx) => {
+    const isPref = bot.preferredGames.includes(gType);
+    const offset = isPref ? 0 : -((idx % 3) * 45 + 30);
+    const gElo = Math.max(520, bot.elo + offset);
+    gameRanks[gType] = {
+      elo: gElo,
+      rankTitle: resolveRankByElo(gElo).title,
+      totalGames: Math.max(6, Math.round(bot.totalGames / (isPref ? 2.5 : 8))),
+      winRate: Math.max(42, Math.min(84, bot.winRate + (isPref ? 2 : -3))),
+    };
+  });
+
+  const nowIso = new Date(Date.now() - 12_000).toISOString();
+
+  return {
+    uid: bot.id,
+    name: bot.nickname,
+    nameLower: bot.nickname.toLowerCase(),
+    avatarUrl: bot.avatarUrl,
+    rankTitle: bot.rankTitle,
+    elo: bot.elo,
+    bio: bot.bio,
+    nationality: bot.countryCode,
+    totalGames: bot.totalGames,
+    wins: Math.round((bot.totalGames * bot.winRate) / 100),
+    winRate: bot.winRate,
+    unlockedBadges: bot.badges.length,
+    goldBadges,
+    silverBadges,
+    bronzeBadges,
+    gameRanks,
+    allowFriendRequests: true,
+    allowMessagesFrom: 'friends',
+    showOnlineStatus: true,
+    lastActiveAt: nowIso,
+    updatedAt: nowIso,
+  };
+}
+
+// === Local persistence for bot friend-request guard ("好友邀請已送出" -> "已申請") ===
+const BOT_FRIEND_REQUESTS_KEY = 'yijing_bot_friend_requests_v1';
+
+export function getSentBotFriendRequests(): string[] {
+  try {
+    const raw = localStorage.getItem(BOT_FRIEND_REQUESTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function hasSentBotFriendRequest(botId: string): boolean {
+  return getSentBotFriendRequests().includes(botId);
+}
+
+export function markBotFriendRequestSent(botId: string): void {
+  try {
+    const current = new Set(getSentBotFriendRequests());
+    current.add(botId);
+    localStorage.setItem(BOT_FRIEND_REQUESTS_KEY, JSON.stringify([...current]));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function clearBotFriendRequest(botId: string): void {
+  try {
+    const next = getSentBotFriendRequests().filter((id) => id !== botId);
+    localStorage.setItem(BOT_FRIEND_REQUESTS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+}

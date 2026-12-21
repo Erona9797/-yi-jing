@@ -1,0 +1,1527 @@
+{
+  "common": {
+    "brandDefault": "Yijing",
+    "brandTagline": "Ocho Artes del Tablero",
+    "notifications": "Notificaciones",
+    "settings": "Ajustes",
+    "back": "Volver",
+    "backToLobby": "Volver al vestíbulo",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "save": "Guardar cambios",
+    "all": "Todos",
+    "on": "Activado",
+    "off": "Desactivado",
+    "unread": "Sin leer",
+    "markAllRead": "Marcar todo leído",
+    "systemNotifications": "Notificaciones del sistema",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "signedIn": "Conectado",
+    "signedInPlayer": "Jugador",
+    "admin": "Administrador",
+    "processing": "Procesando...",
+    "elo": "Elo",
+    "winRate": "Victorias",
+    "totalGames": "Partidas",
+    "rank": "Rango",
+    "score": "Puntos",
+    "win": "Victoria",
+    "loss": "Derrota",
+    "draw": "Tablas",
+    "opponent": "Rival",
+    "movesCount": "{{count}} jugadas",
+    "closeWindow": "Cerrar ventana",
+    "listSeparator": ", ",
+    "noNotifications": "No hay notificaciones por ahora."
+  },
+  "brand": {
+    "siteSubtitle": "Con una sola mano al tablero, cada palmo se disputa · Ocho artes milenarias de tablero y análisis",
+    "sidebarTagline": "Ocho Artes · Dominio sobre el Tablero",
+    "defaultPlayerTitle": "Maestro de Ocho Tableros",
+    "seasonRules": [
+      "Los ocho juegos utilizan la fórmula ELO estándar de forma unificada, ajustando los puntos según la diferencia de nivel y calculando cada rango por separado.",
+      "Los rangos ascienden por ocho grados: Atisbo, Urdidor, Cerrojo, Rompefilas, Regicida, Genio Arcano, Tigre Sepulcral y Señor del Tablero — cada uno dividido en I, II y III (cada 100 Elo).",
+      "Todas las partidas se archivan por disciplina para que puedas revisar y analizar cada jugada desde su sala o tu perfil."
+    ]
+  },
+  "ranks": {
+    "format": "{{group}} {{level}}",
+    "levels": {
+      "1": "I",
+      "2": "II",
+      "3": "III"
+    },
+    "status": {
+      "cleared": "Superado",
+      "locked": "Bloqueado",
+      "start": "Inicio",
+      "max": "CIMA"
+    },
+    "groups": {
+      "chukui": {
+        "name": "Atisbo",
+        "crest": "窺",
+        "motto": "Al cruzar el umbral, vislumbrar por vez primera el arte de la estrategia"
+      },
+      "buwang": {
+        "name": "Urdidor",
+        "crest": "網",
+        "motto": "Tejer redes invisibles en el tablero antes de cerrar la trampa"
+      },
+      "suoju": {
+        "name": "Cerrojo",
+        "crest": "鎖",
+        "motto": "Sellar cada punto vital y asfixiar todo intento de contrajuego"
+      },
+      "pozhen": {
+        "name": "Rompefilas",
+        "crest": "陣",
+        "motto": "Quebrar las formaciones enemigas con ímpetu arrollador"
+      },
+      "duoshuai": {
+        "name": "Regicida",
+        "crest": "帥",
+        "motto": "Abrirse paso entre mil lanzas para abatir al soberano rival"
+      },
+      "guicai": {
+        "name": "Genio Arcano",
+        "crest": "鬼",
+        "motto": "Ingenio sobrenatural que golpea desde ángulos imprevisibles"
+      },
+      "zhonghu": {
+        "name": "Tigre Sepulcral",
+        "crest": "虎",
+        "motto": "Oculto en la sombra con paciencia férrea; un solo rugido conquista el reino"
+      },
+      "zhiqizhe": {
+        "name": "Señor del Tablero",
+        "crest": "執",
+        "motto": "Por encima del tablero, moviendo cada pieza como el propio destino"
+      }
+    }
+  },
+  "badges": {
+    "tiers": {
+      "locked": "Bloqueada",
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "lost": "Perdida"
+    },
+    "categories": {
+      "combat": "Hazañas de Combate",
+      "milestone": "Hitos y Maestría",
+      "habit": "Disciplina y Estilo"
+    },
+    "darkChessExclusive": "Exclusivo de Banqi",
+    "unlockedDate": "Obtenida el {{date}}",
+    "progress": {
+      "goldReached": "Oro alcanzado ({{value}} {{unit}})",
+      "ratio": "{{value}} / {{target}} {{unit}}",
+      "allRounderGold": "Oro alcanzado ({{total}} / {{total}} juegos)",
+      "allRounderSilver": "{{current}} / {{total}} juegos con 10 victorias",
+      "allRounderBronze": "{{current}} / {{target}} juegos con 5 victorias",
+      "allRounderLocked": "{{current}} / {{target}} juegos con 3 victorias"
+    },
+    "items": {
+      "badge-fast-blade": {
+        "title": "Hoja Veloz",
+        "desc": "Instinto fulminante que decide la batalla en un parpadeo",
+        "bronze": "Ganar con un promedio menor a 5 s por jugada (3 veces)",
+        "silver": "Lograr 15 veces",
+        "gold": "Lograr 50 veces",
+        "unit": "veces"
+      },
+      "badge-giant-slayer": {
+        "title": "Matagigantes",
+        "desc": "Derrotar a rivales de rango o puntuación superiores",
+        "bronze": "Vencer a un rival al menos 1 grado mayor (1 vez)",
+        "silver": "5 veces en total (o vencer 1 vez a alguien 2 grados mayor)",
+        "gold": "15 veces en total (o derrotar al rango máximo)",
+        "unit": "veces"
+      },
+      "badge-unyielding": {
+        "title": "Espíritu Indoblegable",
+        "desc": "Resistir la adversidad y alzarse con la victoria tras caer",
+        "bronze": "Ganar la partida siguiente tras 3 derrotas seguidas (1 vez)",
+        "silver": "Lograr 5 veces",
+        "gold": "Lograr 15 veces",
+        "unit": "veces"
+      },
+      "badge-comeback": {
+        "title": "Remontada al Límite",
+        "desc": "Invertir una derrota casi segura con gran desventaja material",
+        "bronze": "Ganar desde una clara desventaja (1 vez)",
+        "silver": "Lograr 5 veces",
+        "gold": "Lograr 15 veces",
+        "unit": "veces"
+      },
+      "badge-win-streak": {
+        "title": "Racha Imparable",
+        "desc": "Una cadena arrolladora de triunfos consecutivos",
+        "bronze": "Alcanzar 3 victorias seguidas",
+        "silver": "Alcanzar 6 victorias seguidas",
+        "gold": "Alcanzar 10 victorias seguidas",
+        "unit": "racha"
+      },
+      "badge-flawless": {
+        "title": "Sin Fisuras",
+        "desc": "Dominio absoluto de principio a fin sin un solo error grave",
+        "bronze": "Ganar sin perder ninguna pieza mayor clave (Torre, Dama, etc.) 1 vez",
+        "silver": "Lograr 5 veces",
+        "gold": "Lograr 15 veces",
+        "unit": "veces"
+      },
+      "badge-all-rounder": {
+        "title": "Maestro Polifacético",
+        "desc": "Conquistar la victoria en múltiples artes de tablero",
+        "bronze": "Ganar 3 partidas en 2 juegos distintos",
+        "silver": "Ganar 5 partidas en 4 juegos distintos",
+        "gold": "Ganar 10 partidas en los 8 juegos",
+        "unit": "juegos"
+      },
+      "badge-ever-victorious": {
+        "title": "General Invicto",
+        "desc": "Trayectoria forjada a fuerza de victorias acumuladas",
+        "bronze": "Acumular 10 victorias",
+        "silver": "Acumular 50 victorias",
+        "gold": "Acumular 200 victorias",
+        "unit": "victorias"
+      },
+      "badge-endgame-master": {
+        "title": "Maestro del Desenlace",
+        "desc": "Superar finales implacables y derrotar a jugadores de alto rango",
+        "bronze": "Derrotar a un jugador de alto rango (1500+ Elo) 1 vez",
+        "silver": "5 victorias en total (o derrotar una vez a un rival de 1800+ Elo)",
+        "gold": "10 victorias en total (o derrotar una vez a un rival de élite de 2100+ Elo)",
+        "unit": "veces"
+      },
+      "badge-dark-chess-god": {
+        "title": "Señor del Azar",
+        "desc": "Fortuna legendaria reservada al ajedrez oculto Banqi",
+        "bronze": "Revelar 3 piezas mayores aliadas seguidas al iniciar",
+        "silver": "Lograr 5 veces",
+        "gold": "Lograr 15 veces",
+        "unit": "veces"
+      },
+      "badge-perseverance": {
+        "title": "Constancia Férrea",
+        "desc": "Acudir al tablero día tras día con temple inquebrantable",
+        "bronze": "Completar al menos 1 partida 3 días seguidos",
+        "silver": "Completar al menos 1 partida 14 días seguidos",
+        "gold": "Completar al menos 1 partida 30 días seguidos",
+        "unit": "días"
+      },
+      "badge-indomitable": {
+        "title": "Acero Inquebrantable",
+        "desc": "Jamás rendirse ante la derrota y templarse en cientos de duelos",
+        "bronze": "Completar 20 partidas en total (sin importar el resultado)",
+        "silver": "Completar 100 partidas en total",
+        "gold": "Completar 500 partidas en total",
+        "unit": "partidas"
+      },
+      "badge-deep-thinker": {
+        "title": "Mente Profunda",
+        "desc": "Cálculo sereno y temple de hierro en batallas prolongadas",
+        "bronze": "Ganar una partida de más de 60 jugadas (3 veces)",
+        "silver": "Lograr 15 veces",
+        "gold": "Lograr 40 veces",
+        "unit": "veces"
+      },
+      "badge-night-owl": {
+        "title": "Estratega Nocturno",
+        "desc": "Librar silenciosos duelos bajo la luna de medianoche",
+        "bronze": "Completar 3 partidas entre las 23:00 y las 03:00",
+        "silver": "Acumular 15 partidas nocturnas",
+        "gold": "Acumular 50 partidas nocturnas",
+        "unit": "partidas"
+      },
+      "badge-worthy-rival": {
+        "title": "Rival a la Altura",
+        "desc": "Medir fuerzas frente a frente contra amigos y rivales humanos",
+        "bronze": "Jugar 3 partidas con amigos o modo 2 jugadores",
+        "silver": "Acumular 15 partidas",
+        "gold": "Acumular 50 partidas",
+        "unit": "partidas"
+      }
+    },
+    "inspectAria": "Examinar la medalla {{title}}",
+    "previewHeading": "Vista previa de medalla",
+    "currentStatus": "Grado actual",
+    "tapToInspect": "Ver",
+    "status": {
+      "lostEver": "Obtenida antes · Perdida",
+      "demoted": "Degradada",
+      "peakTier": "Máximo: {{tier}}",
+      "reclaimHint": "Vuelve a cumplir el requisito para recuperarla",
+      "lostDate": "Perdida el {{date}}",
+      "demotedDate": "Degradada el {{date}}"
+    },
+    "decay": {
+      "lossStreak": "Baja 1 rango tras {{count}} derrotas seguidas en este juego",
+      "slowMatchStreak": "Baja 1 rango tras {{count}} partidas con >15 s/jugada de media",
+      "lowerTierLossStreak": "Baja 1 rango tras {{count}} derrotas ante rivales de menor rango",
+      "quickCollapseStreak": "Baja 1 rango tras {{count}} derrotas en 20 jugadas o menos",
+      "earlyDefeatStreak": "Baja 1 rango tras {{count}} derrotas antes de la jugada 40",
+      "flawlessCollapseStreak": "Baja 1 rango tras {{count}} derrotas sin defensa impecable",
+      "singleGameStreak": "Baja 1 rango tras {{count}} partidas seguidas en un solo juego",
+      "highRankLoss": "Baja 1 rango tras {{count}} derrotas seguidas contra jugadores de alto rango",
+      "darkChessDryStreak": "Baja 1 rango tras {{count}} partidas de Banqi sin 3 piezas mayores iniciales",
+      "streakBreak": "Baja 1 rango al romper la racha diaria de este juego",
+      "blitzMatchStreak": "Baja 1 rango tras {{count}} partidas cortas (≤30 jugadas)",
+      "daytimeStreak": "Baja 1 rango tras {{count}} partidas fuera del horario nocturno",
+      "soloMatchStreak": "Baja 1 rango tras {{count}} partidas sin modo Amigo/2J",
+      "permanent": "Honor permanente · No decae"
+    },
+    "crossGameScope": "Multijuego"
+  },
+  "notifications": {
+    "notif-1": {
+      "title": "Las ocho salas ya están abiertas",
+      "body": "Los ocho salones están abiertos: Xiangqi, Banqi, Go, Ajedrez, Shogi, Damas, Othello y Gomoku, cada uno con su escalera Elo, medallas y academia.",
+      "time": "Ahora mismo"
+    },
+    "notif-2": {
+      "title": "Nuevo currículo de la Academia",
+      "body": "Cada disciplina incluye reglas ilustradas, práctica de piezas, partidas guiadas y aperturas clásicas.",
+      "time": "Hace 2 h"
+    },
+    "notif-3": {
+      "title": "Repetición sincronizada",
+      "body": "Tu partida de Xiangqi contra Lin Bo-Han se guardó automáticamente en tu archivo.",
+      "time": "Ayer"
+    }
+  },
+  "nav": {
+    "lobby": "Vestíbulo",
+    "academy": "Academia",
+    "profile": "Perfil",
+    "settings": "Ajustes",
+    "admin": "Admin",
+    "adminShort": "Admin",
+    "mainNav": "Navegación principal",
+    "social": "Amigos"
+  },
+  "routes": {
+    "lobby": "Vestíbulo",
+    "academy": "Academia",
+    "profile": "Perfil",
+    "settings": "Ajustes",
+    "admin": "Panel de administración",
+    "game-review": "Análisis de partida",
+    "game-hub": "Sala",
+    "game-profile": "Rangos y Medallas",
+    "spectate": "Espectador",
+    "match-xiangqi": "Partida de Xiangqi",
+    "match-dark-chess": "Partida de Banqi",
+    "match-go": "Partida de Go",
+    "match-chess": "Partida de Ajedrez",
+    "match-shogi": "Partida de Shogi",
+    "match-checkers": "Partida de Damas",
+    "match-othello": "Partida de Othello",
+    "match-gomoku": "Partida de Gomoku",
+    "gameHallSuffix": " · Sala",
+    "rankMedalSuffix": " · Rangos y Medallas",
+    "spectateSuffix": " · En directo",
+    "social": "Amigos y Chat",
+    "privacy": "Política de privacidad",
+    "terms": "Términos de servicio",
+    "deleteAccount": "Eliminar cuenta",
+    "cultivation": "Pabellón de Cultivo"
+  },
+  "games": {
+    "xiangqi": {
+      "name": "Xiangqi",
+      "shortName": "Xiangqi",
+      "subtitle": "9×10 Río Chu · Estrategia clásica",
+      "eraTag": "Duelo Chu-Han · Sello Imperial",
+      "rulesSummary": "Coordina Carros, Caballos, Cañones y Soldados cruzando el Río Chu para dar jaque mate al General."
+    },
+    "dark-chess": {
+      "name": "Ajedrez Oculto",
+      "shortName": "Banqi",
+      "subtitle": "4×8 · Táctica oculta",
+      "eraTag": "Corte Oculta · Emboscada",
+      "rulesSummary": "Voltea fichas para definir tu bando. Los Soldados vencen al General y los Cañones saltan para capturar."
+    },
+    "go": {
+      "name": "Go (Weiqi)",
+      "shortName": "Go",
+      "subtitle": "13×13 · Territorio y Ko",
+      "eraTag": "Diálogo de Manos · Blanco y Negro",
+      "rulesSummary": "Tablero de Kaya 13×13 con komi 6.5. Equilibra influencia, territorio y combates de vida o muerte."
+    },
+    "chess": {
+      "name": "Ajedrez",
+      "shortName": "Ajedrez",
+      "subtitle": "8×8 · Juego real",
+      "eraTag": "Corte Real · Corona y Cetro",
+      "rulesSummary": "Tablero clásico 8×8 con enroque y coronación de peón. Supera al rival y logra el jaque mate."
+    },
+    "shogi": {
+      "name": "Shogi",
+      "shortName": "Shogi",
+      "subtitle": "9×9 · Reingreso y Promoción",
+      "eraTag": "Castillo Edo · Dragón y Caballo",
+      "rulesSummary": "Reincorpora las piezas capturadas como aliadas y promociónalas en territorio enemigo para dar mate."
+    },
+    "checkers": {
+      "name": "Damas",
+      "shortName": "Damas",
+      "subtitle": "8×8 · Saltos múltiples",
+      "eraTag": "Salón Europeo · Corona en Salto",
+      "rulesSummary": "Avanza en diagonal con captura obligatoria, encadena saltos y corona Damas al llegar al fondo."
+    },
+    "othello": {
+      "name": "Othello",
+      "shortName": "Othello",
+      "subtitle": "8×8 · Flanqueo y Giro",
+      "eraTag": "Tapete Esmeralda · Vuelco Total",
+      "rulesSummary": "Flanquea fichas rivales para girarlas a tu color. Domina las esquinas y acaba con más fichas."
+    },
+    "gomoku": {
+      "name": "Gomoku",
+      "shortName": "Gomoku",
+      "subtitle": "15×15 · Cinco en raya",
+      "eraTag": "Pabellón de Té · Cinco en Línea",
+      "rulesSummary": "Coloca piedras negras y blancas por turnos en las intersecciones hasta formar cinco en línea."
+    }
+  },
+  "lobby": {
+    "headerSummary": "{{halls}} Salas · {{games}} Partidas",
+    "announcement": "Anuncio",
+    "selectHall": "Elegir Sala",
+    "hallCount": "· {{count}} Salas",
+    "seasonRules": "Reglas",
+    "seasonRulesTitle": "Reglas de temporada de {{siteName}}",
+    "gotIt": "Entendido",
+    "rankEloWinRate": "{{rank}} · Elo {{elo}} · {{winRate}}% vic.",
+    "hallListAria": "Lista de salas de juego",
+    "unreadNotice": "{{count}} notificaciones sin leer"
+  },
+  "settings": {
+    "languageSection": "Idioma",
+    "languageTitle": "Idioma de pantalla",
+    "languageDesc": "Cambiar el idioma de la interfaz (10 idiomas)",
+    "languageModalTitle": "Seleccionar idioma",
+    "preferencesSection": "Preferencias de juego",
+    "pieceSound": "Sonido de piezas",
+    "pieceSoundDesc": "6 estilos bien diferenciados: pulsa para escuchar",
+    "pieceSoundModalTitle": "Estilo de sonido de piezas",
+    "boardTheme": "Estilo del tablero",
+    "boardThemeDesc": "Se aplica a los ocho tableros",
+    "boardThemeModalTitle": "Elegir estilo del tablero",
+    "alertSound": "Alertas de partida",
+    "alertSoundDesc": "Aviso sonoro en jaque o apuro de tiempo",
+    "volume": "Volumen",
+    "soundStyles": {
+      "wood": {
+        "label": "Madera Clásica",
+        "desc": "Golpe profundo y cálido sobre tablero de madera maciza"
+      },
+      "jade": {
+        "label": "Jade Cristalino",
+        "desc": "Choque mineral brillante con eco nítido y cristalino"
+      },
+      "bamboo": {
+        "label": "Bambú Hueco",
+        "desc": "Toque seco y hueco de caña de bambú con ritmo ágil"
+      },
+      "bronze": {
+        "label": "Bronce Imperial",
+        "desc": "Resonancia metálica grave de bronce y campana antigua"
+      },
+      "guzheng": {
+        "label": "Cuerda Guzheng",
+        "desc": "Punteo melódico pentatónico en cada jugada y captura"
+      },
+      "arcade": {
+        "label": "Arcade Digital",
+        "desc": "Tonos electrónicos retro vivos y muy marcados"
+      },
+      "mute": {
+        "label": "Silencio",
+        "desc": "Desactivar sonidos de piezas"
+      }
+    },
+    "boardThemes": {
+      "rosewood": {
+        "label": "Palisandro Clásico",
+        "desc": "Veta cálida tradicional de palisandro"
+      },
+      "kaya": {
+        "label": "Kaya Dorado",
+        "desc": "Acabado japonés en madera Kaya dorada"
+      },
+      "walnut": {
+        "label": "Nogal Oscuro",
+        "desc": "Tono profundo y elegante de nogal"
+      }
+    },
+    "previewSound": "Probar",
+    "socialSection": "Ajustes de Amigos y Chat",
+    "allowFriendRequests": "Permitir solicitudes de amistad",
+    "allowFriendRequestsDesc": "Si está desactivado, nadie podrá enviarte solicitudes desde búsqueda, historial o perfil",
+    "messagePrivacy": "Quién puede enviarme mensajes",
+    "messagePrivacyDesc": "Define quién puede iniciar un chat directo contigo",
+    "msgEveryone": "Todos",
+    "msgFriendsOnly": "Solo amigos",
+    "msgNone": "Nadie",
+    "chatSound": "Sonido de mensajes",
+    "chatSoundDesc": "Reproduce un timbre claro de dos tonos al recibir mensajes",
+    "showOnlineStatus": "Mostrar estado en línea",
+    "showOnlineStatusDesc": "Permite que otros jugadores vean si estás conectado",
+    "showReadReceipts": "Confirmación de lectura",
+    "showReadReceiptsDesc": "Actualiza el estado de leído al abrir una conversación",
+    "legal": {
+      "sectionTitle": "Legal y gestión de cuenta",
+      "privacyTitle": "Política de privacidad",
+      "privacyDesc": "Autenticación Firebase y archivo de partidas (/privacy)",
+      "termsTitle": "Términos de servicio",
+      "termsDesc": "Normas de uso y juego limpio (/terms)",
+      "deleteAccountTitle": "Eliminar cuenta",
+      "deleteAccountDesc": "Borrar permanentemente credenciales y datos en la nube (/delete-account)"
+    }
+  },
+  "academy": {
+    "selectGameTitle": "Elegir Juego · Academia Interactiva",
+    "fullBoardTag": "Práctica interactiva en tablero real",
+    "practicedCount": "{{done}}/{{total}} hechos",
+    "academySuffix": "Academia de {{name}}",
+    "overviewDesc": "Domina cada juego paso a paso: aprende las reglas esenciales, prueba cada pieza en el tablero estándar, estudia aperturas, tácticas y finales, y entrena contra la IA.",
+    "progressText": "Progreso {{done}} / {{total}} ({{pct}}%)",
+    "enterHall": "Ir a Sala de {{name}}",
+    "modules": {
+      "rules": "Reglas",
+      "rulesSub": "Reglas · Piezas · Partida guiada",
+      "rulesCount": "{{count}} lecciones de reglas",
+      "openings": "Aperturas",
+      "openingsSub": "Formaciones y líneas clásicas",
+      "openingsCount": "{{count}} aperturas clásicas",
+      "practice": "Práctica IA",
+      "practiceSub": "Entrenamiento con IA",
+      "practiceCount": "Entrenamiento sin Elo",
+      "tactics": "Táctica",
+      "tacticsSub": "Patrones ganadores interactivos",
+      "tacticsCount": "{{count}} temas tácticos",
+      "endgame": "Finales",
+      "endgameSub": "Remates y problemas clásicos",
+      "endgameCount": "{{count}} estudios de final",
+      "tacticsEndgame": "Táctica y Finales"
+    },
+    "practiceBadge": "Modo práctica · Sin cambio de Elo",
+    "practiceHeading": "{{name}} · Práctica contra IA",
+    "practiceDesc": "Disputa una partida completa en el tablero estándar «{{boardSpec}}» contra una IA táctica con aperturas clásicas. Analiza la partida al terminar sin afectar tu Elo (Elo ±0).",
+    "startPracticeNow": "Comenzar práctica ahora",
+    "winRulesTitle": "Antes de jugar: cómo se gana",
+    "coachTipsTitle": "Consejos del maestro",
+    "learnOpeningsFirst": "Estudiar aperturas primero",
+    "enterFullPractice": "Entrar al tablero de práctica →",
+    "rulesTabs": {
+      "basics": "01. Reglas esenciales",
+      "initialGuide": "02. Tablero y piezas",
+      "guidedFirstGame": "03. Partida guiada",
+      "drills": "04. Reglas especiales ({{count}})",
+      "basicsHint": "Comienza por el objetivo, el orden de turnos y la estructura del tablero con esquemas claros.",
+      "initialGuideHint": "Pulsa cualquier pieza en el tablero estándar para ver sus casillas legales y practicar.",
+      "guidedFirstGameHint": "Completa una partida estándar guiada para dominar el ritmo de apertura y ataque.",
+      "drillsHint": "Ejercita reglas especiales, promociones y jugadas prohibidas en casos prácticos.",
+      "overview": "Reglas y Objetivo",
+      "boardPieces": "Tablero y Pruebas",
+      "drillsShort": "Reglas Especiales ({{count}})",
+      "glossary": "Glosario"
+    },
+    "pieceReadyTitle": "¿Ya dominas los movimientos?",
+    "pieceReadyDesc": "Pasa a la partida guiada para vivir el desarrollo completo hasta la victoria.",
+    "backToBasics": "← Volver a las reglas",
+    "nextGuidedGame": "Siguiente: Primera partida guiada →",
+    "sidebar": {
+      "rules": "Elige una pieza o regla",
+      "openings": "Elige una apertura clásica",
+      "tactics": "Elige un tema táctico",
+      "endgame": "Elige un final",
+      "quickPractice": "Practicar con IA ahora",
+      "completedBadge": "Completado",
+      "keyTakeaway": "Clave: ",
+      "tacticsEndgame": "Elegir táctica o final"
+    },
+    "practiceModes": {
+      "guided": "Partida Guiada",
+      "bot": "Práctica con IA"
+    },
+    "handbook": {
+      "manualTitle": "{{name}} · Academia animada interactiva",
+      "manualSubtitle": "Aprende el tablero, los movimientos y la táctica con escenas animadas continuas e interactivas.",
+      "tocTitle": "Capítulos",
+      "tocHint": "Elige libremente cualquier capítulo para consultarlo cuando lo necesites",
+      "chapterProgress": "Etapa {{current}} / {{total}}",
+      "chapterProgressShort": "Cap. {{current}} / {{total}}",
+      "piecesCount": "{{count}} piezas",
+      "ch1Num": "Capítulo 1",
+      "ch1Title": "Tablero y objetivo",
+      "ch1Desc": "Estructura del tablero, turnos y cómo se gana",
+      "ch1Goal": "Comienza desde cero: conoce el tablero, quién mueve primero y las condiciones de victoria.",
+      "ch2Num": "Capítulo 2",
+      "ch2Title": "Movimiento de piezas",
+      "ch2Desc": "Aprende cada pieza una por una con tablero interactivo",
+      "ch2Goal": "Toca cualquier pieza para ver su diagrama y reglas de movimiento, o prueba jugadas en el tablero libre.",
+      "ch3Num": "Capítulo 3",
+      "ch3Title": "Reglas especiales",
+      "ch3Desc": "Reglas especiales, coronaciones y movimientos prohibidos",
+      "ch3Goal": "Aprende con animaciones claras las reglas especiales y restricciones que más suelen confundir al empezar.",
+      "ch4Num": "Capítulo 4",
+      "ch4Title": "Apertura, táctica y final",
+      "ch4Desc": "Explora aperturas clásicas, táctica de medio juego y finales",
+      "ch4Goal": "Consulta a tu ritmo aperturas clásicas, combinaciones tácticas y técnicas de final.",
+      "ch5Num": "Capítulo 5",
+      "ch5Title": "Práctica paso a paso",
+      "ch5Desc": "Primero partida guiada con entrenador, luego IA libre",
+      "ch5Goal": "Completa una partida guiada paso a paso y luego entrena libremente contra la IA.",
+      "ch6Num": "Apéndice",
+      "ch6Title": "Glosario",
+      "ch6Desc": "Explicaciones sencillas de los términos más usados",
+      "ch6Goal": "Consulta en cualquier momento el significado sencillo y ejemplos reales de términos de la partida.",
+      "strategySidebarTitle": "Aperturas, táctica y finales",
+      "filterOpenings": "Aperturas",
+      "filterTactics": "Táctica",
+      "filterEndgame": "Finales",
+      "stepALabel": "Paso A · Ideal para empezar",
+      "stepADesc": "Marca la jugada recomendada y explica el porqué en cada turno.",
+      "stepBLabel": "Paso B · Partida libre",
+      "stepBDesc": "Juega una partida completa contra la IA sin afectar tu puntuación.",
+      "prevChapter": "Anterior",
+      "nextChapter": "Siguiente"
+    },
+    "sections": {
+      "demoBoardTitle": "2.1 Tablero interactivo de movimientos",
+      "demoBoardDesc": "Toca una pieza a la derecha para ver su demostración o cambia al modo libre para practicar.",
+      "specialDrillTitle": "3.2 Práctica de reglas especiales",
+      "specialDrillDesc": "Tras leer las reglas, practica cada situación clave en el tablero a tamaño completo."
+    }
+  },
+  "gameHub": {
+    "nextRankDiff": "Faltan {{diff}} Elo para {{title}}",
+    "maxRankReached": "Rango máximo alcanzado en este juego",
+    "playNow": "Jugar partida ahora",
+    "spectate": "Ver en directo",
+    "rankAndMedals": "Rangos y Medallas",
+    "spectateCardTitle": "Mesas en vivo de {{name}}",
+    "spectateCardDesc": "Observa duelos de alto nivel en vivo",
+    "medalCardTitle": "Rangos y Medallas de {{name}}",
+    "medalCardDesc": "{{unlocked}} / {{total}} medallas desbloqueadas",
+    "academyCardTitle": "Academia de {{name}}",
+    "academyCardDesc": "Estudia aperturas, táctica y finales",
+    "recentRecordsTitle": "Partidas recientes de {{name}}",
+    "reviewLatest": "Analizar última",
+    "emptyRecords": "Aún no hay partidas de {{name}}. ¡Juega tu primera partida!",
+    "onlineTitle": "Sala de {{name}}",
+    "playedCountLabel": "{{count}} partidas jugadas",
+    "startDuelCta": "Jugar",
+    "higherThanPrefix": "Superior al",
+    "higherThanSuffix": "de los jugadores",
+    "latestBadgesTitle": "Últimas insignias",
+    "noBadgesYet": "Sin insignias aún"
+  },
+  "gameProfile": {
+    "headerTitle": "{{name}} · Rangos y Medallas",
+    "headerSub": "Escalera ELO y Medallas de Honor",
+    "playShort": "Jugar",
+    "switchGameAria": "Cambiar perfil de juego",
+    "rankLabel": "Rango en {{name}}",
+    "eloPeak": "Elo actual {{elo}} · Máximo {{peak}}",
+    "weeklyElo": "Esta semana",
+    "progressTo": "Progreso hacia {{title}}",
+    "maxRankHall": "Has alcanzado la cima en esta disciplina",
+    "statsAria": "Estadísticas de {{name}}",
+    "totalMatches": "Partidas",
+    "weeklyGames": "+{{count}} esta semana",
+    "wld": "V / D / E",
+    "winRateText": "Victorias {{rate}}%",
+    "streakTitle": "Mejor racha",
+    "bestStreak": "{{count}} seguidas",
+    "currentStreak": "Actual {{count}}",
+    "medalsTitle": "Medallas",
+    "medalsCollected": "Honores obtenidos",
+    "ladderTitle": "Escalera de rangos de {{name}}",
+    "ladderSub": "ELO unificado · Calculado por juego",
+    "honorsTitle": "Galería de Medallas de Honor",
+    "honorsProgress": "{{unlocked}} / {{total}} desbloqueadas · Bronce / Plata / Oro",
+    "allMedals": "Todas",
+    "recordsTitle": "Archivo de partidas de {{name}}",
+    "playAgain": "Jugar otra",
+    "emptyRecords": "Aún no hay partidas registradas en {{name}}."
+  },
+  "review": {
+    "title": "Análisis de partida",
+    "shareCopied": "Resumen copiado al portapapeles",
+    "shareFallback": "Enlace de partida listo",
+    "downloaded": "Archivo de notación descargado",
+    "bookmarkRemoved": "Quitado de partidas guardadas",
+    "bookmarkAdded": "Guardado en partidas destacadas",
+    "bookmarkAriaAdd": "Guardar partida",
+    "bookmarkAriaRemove": "Quitar marcador",
+    "shareAria": "Compartir partida",
+    "downloadAria": "Descargar notación",
+    "gameElo": "Elo {{name}}",
+    "gameWinRate": "% Vic. {{name}}",
+    "totalMoves": "Jugadas",
+    "movesUnit": "{{count}}",
+    "replayTitle": "Repetición jugada a jugada",
+    "stepCounter": "Jugada {{step}} / {{max}}",
+    "moveHeading": "Jugada {{ply}} · {{notation}}",
+    "initialBoard": "Posición inicial",
+    "ready": "Listo",
+    "initialHint": "Usa los controles o selecciona cualquier jugada para revisar los momentos decisivos.",
+    "firstMove": "Inicio",
+    "prevMove": "Anterior",
+    "pausePlay": "Pausar",
+    "autoPlay": "Reproducir",
+    "nextMove": "Siguiente",
+    "lastMove": "Final",
+    "noMoves": "No hay jugadas registradas en esta partida.",
+    "rematchSame": "Revancha en este juego",
+    "exportTitle": "Título",
+    "exportInfo": "Detalles",
+    "exportOpponent": "Rival",
+    "exportTotal": "Jugadas totales",
+    "exportHeader": "--- Registro de jugadas ---",
+    "winProbLabel": "Barra de probabilidad de victoria",
+    "boardAria": "Tablero de análisis en la jugada {{ply}}",
+    "winCurveTitle": "Curva de probabilidad",
+    "winCurveHint": "Pulsa la gráfica para ir",
+    "jumpTurningPoint": "Ir al punto clave #{{ply}}",
+    "timelineAria": "Control de línea temporal",
+    "speedLabel": "Velocidad {{speed}}x",
+    "flipBoard": "Girar tablero",
+    "keyboardHint": "Teclas ← / → paso · Espacio reproducir",
+    "lossDiagnosisTitle": "Diagnóstico de derrota",
+    "diagnosisTitle": "Análisis de la partida",
+    "accuracyMetric": "Precisión {{pct}}%",
+    "statGood": "Buenas",
+    "statSteady": "Sólidas",
+    "statMistake": "Errores",
+    "statBlunder": "Graves",
+    "keyReasonsHeading": "Puntos de inflexión y causas",
+    "inspectPlyBtn": "Ver #{{ply}}",
+    "nextGameTipTitle": "Consejo para la próxima partida",
+    "notationListTitle": "Notación completa",
+    "qBlunder": "Error grave",
+    "qMistake": "Error",
+    "qInaccuracy": "Imprecisa",
+    "qSteady": "Sólida",
+    "qGood": "Buena",
+    "qBrilliant": "Brillante",
+    "summaryMaterialEven": "Material igualado",
+    "summaryMaterialAhead": "Material +{{val}}",
+    "summaryMaterialBehind": "Material -{{val}}",
+    "summaryPieceCount": "Tú {{mine}} : Rival {{opp}}",
+    "summaryGoScore": "Negras {{mine}} : Blancas {{opp}}",
+    "summaryDarkChess": "{{hidden}} piezas ocultas",
+    "summaryPly": "Posición tras jugada #{{ply}}",
+    "rawNote": "{{note}}",
+    "noteMissedBlock": "{{notation}} no bloqueó una amenaza decisiva del rival.",
+    "noteMissedWin": "{{notation}} dejó escapar una jugada ganadora inmediata.",
+    "noteHungPiece": "{{notation}} dejó una pieza clave sin defensa y vulnerable.",
+    "noteLostMajor": "El rival jugó {{notation}} y capturó una pieza mayor (caída de {{drop}}%).",
+    "noteWonMajor": "¡{{notation}} ganó una pieza mayor del rival (+{{gain}}%)!",
+    "noteOthelloXSquare": "{{notation}} ocupó una casilla X junto a la esquina, arriesgando cederla.",
+    "noteCornerGain": "{{notation}} aseguró una esquina valiosa y fichas estables.",
+    "noteCornerLost": "El rival tomó una esquina con {{notation}}, aumentando la presión.",
+    "noteEarlyKing": "{{notation}} movió el rey demasiado pronto sin enrocar, dejándolo expuesto.",
+    "noteCastled": "{{notation}} enrocó al rey en zona segura y activó la torre.",
+    "noteCheck": "{{notation}} dio jaque y forzó al rival a defenderse.",
+    "notePlayerBlunder": "{{notation}} fue un error grave ({{swing}}% de caída) que cambió la partida.",
+    "noteOppBlunder": "Error grave rival con {{notation}}: ¡tus opciones subieron {{swing}}%!",
+    "notePlayerMistake": "{{notation}} cedió alrededor de {{swing}}% de ventaja e iniciativa.",
+    "noteOppMistake": "El rival falló con {{notation}}, dándote {{swing}}% de ventaja.",
+    "notePlayerGood": "{{notation}} fue precisa e impulsó tus opciones en {{swing}}%.",
+    "noteOppGood": "Fuerte respuesta rival con {{notation}} (cambio de {{swing}}%).",
+    "noteCapture": "{{notation}} intercambió material y redefinió el equilibrio.",
+    "noteSteady": "{{notation}} mantuvo una estructura sólida y buen ritmo.",
+    "diagEmptyHeadline": "No hay jugadas registradas para analizar esta partida.",
+    "diagLossMissedBlockHeadline": "Causa de derrota: Faltó bloquear una amenaza clave en la jugada #{{ply}}.",
+    "diagLossMaterialHeadline": "Causa de derrota: Perder una pieza clave cerca de la jugada #{{ply}} inclinó la balanza.",
+    "diagLossThrownLeadHeadline": "Causa de derrota: Llegaste al {{peak}}% de ventaja antes del giro en la jugada #{{ply}}.",
+    "diagLossBlunderHeadline": "Causa de derrota: {{count}} error(es) grave(s) dieron al rival un ataque decisivo.",
+    "diagLossGradualHeadline": "Causa de derrota: La presión rival en el medio juego fue debilitando tu defensa.",
+    "diagWinHeadline": "¡Gran victoria! Jugaste con {{accuracy}}% de precisión y buen control.",
+    "diagDrawHeadline": "Tablas muy parejas con {{accuracy}}% de precisión de principio a fin.",
+    "reasonHungMajor": "La jugada #{{ply}} ({{notation}}) dejó una pieza importante indefensa.",
+    "reasonLostMajor": "En la jugada #{{ply}}, el rival capturó material clave con {{notation}} ({{before}}% → {{after}}%).",
+    "reasonMissedBlock": "La jugada #{{ply}} ({{notation}}) pasó por alto una línea ganadora rival.",
+    "reasonEarlyKing": "La jugada #{{ply}} ({{notation}}) movió el rey pronto sin enrocar.",
+    "reasonOthelloXSquare": "La jugada #{{ply}} ({{notation}}) cayó en una casilla X peligrosa junto a la esquina.",
+    "reasonTurningDrop": "Mayor punto de inflexión en #{{ply}} ({{notation}}): tus opciones bajaron de {{before}}% a {{after}}%.",
+    "reasonHadLead": "Alcanzaste un {{peak}}% de ventaja en la jugada #{{ply}}, con una apertura muy sólida.",
+    "reasonGradualPressure": "Sin un colapso único, pero con {{accuracy}}% de precisión se acumularon pequeñas concesiones.",
+    "reasonWinSurge": "Golpe decisivo en la jugada #{{ply}} ({{notation}}): subiste de {{before}}% a {{after}}%.",
+    "reasonWinMinorErrors": "Pese a ganar, hubo {{count}} imprecisión(es) (desde #{{ply}}) que conviene revisar.",
+    "reasonCleanGame": "Partida limpia y controlada sin apenas contrajuego rival.",
+    "reasonDrawMissedWin": "Llegaste al {{peak}}% en la jugada #{{ply}}; con algo más de presión podías rematar.",
+    "reasonBalancedDraw": "Ambos jugadores mantuvieron gran solidez sin errores graves.",
+    "tipCheckCaptures": "Antes de mover, haz una revisión de 3 segundos para confirmar que ninguna pieza valiosa queda sin defensa.",
+    "tipKingSafety": "Desarrolla piezas menores y enroca pronto para proteger al rey del fuego central.",
+    "tipScanThreats": "Revisa primero si la última jugada rival crea amenazas inmediatas antes de atacar.",
+    "tipOthelloCorners": "Evita las casillas X junto a esquinas vacías y prioriza la movilidad sobre la cantidad de fichas.",
+    "tipGeneral": "Pulsa la mayor caída de probabilidad arriba para revisar el tablero y buscar una defensa más firme.",
+    "tipKeepSharp": "¡Excelente visión táctica! Prueba un rival de mayor nivel para afinar tus finales.",
+    "tipEndgameConvert": "En finales igualados, crea dobles amenazas y ataca debilidades fijas para convertir tablas en victorias.",
+    "initializingAnalysis": "Inicializando análisis ...",
+    "playerColLabel": "Jugador",
+    "performanceColLabel": "Nota",
+    "qBest": "Óptima",
+    "qExcellent": "Excelente",
+    "detailedReviewBtn": "Análisis detallado",
+    "summaryTabBtn": "Resumen",
+    "coachIntro": "Repasemos esta partida y revisemos sus jugadas clave.",
+    "forwardBtn": "Avanzar",
+    "restartReviewBtn": "Desde el inicio",
+    "nextMistakeBtn": "Siguiente error",
+    "bestMoveSuggestion": "Mejor jugada: {{notation}}",
+    "showBestMoveBtn": "Ver mejor",
+    "hideBestMoveBtn": "Ocultar",
+    "expandReasons": "Ver causas",
+    "collapseReasons": "Ocultar"
+  },
+  "spectate": {
+    "headerTitle": "{{name}} · En directo",
+    "headerSub": "Sigue partidas en directo · Pulsa jugadas para revisar posiciones",
+    "backToHall": "Volver a la sala",
+    "tablesAria": "Mesas en directo",
+    "won": "Victoria",
+    "draw": "Tablas",
+    "lost": "Derrota",
+    "thinking": "Pensando…",
+    "waiting": "Esperando",
+    "plyCount": "Jugada {{ply}}",
+    "boardAria": "Tablero en vivo de {{name}}",
+    "controlTitle": "Controles de retransmisión",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "stepForward": "Avanzar 1",
+    "pace": "Ritmo",
+    "speedSlow": "Lento",
+    "speedNormal": "Normal",
+    "speedFast": "Rápido",
+    "restart": "Nueva partida",
+    "playMyOwn": "Jugar yo",
+    "liveLog": "Notación en vivo",
+    "totalPlies": "{{count}} jugadas",
+    "waitingForMove": "Esperando la primera jugada…",
+    "sealDraw": "Tablas",
+    "sealEnd": "Fin",
+    "lobbyGameTitle": "Sala de espectadores · {{name}}",
+    "lobbyAllTitle": "Sala de espectadores general",
+    "lobbyHint": "Elige cualquier mesa para entrar a la transmisión en vivo",
+    "scopeAll": "Todos los juegos",
+    "refreshBatch": "Otras mesas",
+    "tableNumber": "Mesa {{num}}",
+    "roundNumber": "Ronda {{round}}",
+    "viewersCount": "{{count}} viendo",
+    "backToLobby": "Volver a las mesas",
+    "firstSidePct": "Primero {{pct}}%",
+    "secondSidePct": "Segundo {{pct}}%",
+    "advantageAria": "Ventaja posicional: {{label}}",
+    "broadcastPace": "Ritmo de emisión",
+    "speedAuthentic": "Natural 1x",
+    "speedBrisk": "Rápido 2x",
+    "cheerSenderSelf": "Tú",
+    "cheers": {
+      "clap": "Aplauso",
+      "tea": "Té",
+      "wow": "Asombro",
+      "brilliant": "Brillante"
+    },
+    "liveSync": "En vivo",
+    "reviewingPly": "Viendo jugada {{viewPly}} (En vivo: jugada {{livePly}})",
+    "backToLive": "Volver al vivo",
+    "scrubStart": "Inicio",
+    "scrubPrev": "Anterior",
+    "scrubNext": "Siguiente",
+    "clickLogHint": "Pulsa cualquier jugada para retroceder tu vista sin detener la partida",
+    "switchTable": "Cambiar mesa"
+  },
+  "admin": {
+    "title": "Panel de Administración",
+    "accountMeta": "Admin: {{email}} · Última publicación: {{time}}",
+    "notPublished": "Sin publicar en la nube",
+    "resetDefaults": "Restablecer",
+    "publishing": "Publicando...",
+    "saveAndPublish": "Guardar y publicar",
+    "verifyEmailNotice": "Has iniciado sesión con un correo sin verificar. Verifica tu correo o usa Google para guardar en Firestore.",
+    "verifySent": "Verificación enviada",
+    "sendVerify": "Enviar verificación",
+    "logoPreviewLoaded": "Vista previa del nuevo logo cargada. Pulsa «Guardar y publicar» para aplicar.",
+    "logoImportFailed": "Error al importar la imagen",
+    "publishSuccess": "Configuración publicada y sincronizada en la nube.",
+    "resetSuccess": "Se restablecieron los ajustes y el logo predeterminados.",
+    "brandSection": "Marca y Apariencia",
+    "logoTitle": "Imagen del Logo",
+    "logoDesc": "Admíte PNG, JPG, WebP o SVG. Se aplica al vestíbulo, barra lateral e icono del navegador.",
+    "importLogo": "Importar Logo",
+    "restoreLogo": "Restaurar Logo",
+    "siteName": "Nombre del sitio",
+    "sidebarTagline": "Lema de la barra lateral",
+    "lobbySubtitle": "Subtítulo del vestíbulo",
+    "announcementSection": "Anuncios y Reglas de Temporada",
+    "pinnedAnnouncement": "Anuncio fijado en el vestíbulo",
+    "pinnedAnnouncementDesc": "Muestra un aviso destacado en la parte superior del vestíbulo",
+    "announcementContent": "Texto del anuncio",
+    "announcementPlaceholder": "Ej.: ¡La temporada de primavera ya está activa!",
+    "seasonRulesTitle": "Reglas de temporada",
+    "addRule": "Añadir regla",
+    "rulePlaceholder": "Regla {{index}}",
+    "deleteRuleAria": "Eliminar regla {{index}}",
+    "hallsSection": "Salas activas",
+    "hallsEnabledCount": "{{enabled}} / {{total}} abiertas",
+    "hallOpen": "Abierta",
+    "hallHidden": "Oculta",
+    "defaultBoardSection": "Estilo de tablero predeterminado",
+    "quickEntrySub": "Ajustes del sitio, buzón de sugerencias y jugadores",
+    "kpiOpenFeedback": "Pendientes",
+    "kpiTotalFeedback": "Total envíos",
+    "kpiOpenHalls": "Salas abiertas",
+    "tabFeedback": "Comentarios",
+    "tabSite": "Gestión del sitio",
+    "tabPlayers": "Jugadores",
+    "feedbackEmpty": "No hay comentarios que coincidan con este filtro.",
+    "feedbackStatusLabel": "Estado",
+    "feedbackReplyPlaceholder": "Escribe una respuesta para este jugador (la verá en Ajustes)…",
+    "saveReply": "Guardar respuesta",
+    "savingReply": "Guardando…",
+    "feedbackSaved": "Estado y respuesta actualizados.",
+    "feedbackSaveErr": "No se pudo actualizar. Inténtalo de nuevo.",
+    "feedbackPermissionErr": "Faltan permisos para acceder a comentarios. Publica el archivo firestore.rules actualizado en Firebase Console e inicia sesión con azi814126@gmail.com verificado.",
+    "deleteFeedback": "Eliminar",
+    "confirmDelete": "Confirmar",
+    "feedbackDeleted": "Comentario eliminado.",
+    "siteTabDesc": "Administra logotipo, nombre del sitio, anuncio fijado, reglas de temporada, salas habilitadas y tema de tablero.",
+    "registeredPlayers": "Jugadores registrados",
+    "communityMatches": "Partidas totales",
+    "searchPlayersPlaceholder": "Buscar nombre, título o UID…",
+    "playersEmpty": "No se encontraron jugadores.",
+    "downloadPublishLogo": "Descargar logo (<1MB)",
+    "downloadPublishLogoDone": "Logo comprimido 512×512 descargado (~{{size}} KB), listo para publicar."
+  },
+  "profile": {
+    "editProfile": "Editar perfil",
+    "totalEightGames": "Total partidas",
+    "overallWinRate": "Tasa victorias",
+    "unlockedMedals": "Medallas",
+    "gameRanksTitle": "Rangos por juego",
+    "tapForDetails": "Toca para detalles",
+    "eloScore": "Elo",
+    "matchCount": "Partidas",
+    "honorsGallery": "Galería de Medallas de Honor",
+    "gold": "Oro {{count}}",
+    "silver": "Plata {{count}}",
+    "bronze": "Bronce {{count}}",
+    "catAll": "Todas ({{count}})",
+    "catCombat": "Hazañas de Combate",
+    "catMilestone": "Hitos y Maestría",
+    "catHabit": "Disciplina y Estilo",
+    "matchHistory": "Historial de partidas",
+    "enterGamePage": "Ver ficha de {{name}}",
+    "noRecords": "Aún no hay partidas registradas para este juego.",
+    "recentActivity": "Actividad reciente",
+    "playerInfo": "Información del jugador",
+    "supportedHalls": "Salas disponibles",
+    "preferredGame": "Juego favorito",
+    "registeredDate": "Miembro desde",
+    "personalPrefs": "Preferencias rápidas",
+    "matchSound": "Audio de partida",
+    "matchSoundDesc": "Controla sonidos de jugada, captura, jaque y victoria",
+    "autoDrawOffer": "Aviso de tablas",
+    "autoDrawOfferDesc": "Sugerir tablas en posiciones igualadas",
+    "boardTheme": "Tema del tablero",
+    "boardThemeDesc": "Personalizar aspecto del tablero",
+    "changeAvatar": "Cambiar avatar",
+    "nickname": "Apodo",
+    "playerTitle": "Título",
+    "saveChanges": "Guardar cambios",
+    "avatarError": "Error al importar avatar",
+    "genders": {
+      "male": "Masculino",
+      "female": "Femenino",
+      "other": "Otro",
+      "prefer_not_to_say": "Prefiero no decirlo"
+    },
+    "noActivities": "Aún no hay actividad reciente. Tus partidas completadas aparecerán aquí.",
+    "nicknameTaken": "Este apodo ya está en uso por otro jugador. Elige otro nombre.",
+    "nicknameSaveErr": "No se pudo verificar el apodo en este momento. Inténtalo de nuevo.",
+    "lost": "Perdidas {{count}}",
+    "avatarGalleryTitle": "Galería de avatares",
+    "avatarGalleryHint": "Elige un avatar anime o clásico abajo, o sube tu propia foto",
+    "avatarTabAnime": "Estilo anime",
+    "avatarTabClassic": "Clásicos y mascotas",
+    "avatarPresets": {
+      "animeCatgirl": "Gato nocturno",
+      "animeStrategist": "Estratega plata",
+      "animeSakura": "Brisa sakura",
+      "animeSamurai": "Jugador de arce",
+      "animeKitsune": "Zorra blanca",
+      "animeScholar": "Joven del té",
+      "animeHero": "Jugador estelar",
+      "animeTwintail": "Sakura violeta",
+      "animeMoonlight": "Sabio lunar",
+      "classicShiba": "Shiba",
+      "classicSakura": "Cerezos en flor",
+      "classicLake": "Lago sereno",
+      "classicPagoda": "Pagoda al ocaso",
+      "classicCat": "Gato tricolor",
+      "classicFox": "Zorro con bufanda",
+      "classicMaster": "Gran maestro"
+    },
+    "crossGameHonors": "Honores multijuego",
+    "perGameHonors": "Medallas por juego"
+  },
+  "auth": {
+    "loginTitle": "Iniciar sesión",
+    "signupTitle": "Crear cuenta",
+    "subtitle": "Sincroniza rangos, avatar, medallas y partidas entre dispositivos",
+    "continueGoogle": "Continuar con Google",
+    "orEmail": "O continúa con tu correo",
+    "emailLogin": "Correo electrónico",
+    "createAccount": "Registrarse",
+    "nickname": "Nombre de jugador",
+    "nicknamePlaceholder": "Ej.: Maestro Lin",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "passwordPlaceholder": "Mínimo 6 caracteres",
+    "loginAndSync": "Entrar y sincronizar",
+    "signupAndSync": "Crear cuenta y sincronizar",
+    "errEmailRequired": "Introduce tu correo electrónico.",
+    "errPasswordLength": "La contraseña debe tener al menos 6 caracteres.",
+    "errNameRequired": "Introduce tu nombre de jugador.",
+    "birthday": "Fecha de nacimiento",
+    "gender": "Género",
+    "nationality": "Nacionalidad",
+    "nationalityPlaceholder": "Selecciona tu nacionalidad",
+    "bio": "Presentación",
+    "bioPlaceholder": "Cuéntanos tu estilo de juego, lema o juego favorito...",
+    "errBirthdayRequired": "Por favor, indica tu fecha de nacimiento.",
+    "errGenderRequired": "Por favor, selecciona tu género.",
+    "errNationalityRequired": "Por favor, selecciona tu nacionalidad.",
+    "errBioRequired": "Por favor, escribe una breve presentación.",
+    "confirmPassword": "Confirmar contraseña",
+    "confirmPasswordPlaceholder": "Vuelve a escribir la contraseña",
+    "errPasswordMismatch": "Las contraseñas no coinciden. Por favor, verifícalas.",
+    "errNameTaken": "Este apodo ya está en uso por otro jugador. Elige un nombre único.",
+    "nameChecking": "Comprobando disponibilidad del apodo…",
+    "nameAvailable": "Apodo disponible",
+    "nameTakenHint": "Este apodo ya está en uso",
+    "errAccountNotRegistered": "Esta cuenta aún no está registrada (o ha sido eliminada). Regístrate primero.",
+    "errInvalidCredential": "Cuenta no registrada o contraseña incorrecta. Verifica los datos o regístrate primero.",
+    "signupGoogle": "Registrarse con Google"
+  },
+  "match": {
+    "toggleSoundOn": "Activar sonido",
+    "toggleSoundOff": "Silenciar partida",
+    "winBadge": "Victoria",
+    "lossBadge": "Derrota",
+    "drawBadge": "Tablas",
+    "eloChange": "Cambio de Elo: {{delta}} Elo",
+    "playAgain": "Jugar de nuevo",
+    "goReview": "Analizar partida",
+    "defaultStatus": "Partida en curso · Toca una pieza o casilla para jugar",
+    "moveLogTitle": "Registro de jugadas",
+    "emptyMoveLog": "Esperando la primera jugada...",
+    "quickChat": "Chat rápido",
+    "menu": "Menú de partida",
+    "menuAria": "Menú de acciones de partida",
+    "abort": "Anular partida",
+    "abortHintAvailable": "Sin penalización · Al instante",
+    "abortHintLocked": "No disponible tras mover ambos",
+    "turnClockPrefix": "Turno {{clock}}",
+    "drawOfferAria": "El rival ofrece tablas",
+    "drawOfferText": "{{name}} ofrece tablas",
+    "acceptDraw": "Aceptar tablas",
+    "declineDraw": "Rechazar",
+    "fatalRetryBtn": "Elegir otra jugada",
+    "fatalConfirmAnywayBtn": "Asumo el riesgo, jugar igual",
+    "tempLeaveToast": "Has salido del tablero: el reloj sigue corriendo (2 min por jugada; el tiempo agotado cuenta como derrota).",
+    "abortPracticeToast": "Partida de práctica anulada sin registrar estadísticas.",
+    "abortRankedToast": "Partida anulada sin pérdida de Elo ni registro.",
+    "activeTimeoutToast": "Tu partida activa se perdió por tiempo y ya fue liquidada.",
+    "activeEndedToast": "Tu partida activa ha finalizado y ha sido registrada.",
+    "activeBannerPrefix": "En curso: {{name}} vs",
+    "returnToBoard": "Volver al tablero",
+    "menuShort": "Menú",
+    "continuePlay": "Nueva partida",
+    "shortWin": "GAN",
+    "shortLoss": "PER",
+    "shortDraw": "EMP",
+    "vsShort": "VS",
+    "quoteWin": "Rápido como el viento, certero en cada golpe.",
+    "quoteLoss": "Cada derrota prepara una victoria mayor.",
+    "quoteDraw": "Dos grandes mentes en equilibrio perfecto.",
+    "resignConfirmTitle": "¿Seguro que deseas rendirte?",
+    "resignConfirmBody": "Rendirse finalizará la partida de inmediato como derrota. Confirma para evitar pulsaciones accidentales.",
+    "resignCancel": "Seguir jugando",
+    "resignConfirmBtn": "Confirmar rendición"
+  },
+  "welcome": {
+    "realmsCaption": "Ocho Salones Clásicos de Tablero",
+    "loginBtn": "Iniciar sesión",
+    "registerBtn": "Registrarse",
+    "accountRequiredNote": "Inicia sesión o regístrate para entrar a los salones y guardar tus rangos y partidas",
+    "loginSubtitle": "Bienvenido de vuelta a YiJing, continúa tu camino",
+    "registerSubtitle": "Crea tu perfil de jugador y registra tu rango en los ocho juegos",
+    "switchToRegister": "¿Aún no tienes cuenta? Regístrate",
+    "switchToLogin": "¿Ya tienes cuenta? Inicia sesión",
+    "completeRegister": "Completar registro y entrar",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
+  },
+  "nationalities": {
+    "TW": "Taiwán",
+    "HK": "Hong Kong",
+    "MO": "Macao",
+    "CN": "China",
+    "JP": "Japón",
+    "KR": "Corea del Sur",
+    "SG": "Singapur",
+    "MY": "Malasia",
+    "VN": "Vietnam",
+    "US": "Estados Unidos",
+    "CA": "Canadá",
+    "GB": "Reino Unido",
+    "FR": "Francia",
+    "DE": "Alemania",
+    "ES": "España",
+    "RU": "Rusia",
+    "AU": "Australia",
+    "OTHER": "Otro país / región"
+  },
+  "social": {
+    "tabChats": "Chats",
+    "tabFriends": "Amigos",
+    "tabDiscover": "Buscar",
+    "searchPlaceholder": "Buscar jugador por apodo…",
+    "searchEmpty": "No se encontraron jugadores con ese apodo — ¡invita a tus amigos a jugar!",
+    "discoverEmpty": "Aún no hay otros jugadores registrados.",
+    "refresh": "Actualizar",
+    "online": "En línea",
+    "offline": "Desconectado",
+    "pendingIncoming": "Solicitudes recibidas",
+    "pendingOutgoing": "Solicitudes enviadas",
+    "myFriends": "Mis amigos",
+    "friendsCount": "{{count}} amigos",
+    "noFriends": "Aún no tienes amigos. Agrégalos por búsqueda, historial de partidas o su perfil.",
+    "noChats": "Sin conversaciones aún. Elige un amigo para empezar.",
+    "recentOpponents": "Rivales recientes",
+    "recentOpponentsHint": "Toca un rival del historial para ver su perfil o agregarlo",
+    "noRecentOpponents": "Sin rivales recientes aún.",
+    "addFriend": "Añadir amigo",
+    "requestSent": "Solicitud enviada",
+    "alreadyFriends": "Amigos",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "cancelRequest": "Cancelar",
+    "unfriend": "Eliminar amigo",
+    "unfriendConfirm": "¿Eliminar a {{name}} de tu lista de amigos?",
+    "startChat": "Mensaje",
+    "viewProfile": "Ver perfil",
+    "friendProfileBtn": "Jugador",
+    "sourceSearch": "Por búsqueda",
+    "sourceHistory": "Desde historial",
+    "sourceProfile": "Desde perfil",
+    "friendReqDisabled": "No acepta solicitudes de amistad",
+    "msgFriendsOnlyNotice": "Solo acepta mensajes de amigos",
+    "msgDisabledNotice": "Tiene los mensajes directos desactivados",
+    "sendInvite": "Invitar a jugar",
+    "inviteCardTitle": "Invitación · {{game}}",
+    "inviteGoPlay": "Jugar",
+    "inputPlaceholder": "Escribe un mensaje…",
+    "send": "Enviar",
+    "emptyChatHint": "¡Saluda a {{name}} y charlen sobre ajedrez!",
+    "quickGreet1": "¡Hola! ¿Jugamos una partida?",
+    "quickGreet2": "¡Gran partida la anterior!",
+    "quickGreet3": "¡Mucho gusto, practiquemos juntos!",
+    "readLabel": "Leído",
+    "playerNotFoundTitle": "Cuenta no encontrada",
+    "playerNotFoundDesc": "\"{{name}}\" es un oponente IA o no está registrado. Busca otros jugadores por apodo.",
+    "goSearchPlayers": "Buscar jugadores",
+    "searchingPlayer": "Cargando perfil…",
+    "toastRequestSent": "Solicitud enviada a {{name}}",
+    "toastRequestAccepted": "¡Ahora eres amigo de {{name}}!",
+    "toastRequestDisallowed": "Este jugador desactivó las solicitudes de amistad",
+    "toastMsgDisallowed": "No se puede enviar por los ajustes de privacidad",
+    "toastPermissionHint": "Publica el archivo firestore.rules actualizado en Firebase Console.",
+    "rulesBannerTitle": "Publica las reglas de Firestore",
+    "rulesBannerDesc": "Copia y publica firestore.rules en tu Firebase Console para activar amigos y chat en tiempo real."
+  },
+  "feedback": {
+    "sectionTitle": "Sugerencias y comentarios",
+    "sectionDesc": "Envía ideas de funciones, mejoras de interfaz o reportes de errores directamente al administrador del sitio.",
+    "viewMyHistory": "Ver mis envíos ({{count}})",
+    "hideMyHistory": "Ocultar mis envíos",
+    "categories": {
+      "feature": "Nueva función",
+      "bug": "Error",
+      "ui": "Diseño / UI",
+      "other": "Otro"
+    },
+    "titlePlaceholder": "Asunto breve (opcional)",
+    "contentPlaceholder": "Describe tu sugerencia o el problema encontrado…",
+    "submitBtn": "Enviar comentario",
+    "submitting": "Enviando…",
+    "submitSuccess": "¡Gracias! Tu comentario se ha enviado al administrador.",
+    "submitPermissionErr": "El envío requiere reglas actualizadas de Firestore. Inténtalo más tarde.",
+    "submitErr": "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.",
+    "myHistoryTitle": "Mis comentarios y respuestas",
+    "adminReplyLabel": "Respuesta del administrador",
+    "statuses": {
+      "open": "Pendiente",
+      "in_progress": "En proceso",
+      "resolved": "Resuelto"
+    }
+  },
+  "matchmaking": {
+    "searchingTitle": "Buscando partida en línea…",
+    "matchedTitle": "¡Partida encontrada!",
+    "findingOpponent": "Buscando rival…",
+    "matchingEloRange": "Emparejando por Elo",
+    "searchingHint": "Buscando un jugador en línea con puntuación similar…",
+    "enteringBoard": "Rival encontrado. Entrando al tablero…",
+    "cancelSearch": "Cancelar búsqueda",
+    "friendInviteSent": "Solicitud de amistad enviada",
+    "friendRequested": "Solicitado"
+  },
+  "timeControl": {
+    "title": "Control de tiempo",
+    "m5": "5 min",
+    "m10": "10 min",
+    "m15": "15 min",
+    "m20": "20 min",
+    "noIncrement": "Sin incremento",
+    "inc5": "+5 s / jugada",
+    "inc10": "+10 s / jugada"
+  },
+  "languageNames": {
+    "zh-TW": "Chino tradicional",
+    "zh-CN": "Chino simplificado",
+    "en": "Inglés",
+    "es": "Español",
+    "ru": "Ruso",
+    "de": "Alemán",
+    "fr": "Francés",
+    "ja": "Japonés",
+    "ko": "Coreano",
+    "vi": "Vietnamita"
+  },
+  "unfinishedMatch": {
+    "title": "Partida en curso",
+    "desc": "Ya tienes una partida sin terminar. Complétala antes de iniciar otra; agotar el tiempo contará como derrota.",
+    "clocking": "En marcha",
+    "close": "Cerrar",
+    "resume": "Volver a la partida"
+  },
+  "pwa": {
+    "cardTitle": "Instalar en la pantalla de inicio",
+    "cardDescDirect": "Instala con un toque para jugar a pantalla completa en vertical",
+    "cardDescIOS": "Añade a la pantalla de inicio en iPhone / iPad",
+    "cardDescManual": "Añade Yijing al inicio para una experiencia a pantalla completa",
+    "installBtn": "Instalar",
+    "guideBtn": "Cómo instalar",
+    "guideTitle": "Añadir Yijing al inicio",
+    "guideSubtitleIOS": "Instalación en pantalla completa (iOS Safari)",
+    "guideSubtitleGeneral": "Pasos de instalación en el navegador",
+    "iosStep1": "Pulsa el botón Compartir en la barra inferior de Safari",
+    "iosStep2": "Desliza hacia abajo y pulsa \"Añadir a pantalla de inicio\"",
+    "iosStep3": "Pulsa \"Añadir\" arriba a la derecha para abrirlo a pantalla completa",
+    "generalStep1": "Abre el menú del navegador (⋮ o ⋯) o el icono de instalación",
+    "generalStep2": "Selecciona \"Instalar aplicación\" o \"Añadir a pantalla de inicio\"",
+    "gotIt": "Entendido",
+    "offlineNotice": "Modo sin conexión — usando recursos en caché"
+  },
+  "interactiveTutorial": {
+    "tabInteractive": "Tutorial Interactivo",
+    "tabFullCourse": "Curso Animado Completo",
+    "modeSwitcherAria": "Cambiar modo de aprendizaje",
+    "badge": "Práctica Básica",
+    "boardAria": "Tablero interactivo de {{name}}",
+    "correct": "¡Correcto!",
+    "completedTitle": "¡Genial! ¡Completaste los 5 pasos básicos!",
+    "prev": "Anterior",
+    "reset": "Reiniciar",
+    "next": "Siguiente",
+    "retry": "Practicar otra vez",
+    "startPractice": "Practicar contra IA",
+    "games": {
+      "xiangqi": {
+        "s1": {
+          "instruction": "¡Toca el Carro Rojo para ver sus líneas rectas y elige una!",
+          "wrongHint": "Toca primero el Carro Rojo y luego cualquier punto iluminado."
+        },
+        "s2": {
+          "instruction": "¡Toca el Caballo Rojo para ver sus saltos en L y la pata bloqueada!",
+          "note": "Pata bloqueada: la ficha pegada a la derecha impide saltar hacia ese lado; los otros 6 saltos siguen libres.",
+          "wrongHint": "La ficha a la derecha bloquea la pata del Caballo—elige cualquiera de los otros 6 puntos iluminados."
+        },
+        "s3": {
+          "instruction": "¡Toca el Cañón Rojo para avanzar o saltar y capturar!",
+          "wrongHint": "Toca primero el Cañón Rojo y elige un punto iluminado o rojo."
+        },
+        "s4": {
+          "instruction": "Tras cruzar el río, el Peón avanza o va de lado—¡tócalo!",
+          "wrongHint": "Toca primero el Peón Rojo y elige delante, izquierda o derecha."
+        },
+        "s5": {
+          "instruction": "¡Toca el Carro Rojo para mover libremente o dar jaque al fondo!",
+          "wrongHint": "Toca primero el Carro Rojo y elige cualquier punto iluminado."
+        }
+      },
+      "dark-chess": {
+        "s1": {
+          "instruction": "¡Toca cualquier ficha boca abajo para voltearla!",
+          "wrongHint": "Toca cualquier ficha boca abajo iluminada para revelarla."
+        },
+        "s2": {
+          "instruction": "¡Toca el Carro Rojo para moverte o capturar al Caballo Negro!",
+          "wrongHint": "Toca primero el Carro Rojo y luego una casilla iluminada o verde."
+        },
+        "s3": {
+          "instruction": "El Peón vence al General—¡tócalo y elige una casilla!",
+          "wrongHint": "Toca primero el Peón Rojo y luego mueve o captura al General."
+        },
+        "s4": {
+          "instruction": "¡Toca el Cañón Rojo para moverte o saltar una ficha y capturar!",
+          "wrongHint": "Toca primero el Cañón Rojo y elige un movimiento o captura."
+        },
+        "s5": {
+          "instruction": "El Carro Negro te supera—¡toca tu Caballo y escapa a salvo!",
+          "wrongHint": "Toca primero el Caballo Rojo y elige una casilla vacía iluminada."
+        }
+      },
+      "go": {
+        "s1": {
+          "instruction": "Las piedras van en cruces—¡toca cualquier intersección vacía!",
+          "wrongHint": "Toca cualquier cruce de líneas vacío en el tablero."
+        },
+        "s2": {
+          "instruction": "¡Cierra la última libertad blanca en el punto iluminado!",
+          "wrongHint": "Toca la intersección iluminada a la derecha de la piedra blanca."
+        },
+        "s3": {
+          "instruction": "¡Solo queda una libertad—toca el punto iluminado para extender!",
+          "wrongHint": "Toca la intersección vacía iluminada para dar más libertades."
+        },
+        "s4": {
+          "instruction": "¡Toca el punto iluminado entre ambas piedras para conectar!",
+          "wrongHint": "Toca la intersección iluminada entre las dos piedras negras."
+        },
+        "s5": {
+          "instruction": "¡Tapa la última libertad iluminada para capturar ambas blancas!",
+          "wrongHint": "Toca la intersección iluminada a la derecha del par blanco."
+        }
+      },
+      "chess": {
+        "s1": {
+          "instruction": "¡Toca el Peón Blanco—su primer paso avanza 1 o 2 casillas!",
+          "wrongHint": "Toca primero el Peón Blanco y elige una de las casillas iluminadas."
+        },
+        "s2": {
+          "instruction": "¡Toca la Torre Blanca para ver líneas rectas o capturar!",
+          "wrongHint": "Toca primero la Torre Blanca y elige cualquier casilla iluminada."
+        },
+        "s3": {
+          "instruction": "¡El Caballo salta en L—tócalo y elige cualquier destino!",
+          "wrongHint": "Toca primero el Caballo Blanco y elige una casilla iluminada."
+        },
+        "s4": {
+          "instruction": "¡Toca el Alfil Blanco para ver diagonales, mover o capturar!",
+          "wrongHint": "Toca primero el Alfil Blanco y elige una casilla diagonal iluminada."
+        },
+        "s5": {
+          "instruction": "¡Toca la Dama Blanca para ver 8 direcciones o dar mate!",
+          "wrongHint": "Toca primero una pieza blanca y elige una casilla legal iluminada."
+        }
+      },
+      "gomoku": {
+        "s1": {
+          "instruction": "Coloca en cruces—¡toca cualquier intersección vacía para empezar!",
+          "wrongHint": "Toca cualquier intersección vacía del tablero para jugar."
+        },
+        "s2": {
+          "instruction": "¡Cuatro en línea—toca cualquiera de los extremos iluminados!",
+          "wrongHint": "Toca una de las dos intersecciones iluminadas en los extremos."
+        },
+        "s3": {
+          "instruction": "¡La diagonal también gana—toca cualquiera de sus extremos!",
+          "wrongHint": "Toca uno de los dos extremos iluminados de la diagonal."
+        },
+        "s4": {
+          "instruction": "¡Tres blancas seguidas—toca un lado iluminado para bloquear!",
+          "wrongHint": "Toca una de las dos intersecciones iluminadas junto a las blancas."
+        },
+        "s5": {
+          "instruction": "¡Toca un extremo iluminado para formar cuatro abierto!",
+          "wrongHint": "Toca cualquiera de los dos extremos iluminados de la fila negra."
+        }
+      },
+      "othello": {
+        "s1": {
+          "instruction": "¡Toca cualquier casilla iluminada para encerrar y voltear!",
+          "wrongHint": "Toca cualquier casilla iluminada para rodear la ficha blanca."
+        },
+        "s2": {
+          "instruction": "¡Toca la casilla iluminada para voltear dos fichas en línea!",
+          "wrongHint": "Toca la casilla iluminada a la derecha de las fichas blancas."
+        },
+        "s3": {
+          "instruction": "¡Toca la casilla al final de la diagonal y voltea dos!",
+          "wrongHint": "Toca la casilla iluminada al final de la diagonal."
+        },
+        "s4": {
+          "instruction": "¡Las esquinas son invencibles—toca la esquina iluminada!",
+          "wrongHint": "Toca la esquina superior izquierda iluminada."
+        },
+        "s5": {
+          "instruction": "¡Toca el cruce iluminado para voltear dos líneas a la vez!",
+          "wrongHint": "Toca la casilla iluminada donde se cruzan ambas filas blancas."
+        }
+      },
+      "checkers": {
+        "s1": {
+          "instruction": "¡Toca la ficha blanca para ver sus diagonales y elige una!",
+          "wrongHint": "Toca primero la ficha blanca y luego una casilla oscura iluminada."
+        },
+        "s2": {
+          "instruction": "¡Toca la ficha blanca para avanzar o saltar sobre la negra!",
+          "wrongHint": "Toca primero la ficha blanca y elige un paso o salto rojo."
+        },
+        "s3": {
+          "instruction": "¡Toca la ficha blanca y llega arriba para coronar Rey!",
+          "wrongHint": "Toca primero la ficha blanca y elige una casilla iluminada arriba."
+        },
+        "s4": {
+          "instruction": "¡El Rey se mueve en las 4 diagonales—tócalo y elige una!",
+          "wrongHint": "Toca primero el Rey y luego cualquier diagonal iluminada."
+        },
+        "s5": {
+          "instruction": "¡Toca el Rey para mover en diagonal o saltar hacia atrás!",
+          "wrongHint": "Toca primero el Rey y elige un movimiento o salto rojo."
+        }
+      },
+      "shogi": {
+        "s1": {
+          "instruction": "¡Toca el Peón (歩) para ver su paso frontal y muévelo!",
+          "wrongHint": "Toca primero el Peón y luego la casilla iluminada delante."
+        },
+        "s2": {
+          "instruction": "¡Toca la Torre (飛) para ver líneas rectas o capturar!",
+          "wrongHint": "Toca primero la Torre y elige cualquier casilla iluminada."
+        },
+        "s3": {
+          "instruction": "¡Toca el Alfil (角) para ver diagonales y elige una casilla!",
+          "wrongHint": "Toca primero el Alfil y elige cualquier casilla diagonal iluminada."
+        },
+        "s4": {
+          "instruction": "¡Toca la Torre—entra a las 3 filas superiores para ascender a Dragón!",
+          "wrongHint": "Toca primero la Torre y elige una casilla iluminada o verde."
+        },
+        "s5": {
+          "instruction": "¡Toca el General Dorado (金) para ver sus 6 direcciones!",
+          "wrongHint": "Toca primero el General Dorado y elige cualquier casilla iluminada."
+        }
+      }
+    },
+    "selectPieceFirst": "¡Toca primero una pieza para ver todos sus movimientos legales!"
+  },
+  "practiceBot": {
+    "rankLabel": "CPU de Práctica",
+    "subLine": "Bot de Práctica · CPU",
+    "names": {
+      "xiangqi": "Bot de Práctica BOT-01",
+      "dark-chess": "Bot de Práctica BOT-02",
+      "go": "Bot de Práctica BOT-03",
+      "chess": "Bot de Práctica BOT-04",
+      "shogi": "Bot de Práctica BOT-05",
+      "checkers": "Bot de Práctica BOT-06",
+      "othello": "Bot de Práctica BOT-07",
+      "gomoku": "Bot de Práctica BOT-08"
+    }
+  },
+  "rematch": {
+    "waiting": "Esperando respuesta…",
+    "declinedShort": "Rechazada",
+    "declinedNotice": "El rival rechazó la solicitud de revancha",
+    "incomingPrompt": "te invita a una revancha",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  },
+  "resumeMatch": {
+    "sectionTitle": "Continuar partida",
+    "badge": "Partida en curso",
+    "yourTurn": "Tu turno",
+    "opponentTurn": "Turno del rival",
+    "moveClock": "Jugada {{clock}}",
+    "yourClock": "Tuyo {{clock}}",
+    "oppClock": "Rival {{clock}}",
+    "cta": "Continuar partida",
+    "timeoutHint": "El reloj sigue corriendo al salir o recargar; si se agota el tiempo, pierdes automáticamente."
+  },
+  "cultivation": {
+    "title": "Pabellón de Cultivo",
+    "mottoTitle": "Disciplina Serena, Regreso Firme",
+    "mottoSubtitle": "Resuelve formaciones clásicas para recuperar +15 puntos cada vez, hasta un máximo de 600.",
+    "portalOpenDesc": "Recuperar puntos · {{elo}}/{{ceiling}}",
+    "portalAdminDesc": "Acceso de prueba admin · {{elo}}",
+    "lockedMessage": "El dominio ya florece; las puertas del pabellón reposan cerradas",
+    "lockedSubtitle": "Tu puntuación en {{game}} ({{elo}}) supera {{ceiling}} — vuelve al tablero y sigue jugando.",
+    "lockedThresholdSubtitle": "Tu puntuación actual en {{game}} es {{elo}}. El pabellón solo se abre al bajar de {{unlock}} y permanece abierto hasta alcanzar {{ceiling}}.",
+    "returnToRanked": "Volver a Clasificatorias",
+    "randomChallenge": "Desafío Aleatorio",
+    "allFormations": "Formaciones",
+    "newPuzzle": "Otro Reto",
+    "resetLevel": "Reiniciar",
+    "clearCell": "Borrar",
+    "progress": "Lleno {{current}}/{{total}}",
+    "conflictWarning": "Conflicto",
+    "litCount": "Encendidas {{lit}}/{{total}}",
+    "movesCount": "{{count}} mov.",
+    "linesMatched": "Líneas {{matched}}/{{total}}",
+    "toolFill": "Iluminar",
+    "toolMarkX": "Marcar X",
+    "nodesMatched": "Estrellas {{matched}}/{{total}}",
+    "crossingWarning": "Sin cruces de puentes",
+    "connectAllWarning": "Debe formar una sola red",
+    "klotskiExit": "SALIDA",
+    "clearTitle": "Formación Superada",
+    "clearBody": "Tu constancia rinde fruto: {{game}} recuperó +{{delta}} puntos.",
+    "adminTestClearBody": "Formación superada (modo de prueba admin — la puntuación de {{game}} no cambia).",
+    "graduationTitle": "Regreso Admirable",
+    "graduationBody": "¡Superación ejemplar! Has vuelto al umbral de 600 puntos.",
+    "continueSame": "Jugar Otro",
+    "randomNext": "Siguiente Aleatorio",
+    "backToPavilion": "Volver al Pabellón",
+    "formations": {
+      "sudoku": {
+        "name": "Formación",
+        "rule": "Coloca 1–6 en cada fila, columna y bloque 2×3 sin repetir."
+      },
+      "lightsOut": {
+        "name": "Faroles del Cielo",
+        "rule": "Toca un farol para invertirlo con sus vecinos y enciende los 16."
+      },
+      "nonogram": {
+        "name": "Diagrama del Río",
+        "rule": "Usa las pistas numéricas para revelar el emblema dorado."
+      },
+      "hashi": {
+        "name": "Puentes Estelares",
+        "rule": "Une estrellas con puentes simples/dobles sin cruces en una red única."
+      },
+      "futoshiki": {
+        "name": "Cinco Elementos",
+        "rule": "Completa 1–4 sin repetir respetando los signos > y <."
+      },
+      "klotski": {
+        "name": "Evasión Imperial",
+        "rule": "Desliza bloques para llevar el bloque dorado 2×2 a la salida inferior."
+      }
+    }
+  }
+}

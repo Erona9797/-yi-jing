@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人 — 棋緣</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1542ab21788927a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E4F28',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EDE1D1',
+        'on-primary-soft': '#241A0B',
+        'secondary': '#8C4C62',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#4F6354',
+        'on-tertiary': '#FFFFFF',
+        'background': '#F6EFE6',
+        'on-background': '#241A0B',
+        'surface': '#FBF7F1',
+        'on-surface': '#241A0B',
+        'surface-2': '#EDE1D1',
+        'on-surface-2': '#241A0B',
+        'ink': '#241A0B',
+        'ink-2': '#5E5040',
+        'line': '#D8C8B4',
+        'inverse': '#3B2E1E',
+        'on-inverse': '#F6EFE6',
+        'success': '#2E6B47',
+        'on-success': '#FFFFFF',
+        'warning': '#9C6514',
+        'on-warning': '#F6F6F6',
+        'danger': '#A63A35',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col bg-background pb-24">
+    <!-- App Bar (Large bold page title at top left) -->
+    <header class="sticky top-0 z-30 bg-background/95 border-b border-line px-page-margin py-3.5 flex items-center justify-between gap-gutter-md">
+      <h1 class="font-headline text-headline-lg text-ink" data-design-text-token="headline-lg">個人</h1>
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="通知" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 active:scale-95 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+        </button>
+        <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../settings/Settings.html" aria-label="設定" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 active:scale-95 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- 1. Detail Header -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full bg-surface border border-line rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0LOWL_062nNXm_cBme9oErcppax0u107hhsGZ61HjFMQKrccWk3b13XA-s1oukGjnYyMRvG2DX2UQzhF_LlsX_Hm_I6wfIjlwzEyDto8F3VXJubgNUdBNdnSnI4lfFenjYKAKQGm-8xXMxA5JiVIfpYGqosus2GkRnXJosNhnwMg0nYWg4IQpeiHrXXTaNqzFLpSvpEX66XnRlBHgt6oC8jd7iP-HQx-dh2AspCVUHhg-0M96vDQ" alt="志明" class="w-16 h-16 rounded-full object-cover border-2 border-primary-soft shrink-0" data-stitch-original-src="61142943aa399788===../../images/avatar_zhiming.jpg">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-headline text-headline-md text-ink" data-design-text-token="headline-md">志明</h2>
+              <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">棋緣 · 業餘五段</p>
+            </div>
+          </div>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-3.5 py-2 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change shrink-0">
+            <span data-design-text-token="label-md">編輯個人檔案</span>
+          </button>
+        </div>
+
+        <!-- 3 counts -->
+        <div class="grid grid-cols-3 divide-x divide-line border-t border-line pt-gutter-md">
+          <div class="flex flex-col items-center gap-0.5">
+            <span class="font-headline text-headline-md text-primary tabular-nums" data-design-text-token="headline-md">1850</span>
+            <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">積分</span>
+          </div>
+          <div class="flex flex-col items-center gap-0.5">
+            <span class="font-headline text-headline-md text-ink tabular-nums" data-design-text-token="headline-md">68%</span>
+            <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">勝率</span>
+          </div>
+          <div class="flex flex-col items-center gap-0.5">
+            <span class="font-headline text-headline-md text-ink tabular-nums" data-design-text-token="headline-md">428</span>
+            <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">總對局</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Stat Tiles (separated by dividers only) -->
+      <section aria-label="戰績數據" class="w-full bg-surface border border-line rounded-xl py-gutter-md shadow-sm grid grid-cols-3 divide-x divide-line">
+        <div class="px-gutter-sm flex flex-col items-center text-center gap-1">
+          <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">目前Elo積分</span>
+          <span class="font-headline text-headline-md text-ink tabular-nums" data-design-text-token="headline-md">1850</span>
+          <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+35 vs 上週</span>
+          <span class="font-label text-label-md text-ink-2 tabular-nums" data-design-text-token="label-md">of 2000</span>
+        </div>
+        <div class="px-gutter-sm flex flex-col items-center text-center gap-1">
+          <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">總對局場數</span>
+          <span class="font-headline text-headline-md text-ink tabular-nums" data-design-text-token="headline-md">428</span>
+          <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+12 vs 上週</span>
+          <span class="font-label text-label-md text-ink-2 tabular-nums" data-design-text-token="label-md">of 500</span>
+        </div>
+        <div class="px-gutter-sm flex flex-col items-center text-center gap-1">
+          <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">獲勝率</span>
+          <span class="font-headline text-headline-md text-ink tabular-nums" data-design-text-token="headline-md">68%</span>
+          <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+2.1% vs 上月</span>
+          <span class="font-label text-label-md text-ink-2 tabular-nums" data-design-text-token="label-md">of 70%</span>
+        </div>
+      </section>
+
+      <!-- 3. List: 段位勳章 -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">段位勳章</h2>
+          <a href="#all-badges" class="inline-flex items-center gap-0.5 px-3 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md hover:opacity-90">
+            <span data-design-text-token="label-md">查看全部</span>
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+          </a>
+        </div>
+        <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="bg-surface border border-line rounded-xl divide-y divide-line shadow-sm">
+          <li class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCwLAAPHMHwL4W4Y-RHY2TtZXb9d3yBUEXV8SLPmYId5MxqM_rCSfbKsN6MdFEp6qb4KbWAvkix2tZnyKInJUvwyyQ0vnFTnqBnow9RXlp0gmtVvpEyr3Zt2H_GOt10q1YNTExAyd3MKH3iVruqgHHungE2KnqG1yPqpqxpmbBZQbv4CNgOngjdMidw2FnMuTy1wdVVr2FMba3nY2M6A8IfhlHUUvWPZC21sRKu7EM5mfM_Q0Fy" alt="業餘五段" class="w-11 h-11 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="d3e8adf154a0d9f5===../../images/game_xiangqi.jpg">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-title text-title-md text-ink" data-design-text-token="title-md">業餘五段</span>
+                <span class="font-body text-body-md text-ink-2 tabular-nums" data-design-text-token="body-md">象棋最高段位成就 · 達成於 2026-11-15 · 積分 1800</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-success text-on-success font-label text-label-md shrink-0" data-design-text-token="label-md">已解鎖</span>
+          </li>
+          <li class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBvmRRpFznwpWnHLLcDM5KpWHJd5YeRtzj44Hpl0lyu22Zqz2rI12wPe2_BnRWtKj6o7UrQCNQsd9KE_B_hPIxmqNkGzcz4lH174ADAo4dWQ09QoWfjpbc-3K-_SvJ8tnELQhfx2ur8kgdOQJufUL0bU06e5V-KqrZ4QvMaSzal3YU8gQDs17Dh3OnMiE0r6G3iidMIXkkFxO3UY6UkKWkexjTqc1Yq1j6qzSipfudFoa0OC9dbkbq2" alt="暗棋高手" class="w-11 h-11 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="370b3ab4fcd8490f===../../images/game_dark_chess.jpg">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-title text-title-md text-ink" data-design-text-token="title-md">暗棋高手</span>
+                <span class="font-body text-body-md text-ink-2 tabular-nums" data-design-text-token="body-md">暗棋勝場達 100 場 · 達成於 2026-10-02 · 勝率 72%</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-success text-on-success font-label text-label-md shrink-0" data-design-text-token="label-md">已解鎖</span>
+          </li>
+          <li class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAUh_a4WHcutE-KyLHDijJeO5HY2_zN54RwNbitfWmqenrYXUjxyXPvOcn7_2pkV6SrC7EA93GyB_7RdyKQPkJ6Rk-0g6cvLelGr6k2l7czujrfJLM4lXYoiL-BiS_tSa4GuQJmnd_YoXz6yL-5cgTs7qkrQQYvcZTEadZlHnjzSBAzVuzpVHD4BLNtPzkf5YNzvnYhDkwdEYy8VsAHexPeslNn9TQ1u4NDCXukLi3sYg" alt="圍棋名人" class="w-11 h-11 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="92e8ec0175a2a8eb===../../images/game_go.jpg">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-title text-title-md text-ink" data-design-text-token="title-md">圍棋名人</span>
+                <span class="font-body text-body-md text-ink-2 tabular-nums" data-design-text-token="body-md">圍棋對局連勝 10 場 · 達成於 2026-09-20 · 讓子局精通</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-success text-on-success font-label text-label-md shrink-0" data-design-text-token="label-md">已解鎖</span>
+          </li>
+          <li class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAF7MgjTrCwTCm5a6sDUu00wZIdWwxX7m--AvOwPSRgSL5dr0Ijzk020bczY7ES8MxwbHlXNcbRkUlcrDRmK2teJqZ7aY9YZmpoNPeiB0ZUZF8M7habhX-DiYc0XlOIJxyPiA5Zef5dtx-8Ppn8eOgiGsR21LsZ-KLqo2uWUHIiFmF7tHImoEcpM4MFruzmhVK5iZxuKedOmwatQddrQlmK1w73SZSOfu73L2cDrr73f6DHBg" alt="西洋棋特級" class="w-11 h-11 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="1e9121d9d0e6ba50===../../images/game_chess.jpg">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-title text-title-md text-ink" data-design-text-token="title-md">西洋棋特級</span>
+                <span class="font-body text-body-md text-ink-2 tabular-nums" data-design-text-token="body-md">西洋棋積分突破 1800 · 預計 2027-01-01 · 進行中</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-warning text-on-warning font-label text-label-md shrink-0" data-design-text-token="label-md">進行中</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. List: 對局歷史紀錄 -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">對局歷史紀錄</h2>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums">
+              <span data-design-text-token="label-md">4</span>
+            </span>
+          </div>
+          <a href="../game-review/GameReview.html" class="inline-flex items-center gap-0.5 px-3 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md hover:opacity-90">
+            <span data-design-text-token="label-md">更多紀錄</span>
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+          </a>
+        </div>
+        <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="bg-surface border border-line rounded-xl divide-y divide-line shadow-sm">
+          <li>
+            <a href="../game-review/GameReview.html" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzXL3iHgXRn3f_eO7xmk1vpdySmNjnf5Xp5e2iAZ0XLCKad1pB7Ip5jdcp_SDdVfMk5GKOp5yMLHqgf3qOHrqeO4-ac589t1lthgWCavRTU9JA1pmHN84HRYdAOONf_ncu5AFZZoFibQruzxMeiHADPyPYdgo_dwDq-kKOS4SUImykVdUmmntuy6_cPBz5UK3H2XXSSzzLO_bFjixVcFvu9KjlAQVQagRKUXtNNe_AVUyj" alt="林柏翰" class="w-11 h-11 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="6f1b40ae3d2a13fe===../../images/avatar_lin.jpg">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-ink" data-design-text-token="title-md">象棋積分對局</span>
+                  <span class="font-body text-body-md text-ink-2 tabular-nums" data-design-text-token="body-md">對手：林柏翰 (業餘四段) · 2026-12-08 · 45分鐘</span>
+                </div>
+              </div>
+              <span class="font-label text-label-lg text-success tabular-nums shrink-0" data-design-text-token="label-lg">勝 (+18)</span>
+            </a>
+          </li>
+          <li>
+            <a href="../game-review/GameReview.html" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBz26TfzT6e5At-MEzOI46sniBsMYJ3kqO8-TgVbEc5c_r3349Hm4LGzPzdATAwhy_D9BBAnqOrmxenGZwXAWWTcVkczlCcG_JMp0qEFjJOyG6u14B56HRnOSrG6nHz-MwHP48kKkclUnoNc7KiqSUFO1LzdyrsFBtyoO9MbzMuwzWYntpLMfcrPi9Dr7jL8sGnASEn4e0g_zpZ5wSNi7cySpVp9zz4mxSwGAKI4TWHJWMjhE" alt="王小明" class="w-11 h-11 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="ceaf4b9f43fb46c8===../../images/avatar_wang.jpg">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-ink" data-design-text-token="title-md">暗棋翻牌對局</span>
+                  <span class="font-body text-body-md text-ink-2 tabular-nums" data-design-text-token="body-md">對手：王小明 (業餘三段) · 2026-12-07 · 15分鐘</span>
+                </div>
+              </div>
+              <span class="font-label text-label-lg text-success tabular-nums shrink-0" data-design-text-token="label-lg">勝 (+12)</span>
+            </a>
+          </li>
+          <li>
+            <a href="../game-review/GameReview.html" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDL68Eh4vHCeqnYYNeHFUX-isBS5sEmP_goiX881sVuSU61biIAkPTpWKNwzO_1yLSFtE2pzfrbGd71HdNb88zopAw1DCKSEPfi_YxE3O5UtI-XyrSl6foRZ9WER8utR67GvmbTsjkSavSI1Byhcu10fqSZ0KfTNHiY9NHhhUAJYh3Bhm9_tw2yH0WfyZEJxbCpc_SuJLlcIObQjKrK6JC20zlFl-D2EDf_Au_wR07O-RGkcug" alt="張志豪" class="w-11 h-11 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="8740bb39cce3360e===../../images/avatar_zhang.jpg">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-ink" data-design-text-token="title-md">圍棋 19路對局</span>
+                  <span class="font-body text-body-md text-ink-2 tabular-nums" data-design-text-token="body-md">對手：張志豪 (業餘五段) · 2026-12-05 · 1小時20分</span>
+                </div>
+              </div>
+              <span class="font-label text-label-lg text-danger tabular-nums shrink-0" data-design-text-token="label-lg">敗 (-14)</span>
+            </a>
+          </li>
+          <li>
+            <a href="../game-review/GameReview.html" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-surface-2 transition-colors duration-state-change">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDmGs6uAzTh3UVjgNw1o1g1on7Zw_x73NhO1ckVip2IY2_fmi4gTS4Klt0KnUjq2WlQ6hfIqbLPNysRjk7VS3iWpiAHIxrGIyZ6UMBAQMeife7TVbHEDb5VCF5csCFmm4Jeewr0dmbJHlR9nV5uBAzelrxM4ghE-iZhdh3Eb8DvbYoJ6Jn5EXJXuTIq3UTrlT1QO-OQWq-AXmFaQ-FyHFLFFh0XWOD8tDztrNCnIHZObmBEe44" alt="David" class="w-11 h-11 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="9b58b1afbf8861a8===../../images/avatar_david.jpg">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-ink" data-design-text-token="title-md">西洋棋快棋賽</span>
+                  <span class="font-body text-body-md text-ink-2 tabular-nums" data-design-text-token="body-md">對手：David (業餘四段) · 2026-12-04 · 20分鐘</span>
+                </div>
+              </div>
+              <span class="font-label text-label-lg text-success tabular-nums shrink-0" data-design-text-token="label-lg">勝 (+15)</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 5. Activity Timeline (dot marker only) -->
+      <section aria-label="近期動態" class="bg-surface border border-line rounded-xl p-gutter-md shadow-sm">
+        <ul class="flex flex-col gap-gutter-md">
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+            <div class="flex-1 flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-md text-ink" data-design-text-token="body-md">志明 · 在積分賽中擊敗 · 棋王陳大文 (象棋)</span>
+              <span class="font-label text-label-md text-ink-2 shrink-0 tabular-nums" data-design-text-token="label-md">2小時前</span>
+            </div>
+          </li>
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+            <div class="flex-1 flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-md text-ink" data-design-text-token="body-md">系統 · 授予段位勳章 · 業餘五段 (棋緣)</span>
+              <span class="font-label text-label-md text-ink-2 shrink-0 tabular-nums" data-design-text-token="label-md">3週前</span>
+            </div>
+          </li>
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+            <div class="flex-1 flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-md text-ink" data-design-text-token="body-md">志明 · 完成殘局挑戰 · 車馬炮經典殘局</span>
+              <span class="font-label text-label-md text-ink-2 shrink-0 tabular-nums" data-design-text-token="label-md">1個月前</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 6. Property List: 棋手檔案資訊 -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">棋手檔案資訊</h2>
+        <ul data-component-id="list-single" data-component-type="list" data-component-variant="single-line" class="bg-surface border border-line rounded-xl divide-y divide-line shadow-sm">
+          <li class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-ink-2" data-design-text-token="body-md">支援棋類</span>
+            <span class="font-label text-label-lg text-ink text-right" data-design-text-token="label-lg">象棋、暗棋、圍棋、西洋棋</span>
+          </li>
+          <li class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-ink-2" data-design-text-token="body-md">首選擅長</span>
+            <span class="font-label text-label-lg text-ink text-right" data-design-text-token="label-lg">中國象棋 (九段開局)</span>
+          </li>
+          <li class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-ink-2" data-design-text-token="body-md">註冊日期</span>
+            <span class="font-label text-label-lg text-ink tabular-nums text-right" data-design-text-token="label-lg">2025-05-12</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 7. Settings Group: 個人偏好設定 -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">個人偏好設定</h2>
+        <div class="bg-surface border border-line rounded-xl divide-y divide-line shadow-sm">
+          <div class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-title text-title-md text-ink" data-design-text-token="title-md">對局音效</span>
+                <span class="font-label text-label-md text-primary" data-design-text-token="label-md">開啟</span>
+              </div>
+              <span class="font-body text-body-md text-ink-2" data-design-text-token="body-md">落子與吃子提示音</span>
+            </div>
+            <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="對局音效" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center justify-end rounded-full bg-primary p-1 transition-colors duration-state-change ease-state-change">
+              <span class="h-5 w-5 rounded-full bg-on-primary shadow-sm"></span>
+            </button>
+          </div>
+
+          <div class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-title text-title-md text-ink" data-design-text-token="title-md">自動提和</span>
+                <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">關閉</span>
+              </div>
+              <span class="font-body text-body-md text-ink-2" data-design-text-token="body-md">形勢平手時自動提示和局</span>
+            </div>
+            <button data-component-id="toggle-standard" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="false" aria-label="自動提和" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-line p-1 transition-colors duration-state-change ease-state-change">
+              <span class="h-5 w-5 rounded-full bg-surface shadow-sm"></span>
+            </button>
+          </div>
+
+          <a href="../settings/Settings.html" class="px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md hover:bg-surface-2 transition-colors duration-state-change">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-title text-title-md text-ink" data-design-text-token="title-md">棋盤主題</span>
+                <span class="font-label text-label-md text-primary" data-design-text-token="label-md">古風檀木</span>
+              </div>
+              <span class="font-body text-body-md text-ink-2" data-design-text-token="body-md">更換對局介面外觀</span>
+            </div>
+            <span class="material-symbols-outlined text-ink-2 text-[20px]">chevron_right</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="主要導覽" class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto bg-surface border-t border-line px-gutter-sm py-2">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="../lobby/Lobby.html" class="flex flex-col items-center justify-center gap-1 py-1 text-ink-2 hover:text-ink transition-colors duration-state-change">
+            <span class="px-3 py-0.5 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">sports_esports</span>
+            </span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">大廳</span>
+          </a>
+        </li>
+        <li>
+          <a href="../academy/Academy.html" class="flex flex-col items-center justify-center gap-1 py-1 text-ink-2 hover:text-ink transition-colors duration-state-change">
+            <span class="px-3 py-0.5 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">menu_book</span>
+            </span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">學堂</span>
+          </a>
+        </li>
+        <li>
+          <a href="../profile/Profile.html" aria-current="page" class="flex flex-col items-center justify-center gap-1 py-1 text-primary">
+            <span class="px-3 py-0.5 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">person</span>
+            </span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">個人</span>
+          </a>
+        </li>
+        <li>
+          <a href="../settings/Settings.html" class="flex flex-col items-center justify-center gap-1 py-1 text-ink-2 hover:text-ink transition-colors duration-state-change">
+            <span class="px-3 py-0.5 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">settings</span>
+            </span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">設定</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+
+</body></html>

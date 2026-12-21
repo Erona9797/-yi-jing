@@ -1,0 +1,747 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #724F24;
+  --color-on-primary: #FFFBF2;
+  --color-primary-soft: #EFE2CC;
+  --color-on-primary-soft: #2A1C0B;
+  --color-secondary: #8C4C62;
+  --color-on-secondary: #FFFFFF;
+  --color-tertiary: #4F6354;
+  --color-on-tertiary: #FFFFFF;
+  --color-background: #F4EBDD;
+  --color-on-background: #23180A;
+  --color-surface: #FCF8F0;
+  --color-on-surface: #23180A;
+  --color-surface-2: #EFE2CE;
+  --color-on-surface-2: #23180A;
+  --color-ink: #23180A;
+  --color-ink-2: #62513E;
+  --color-line: #D6C2A3;
+  --color-gold: #C8973E;
+  --color-gold-bright: #E8C472;
+  --color-gold-deep: #8A5D19;
+  --color-obsidian: #18110B;
+  --color-obsidian-2: #271B10;
+  --color-inverse: #3B2E1E;
+  --color-on-inverse: #F6EFE6;
+  --color-success: #2A6844;
+  --color-on-success: #FFFFFF;
+  --color-warning: #9C6514;
+  --color-on-warning: #F6F6F6;
+  --color-danger: #A63631;
+  --color-on-danger: #FFFFFF;
+
+  --font-display: "Cinzel", "Noto Serif TC", "Bricolage Grotesque", serif;
+  --font-headline: "Noto Serif TC", "Bricolage Grotesque", "Noto Sans TC", serif;
+  --font-title: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
+  --font-label: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
+  --font-board-serif: "Noto Serif TC", "Cinzel", Georgia, serif;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 20px;
+  --spacing-gutter-xl: 28px;
+  --spacing-section: 36px;
+  --spacing-page-margin: 14px;
+
+  --radius-card: 20px;
+}
+
+html {
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+body {
+  overflow-anchor: none;
+  overflow-x: clip;
+  background-color: #F3EAD9;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(226, 186, 110, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 88% 14%, rgba(164, 112, 48, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 50% 100%, rgba(114, 79, 36, 0.1) 0%, transparent 52%);
+  background-attachment: fixed;
+}
+
+button, a {
+  touch-action: manipulation;
+}
+
+@layer utilities {
+  .imperial-card {
+    background: linear-gradient(180deg, #FFFDF9 0%, #F8F0E3 100%);
+    border: 1px solid #D6C09F;
+    box-shadow:
+      0 6px 22px rgba(49, 31, 12, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  }
+
+  .imperial-obsidian {
+    background: linear-gradient(140deg, #25190F 0%, #17100A 54%, #0E0905 100%);
+    border: 1px solid rgba(208, 165, 86, 0.5);
+    box-shadow:
+      0 14px 36px rgba(18, 11, 5, 0.34),
+      inset 0 1px 0 rgba(246, 217, 146, 0.24);
+  }
+
+  .btn-imperial-gold {
+    background: linear-gradient(180deg, #E8C374 0%, #C8933C 58%, #9D6B1D 100%);
+    color: #1F1205;
+    border: 1px solid rgba(255, 240, 198, 0.55);
+    box-shadow:
+      0 6px 18px rgba(138, 93, 25, 0.32),
+      inset 0 1px 0 rgba(255, 247, 222, 0.72);
+    transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+  }
+  .btn-imperial-gold:hover {
+    filter: brightness(1.04);
+  }
+  .btn-imperial-gold:active {
+    transform: scale(0.98);
+  }
+
+  .btn-imperial-walnut {
+    background: linear-gradient(180deg, #865F31 0%, #6C4B23 56%, #503616 100%);
+    color: #FFFBF1;
+    border: 1px solid rgba(232, 196, 114, 0.34);
+    box-shadow:
+      0 6px 16px rgba(56, 36, 14, 0.28),
+      inset 0 1px 0 rgba(250, 226, 174, 0.28);
+    transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+  }
+  .btn-imperial-walnut:hover {
+    filter: brightness(1.05);
+  }
+  .btn-imperial-walnut:active {
+    transform: scale(0.98);
+  }
+
+  .imperial-topbar {
+    background:
+      radial-gradient(120% 180% at 0% 0%, rgba(232, 192, 108, 0.22) 0%, transparent 52%),
+      radial-gradient(110% 160% at 100% 0%, rgba(212, 166, 84, 0.16) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(253, 248, 238, 0.96) 0%, rgba(244, 233, 211, 0.94) 100%);
+    border-bottom: 1px solid rgba(196, 152, 74, 0.48);
+    box-shadow:
+      0 6px 20px rgba(45, 27, 9, 0.08),
+      inset 0 1px 0 rgba(255, 253, 247, 0.92),
+      inset 0 -1px 0 rgba(232, 196, 114, 0.35);
+  }
+
+  .imperial-topbar-btn {
+    background: linear-gradient(180deg, #FFFDF8 0%, #F4E7CE 100%);
+    border: 1px solid rgba(198, 154, 78, 0.62);
+    color: #3A230B;
+    box-shadow:
+      0 3px 10px rgba(64, 39, 12, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 2px rgba(176, 129, 55, 0.14);
+    transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease, border-color 140ms ease;
+  }
+  .imperial-topbar-btn:hover {
+    background: linear-gradient(180deg, #FFFDF9 0%, #EFE0BE 100%);
+    border-color: rgba(186, 134, 46, 0.85);
+    box-shadow:
+      0 4px 12px rgba(120, 78, 19, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+  .imperial-topbar-btn:active {
+    transform: scale(0.94);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-display-lg {
+    font-size: 32px;
+    line-height: 38px;
+    letter-spacing: -0.4px;
+    font-weight: 800;
+  }
+  .text-headline-lg {
+    font-size: 23px;
+    line-height: 30px;
+    letter-spacing: -0.2px;
+    font-weight: 700;
+  }
+  @media (min-width: 640px) {
+    .text-headline-lg {
+      font-size: 27px;
+      line-height: 34px;
+    }
+  }
+  .text-headline-md {
+    font-size: 19px;
+    line-height: 25px;
+    letter-spacing: -0.15px;
+    font-weight: 700;
+  }
+  @media (min-width: 640px) {
+    .text-headline-md {
+      font-size: 22px;
+      line-height: 28px;
+    }
+  }
+  .text-headline-sm {
+    font-size: 17px;
+    line-height: 23px;
+    letter-spacing: -0.1px;
+    font-weight: 700;
+  }
+  .text-title-md {
+    font-size: 15px;
+    line-height: 21px;
+    letter-spacing: 0px;
+    font-weight: 700;
+  }
+  .text-body-lg {
+    font-size: 15px;
+    line-height: 23px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+  .text-body-md {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+  .text-label-lg {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    font-weight: 600;
+  }
+  .text-label-md {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+  }
+  .text-label-sm {
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+  }
+  .text-caption {
+    font-size: 11px;
+    line-height: 15px;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ===== Ornate Imperial Board VFX Keyframes ===== */
+
+@keyframes board-impact-shake {
+  0% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-3px, 2px, 0); }
+  36% { transform: translate3d(3px, -2px, 0); }
+  54% { transform: translate3d(-2px, -1px, 0); }
+  72% { transform: translate3d(2px, 1px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes seal-stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-8deg);
+    filter: brightness(1.4);
+  }
+  26% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-2deg);
+    filter: brightness(1.1);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.03) rotate(-1deg);
+    filter: brightness(1);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1) rotate(-1deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12) translateY(-10px) rotate(0deg);
+  }
+}
+
+@keyframes gilded-ring-expand {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.35);
+  }
+  65% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes gilded-spark-fly {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  45% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes piece-land-pop {
+  0% {
+    opacity: 0.7;
+    transform: scale(1.24) translateY(-5px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.96) translateY(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0px);
+  }
+}
+
+@keyframes piece-flip-burst {
+  0% {
+    transform: scaleX(0.12) scaleY(1.16) translateY(-6px);
+    filter: brightness(1.45);
+  }
+  55% {
+    transform: scaleX(1.08) scaleY(0.96) translateY(-1px);
+    filter: brightness(1.15);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1) translateY(0px);
+    filter: brightness(1);
+  }
+}
+
+@keyframes knocked-ghost-fall {
+  0% {
+    opacity: 0.92;
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+  40% {
+    opacity: 0.8;
+    transform: translate(11px, -7px) rotate(36deg) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(22px, 10px) rotate(72deg) scale(0.65);
+  }
+}
+
+@keyframes royal-halo-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes danger-beacon-pulse {
+  0%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes trail-shimmer {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.45;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.96;
+  }
+}
+
+.animate-board-shake {
+  animation: board-impact-shake 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-seal-stamp {
+  animation: seal-stamp-slam 1350ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-gilded-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gilded-ring-expand 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-gilded-ring-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gilded-ring-expand 820ms 90ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-spark-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gilded-spark-fly 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-piece-land {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: piece-land-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-piece-flip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: piece-flip-burst 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-knocked-ghost {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: knocked-ghost-fall 650ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.animate-royal-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: royal-halo-spin 11s linear infinite;
+}
+
+.animate-danger-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: danger-beacon-pulse 1.2s ease-in-out infinite;
+}
+
+.animate-trail-draw {
+  stroke-dasharray: 100;
+  animation: trail-shimmer 680ms cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes demo-piece-glide {
+  0% {
+    transform: translate(var(--glide-x, 0px), var(--glide-y, 0px));
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+.animate-demo-glide {
+  animation: demo-piece-glide 780ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== Spectator Mode Floating Golden Cheer Bubbles ===== */
+@keyframes spectate-cheer-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.76);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(var(--drift-mid, 8px), -24px, 0) scale(1.04);
+  }
+  72% {
+    opacity: 0.96;
+    transform: translate3d(var(--drift-end, -10px), -148px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-end, -10px), -220px, 0) scale(0.92);
+  }
+}
+
+.animate-cheer-bubble {
+  animation: spectate-cheer-float 2.75s cubic-bezier(0.22, 0.72, 0.28, 1) forwards;
+}
+
+.imperial-azure-obsidian {
+  background: linear-gradient(135deg, #101D33 0%, #172742 46%, #1B1510 100%);
+  border: 1px solid rgba(224, 182, 98, 0.58);
+  box-shadow:
+    0 12px 30px rgba(14, 22, 40, 0.28),
+    inset 0 1px 0 rgba(248, 221, 152, 0.26);
+}
+
+/* ===== Academy Continuous Animated Story Theater & Living Diagrams ===== */
+@keyframes academy-scene-next {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes academy-scene-prev {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes academy-stagger-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes academy-arrow-draw {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes academy-target-ripple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.65);
+  }
+  70% {
+    opacity: 0.25;
+    transform: scale(1.48);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes academy-piece-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) scale(1.06);
+  }
+}
+
+@keyframes academy-blocked-wobble {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    transform: translate3d(-2.5px, 0, 0) scale(1.08);
+  }
+  65% {
+    transform: translate3d(2.5px, 0, 0) scale(1.08);
+  }
+}
+
+@keyframes academy-ghost-glide {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--gx0, 0px), var(--gy0, 0px), 0) scale(0.92);
+  }
+  14% {
+    opacity: 0.92;
+    transform: translate3d(var(--gx0, 0px), var(--gy0, 0px), 0) scale(1.06);
+  }
+  74% {
+    opacity: 0.92;
+    transform: translate3d(var(--gx1, 0px), var(--gy1, 0px), 0) scale(1.04);
+  }
+  92% {
+    opacity: 0.35;
+    transform: translate3d(var(--gx1, 0px), var(--gy1, 0px), 0) scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--gx1, 0px), var(--gy1, 0px), 0) scale(0.9);
+  }
+}
+
+@keyframes academy-story-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-academy-next {
+  animation: academy-scene-next 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-academy-prev {
+  animation: academy-scene-prev 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-academy-stagger-1 {
+  animation: academy-stagger-up 300ms 40ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-academy-stagger-2 {
+  animation: academy-stagger-up 320ms 100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-academy-stagger-3 {
+  animation: academy-stagger-up 340ms 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-academy-arrow {
+  stroke-dasharray: 180;
+  animation: academy-arrow-draw 1150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-academy-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: academy-target-ripple 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-academy-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: academy-piece-float 2.4s ease-in-out infinite;
+}
+
+.animate-academy-blocked {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: academy-blocked-wobble 580ms ease-in-out both;
+}
+
+.animate-academy-ghost {
+  animation: academy-ghost-glide 3.2s cubic-bezier(0.22, 0.85, 0.32, 1) infinite;
+}
+
+.animate-academy-story-fill {
+  transform-origin: left center;
+  animation: academy-story-bar 9.5s linear forwards;
+}
+
+/* ===== Interactive Tutorial Micro-Animations ===== */
+@keyframes tutorial-piece-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4px, 0, 0); }
+  40% { transform: translate3d(4px, 0, 0); }
+  60% { transform: translate3d(-3px, 0, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
+}
+
+@keyframes tutorial-correct-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.75);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.06);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.96);
+  }
+}
+
+@keyframes tutorial-glow-pulse {
+  0%, 100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-tutorial-shake {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tutorial-piece-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-tutorial-correct {
+  animation: tutorial-correct-pop 860ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tutorial-glow {
+  animation: tutorial-glow-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中國象棋對戰 — 棋緣</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1542ab21788927a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E4F28',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EDE1D1',
+        'on-primary-soft': '#241A0B',
+        'secondary': '#8C4C62',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#4F6354',
+        'on-tertiary': '#FFFFFF',
+        'background': '#F6EFE6',
+        'on-background': '#241A0B',
+        'surface': '#FBF7F1',
+        'on-surface': '#241A0B',
+        'surface-2': '#EDE1D1',
+        'on-surface-2': '#241A0B',
+        'ink': '#241A0B',
+        'ink-2': '#5E5040',
+        'line': '#D8C8B4',
+        'inverse': '#3B2E1E',
+        'on-inverse': '#F6EFE6',
+        'success': '#2E6B47',
+        'on-success': '#FFFFFF',
+        'warning': '#9C6514',
+        'on-warning': '#F6F6F6',
+        'danger': '#A63A35',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col justify-between bg-background">
+    <!-- Top Contextual Bar -->
+    <header class="px-page-margin py-3 flex items-center justify-between border-b border-line bg-background">
+      <div class="flex items-center gap-gutter-sm">
+        <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../lobby/Lobby.html" aria-label="返回大廳" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">中國象棋</h1>
+      </div>
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="對局音效" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]">volume_up</span>
+      </button>
+    </header>
+
+    <!-- Main Playing Area -->
+    <main class="flex-1 px-page-margin py-gutter-md flex flex-col justify-center gap-gutter-md">
+      <!-- Opponent Strip -->
+      <section aria-label="對手資訊" class="bg-surface border border-line rounded-xl px-gutter-md py-2.5 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzXL3iHgXRn3f_eO7xmk1vpdySmNjnf5Xp5e2iAZ0XLCKad1pB7Ip5jdcp_SDdVfMk5GKOp5yMLHqgf3qOHrqeO4-ac589t1lthgWCavRTU9JA1pmHN84HRYdAOONf_ncu5AFZZoFibQruzxMeiHADPyPYdgo_dwDq-kKOS4SUImykVdUmmntuy6_cPBz5UK3H2XXSSzzLO_bFjixVcFvu9KjlAQVQagRKUXtNNe_AVUyj" alt="林柏翰" class="w-10 h-10 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="6f1b40ae3d2a13fe===../../images/avatar_lin.jpg">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-ink" data-design-text-token="title-md">林柏翰</span>
+            <span class="font-label text-label-md text-ink-2 tabular-nums" data-design-text-token="label-md">業餘四段 · 1780</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-surface-2 text-ink font-label text-label-lg tabular-nums shrink-0" data-design-text-token="label-lg">14:32</span>
+      </section>
+
+      <!-- Xiangqi Ornate Carved Wooden Board with 3D Thick-Disc Pieces -->
+      <section aria-label="中國象棋棋盤" class="w-full rounded-2xl bg-inverse p-2.5 shadow-lg border-2 border-primary">
+        <svg viewBox="0 0 360 400" class="w-full h-auto block rounded-xl" role="img" aria-label="中國象棋華麗立體木質棋盤">
+          <defs>
+            <!-- Soft blurred ground shadow -->
+            <filter id="xq-soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="1.7"></feGaussianBlur>
+            </filter>
+
+            <!-- Rich Huanghuali / Aged Rosewood Board Grain -->
+            <pattern id="wood-grain" width="120" height="60" patternUnits="userSpaceOnUse">
+              <rect width="120" height="60" fill="#DFC29A"></rect>
+              <path d="M0 10 Q30 6 60 11 T120 9 M0 26 Q40 31 80 25 T120 27 M0 44 Q25 40 70 46 T120 43" fill="none" stroke="#BA9566" stroke-width="1.1" opacity="0.45"></path>
+              <path d="M0 18 Q35 21 75 17 T120 19 M0 53 Q30 50 65 55 T120 52" fill="none" stroke="#F7E8D0" stroke-width="0.6" opacity="0.3"></path>
+            </pattern>
+
+            <!-- Warm tabletop spotlight -->
+            <radialGradient id="xq-spotlight" cx="45%" cy="42%" r="65%">
+              <stop offset="0%" stop-color="#FFF8EB" stop-opacity="0.22"></stop>
+              <stop offset="65%" stop-color="#FFF8EB" stop-opacity="0"></stop>
+              <stop offset="100%" stop-color="#241507" stop-opacity="0.22"></stop>
+            </radialGradient>
+
+            <!-- 3D Piece Side Skirt (Wooden Cylinder Thickness) -->
+            <linearGradient id="xq-side" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7A562E"></stop>
+              <stop offset="25%" stop-color="#C9A272"></stop>
+              <stop offset="55%" stop-color="#9A7244"></stop>
+              <stop offset="85%" stop-color="#573B1C"></stop>
+              <stop offset="100%" stop-color="#6E4D27"></stop>
+            </linearGradient>
+
+            <!-- 3D Piece Polished Top Face (Boxwood / Ivory Wood) -->
+            <radialGradient id="xq-top" cx="32%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="32%" stop-color="#FAF0DF"></stop>
+              <stop offset="72%" stop-color="#DEC6A2"></stop>
+              <stop offset="100%" stop-color="#B8976B"></stop>
+            </radialGradient>
+
+            <!-- Gilded Selection Glow -->
+            <radialGradient id="xq-select-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF6D6" stop-opacity="0.85"></stop>
+              <stop offset="55%" stop-color="#D49B4B" stop-opacity="0.45"></stop>
+              <stop offset="100%" stop-color="#D49B4B" stop-opacity="0"></stop>
+            </radialGradient>
+
+            <!-- Reusable 3D Thick Disc Base (centered at 0,0) -->
+            <g id="xq-disc-black">
+              <ellipse cx="2" cy="4.2" rx="16.2" ry="15.2" fill="#1A0E04" opacity="0.42" filter="url(#xq-soft-shadow)"></ellipse>
+              <path d="M-16 0 A16 15 0 0 0 16 0 L16 3.5 A16 15 0 0 1 -16 3.5 Z" fill="url(#xq-side)"></path>
+              <ellipse cx="0" cy="0" rx="16" ry="15" fill="url(#xq-top)"></ellipse>
+              <ellipse cx="0" cy="0" rx="13.2" ry="12.3" fill="none" stroke="#2B1E10" stroke-width="1.2" opacity="0.75"></ellipse>
+              <ellipse cx="0" cy="-0.4" rx="12.2" ry="11.3" fill="none" stroke="#FFFFFF" stroke-width="0.6" opacity="0.6"></ellipse>
+            </g>
+            <g id="xq-disc-red">
+              <ellipse cx="2" cy="4.2" rx="16.2" ry="15.2" fill="#1A0E04" opacity="0.42" filter="url(#xq-soft-shadow)"></ellipse>
+              <path d="M-16 0 A16 15 0 0 0 16 0 L16 3.5 A16 15 0 0 1 -16 3.5 Z" fill="url(#xq-side)"></path>
+              <ellipse cx="0" cy="0" rx="16" ry="15" fill="url(#xq-top)"></ellipse>
+              <ellipse cx="0" cy="0" rx="13.2" ry="12.3" fill="none" stroke="#9E2B25" stroke-width="1.2" opacity="0.82"></ellipse>
+              <ellipse cx="0" cy="-0.4" rx="12.2" ry="11.3" fill="none" stroke="#FFFFFF" stroke-width="0.6" opacity="0.6"></ellipse>
+            </g>
+          </defs>
+
+          <!-- Outer Carved Wood Board & Ornate Fretwork Border -->
+          <rect x="0" y="0" width="360" height="400" rx="10" fill="url(#wood-grain)"></rect>
+          <rect x="0" y="0" width="360" height="400" rx="10" fill="url(#xq-spotlight)"></rect>
+          <rect x="7" y="7" width="346" height="386" rx="6" fill="none" stroke="#5C3D1A" stroke-width="2.2"></rect>
+          <rect x="11" y="11" width="338" height="378" rx="4" fill="none" stroke="#B5894C" stroke-width="1"></rect>
+          <!-- Traditional Corner Fretwork -->
+          <g fill="none" stroke="#5C3D1A" stroke-width="1.5" stroke-linecap="round">
+            <path d="M11 22 L22 22 L22 11 M15 17 L17 17 L17 15"></path>
+            <path d="M349 22 L338 22 L338 11 M345 17 L343 17 L343 15"></path>
+            <path d="M11 378 L22 378 L22 389 M15 383 L17 383 L17 385"></path>
+            <path d="M349 378 L338 378 L338 389 M345 383 L343 383 L343 385"></path>
+          </g>
+
+          <!-- Grid Lines (9 vertical, 10 horizontal, spacing 40px) -->
+          <g stroke="#4E3416" stroke-width="1.2">
+            <line x1="20" y1="20" x2="340" y2="20"></line>
+            <line x1="20" y1="60" x2="340" y2="60"></line>
+            <line x1="20" y1="100" x2="340" y2="100"></line>
+            <line x1="20" y1="140" x2="340" y2="140"></line>
+            <line x1="20" y1="180" x2="340" y2="180"></line>
+            <line x1="20" y1="220" x2="340" y2="220"></line>
+            <line x1="20" y1="260" x2="340" y2="260"></line>
+            <line x1="20" y1="300" x2="340" y2="300"></line>
+            <line x1="20" y1="340" x2="340" y2="340"></line>
+            <line x1="20" y1="380" x2="340" y2="380"></line>
+
+            <line x1="20" y1="20" x2="20" y2="380"></line>
+            <line x1="340" y1="20" x2="340" y2="380"></line>
+
+            <line x1="60" y1="20" x2="60" y2="180"></line><line x1="60" y1="220" x2="60" y2="380"></line>
+            <line x1="100" y1="20" x2="100" y2="180"></line><line x1="100" y1="220" x2="100" y2="380"></line>
+            <line x1="140" y1="20" x2="140" y2="180"></line><line x1="140" y1="220" x2="140" y2="380"></line>
+            <line x1="180" y1="20" x2="180" y2="180"></line><line x1="180" y1="220" x2="180" y2="380"></line>
+            <line x1="220" y1="20" x2="220" y2="180"></line><line x1="220" y1="220" x2="220" y2="380"></line>
+            <line x1="260" y1="20" x2="260" y2="180"></line><line x1="260" y1="220" x2="260" y2="380"></line>
+            <line x1="300" y1="20" x2="300" y2="180"></line><line x1="300" y1="220" x2="300" y2="380"></line>
+
+            <!-- Palaces -->
+            <line x1="140" y1="20" x2="220" y2="100"></line>
+            <line x1="220" y1="20" x2="140" y2="100"></line>
+            <line x1="140" y1="300" x2="220" y2="380"></line>
+            <line x1="220" y1="300" x2="140" y2="380"></line>
+          </g>
+
+          <!-- Traditional Cannon & Soldier Position Cross Ticks -->
+          <g stroke="#4E3416" stroke-width="1" fill="none">
+            <path d="M54 96 h4 v-4 M66 96 h-4 v-4 M54 104 h4 v4 M66 104 h-4 v4"></path>
+            <path d="M294 96 h4 v-4 M306 96 h-4 v-4 M294 104 h4 v4 M306 104 h-4 v4"></path>
+            <path d="M54 296 h4 v-4 M66 296 h-4 v-4 M54 304 h4 v4 M66 304 h-4 v4"></path>
+            <path d="M294 296 h4 v-4 M306 296 h-4 v-4 M294 304 h4 v4 M306 304 h-4 v4"></path>
+          </g>
+
+          <!-- Ornate River Band -->
+          <rect x="21" y="181" width="318" height="38" fill="#E8D2B0" fill-opacity="0.5"></rect>
+          <text x="95" y="206" text-anchor="middle" fill="#4A3014" font-size="16" font-weight="700" font-family="serif">楚 河</text>
+          <text x="265" y="206" text-anchor="middle" fill="#4A3014" font-size="16" font-weight="700" font-family="serif">漢 界</text>
+
+          <!-- Black 3D Thick-Disc Pieces (Top) -->
+          <g font-family="serif" font-weight="700" font-size="15.5" text-anchor="middle" dominant-baseline="central" fill="#1F150B">
+            <g transform="translate(180,20)"><use href="#xq-disc-black"></use><text y="-0.5">將</text></g>
+            <g transform="translate(140,20)"><use href="#xq-disc-black"></use><text y="-0.5">士</text></g>
+            <g transform="translate(180,60)"><use href="#xq-disc-black"></use><text y="-0.5">士</text></g>
+            <g transform="translate(100,20)"><use href="#xq-disc-black"></use><text y="-0.5">象</text></g>
+            <g transform="translate(260,20)"><use href="#xq-disc-black"></use><text y="-0.5">象</text></g>
+            <g transform="translate(20,20)"><use href="#xq-disc-black"></use><text y="-0.5">車</text></g>
+            <g transform="translate(300,100)"><use href="#xq-disc-black"></use><text y="-0.5">車</text></g>
+            <g transform="translate(100,100)"><use href="#xq-disc-black"></use><text y="-0.5">馬</text></g>
+            <g transform="translate(260,100)"><use href="#xq-disc-black"></use><text y="-0.5">馬</text></g>
+            <g transform="translate(60,100)"><use href="#xq-disc-black"></use><text y="-0.5">砲</text></g>
+            <g transform="translate(300,140)"><use href="#xq-disc-black"></use><text y="-0.5">砲</text></g>
+            <g transform="translate(100,140)"><use href="#xq-disc-black"></use><text y="-0.5">卒</text></g>
+            <g transform="translate(180,140)"><use href="#xq-disc-black"></use><text y="-0.5">卒</text></g>
+            <g transform="translate(260,140)"><use href="#xq-disc-black"></use><text y="-0.5">卒</text></g>
+          </g>
+
+          <!-- Red 3D Thick-Disc Pieces (Bottom) -->
+          <g font-family="serif" font-weight="700" font-size="15.5" text-anchor="middle" dominant-baseline="central" fill="#9E2B25">
+            <g transform="translate(180,380)"><use href="#xq-disc-red"></use><text y="-0.5">帥</text></g>
+            <g transform="translate(140,380)"><use href="#xq-disc-red"></use><text y="-0.5">仕</text></g>
+            <g transform="translate(180,340)"><use href="#xq-disc-red"></use><text y="-0.5">仕</text></g>
+            <g transform="translate(100,380)"><use href="#xq-disc-red"></use><text y="-0.5">相</text></g>
+            <g transform="translate(260,300)"><use href="#xq-disc-red"></use><text y="-0.5">相</text></g>
+            <g transform="translate(60,380)"><use href="#xq-disc-red"></use><text y="-0.5">俥</text></g>
+            <g transform="translate(340,300)"><use href="#xq-disc-red"></use><text y="-0.5">俥</text></g>
+            <g transform="translate(100,300)"><use href="#xq-disc-red"></use><text y="-0.5">傌</text></g>
+            <g transform="translate(220,260)"><use href="#xq-disc-red"></use><text y="-0.5">傌</text></g>
+            <!-- Selected & Slightly Lifted Red Cannon with Golden Halo -->
+            <g transform="translate(180,297)">
+              <circle cx="0" cy="3" r="22" fill="url(#xq-select-glow)"></circle>
+              <circle cx="0" cy="1" r="19" fill="none" stroke="#F3C167" stroke-width="1.8" stroke-dasharray="4 2"></circle>
+              <use href="#xq-disc-red"></use>
+              <text y="-0.5">炮</text>
+            </g>
+            <g transform="translate(300,300)"><use href="#xq-disc-red"></use><text y="-0.5">炮</text></g>
+            <g transform="translate(100,260)"><use href="#xq-disc-red"></use><text y="-0.5">兵</text></g>
+            <g transform="translate(180,220)"><use href="#xq-disc-red"></use><text y="-0.5">兵</text></g>
+            <g transform="translate(260,260)"><use href="#xq-disc-red"></use><text y="-0.5">兵</text></g>
+          </g>
+        </svg>
+      </section>
+
+      <!-- Player Strip (Active Turn) -->
+      <section aria-label="己方資訊" class="bg-surface border border-primary rounded-xl px-gutter-md py-2.5 flex items-center justify-between gap-gutter-sm shadow-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0LOWL_062nNXm_cBme9oErcppax0u107hhsGZ61HjFMQKrccWk3b13XA-s1oukGjnYyMRvG2DX2UQzhF_LlsX_Hm_I6wfIjlwzEyDto8F3VXJubgNUdBNdnSnI4lfFenjYKAKQGm-8xXMxA5JiVIfpYGqosus2GkRnXJosNhnwMg0nYWg4IQpeiHrXXTaNqzFLpSvpEX66XnRlBHgt6oC8jd7iP-HQx-dh2AspCVUHhg-0M96vDQ" alt="志明" class="w-10 h-10 rounded-full object-cover border-2 border-primary shrink-0" data-stitch-original-src="61142943aa399788===../../images/avatar_zhiming.jpg">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-ink truncate" data-design-text-token="title-md">志明（第 18 手 · 輪到紅方）</span>
+            <span class="font-label text-label-md text-ink-2 tabular-nums" data-design-text-token="label-md">業餘五段 · 1850</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-primary text-on-primary font-label text-label-lg tabular-nums shrink-0 shadow-sm" data-design-text-token="label-lg">15:08</span>
+      </section>
+    </main>
+
+    <!-- Carved Walnut Tray & 3D Beveled Keycap Action Dock -->
+    <footer class="px-page-margin py-3 bg-inverse border-t-2 border-primary">
+      <div class="grid grid-cols-3 gap-gutter-sm">
+        <button type="button" class="group flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-surface border border-primary border-b-4 shadow-md hover:bg-primary-soft active:translate-y-0.5 transition-all duration-state-change">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary text-on-primary shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">undo</span>
+          </span>
+          <span class="font-title text-label-lg text-ink" data-design-text-token="label-lg">悔棋</span>
+        </button>
+        <button type="button" class="group flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-surface border border-primary border-b-4 shadow-md hover:bg-primary-soft active:translate-y-0.5 transition-all duration-state-change">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-2 border border-line text-ink shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">handshake</span>
+          </span>
+          <span class="font-title text-label-lg text-ink" data-design-text-token="label-lg">提和</span>
+        </button>
+        <button type="button" class="group flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-surface border border-primary border-b-4 shadow-md hover:bg-primary-soft active:translate-y-0.5 transition-all duration-state-change">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-danger text-on-primary shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
+          </span>
+          <span class="font-title text-label-lg text-danger" data-design-text-token="label-lg">認輸</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

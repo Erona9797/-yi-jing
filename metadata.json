@@ -1,0 +1,6 @@
+{
+  "name": "棋緣 — 多棋類對戰與複盤平台",
+  "description": "集結中國象棋、翻棋暗棋、圍棋與西洋國際象棋的木質古風對戰與棋譜複盤應用程式。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

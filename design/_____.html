@@ -1,0 +1,513 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>西洋棋對戰 — 棋緣</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1542ab21788927a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6E4F28',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EDE1D1',
+        'on-primary-soft': '#241A0B',
+        'secondary': '#8C4C62',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#4F6354',
+        'on-tertiary': '#FFFFFF',
+        'background': '#F6EFE6',
+        'on-background': '#241A0B',
+        'surface': '#FBF7F1',
+        'on-surface': '#241A0B',
+        'surface-2': '#EDE1D1',
+        'on-surface-2': '#241A0B',
+        'ink': '#241A0B',
+        'ink-2': '#5E5040',
+        'line': '#D8C8B4',
+        'inverse': '#3B2E1E',
+        'on-inverse': '#F6EFE6',
+        'success': '#2E6B47',
+        'on-success': '#FFFFFF',
+        'warning': '#9C6514',
+        'on-warning': '#F6F6F6',
+        'danger': '#A63A35',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col justify-between bg-background">
+    <!-- Top Contextual Bar -->
+    <header class="px-page-margin py-3 flex items-center justify-between border-b border-line bg-background">
+      <div class="flex items-center gap-gutter-sm">
+        <a data-component-id="button-icon" data-component-type="button" data-component-variant="icon" href="../lobby/Lobby.html" aria-label="返回大廳" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">西洋國際象棋</h1>
+      </div>
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="對局音效" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-line text-ink hover:bg-surface-2 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]">volume_up</span>
+      </button>
+    </header>
+
+    <!-- Main Playing Area -->
+    <main class="flex-1 px-page-margin py-gutter-md flex flex-col justify-center gap-gutter-md">
+      <!-- Opponent Strip -->
+      <section aria-label="對手資訊" class="bg-surface border border-line rounded-xl px-gutter-md py-2.5 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDmGs6uAzTh3UVjgNw1o1g1on7Zw_x73NhO1ckVip2IY2_fmi4gTS4Klt0KnUjq2WlQ6hfIqbLPNysRjk7VS3iWpiAHIxrGIyZ6UMBAQMeife7TVbHEDb5VCF5csCFmm4Jeewr0dmbJHlR9nV5uBAzelrxM4ghE-iZhdh3Eb8DvbYoJ6Jn5EXJXuTIq3UTrlT1QO-OQWq-AXmFaQ-FyHFLFFh0XWOD8tDztrNCnIHZObmBEe44" alt="David" class="w-10 h-10 rounded-full object-cover border border-line shrink-0" data-stitch-original-src="9b58b1afbf8861a8===../../images/avatar_david.jpg">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-ink" data-design-text-token="title-md">David（執黑）</span>
+            <span class="font-label text-label-md text-ink-2 tabular-nums" data-design-text-token="label-md">業餘四段 · 1795</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-surface-2 text-ink font-label text-label-lg tabular-nums shrink-0" data-design-text-token="label-lg">08:42</span>
+      </section>
+
+      <!-- Chess 8x8 Wooden Board with Realistic Glossy 3D Staunton Pieces -->
+      <section aria-label="西洋棋棋盤" class="w-full rounded-2xl bg-inverse p-2.5 shadow-lg border-2 border-primary">
+        <svg viewBox="0 0 360 360" class="w-full h-auto block rounded-xl" role="img" aria-label="西洋棋8x8寫實立體木質棋盤與棋子">
+          <defs>
+            <!-- Organic wood grain for maple & espresso squares -->
+            <pattern id="chess-wood-grain" width="80" height="80" patternUnits="userSpaceOnUse">
+              <path d="M0 12 Q22 7 45 13 T80 11 M0 29 Q25 34 50 28 T80 30 M0 48 Q20 42 44 49 T80 47 M0 66 Q28 71 54 65 T80 67" fill="none" stroke="#1A0E05" stroke-width="0.7" opacity="0.12"></path>
+              <path d="M0 20 Q30 16 60 21 T80 19 M0 57 Q25 61 55 56 T80 58" fill="none" stroke="#FFF4E0" stroke-width="0.5" opacity="0.06"></path>
+            </pattern>
+
+            <!-- Soft realistic ground shadow filter -->
+            <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="1.6"></feGaussianBlur>
+            </filter>
+
+            <!-- Warm tabletop lighting -->
+            <radialGradient id="board-spotlight" cx="42%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="#FFF8EB" stop-opacity="0.14"></stop>
+              <stop offset="70%" stop-color="#FFF8EB" stop-opacity="0"></stop>
+              <stop offset="100%" stop-color="#0D0703" stop-opacity="0.28"></stop>
+            </radialGradient>
+
+            <!-- Realistic Ivory / Boxwood White Piece Volumetric Gradients -->
+            <radialGradient id="w-sphere" cx="32%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="28%" stop-color="#F5E9D4"></stop>
+              <stop offset="68%" stop-color="#C9B28E"></stop>
+              <stop offset="92%" stop-color="#8A704D"></stop>
+              <stop offset="100%" stop-color="#A88E68"></stop>
+            </radialGradient>
+            <linearGradient id="w-cyl" x1="8%" y1="0%" x2="92%" y2="0%">
+              <stop offset="0%" stop-color="#A38964"></stop>
+              <stop offset="22%" stop-color="#FFFDF8"></stop>
+              <stop offset="48%" stop-color="#EADAC0"></stop>
+              <stop offset="82%" stop-color="#8F7552"></stop>
+              <stop offset="100%" stop-color="#B89F7A"></stop>
+            </linearGradient>
+            <linearGradient id="w-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="45%" stop-color="#DFCBB0"></stop>
+              <stop offset="100%" stop-color="#7D6443"></stop>
+            </linearGradient>
+
+            <!-- Realistic Glossy Obsidian / Slate Black Piece Volumetric Gradients -->
+            <radialGradient id="b-sphere" cx="32%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#9BA6B8"></stop>
+              <stop offset="26%" stop-color="#4B5361"></stop>
+              <stop offset="64%" stop-color="#20252E"></stop>
+              <stop offset="90%" stop-color="#0C0E12"></stop>
+              <stop offset="100%" stop-color="#2C323D"></stop>
+            </radialGradient>
+            <linearGradient id="b-cyl" x1="8%" y1="0%" x2="92%" y2="0%">
+              <stop offset="0%" stop-color="#2B313B"></stop>
+              <stop offset="22%" stop-color="#7D8899"></stop>
+              <stop offset="46%" stop-color="#333A46"></stop>
+              <stop offset="82%" stop-color="#0E1015"></stop>
+              <stop offset="100%" stop-color="#2F3642"></stop>
+            </linearGradient>
+            <linearGradient id="b-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8C97A8"></stop>
+              <stop offset="45%" stop-color="#323945"></stop>
+              <stop offset="100%" stop-color="#0B0D11"></stop>
+            </linearGradient>
+
+            <!-- Dramatic Impact Shockwave Gradient -->
+            <radialGradient id="impact-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF9EB" stop-opacity="0.95"></stop>
+              <stop offset="40%" stop-color="#F3C167" stop-opacity="0.6"></stop>
+              <stop offset="75%" stop-color="#C7862B" stop-opacity="0.22"></stop>
+              <stop offset="100%" stop-color="#C7862B" stop-opacity="0"></stop>
+            </radialGradient>
+
+            <!-- WHITE REALISTIC 3D STAUNTON PIECES (No harsh cartoon outlines) -->
+            <g id="w-pawn">
+              <ellipse cx="24.5" cy="40.5" rx="13.5" ry="5.5" fill="#120A04" opacity="0.48" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="12" ry="4.6" fill="url(#w-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.4" rx="10.8" ry="3.8" fill="url(#w-rim)"></ellipse>
+              <path d="M13.5 36.6 C14 33.5, 30 33.5, 30.5 36.6" fill="url(#w-cyl)"></path>
+              <path d="M16.2 35.5 C17.5 29, 19.2 25, 19.8 22 L24.2 22 C24.8 25, 26.5 29, 27.8 35.5 Z" fill="url(#w-cyl)"></path>
+              <ellipse cx="22" cy="22.2" rx="6.2" ry="2.2" fill="url(#w-rim)"></ellipse>
+              <circle cx="22" cy="15.8" r="5.8" fill="url(#w-sphere)"></circle>
+              <ellipse cx="19.8" cy="13.6" rx="2.1" ry="1.3" transform="rotate(-25 19.8 13.6)" fill="#FFFFFF" opacity="0.72"></ellipse>
+            </g>
+            <g id="w-rook">
+              <ellipse cx="24.5" cy="40.5" rx="14.5" ry="5.8" fill="#120A04" opacity="0.5" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="12.8" ry="4.8" fill="url(#w-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="11.2" ry="3.8" fill="url(#w-rim)"></ellipse>
+              <path d="M14.5 36.2 L16.2 17.5 L27.8 17.5 L29.5 36.2 Z" fill="url(#w-cyl)"></path>
+              <ellipse cx="22" cy="17.5" rx="8.4" ry="2.6" fill="url(#w-rim)"></ellipse>
+              <path d="M13.6 17 L13.6 9.8 L17 9.8 L17 12.6 L20 12.6 L20 9.8 L24 9.8 L24 12.6 L27 12.6 L27 9.8 L30.4 9.8 L30.4 17 Z" fill="url(#w-cyl)"></path>
+              <!-- Hollowed inner turret rim for 3D depth -->
+              <ellipse cx="22" cy="10.2" rx="6.2" ry="1.8" fill="#8C724E" opacity="0.55"></ellipse>
+            </g>
+            <g id="w-knight">
+              <ellipse cx="24.5" cy="40.5" rx="14.5" ry="5.8" fill="#120A04" opacity="0.5" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="12.8" ry="4.8" fill="url(#w-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="11.2" ry="3.8" fill="url(#w-rim)"></ellipse>
+              <path d="M13.8 36.8 C14.8 29.5, 17 25.5, 15.5 22 C13 21, 11.2 19, 12.2 16.5 C13.5 13.5, 17.5 10.5, 20 8.5 L21 5.2 L24 8.5 C29.5 9.5, 32 16, 30.5 25 C29.5 30.5, 29 34, 30 36.8 Z" fill="url(#w-cyl)"></path>
+              <path d="M23.8 10.5 C27.2 13, 28.5 18.5, 27.5 26" fill="none" stroke="#8A704D" stroke-width="1.3" stroke-linecap="round" opacity="0.7"></path>
+              <path d="M15.2 26 C16.5 19.5, 19.2 14.5, 21.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.75"></path>
+              <circle cx="17.5" cy="14" r="1.1" fill="#6E5738"></circle>
+            </g>
+            <g id="w-bishop">
+              <ellipse cx="24.5" cy="40.5" rx="14" ry="5.6" fill="#120A04" opacity="0.48" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="12.2" ry="4.6" fill="url(#w-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="10.6" ry="3.6" fill="url(#w-rim)"></ellipse>
+              <path d="M15 36.4 C16.2 29.5, 18.5 25, 19 21 L25 21 C25.5 25, 27.8 29.5, 29 36.4 Z" fill="url(#w-cyl)"></path>
+              <ellipse cx="22" cy="21" rx="6.6" ry="2.2" fill="url(#w-rim)"></ellipse>
+              <path d="M16.5 20.2 C16.5 13.5, 19.5 9, 22 7.2 C24.5 9, 27.5 13.5, 27.5 20.2 Z" fill="url(#w-sphere)"></path>
+              <circle cx="22" cy="5.8" r="2.1" fill="url(#w-sphere)"></circle>
+              <line x1="20.5" y1="11.8" x2="25" y2="16.2" stroke="#6E5738" stroke-width="1.5" stroke-linecap="round" opacity="0.85"></line>
+              <ellipse cx="19.5" cy="13.5" rx="1.6" ry="2.8" transform="rotate(15 19.5 13.5)" fill="#FFFFFF" opacity="0.55"></ellipse>
+            </g>
+            <g id="w-queen">
+              <ellipse cx="24.5" cy="40.5" rx="14.8" ry="6" fill="#120A04" opacity="0.52" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="13.2" ry="5" fill="url(#w-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="11.6" ry="3.9" fill="url(#w-rim)"></ellipse>
+              <path d="M14.5 36.6 C16 29, 18 24, 18.5 19.5 L25.5 19.5 C26 24, 28 29, 29.5 36.6 Z" fill="url(#w-cyl)"></path>
+              <ellipse cx="22" cy="19.5" rx="7.4" ry="2.4" fill="url(#w-rim)"></ellipse>
+              <path d="M15.5 19 L12.5 10.5 L18 14 L22 8.5 L26 14 L31.5 10.5 L28.5 19 Z" fill="url(#w-cyl)"></path>
+              <circle cx="12.5" cy="9.5" r="1.5" fill="url(#w-sphere)"></circle>
+              <circle cx="22" cy="6.8" r="2.1" fill="url(#w-sphere)"></circle>
+              <circle cx="31.5" cy="9.5" r="1.5" fill="url(#w-sphere)"></circle>
+              <line x1="18.2" y1="22.5" x2="17" y2="33.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.65"></line>
+            </g>
+            <g id="w-king">
+              <ellipse cx="24.5" cy="40.5" rx="14.8" ry="6" fill="#120A04" opacity="0.52" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="13.2" ry="5" fill="url(#w-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="11.6" ry="3.9" fill="url(#w-rim)"></ellipse>
+              <path d="M14.5 36.6 C16 29, 18 24, 18.5 19 L25.5 19 C26 24, 28 29, 29.5 36.6 Z" fill="url(#w-cyl)"></path>
+              <ellipse cx="22" cy="19" rx="7.6" ry="2.5" fill="url(#w-rim)"></ellipse>
+              <path d="M16 18.5 C15.5 13, 18 10, 22 10 C26 10, 28.5 13, 28 18.5 Z" fill="url(#w-sphere)"></path>
+              <path d="M21 9.8 L21 3.8 L23 3.8 L23 9.8 M19 6 L25 6" stroke="url(#w-rim)" stroke-width="2" stroke-linecap="round" fill="none"></path>
+              <line x1="18.2" y1="22" x2="17" y2="33.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.65"></line>
+            </g>
+
+            <!-- BLACK REALISTIC 3D STAUNTON PIECES (Glossy Obsidian / Slate) -->
+            <g id="b-pawn">
+              <ellipse cx="24.5" cy="40.5" rx="13.5" ry="5.5" fill="#0B0704" opacity="0.55" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="12" ry="4.6" fill="url(#b-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.4" rx="10.8" ry="3.8" fill="url(#b-rim)"></ellipse>
+              <path d="M13.5 36.6 C14 33.5, 30 33.5, 30.5 36.6" fill="url(#b-cyl)"></path>
+              <path d="M16.2 35.5 C17.5 29, 19.2 25, 19.8 22 L24.2 22 C24.8 25, 26.5 29, 27.8 35.5 Z" fill="url(#b-cyl)"></path>
+              <ellipse cx="22" cy="22.2" rx="6.2" ry="2.2" fill="url(#b-rim)"></ellipse>
+              <circle cx="22" cy="15.8" r="5.8" fill="url(#b-sphere)"></circle>
+              <ellipse cx="19.8" cy="13.6" rx="2.1" ry="1.3" transform="rotate(-25 19.8 13.6)" fill="#CFD8E6" opacity="0.65"></ellipse>
+            </g>
+            <g id="b-rook">
+              <ellipse cx="24.5" cy="40.5" rx="14.5" ry="5.8" fill="#0B0704" opacity="0.55" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="12.8" ry="4.8" fill="url(#b-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="11.2" ry="3.8" fill="url(#b-rim)"></ellipse>
+              <path d="M14.5 36.2 L16.2 17.5 L27.8 17.5 L29.5 36.2 Z" fill="url(#b-cyl)"></path>
+              <ellipse cx="22" cy="17.5" rx="8.4" ry="2.6" fill="url(#b-rim)"></ellipse>
+              <path d="M13.6 17 L13.6 9.8 L17 9.8 L17 12.6 L20 12.6 L20 9.8 L24 9.8 L24 12.6 L27 12.6 L27 9.8 L30.4 9.8 L30.4 17 Z" fill="url(#b-cyl)"></path>
+              <ellipse cx="22" cy="10.2" rx="6.2" ry="1.8" fill="#0C0E12" opacity="0.7"></ellipse>
+            </g>
+            <g id="b-knight">
+              <ellipse cx="24.5" cy="40.5" rx="14.5" ry="5.8" fill="#0B0704" opacity="0.55" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="12.8" ry="4.8" fill="url(#b-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="11.2" ry="3.8" fill="url(#b-rim)"></ellipse>
+              <path d="M13.8 36.8 C14.8 29.5, 17 25.5, 15.5 22 C13 21, 11.2 19, 12.2 16.5 C13.5 13.5, 17.5 10.5, 20 8.5 L21 5.2 L24 8.5 C29.5 9.5, 32 16, 30.5 25 C29.5 30.5, 29 34, 30 36.8 Z" fill="url(#b-cyl)"></path>
+              <path d="M23.8 10.5 C27.2 13, 28.5 18.5, 27.5 26" fill="none" stroke="#8C97A8" stroke-width="1.2" stroke-linecap="round" opacity="0.6"></path>
+              <path d="M15.2 26 C16.5 19.5, 19.2 14.5, 21.5 11.5" fill="none" stroke="#CFD8E6" stroke-width="1.4" stroke-linecap="round" opacity="0.65"></path>
+              <circle cx="17.5" cy="14" r="1.1" fill="#CFD8E6" opacity="0.9"></circle>
+            </g>
+            <g id="b-bishop">
+              <ellipse cx="24.5" cy="40.5" rx="14" ry="5.6" fill="#0B0704" opacity="0.55" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="12.2" ry="4.6" fill="url(#b-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="10.6" ry="3.6" fill="url(#b-rim)"></ellipse>
+              <path d="M15 36.4 C16.2 29.5, 18.5 25, 19 21 L25 21 C25.5 25, 27.8 29.5, 29 36.4 Z" fill="url(#b-cyl)"></path>
+              <ellipse cx="22" cy="21" rx="6.6" ry="2.2" fill="url(#b-rim)"></ellipse>
+              <path d="M16.5 20.2 C16.5 13.5, 19.5 9, 22 7.2 C24.5 9, 27.5 13.5, 27.5 20.2 Z" fill="url(#b-sphere)"></path>
+              <circle cx="22" cy="5.8" r="2.1" fill="url(#b-sphere)"></circle>
+              <line x1="20.5" y1="11.8" x2="25" y2="16.2" stroke="#CFD8E6" stroke-width="1.4" stroke-linecap="round" opacity="0.8"></line>
+              <ellipse cx="19.5" cy="13.5" rx="1.6" ry="2.8" transform="rotate(15 19.5 13.5)" fill="#CFD8E6" opacity="0.45"></ellipse>
+            </g>
+            <g id="b-queen">
+              <ellipse cx="24.5" cy="40.5" rx="14.8" ry="6" fill="#0B0704" opacity="0.55" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="13.2" ry="5" fill="url(#b-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="11.6" ry="3.9" fill="url(#b-rim)"></ellipse>
+              <path d="M14.5 36.6 C16 29, 18 24, 18.5 19.5 L25.5 19.5 C26 24, 28 29, 29.5 36.6 Z" fill="url(#b-cyl)"></path>
+              <ellipse cx="22" cy="19.5" rx="7.4" ry="2.4" fill="url(#b-rim)"></ellipse>
+              <path d="M15.5 19 L12.5 10.5 L18 14 L22 8.5 L26 14 L31.5 10.5 L28.5 19 Z" fill="url(#b-cyl)"></path>
+              <circle cx="12.5" cy="9.5" r="1.5" fill="url(#b-sphere)"></circle>
+              <circle cx="22" cy="6.8" r="2.1" fill="url(#b-sphere)"></circle>
+              <circle cx="31.5" cy="9.5" r="1.5" fill="url(#b-sphere)"></circle>
+              <line x1="18.2" y1="22.5" x2="17" y2="33.5" stroke="#CFD8E6" stroke-width="1.3" stroke-linecap="round" opacity="0.55"></line>
+            </g>
+            <g id="b-king">
+              <ellipse cx="24.5" cy="40.5" rx="14.8" ry="6" fill="#0B0704" opacity="0.55" filter="url(#soft-shadow)"></ellipse>
+              <ellipse cx="22" cy="39.2" rx="13.2" ry="5" fill="url(#b-cyl)"></ellipse>
+              <ellipse cx="22" cy="37.2" rx="11.6" ry="3.9" fill="url(#b-rim)"></ellipse>
+              <path d="M14.5 36.6 C16 29, 18 24, 18.5 19 L25.5 19 C26 24, 28 29, 29.5 36.6 Z" fill="url(#b-cyl)"></path>
+              <ellipse cx="22" cy="19" rx="7.6" ry="2.5" fill="url(#b-rim)"></ellipse>
+              <path d="M16 18.5 C15.5 13, 18 10, 22 10 C26 10, 28.5 13, 28 18.5 Z" fill="url(#b-sphere)"></path>
+              <path d="M21 9.8 L21 3.8 L23 3.8 L23 9.8 M19 6 L25 6" stroke="url(#b-rim)" stroke-width="2" stroke-linecap="round" fill="none"></path>
+              <line x1="18.2" y1="22" x2="17" y2="33.5" stroke="#CFD8E6" stroke-width="1.3" stroke-linecap="round" opacity="0.55"></line>
+            </g>
+          </defs>
+
+          <!-- Outer Carved Mahogany-Walnut Frame -->
+          <rect x="0" y="0" width="360" height="360" rx="10" fill="#5A361B"></rect>
+          <rect x="0" y="0" width="360" height="360" rx="10" fill="url(#chess-wood-grain)" opacity="0.55"></rect>
+          <rect x="18" y="18" width="324" height="324" rx="2" fill="none" stroke="#C79D5D" stroke-width="1.2" opacity="0.7"></rect>
+
+          <!-- Board 320x320 at (20,20), square 40x40 (Maple Cream & Deep Espresso Wood) -->
+          <g>
+            <!-- Row 0 -->
+            <rect x="20" y="20" width="40" height="40" fill="#F3E5CE"></rect><rect x="60" y="20" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="100" y="20" width="40" height="40" fill="#F3E5CE"></rect><rect x="140" y="20" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="180" y="20" width="40" height="40" fill="#F3E5CE"></rect><rect x="220" y="20" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="260" y="20" width="40" height="40" fill="#F3E5CE"></rect><rect x="300" y="20" width="40" height="40" fill="#2A1E15"></rect>
+            <!-- Row 1 -->
+            <rect x="20" y="60" width="40" height="40" fill="#2A1E15"></rect><rect x="60" y="60" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="100" y="60" width="40" height="40" fill="#2A1E15"></rect><rect x="140" y="60" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="180" y="60" width="40" height="40" fill="#2A1E15"></rect><rect x="220" y="60" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="260" y="60" width="40" height="40" fill="#2A1E15"></rect><rect x="300" y="60" width="40" height="40" fill="#F3E5CE"></rect>
+            <!-- Row 2 -->
+            <rect x="20" y="100" width="40" height="40" fill="#F3E5CE"></rect><rect x="60" y="100" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="100" y="100" width="40" height="40" fill="#F3E5CE"></rect><rect x="140" y="100" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="180" y="100" width="40" height="40" fill="#F3E5CE"></rect><rect x="220" y="100" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="260" y="100" width="40" height="40" fill="#F3E5CE"></rect><rect x="300" y="100" width="40" height="40" fill="#2A1E15"></rect>
+            <!-- Row 3 -->
+            <rect x="20" y="140" width="40" height="40" fill="#2A1E15"></rect><rect x="60" y="140" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="100" y="140" width="40" height="40" fill="#2A1E15"></rect><rect x="140" y="140" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="180" y="140" width="40" height="40" fill="#2A1E15"></rect><rect x="220" y="140" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="260" y="140" width="40" height="40" fill="#2A1E15"></rect><rect x="300" y="140" width="40" height="40" fill="#F3E5CE"></rect>
+            <!-- Row 4 -->
+            <rect x="20" y="180" width="40" height="40" fill="#F3E5CE"></rect><rect x="60" y="180" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="100" y="180" width="40" height="40" fill="#F3E5CE"></rect><rect x="140" y="180" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="180" y="180" width="40" height="40" fill="#F3E5CE"></rect><rect x="220" y="180" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="260" y="180" width="40" height="40" fill="#F3E5CE"></rect><rect x="300" y="180" width="40" height="40" fill="#2A1E15"></rect>
+            <!-- Row 5 -->
+            <rect x="20" y="220" width="40" height="40" fill="#2A1E15"></rect><rect x="60" y="220" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="100" y="220" width="40" height="40" fill="#2A1E15"></rect><rect x="140" y="220" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="180" y="220" width="40" height="40" fill="#2A1E15"></rect><rect x="220" y="220" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="260" y="220" width="40" height="40" fill="#2A1E15"></rect><rect x="300" y="220" width="40" height="40" fill="#F3E5CE"></rect>
+            <!-- Row 6 -->
+            <rect x="20" y="260" width="40" height="40" fill="#F3E5CE"></rect><rect x="60" y="260" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="100" y="260" width="40" height="40" fill="#F3E5CE"></rect><rect x="140" y="260" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="180" y="260" width="40" height="40" fill="#F3E5CE"></rect><rect x="220" y="260" width="40" height="40" fill="#2A1E15"></rect>
+            <rect x="260" y="260" width="40" height="40" fill="#F3E5CE"></rect><rect x="300" y="260" width="40" height="40" fill="#2A1E15"></rect>
+            <!-- Row 7 -->
+            <rect x="20" y="300" width="40" height="40" fill="#2A1E15"></rect><rect x="60" y="300" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="100" y="300" width="40" height="40" fill="#2A1E15"></rect><rect x="140" y="300" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="180" y="300" width="40" height="40" fill="#2A1E15"></rect><rect x="220" y="300" width="40" height="40" fill="#F3E5CE"></rect>
+            <rect x="260" y="300" width="40" height="40" fill="#2A1E15"></rect><rect x="300" y="300" width="40" height="40" fill="#F3E5CE"></rect>
+            <!-- Marquetry Wood Grain & Warm Spotlight Overlay -->
+            <rect x="20" y="20" width="320" height="320" fill="url(#chess-wood-grain)"></rect>
+            <rect x="20" y="20" width="320" height="320" fill="url(#board-spotlight)"></rect>
+          </g>
+
+          <!-- Coordinates on Walnut Bezel -->
+          <g fill="#F0DFC2" font-size="9.5" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">
+            <text x="40" y="351">a</text><text x="80" y="351">b</text><text x="120" y="351">c</text><text x="160" y="351">d</text>
+            <text x="200" y="351">e</text><text x="240" y="351">f</text><text x="280" y="351">g</text><text x="320" y="351">h</text>
+            <text x="10" y="40">8</text><text x="10" y="80">7</text><text x="10" y="120">6</text><text x="10" y="160">5</text>
+            <text x="10" y="200">4</text><text x="10" y="240">3</text><text x="10" y="280">2</text><text x="10" y="320">1</text>
+          </g>
+
+          <!-- Highlighted Capture / Last Move Square (c5) -->
+          <rect x="100" y="140" width="40" height="40" fill="#F3C167" fill-opacity="0.28" stroke="#F3C167" stroke-width="2"></rect>
+          <!-- Dramatic Golden Shockwave & Sweeping Charge Arc from b4 to c5 -->
+          <circle cx="120" cy="160" r="22" fill="url(#impact-glow)"></circle>
+          <circle cx="120" cy="160" r="16" fill="none" stroke="#FFF6D6" stroke-width="1.4" stroke-dasharray="5 3" opacity="0.85"></circle>
+          <path d="M82 198 Q98 178 112 166" fill="none" stroke="#FFF6D6" stroke-width="2.4" stroke-linecap="round" opacity="0.9"></path>
+          <path d="M86 198 Q102 180 114 168" fill="none" stroke="#F3C167" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round" opacity="0.85"></path>
+          <!-- Impact Sparks -->
+          <g stroke="#FFF9EB" stroke-width="1.6" stroke-linecap="round" opacity="0.95">
+            <line x1="132" y1="148" x2="139" y2="141"></line>
+            <line x1="136" y1="158" x2="144" y2="156"></line>
+            <line x1="128" y1="144" x2="131" y2="137"></line>
+            <line x1="134" y1="166" x2="141" y2="170"></line>
+          </g>
+          <circle cx="139" cy="148" r="1.3" fill="#FFF9EB"></circle>
+          <circle cx="136" cy="140" r="1" fill="#F3C167"></circle>
+
+          <!-- 3D Staunton Pieces (Rendered back-to-front by row for natural 2.5D overlap) -->
+          <!-- Row 8 (y=20..60) -->
+          <g>
+            <use href="#b-rook" x="18" y="14"></use>
+            <use href="#b-bishop" x="98" y="14"></use>
+            <use href="#b-queen" x="138" y="14"></use>
+            <use href="#b-rook" x="218" y="14"></use>
+            <use href="#b-king" x="258" y="14"></use>
+          </g>
+
+          <!-- Row 7 (y=60..100) -->
+          <g>
+            <use href="#b-pawn" x="18" y="54"></use>
+            <use href="#b-pawn" x="58" y="54"></use>
+            <use href="#b-pawn" x="138" y="54"></use>
+            <use href="#b-pawn" x="218" y="54"></use>
+            <use href="#b-pawn" x="258" y="54"></use>
+            <use href="#b-pawn" x="298" y="54"></use>
+          </g>
+
+          <!-- Row 6 (y=100..140) -->
+          <g>
+            <use href="#b-knight" x="98" y="94"></use>
+            <use href="#b-knight" x="218" y="94"></use>
+          </g>
+
+          <!-- Row 5 (y=140..180) — Capture Impact on c5! -->
+          <!-- Knocked-over Black Pawn tilted 58 deg -->
+          <g transform="translate(128, 159) rotate(58) scale(0.92) translate(-22, -32)">
+            <use href="#b-pawn" x="0" y="0"></use>
+          </g>
+          <!-- Attacking White Bishop leaning slightly into the strike on c5 -->
+          <g transform="translate(116, 163) rotate(-6) translate(-22, -34)">
+            <use href="#w-bishop" x="0" y="0"></use>
+          </g>
+
+          <!-- Row 4 (y=180..220) -->
+          <g>
+            <use href="#w-pawn" x="178" y="174"></use>
+          </g>
+
+          <!-- Row 3 (y=220..260) -->
+          <g>
+            <use href="#w-knight" x="218" y="214"></use>
+          </g>
+
+          <!-- Row 2 (y=260..300) -->
+          <g>
+            <use href="#w-pawn" x="18" y="254"></use>
+            <use href="#w-pawn" x="58" y="254"></use>
+            <use href="#w-pawn" x="98" y="254"></use>
+            <use href="#w-pawn" x="218" y="254"></use>
+            <use href="#w-pawn" x="258" y="254"></use>
+            <use href="#w-pawn" x="298" y="254"></use>
+          </g>
+
+          <!-- Row 1 (y=300..340) -->
+          <g>
+            <use href="#w-rook" x="18" y="294"></use>
+            <use href="#w-bishop" x="98" y="294"></use>
+            <use href="#w-queen" x="138" y="294"></use>
+            <use href="#w-rook" x="218" y="294"></use>
+            <use href="#w-king" x="258" y="294"></use>
+          </g>
+        </svg>
+      </section>
+
+      <!-- Player Strip (Active Turn) -->
+      <section aria-label="己方資訊" class="bg-surface border border-primary rounded-xl px-gutter-md py-2.5 flex items-center justify-between gap-gutter-sm shadow-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0LOWL_062nNXm_cBme9oErcppax0u107hhsGZ61HjFMQKrccWk3b13XA-s1oukGjnYyMRvG2DX2UQzhF_LlsX_Hm_I6wfIjlwzEyDto8F3VXJubgNUdBNdnSnI4lfFenjYKAKQGm-8xXMxA5JiVIfpYGqosus2GkRnXJosNhnwMg0nYWg4IQpeiHrXXTaNqzFLpSvpEX66XnRlBHgt6oC8jd7iP-HQx-dh2AspCVUHhg-0M96vDQ" alt="志明" class="w-10 h-10 rounded-full object-cover border-2 border-primary shrink-0" data-stitch-original-src="61142943aa399788===../../images/avatar_zhiming.jpg">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-ink truncate" data-design-text-token="title-md">志明（第 12 手 · 輪到白方）</span>
+            <span class="font-label text-label-md text-ink-2 tabular-nums" data-design-text-token="label-md">業餘五段 · 1850</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-primary text-on-primary font-label text-label-lg tabular-nums shrink-0 shadow-sm" data-design-text-token="label-lg">09:15</span>
+      </section>
+    </main>
+
+    <!-- Carved Walnut Tray & 3D Beveled Keycap Action Dock -->
+    <footer class="px-page-margin py-3 bg-inverse border-t-2 border-primary">
+      <div class="grid grid-cols-3 gap-gutter-sm">
+        <button type="button" class="group flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-surface border border-primary border-b-4 shadow-md hover:bg-primary-soft active:translate-y-0.5 transition-all duration-state-change">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary text-on-primary shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">undo</span>
+          </span>
+          <span class="font-title text-label-lg text-ink" data-design-text-token="label-lg">悔棋</span>
+        </button>
+        <button type="button" class="group flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-surface border border-primary border-b-4 shadow-md hover:bg-primary-soft active:translate-y-0.5 transition-all duration-state-change">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-2 border border-line text-ink shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">handshake</span>
+          </span>
+          <span class="font-title text-label-lg text-ink" data-design-text-token="label-lg">提和</span>
+        </button>
+        <button type="button" class="group flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-surface border border-primary border-b-4 shadow-md hover:bg-primary-soft active:translate-y-0.5 transition-all duration-state-change">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-danger text-on-primary shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
+          </span>
+          <span class="font-title text-label-lg text-danger" data-design-text-token="label-lg">認輸</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>
