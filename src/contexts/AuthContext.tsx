@@ -163,6 +163,7 @@ function clearLocalUserCaches(uid: string): void {
     window.localStorage.removeItem('yijing_recent_opponents_v1');
     window.localStorage.removeItem('yijing_bot_friend_requests_v1');
     window.localStorage.removeItem(`yijing_active_match_v1_${uid}`);
+    window.localStorage.removeItem(`yijing_onboarding_seen_v1_${uid}`);
   } catch {
     // Ignore storage access errors
   }

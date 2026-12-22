@@ -1,4 +1,9 @@
-import { pickMoveWithSkill, type BotSkillProfile } from '../utils/botBehavior';
+import {
+  pickMoveWithSkill,
+  resolveRankBandByElo,
+  type BotRankBand,
+  type BotSkillProfile,
+} from '../utils/botBehavior';
 
 export type OthelloSide = 'black' | 'white'; // black = player (moves first), white = AI
 export type OthelloBoard = (OthelloSide | null)[][];
@@ -305,8 +310,44 @@ export function pickAiOthelloMove(
   if (moves.length === 1) return moves[0];
 
   const { empty } = countOthelloDiscs(board);
-  const baseDepth = empty <= 10 ? 5 : 3;
-  const searchDepth = Math.max(1, Math.min(5, baseDepth + (skill?.depthOffset ?? 0)));
+  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
+
+  // Classical Othello opening variety on the first 2 White turns (Diagonal / Perpendicular / Parallel openings)
+  if (empty >= 57 && moves.length >= 2 && (!skill || skill.useOpeningBook || Math.random() < 0.7)) {
+    const safeOpenings = moves.filter((m) => POS_WEIGHTS[m.r][m.c] >= -4);
+    if (safeOpenings.length >= 2) {
+      return safeOpenings[Math.floor(Math.random() * safeOpenings.length)];
+    }
+  }
+
+  const searchDepth =
+    band === 'chukui'
+      ? 1
+      : band === 'buwang'
+      ? 2
+      : band === 'suoju'
+      ? empty <= 10
+        ? 4
+        : 3
+      : band === 'pozhen'
+      ? empty <= 10
+        ? 5
+        : 4
+      : band === 'duoshuai'
+      ? empty <= 11
+        ? 6
+        : 4
+      : band === 'guicai'
+      ? empty <= 12
+        ? 6
+        : 4
+      : band === 'zhonghu'
+      ? empty <= 10
+        ? 7
+        : 5
+      : empty <= 11
+      ? 8
+      : 5;
 
   moves.sort((a, b) => POS_WEIGHTS[b.r][b.c] - POS_WEIGHTS[a.r][a.c]);
 
@@ -315,10 +356,12 @@ export function pickAiOthelloMove(
   for (const mv of moves) {
     const res = applyOthelloMove(board, mv.r, mv.c, 'white');
     if (!res) continue;
-    const sc = othelloAlphaBeta(res.board, searchDepth, 'black', -Infinity, Infinity, false);
-    ranked.push({ move: mv, score: sc });
+    const raw = othelloAlphaBeta(res.board, searchDepth, 'black', -Infinity, Infinity, false);
+    // Gentle non-endgame tie-breaker so equally sound strategic branches vary across games
+    const variety = empty > 14 && Math.abs(raw) < 5000 ? (Math.random() - 0.5) * 7 : 0;
+    ranked.push({ move: mv, score: raw + variety });
   }
 
   ranked.sort((a, b) => b.score - a.score);
-  return pickMoveWithSkill(ranked, skill) ?? moves[0];
+  return pickMoveWithSkill(ranked, skill, 45) ?? moves[0];
 }

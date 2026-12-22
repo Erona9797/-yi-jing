@@ -1523,5 +1523,70 @@
         "rule": "Desliza bloques para llevar el bloque dorado 2×2 a la salida inferior."
       }
     }
+  },
+  "onboarding": {
+    "badgeLabel": "Guía inicial",
+    "progressLabel": "Pasos de la guía",
+    "stepNumber": "Página {{num}}",
+    "closeAria": "Cerrar guía",
+    "pointsUnit": "pts",
+    "skip": "Omitir guía",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "finish": "Empezar a jugar",
+    "settingsEntryTitle": "Guía para principiantes",
+    "settingsEntryDesc": "Repasa los 8 juegos, rangos, puntuación Elo y el Pabellón de Cultivo",
+    "step1": {
+      "eyebrow": "Bienvenido a Yijing",
+      "title": "Ocho juegos clásicos de mesa",
+      "subtitleNamed": "¡Bienvenido, {{name}}! Ocho grandes juegos de estrategia de Oriente y Occidente te esperan.",
+      "subtitle": "¡Bienvenido! Ocho grandes juegos de estrategia de Oriente y Occidente te esperan."
+    },
+    "step2": {
+      "eyebrow": "Rangos y clasificación",
+      "title": "Ocho rangos, independientes por juego",
+      "subtitle": "Cada juego comienza aparte con {{elo}} pts ({{rank}}), con 3 divisiones por rango (100 pts cada una).",
+      "startTag": "Inicio",
+      "subLevelNote": "Cada rango avanza de nivel I a III cada 100 puntos. Los 8 juegos puntúan por separado."
+    },
+    "step3": {
+      "eyebrow": "Puntos y emparejamiento",
+      "title": "Sistema Elo y emparejamiento dinámico",
+      "subtitle": "Las partidas clasificatorias aplican puntuación Elo estándar según la diferencia de nivel.",
+      "eloTitle": "Ganancias y pérdidas Elo",
+      "eloDesc": "Vencer a rivales más fuertes suma más puntos y perder contra rivales menores resta más. El mínimo es 0 puntos.",
+      "barBase": "Puntos base",
+      "barGain": "Ganancia",
+      "barLoss": "Pérdida",
+      "matchTitle": "Emparejamiento según racha",
+      "matchDesc": "Normalmente te empareja en un margen de ±{{base}} Elo ajustado a tus últimas partidas; con 4 victorias o derrotas seguidas se amplía a ±{{wide}} Elo.",
+      "etiquetteTitle": "Juego limpio",
+      "etiquetteDesc": "Antes de completar la primera jugada puedes cancelar sin penalización; después el reloj sigue corriendo."
+    },
+    "step4": {
+      "eyebrow": "Recuperación sin presión",
+      "title": "Pabellón de Cultivo: recupera tu ritmo",
+      "subtitle": "Si un juego baja de {{unlock}} Elo, su Pabellón se abre automáticamente hasta volver a {{ceiling}} Elo.",
+      "stage1Tag": "Menos de {{unlock}} Elo",
+      "stage1Title": "Acceso automático",
+      "stage1Desc": "Al caer por debajo de 100 puntos, el acceso aparece en la sala de ese juego.",
+      "stage2Tag": "+{{reward}} Elo / reto",
+      "stage2Title": "Seis formaciones clásicas",
+      "stage2Desc": "Resuelve acertijos de lógica sin presión clasificatoria y recupera +{{reward}} Elo en cada uno.",
+      "stage3Tag": "Hasta {{ceiling}} Elo",
+      "stage3Title": "Regreso a {{rank}}",
+      "stage3Desc": "El Pabellón te acompaña hasta alcanzar {{ceiling}} Elo para volver con confianza.",
+      "formationsTitle": "Seis formaciones clásicas"
+    },
+    "step5": {
+      "eyebrow": "Progreso y medallas",
+      "title": "Academia, repeticiones y medallas",
+      "subtitle": "Domina las reglas, revisa cada jugada y consigue medallas propias de cada juego.",
+      "academyTitle": "Academia y práctica libre",
+      "academyDesc": "Aprende movimientos y reglas como la coronación en ajedrez, y entrena sin arriesgar puntos.",
+      "badgeTitle": "Medallas por juego y repetición",
+      "badgeDesc": "Salvo los logros globales, cada medalla se calcula por juego y todas tus partidas quedan guardadas para repasarlas.",
+      "reopenHint": "Puedes volver a abrir esta guía cuando quieras en Ajustes, donde también ajustas el sonido y el volumen."
+    }
   }
 }

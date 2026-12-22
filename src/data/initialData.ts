@@ -222,7 +222,7 @@ export const INITIAL_SETTINGS: UserSettings = {
   boardTheme: 'rosewood',
   alertSound: true,
   autoDrawOffer: false,
-  volume: 75,
+  volume: 120,
   autoSaveNotation: true,
   cloudSynced: true,
   allowFriendRequests: true,

@@ -1523,5 +1523,70 @@
         "rule": "Trượt các khối để đưa Chủ Tướng 2×2 vàng ra cửa dưới."
       }
     }
+  },
+  "onboarding": {
+    "badgeLabel": "Hướng dẫn tân thủ",
+    "progressLabel": "Các bước hướng dẫn",
+    "stepNumber": "Trang {{num}}",
+    "closeAria": "Đóng hướng dẫn",
+    "pointsUnit": "điểm",
+    "skip": "Bỏ qua hướng dẫn",
+    "prev": "Quay lại",
+    "next": "Trang tiếp",
+    "finish": "Bắt đầu chơi",
+    "settingsEntryTitle": "Hướng dẫn tân thủ",
+    "settingsEntryDesc": "Xem lại 8 bộ môn cờ, bậc hạng, cơ chế cộng trừ điểm và Tiềm Tu Các",
+    "step1": {
+      "eyebrow": "Chào mừng đến Dịch Cảnh",
+      "title": "Tám bộ môn cờ kinh điển",
+      "subtitleNamed": "Chào mừng {{name}}! Tám trò chơi chiến thuật kinh điển Đông Tây luôn sẵn sàng cho bạn.",
+      "subtitle": "Chào mừng! Tám trò chơi chiến thuật kinh điển Đông Tây luôn sẵn sàng cho bạn."
+    },
+    "step2": {
+      "eyebrow": "Bậc hạng & Bảng xếp hạng",
+      "title": "Tám đại bậc, tính điểm riêng từng môn",
+      "subtitle": "Mỗi môn cờ bắt đầu riêng ở {{elo}} điểm ({{rank}}). Mỗi đại bậc gồm 3 tiểu bậc (mỗi 100 điểm thăng một bậc).",
+      "startTag": "Điểm khởi đầu",
+      "subLevelNote": "Mỗi bậc tiến từ Nhất đến Tam đoạn (100 điểm mỗi bước). Cả 8 môn cờ đều tính điểm độc lập."
+    },
+    "step3": {
+      "eyebrow": "Tính điểm & Ghép trận",
+      "title": "Cộng trừ điểm Elo & Ghép trận thông minh",
+      "subtitle": "Các trận xếp hạng áp dụng chuẩn Elo, cộng trừ công bằng theo chênh lệch thực lực.",
+      "eloTitle": "Cộng trừ điểm Elo",
+      "eloDesc": "Thắng đối thủ điểm cao được cộng nhiều hơn; thua đối thủ thấp hơn bị trừ nhiều hơn. Điểm tối thiểu là 0.",
+      "barBase": "Điểm gốc",
+      "barGain": "Điểm cộng",
+      "barLoss": "Điểm trừ",
+      "matchTitle": "Ghép trận theo phong độ",
+      "matchDesc": "Thông thường ghép đối thủ trong khoảng ±{{base}} Elo theo kết quả gần đây; khi đạt chuỗi 4 thắng/thua sẽ mở rộng đến ±{{wide}} Elo.",
+      "etiquetteTitle": "Kỳ đạo quân tử",
+      "etiquetteDesc": "Trước khi hoàn tất nước đầu có thể hủy trận không mất điểm; khi đã vào ván, đồng hồ vẫn tiếp tục chạy."
+    },
+    "step4": {
+      "eyebrow": "Cơ chế phục hồi",
+      "title": "Tiềm Tu Các: Tĩnh tâm luyện trận",
+      "subtitle": "Khi một môn cờ xuống dưới {{unlock}} điểm, Tiềm Tu Các sẽ tự động mở để giúp bạn hồi phục tới {{ceiling}} điểm.",
+      "stage1Tag": "Dưới {{unlock}} điểm",
+      "stage1Title": "Tự động mở cửa",
+      "stage1Desc": "Khi giảm dưới 100 điểm, lối vào Tiềm Tu Các sẽ mở ngay tại sảnh môn cờ đó.",
+      "stage2Tag": "Mỗi trận +{{reward}} điểm",
+      "stage2Title": "Lục đại cổ trận",
+      "stage2Desc": "Giải các thế cờ tư duy không áp lực xếp hạng để hồi đều +{{reward}} điểm mỗi lần hoàn thành.",
+      "stage3Tag": "Tới {{ceiling}} điểm",
+      "stage3Title": "Trở lại {{rank}}",
+      "stage3Desc": "Tiềm Tu Các đồng hành đến khi đạt {{ceiling}} điểm rồi khép lại để bạn tự tin tái chiến.",
+      "formationsTitle": "Sáu cổ trận tại Tiềm Tu Các"
+    },
+    "step5": {
+      "eyebrow": "Rèn luyện & Vinh dự",
+      "title": "Học Đường, Xem lại ván cờ & Huân chương",
+      "subtitle": "Luyện luật chơi tại Học Đường, xem lại từng nước đi và sưu tầm huân chương riêng cho mỗi môn.",
+      "academyTitle": "Học Đường & Đấu tập không tính điểm",
+      "academyDesc": "Học cách đi quân, phong cấp Tốt trong Cờ Vua và luyện tập thoải mái không lo mất điểm.",
+      "badgeTitle": "Huân chương theo môn & Xem lại kỳ phổ",
+      "badgeDesc": "Trừ danh hiệu toàn năng, các huân chương đều tính riêng cho từng môn cờ và mọi ván đấu đều lưu lại để phân tích.",
+      "reopenHint": "Bạn luôn có thể mở lại hướng dẫn này trong Cài đặt, đồng thời tùy chỉnh âm thanh và âm lượng."
+    }
   }
 }

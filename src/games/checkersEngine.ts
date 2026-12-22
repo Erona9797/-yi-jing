@@ -1,4 +1,9 @@
-import { pickMoveWithSkill, type BotSkillProfile } from '../utils/botBehavior';
+import {
+  pickMoveWithSkill,
+  resolveRankBandByElo,
+  type BotRankBand,
+  type BotSkillProfile,
+} from '../utils/botBehavior';
 
 export type CheckersSide = 'white' | 'black'; // white = player (bottom, moves up), black = AI (top, moves down)
 
@@ -357,17 +362,48 @@ export function pickAiCheckersMove(
   if (moves.length === 0) return null;
   if (moves.length === 1) return moves[0];
 
-  const searchDepth = Math.max(2, Math.min(5, 4 + (skill?.depthOffset ?? 0)));
+  const counts = countCheckersPieces(board);
+  const totalPieces = counts.white + counts.black;
+  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
+  const searchDepth =
+    band === 'chukui'
+      ? 2
+      : band === 'buwang'
+      ? 3
+      : band === 'suoju'
+      ? 4
+      : band === 'pozhen'
+      ? 5
+      : band === 'duoshuai'
+      ? totalPieces <= 12
+        ? 6
+        : 5
+      : band === 'guicai'
+      ? 6
+      : band === 'zhonghu'
+      ? totalPieces <= 12
+        ? 7
+        : 6
+      : totalPieces <= 14
+      ? 7
+      : 6;
+
   const ranked: { move: CheckersMove; score: number }[] = [];
+  const isOpeningPhase = totalPieces === 24 && !moves[0].captured;
 
   for (const mv of moves) {
     const res = applyCheckersMove(board, mv);
     const nextSide: CheckersSide = res.canContinueJump ? 'black' : 'white';
     const nextLocked = res.canContinueJump ? mv.to : null;
     const sc = checkersAlphaBeta(res.board, searchDepth, nextSide, -Infinity, Infinity, nextLocked);
-    ranked.push({ move: mv, score: sc });
+    // Gentle tie-breaking so classical openings (Old Fourteenth, Single Corner, Cross, Switcher, Bristol) vary naturally
+    const variety =
+      Math.abs(sc) < 20000
+        ? (Math.random() - 0.5) * (isOpeningPhase ? 16 : 6)
+        : 0;
+    ranked.push({ move: mv, score: sc + variety });
   }
 
   ranked.sort((a, b) => b.score - a.score);
-  return pickMoveWithSkill(ranked, skill) ?? moves[0];
+  return pickMoveWithSkill(ranked, skill, 45) ?? moves[0];
 }

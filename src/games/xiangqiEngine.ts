@@ -1,4 +1,9 @@
-import { pickMoveWithSkill, type BotSkillProfile } from '../utils/botBehavior';
+import {
+  pickMoveWithSkill,
+  resolveRankBandByElo,
+  type BotRankBand,
+  type BotSkillProfile,
+} from '../utils/botBehavior';
 
 export type XqSide = 'red' | 'black';
 export type XqType = 'king' | 'advisor' | 'elephant' | 'horse' | 'rook' | 'cannon' | 'pawn';
@@ -484,26 +489,47 @@ function orderXqMoves(board: XqBoard, moves: XqMove[]): XqMove[] {
   });
 }
 
+function getAllLegalCaptures(board: XqBoard, side: XqSide): XqMove[] {
+  const captures: XqMove[] = [];
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 9; c++) {
+      const p = board[r][c];
+      if (!p || p.side !== side) continue;
+      const pseudo = getPseudoMovesForPiece(board, r, c);
+      for (const to of pseudo) {
+        const target = board[to.r][to.c];
+        if (!target) continue;
+        const next = cloneXqBoard(board);
+        next[to.r][to.c] = p;
+        next[r][c] = null;
+        if (!isKingInCheck(next, side)) {
+          captures.push({ from: { r, c }, to, captured: target });
+        }
+      }
+    }
+  }
+  return captures;
+}
+
 function xqQuiescence(
   board: XqBoard,
   maximizing: boolean,
   alpha: number,
   beta: number,
-  qDepth: number
+  qDepth: number,
+  deadline: number
 ): number {
   const standPat = evaluateBoard(board);
-  if (qDepth <= 0) return standPat;
+  if (qDepth <= 0 || Date.now() >= deadline) return standPat;
 
   if (maximizing) {
     if (standPat >= beta) return beta;
     if (standPat > alpha) alpha = standPat;
-    const captures = orderXqMoves(
-      board,
-      getAllLegalMoves(board, 'black').filter((m) => m.captured)
-    ).slice(0, 8);
+    const captures = orderXqMoves(board, getAllLegalCaptures(board, 'black')).slice(0, 6);
     for (const mv of captures) {
+      if (Date.now() >= deadline) break;
       const next = applyXqMove(board, mv);
-      const val = xqQuiescence(next, false, alpha, beta, qDepth - 1);
+      const val = xqQuiescence(next, false, alpha, beta, qDepth - 1, deadline);
       if (val > alpha) alpha = val;
       if (alpha >= beta) break;
     }
@@ -511,13 +537,11 @@ function xqQuiescence(
   } else {
     if (standPat <= alpha) return alpha;
     if (standPat < beta) beta = standPat;
-    const captures = orderXqMoves(
-      board,
-      getAllLegalMoves(board, 'red').filter((m) => m.captured)
-    ).slice(0, 8);
+    const captures = orderXqMoves(board, getAllLegalCaptures(board, 'red')).slice(0, 6);
     for (const mv of captures) {
+      if (Date.now() >= deadline) break;
       const next = applyXqMove(board, mv);
-      const val = xqQuiescence(next, true, alpha, beta, qDepth - 1);
+      const val = xqQuiescence(next, true, alpha, beta, qDepth - 1, deadline);
       if (val < beta) beta = val;
       if (alpha >= beta) break;
     }
@@ -530,41 +554,44 @@ function xqAlphaBeta(
   depth: number,
   maximizing: boolean,
   alpha: number,
-  beta: number
+  beta: number,
+  qDepth: number = 2,
+  deadline: number = Infinity
 ): number {
+  if (depth === 0 || Date.now() >= deadline) {
+    return xqQuiescence(board, maximizing, alpha, beta, qDepth, deadline);
+  }
   const side: XqSide = maximizing ? 'black' : 'red';
   const moves = getAllLegalMoves(board, side);
   if (moves.length === 0) {
     return maximizing ? -50000 - depth * 100 : 50000 + depth * 100;
   }
-  if (depth === 0) {
-    return xqQuiescence(board, maximizing, alpha, beta, 2);
-  }
 
   const ordered = orderXqMoves(board, moves);
   // Keep all captures + top positional moves so tactical threats are never dropped
   const capCount = ordered.filter((m) => m.captured).length;
-  const limit = Math.max(capCount + 8, depth >= 2 ? 22 : 16);
+  const baseLimit = depth >= 3 ? 9 : depth >= 2 ? 15 : 12;
+  const limit = Math.max(capCount + (depth >= 3 ? 4 : 6), baseLimit);
   const pruned = ordered.slice(0, limit);
 
   if (maximizing) {
     let value = -Infinity;
     for (const mv of pruned) {
       const next = applyXqMove(board, mv);
-      const sc = xqAlphaBeta(next, depth - 1, false, alpha, beta);
+      const sc = xqAlphaBeta(next, depth - 1, false, alpha, beta, qDepth, deadline);
       if (sc > value) value = sc;
       if (value > alpha) alpha = value;
-      if (alpha >= beta) break;
+      if (alpha >= beta || Date.now() >= deadline) break;
     }
     return value;
   } else {
     let value = Infinity;
     for (const mv of pruned) {
       const next = applyXqMove(board, mv);
-      const sc = xqAlphaBeta(next, depth - 1, true, alpha, beta);
+      const sc = xqAlphaBeta(next, depth - 1, true, alpha, beta, qDepth, deadline);
       if (sc < value) value = sc;
       if (value < beta) beta = value;
-      if (alpha >= beta) break;
+      if (alpha >= beta || Date.now() >= deadline) break;
     }
     return value;
   }
@@ -579,51 +606,190 @@ function pickXiangqiOpeningBookMove(board: XqBoard, legal: XqMove[]): XqMove | n
   if (!board[2][7] || board[2][7]?.type !== 'cannon') blackMoved++;
   if (!board[0][0] || board[0][0]?.type !== 'rook') blackMoved++;
   if (!board[0][8] || board[0][8]?.type !== 'rook') blackMoved++;
-  if (blackMoved >= 4) return null;
+  if (blackMoved >= 5) return null;
 
   const findLegal = (fr: number, fc: number, tr: number, tc: number) =>
     legal.find((m) => m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc) ?? null;
 
-  // If Red played central cannon (炮二平五 or 炮八平五 -> red cannon at col 4)
+  const isSafeBookMove = (mv: XqMove): boolean => {
+    const after = applyXqMove(board, mv);
+    if (isKingInCheck(after, 'black')) return false;
+    const score = xqAlphaBeta(after, 1, false, -Infinity, Infinity, 1);
+    return score > evaluateBoard(board) - 110;
+  };
+
+  // Detect Red's opening structure
   const redCenterCannon = [5, 6, 7, 8, 9].some(
     (r) => board[r][4]?.side === 'red' && board[r][4]?.type === 'cannon'
   );
+  const redCannonFromRight = redCenterCannon && !board[7][7]; // 炮二平五
+  const redCannonFromLeft = redCenterCannon && !board[7][1]; // 炮八平五
 
-  // Classic Screen Horses (屏風馬) defense against Central Cannon
+  // Detect which repertoire Black has already started so follow-up moves stay coherent
+  const blackCenterCannon = board[2][4]?.side === 'black' && board[2][4]?.type === 'cannon';
+  const blackSandwichCannon =
+    (board[2][5]?.side === 'black' && board[2][5]?.type === 'cannon') ||
+    (board[2][3]?.side === 'black' && board[2][3]?.type === 'cannon');
+  const blackEdgeHorse =
+    (board[2][8]?.side === 'black' && board[2][8]?.type === 'horse') ||
+    (board[2][0]?.side === 'black' && board[2][0]?.type === 'horse');
+  const blackPawn3Pushed = board[4][2]?.side === 'black' && board[4][2]?.type === 'pawn';
+  const blackPawn7Pushed = board[4][6]?.side === 'black' && board[4][6]?.type === 'pawn';
+
+  type BookLine = [number, number, number, number][];
+  let candidateLines: BookLine[] = [];
+
   if (redCenterCannon) {
-    const screenHorseOrder: [number, number, number, number][] = [
-      [0, 7, 2, 6], // 馬8進7 (defend central pawn immediately!)
-      [0, 1, 2, 2], // 馬2進3 (complete Screen Horses)
-      [3, 6, 4, 6], // 卒7進1 (open horse lane)
-      [0, 8, 0, 7], // 車9平8 (activate right rook)
-      [0, 3, 1, 4], // 士4進5 (fortify palace)
-      [0, 2, 2, 4], // 象3進5 (connect center defense)
+    // Classical Black responses to Central Cannon (當頭炮):
+    // 1. 屏風馬進7卒 (Screen Horses - 7th pawn)
+    const screenHorse7: BookLine = [
+      [0, 7, 2, 6], // 馬8進7
+      [0, 1, 2, 2], // 馬2進3
+      [3, 6, 4, 6], // 卒7進1
+      [0, 8, 0, 7], // 車9平8
+      [0, 3, 1, 4], // 士4進5
+      [0, 2, 2, 4], // 象3進5
     ];
-    for (const [fr, fc, tr, tc] of screenHorseOrder) {
-      const mv = findLegal(fr, fc, tr, tc);
-      if (mv) {
-        // Verify opening book move doesn't blunder immediately
-        const after = applyXqMove(board, mv);
-        if (!isKingInCheck(after, 'black')) {
-          const score = xqAlphaBeta(after, 1, false, -Infinity, Infinity);
-          if (score > evaluateBoard(board) - 120) return mv;
-        }
-      }
+    // 2. 屏風馬進3卒 (Screen Horses - 3rd pawn)
+    const screenHorse3: BookLine = [
+      [0, 1, 2, 2], // 馬2進3
+      [0, 7, 2, 6], // 馬8進7
+      [3, 2, 4, 2], // 卒3進1
+      [0, 0, 0, 1], // 車1平2
+      [0, 5, 1, 4], // 士6進5
+      [0, 6, 2, 4], // 象7進5
+    ];
+    // 3. 順手炮 (Same-Direction Cannon — sharp opposite-wing attack!)
+    const sameDirCannon: BookLine = redCannonFromLeft
+      ? [
+          [2, 1, 2, 4], // 砲2平5
+          [0, 1, 2, 2], // 馬2進3
+          [0, 0, 0, 1], // 車1平2
+          [0, 7, 2, 6], // 馬8進7
+          [0, 8, 1, 8], // 車9進1 (橫車)
+        ]
+      : [
+          [2, 7, 2, 4], // 砲8平5
+          [0, 7, 2, 6], // 馬8進7
+          [0, 8, 0, 7], // 車9平8
+          [0, 1, 2, 2], // 馬2進3
+          [0, 0, 1, 0], // 車1進1 (橫車)
+        ];
+    // 4. 列手炮 (Opposite-Direction Cannon — fierce counterattack!)
+    const oppDirCannon: BookLine = redCannonFromRight
+      ? [
+          [2, 1, 2, 4], // 砲2平5
+          [0, 1, 2, 2], // 馬2進3
+          [0, 7, 2, 6], // 馬8進7
+          [0, 0, 0, 1], // 車1平2
+          [0, 5, 1, 4], // 士6進5
+        ]
+      : [
+          [2, 7, 2, 4], // 砲8平5
+          [0, 7, 2, 6], // 馬8進7
+          [0, 1, 2, 2], // 馬2進3
+          [0, 8, 0, 7], // 車9平8
+          [0, 3, 1, 4], // 士4進5
+        ];
+    // 5. 反宮馬 (Sandwich Horse Defense — flexible counterplay!)
+    const sandwichHorse: BookLine = [
+      [0, 1, 2, 2], // 馬2進3
+      [2, 7, 2, 5], // 砲8平6
+      [0, 7, 2, 6], // 馬8進7
+      [3, 2, 4, 2], // 卒3進1
+      [0, 0, 0, 1], // 車1平2
+      [0, 5, 1, 4], // 士6進5
+    ];
+    // 6. 單提馬 (Single-Wing Horse — solid & tricky!)
+    const singleHorse: BookLine = [
+      [0, 1, 2, 2], // 馬2進3
+      [0, 7, 2, 8], // 馬8進9
+      [0, 8, 0, 7], // 車9平8
+      [2, 7, 2, 5], // 砲8平6
+      [0, 3, 1, 4], // 士4進5
+      [0, 6, 2, 4], // 象7進5
+    ];
+
+    if (blackCenterCannon) {
+      candidateLines = [sameDirCannon, oppDirCannon];
+    } else if (blackEdgeHorse) {
+      candidateLines = [singleHorse];
+    } else if (blackSandwichCannon) {
+      candidateLines = [sandwichHorse, singleHorse];
+    } else if (blackPawn3Pushed) {
+      candidateLines = [screenHorse3, sandwichHorse];
+    } else if (blackPawn7Pushed) {
+      candidateLines = [screenHorse7];
+    } else {
+      candidateLines = [
+        screenHorse7,
+        screenHorse3,
+        sameDirCannon,
+        oppDirCannon,
+        sandwichHorse,
+        singleHorse,
+      ];
     }
   } else {
-    // Against non-central openings (飛相局 / 仙人指路 / 過宮炮): counter with Central Cannon or Horse
-    const counterOrder: [number, number, number, number][] = [
-      [2, 7, 2, 4], // 砲8平5 (seize center)
+    // Against non-central Red openings (飛相局 / 仙人指路 / 起馬局 / 過宮炮):
+    const centralCounterRight: BookLine = [
+      [2, 7, 2, 4], // 砲8平5
       [0, 7, 2, 6], // 馬8進7
       [0, 1, 2, 2], // 馬2進3
       [0, 8, 0, 7], // 車9平8
+      [3, 6, 4, 6], // 卒7進1
     ];
-    for (const [fr, fc, tr, tc] of counterOrder) {
+    const centralCounterLeft: BookLine = [
+      [2, 1, 2, 4], // 砲2平5
+      [0, 1, 2, 2], // 馬2進3
+      [0, 7, 2, 6], // 馬8進7
+      [0, 0, 0, 1], // 車1平2
+      [3, 2, 4, 2], // 卒3進1
+    ];
+    const pawnBottomCannon: BookLine = [
+      [3, 6, 4, 6], // 卒7進1 (對挺卒)
+      [2, 1, 2, 2], // 砲2平3 (卒底炮)
+      [0, 1, 2, 0], // 馬2進1 or 正馬
+      [0, 7, 2, 6], // 馬8進7
+      [0, 6, 2, 4], // 象7進5
+    ];
+    const palaceCannon: BookLine = [
+      [2, 1, 2, 5], // 砲2平6 (過宮炮)
+      [0, 1, 2, 2], // 馬2進3
+      [0, 0, 0, 1], // 車1平2
+      [0, 7, 2, 6], // 馬8進7
+      [0, 3, 1, 4], // 士4進5
+    ];
+    const elephantSolid: BookLine = [
+      [0, 2, 2, 4], // 象3進5 (飛象局)
+      [0, 1, 2, 2], // 馬2進3
+      [0, 7, 2, 6], // 馬8進7
+      [3, 6, 4, 6], // 卒7進1
+      [0, 8, 0, 7], // 車9平8
+    ];
+
+    if (blackCenterCannon) {
+      candidateLines = [centralCounterRight, centralCounterLeft];
+    } else if (blackSandwichCannon) {
+      candidateLines = [palaceCannon];
+    } else {
+      candidateLines = [
+        centralCounterRight,
+        centralCounterLeft,
+        pawnBottomCannon,
+        palaceCannon,
+        elephantSolid,
+      ];
+    }
+  }
+
+  // Shuffle candidate lines so bots play genuinely varied classical openings across matches
+  const shuffled = [...candidateLines].sort(() => Math.random() - 0.5);
+  for (const line of shuffled) {
+    for (const [fr, fc, tr, tc] of line) {
       const mv = findLegal(fr, fc, tr, tc);
-      if (mv) {
-        const after = applyXqMove(board, mv);
-        const score = xqAlphaBeta(after, 1, false, -Infinity, Infinity);
-        if (score > evaluateBoard(board) - 120) return mv;
+      if (mv && isSafeBookMove(mv)) {
+        return mv;
       }
     }
   }
@@ -659,6 +825,68 @@ export function isXiangqiBotSeverelyLost(board: XqBoard): boolean {
   return score <= -1150;
 }
 
+function getXiangqiSearchConfig(
+  band: BotRankBand,
+  totalPieces: number
+): {
+  baseDepth: number;
+  qDepth: number;
+  maxCandidates: number;
+  deepTopCount: number;
+  budgetMs: number;
+} {
+  const isEndgame = totalPieces <= 18;
+  switch (band) {
+    case 'chukui':
+      return { baseDepth: 1, qDepth: 1, maxCandidates: 14, deepTopCount: 0, budgetMs: 60 };
+    case 'buwang':
+      return { baseDepth: 1, qDepth: 1, maxCandidates: 20, deepTopCount: 0, budgetMs: 80 };
+    case 'suoju':
+      return { baseDepth: 2, qDepth: 2, maxCandidates: 24, deepTopCount: 0, budgetMs: 120 };
+    case 'pozhen':
+      return {
+        baseDepth: 2,
+        qDepth: 2,
+        maxCandidates: 32,
+        deepTopCount: isEndgame ? 5 : 0,
+        budgetMs: 160,
+      };
+    case 'duoshuai':
+      return {
+        baseDepth: 2,
+        qDepth: 3,
+        maxCandidates: 36,
+        deepTopCount: isEndgame ? 6 : 4,
+        budgetMs: 190,
+      };
+    case 'guicai':
+      return {
+        baseDepth: 2,
+        qDepth: 3,
+        maxCandidates: 40,
+        deepTopCount: isEndgame ? 7 : 5,
+        budgetMs: 210,
+      };
+    case 'zhonghu':
+      return {
+        baseDepth: 2,
+        qDepth: 3,
+        maxCandidates: 44,
+        deepTopCount: isEndgame ? 8 : 6,
+        budgetMs: 230,
+      };
+    case 'zhiqizhe':
+    default:
+      return {
+        baseDepth: 2,
+        qDepth: 3,
+        maxCandidates: 48,
+        deepTopCount: isEndgame ? 10 : 7,
+        budgetMs: 250,
+      };
+  }
+}
+
 export function pickAiXiangqiMove(board: XqBoard, skill?: BotSkillProfile): XqMove | null {
   const blackMoves = getAllLegalMoves(board, 'black');
   if (blackMoves.length === 0) return null;
@@ -680,21 +908,49 @@ export function pickAiXiangqiMove(board: XqBoard, skill?: BotSkillProfile): XqMo
     if (bookMove) return bookMove;
   }
 
-  const ordered = orderXqMoves(board, blackMoves);
-  const searchDepth = Math.max(1, Math.min(2, 2 + (skill?.depthOffset ?? 0)));
-  const maxCandidates = skill?.tier === 'beginner' ? 18 : skill?.tier === 'master' ? 40 : 32;
-  const candidates = ordered.slice(0, Math.min(ordered.length, maxCandidates));
-  const ranked: { move: XqMove; score: number }[] = [];
+  let totalPieces = 0;
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c]) totalPieces++;
+    }
+  }
 
-  for (const move of candidates) {
+  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
+  const cfg = getXiangqiSearchConfig(band, totalPieces);
+  const startTime = Date.now();
+  const baseDeadline = startTime + Math.round(cfg.budgetMs * 0.65);
+  const deepDeadline = startTime + cfg.budgetMs;
+
+  const ordered = orderXqMoves(board, blackMoves);
+  const candidates = ordered.slice(0, Math.min(ordered.length, cfg.maxCandidates));
+  const ranked: { move: XqMove; score: number; afterBlack: XqBoard; bonus: number }[] = [];
+
+  for (let i = 0; i < candidates.length; i++) {
+    const move = candidates[i];
     const afterBlack = applyXqMove(board, move);
-    const val = xqAlphaBeta(afterBlack, searchDepth, false, -Infinity, Infinity);
+    const val =
+      i === 0 || Date.now() < baseDeadline
+        ? xqAlphaBeta(afterBlack, cfg.baseDepth, false, -Infinity, Infinity, cfg.qDepth, baseDeadline)
+        : xqAlphaBeta(afterBlack, 1, false, -Infinity, Infinity, 1, deepDeadline);
     const bonus = isKingInCheck(afterBlack, 'red') ? 14 : 0;
-    ranked.push({ move, score: val + bonus });
+    ranked.push({ move, score: val + bonus, afterBlack, bonus });
   }
 
   ranked.sort((a, b) => b.score - a.score);
-  return pickMoveWithSkill(ranked, skill) || blackMoves[0];
+
+  // Two-stage deepening: verify top candidates at 4-ply + quiescence within strict time budget
+  if (cfg.deepTopCount > 0 && ranked.length > 1 && Date.now() < deepDeadline - 20) {
+    const deepCount = Math.min(cfg.deepTopCount, ranked.length);
+    for (let i = 0; i < deepCount; i++) {
+      if (Date.now() >= deepDeadline) break;
+      const item = ranked[i];
+      const deepVal = xqAlphaBeta(item.afterBlack, 3, false, -Infinity, Infinity, cfg.qDepth, deepDeadline);
+      item.score = deepVal + item.bonus;
+    }
+    ranked.sort((a, b) => b.score - a.score);
+  }
+
+  return pickMoveWithSkill(ranked, skill, 100) || blackMoves[0];
 }
 
 export function formatXqNotation(boardBefore: XqBoard, move: XqMove): string {

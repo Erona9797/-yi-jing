@@ -1,4 +1,9 @@
-import { pickMoveWithSkill, type BotSkillProfile } from '../utils/botBehavior';
+import {
+  pickMoveWithSkill,
+  resolveRankBandByElo,
+  type BotRankBand,
+  type BotSkillProfile,
+} from '../utils/botBehavior';
 
 export type GoSide = 'black' | 'white';
 export type GoStone = GoSide | null;
@@ -363,13 +368,61 @@ export function pickAiGoMove(
   moveCount: number,
   skill?: BotSkillProfile
 ): GoPos | null {
-  // 1. Authentic Fuseki opening: occupy empty corners first (4-4 / 3-4), then approach/enclose
-  if (moveCount < 8 && (!skill || skill.useOpeningBook || Math.random() < 0.6)) {
-    const cornerBoxes: { corner: GoPos; checkR: [number, number]; checkC: [number, number] }[] = [
-      { corner: { r: 3, c: 3 }, checkR: [0, 5], checkC: [0, 5] },
-      { corner: { r: 3, c: 9 }, checkR: [0, 5], checkC: [7, 12] },
-      { corner: { r: 9, c: 3 }, checkR: [7, 12], checkC: [0, 5] },
-      { corner: { r: 9, c: 9 }, checkR: [7, 12], checkC: [7, 12] },
+  // 1. Authentic multi-style Fuseki opening: vary across 星位(4-4), 小目(3-4/4-3), 三三(3-3), 高目(4-5), 掛角 & 天元
+  if (moveCount < 8 && (!skill || skill.useOpeningBook || Math.random() < 0.65)) {
+    const cornerBoxes: {
+      options: GoPos[];
+      checkR: [number, number];
+      checkC: [number, number];
+    }[] = [
+      {
+        // Top-left corner: 4-4 (星), 3-4 / 4-3 (小目), 3-3 (三三), 4-5 (高目)
+        options: [
+          { r: 3, c: 3 },
+          { r: 2, c: 3 },
+          { r: 3, c: 2 },
+          { r: 2, c: 2 },
+          { r: 3, c: 4 },
+        ],
+        checkR: [0, 5],
+        checkC: [0, 5],
+      },
+      {
+        // Top-right corner
+        options: [
+          { r: 3, c: 9 },
+          { r: 2, c: 9 },
+          { r: 3, c: 10 },
+          { r: 2, c: 10 },
+          { r: 3, c: 8 },
+        ],
+        checkR: [0, 5],
+        checkC: [7, 12],
+      },
+      {
+        // Bottom-left corner
+        options: [
+          { r: 9, c: 3 },
+          { r: 10, c: 3 },
+          { r: 9, c: 2 },
+          { r: 10, c: 2 },
+          { r: 9, c: 4 },
+        ],
+        checkR: [7, 12],
+        checkC: [0, 5],
+      },
+      {
+        // Bottom-right corner
+        options: [
+          { r: 9, c: 9 },
+          { r: 10, c: 9 },
+          { r: 9, c: 10 },
+          { r: 10, c: 10 },
+          { r: 9, c: 8 },
+        ],
+        checkR: [7, 12],
+        checkC: [7, 12],
+      },
     ];
     const emptyCorners = cornerBoxes.filter((box) => {
       for (let rr = box.checkR[0]; rr <= box.checkR[1]; rr++) {
@@ -377,26 +430,55 @@ export function pickAiGoMove(
           if (board[rr][cc] !== null) return false;
         }
       }
-      return tryPlaceGoStone(board, box.corner.r, box.corner.c, 'white', koForbiddenHash).valid;
+      return true;
     });
     if (emptyCorners.length > 0) {
-      return emptyCorners[Math.floor(Math.random() * emptyCorners.length)].corner;
+      // Occasional Tengen (天元) central influence opening on move 4-6 (12% chance)
+      if (
+        moveCount >= 2 &&
+        moveCount <= 5 &&
+        board[6][6] === null &&
+        Math.random() < 0.12 &&
+        tryPlaceGoStone(board, 6, 6, 'white', koForbiddenHash).valid
+      ) {
+        return { r: 6, c: 6 };
+      }
+      const chosenCorner = emptyCorners[Math.floor(Math.random() * emptyCorners.length)];
+      // Weighted corner style: 40% Star, 35% Komoku, 15% San-San, 10% Takamoku
+      const rStyle = Math.random();
+      const idx = rStyle < 0.4 ? 0 : rStyle < 0.58 ? 1 : rStyle < 0.75 ? 2 : rStyle < 0.9 ? 3 : 4;
+      const pt = chosenCorner.options[idx];
+      if (tryPlaceGoStone(board, pt.r, pt.c, 'white', koForbiddenHash).valid) {
+        return pt;
+      }
     }
 
     const approachSpots: GoPos[] = [
       { r: 2, c: 5 },
+      { r: 3, c: 5 },
       { r: 5, c: 2 },
+      { r: 5, c: 3 },
       { r: 2, c: 7 },
+      { r: 3, c: 7 },
       { r: 5, c: 10 },
+      { r: 5, c: 9 },
       { r: 10, c: 5 },
+      { r: 9, c: 5 },
       { r: 7, c: 2 },
+      { r: 7, c: 3 },
       { r: 10, c: 7 },
+      { r: 9, c: 7 },
       { r: 7, c: 10 },
+      { r: 7, c: 9 },
+      { r: 6, c: 2 },
+      { r: 6, c: 10 },
+      { r: 2, c: 6 },
+      { r: 10, c: 6 },
     ].filter((p) => {
       if (board[p.r][p.c] !== null) return false;
       return tryPlaceGoStone(board, p.r, p.c, 'white', koForbiddenHash).valid;
     });
-    if (approachSpots.length > 0 && moveCount < 6) {
+    if (approachSpots.length > 0 && moveCount < 7) {
       return approachSpots[Math.floor(Math.random() * approachSpots.length)];
     }
   }
@@ -420,33 +502,80 @@ export function pickAiGoMove(
     return null;
   }
 
-  // 3. 2-ply tactical verification scaled by skill tier
-  const topLimit = skill?.tier === 'beginner' ? 6 : skill?.tier === 'master' ? 14 : 10;
+  // 3. 2-ply tactical verification scaled across all 8 rank bands
+  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
+  const topLimit =
+    band === 'chukui'
+      ? 5
+      : band === 'buwang'
+      ? 7
+      : band === 'suoju'
+      ? 10
+      : band === 'pozhen'
+      ? 13
+      : band === 'duoshuai'
+      ? 16
+      : band === 'guicai'
+      ? 18
+      : 22;
+  const checkCapturesProb = band === 'chukui' ? 0.35 : band === 'buwang' ? 0.78 : 1.0;
+  const checkCounterTactics =
+    band === 'pozhen' ||
+    band === 'duoshuai' ||
+    band === 'guicai' ||
+    band === 'zhonghu' ||
+    band === 'zhiqizhe';
+  const counterWeight =
+    band === 'pozhen' ? 0.28 : band === 'duoshuai' ? 0.36 : band === 'guicai' ? 0.42 : 0.48;
+
   const topCandidates = scored.slice(0, Math.min(topLimit, scored.length));
   const ranked: { move: GoPos; score: number }[] = [];
 
   for (const cand of topCandidates) {
     let worstBlackCapture = 0;
-    if (skill?.tier !== 'beginner' || Math.random() < 0.55) {
+    let worstBlackLocalCounter = 0;
+
+    if (checkCapturesProb >= 1 || Math.random() < checkCapturesProb) {
       for (let r = 0; r < GO_SIZE; r++) {
         for (let c = 0; c < GO_SIZE; c++) {
           if (cand.nextBoard[r][c] !== null) continue;
           const touchesWhite = neighbors(r, c).some((n) => cand.nextBoard[n.r][n.c] === 'white');
           if (!touchesWhite) continue;
           const bAttempt = tryPlaceGoStone(cand.nextBoard, r, c, 'black', null);
-          if (bAttempt.valid && bAttempt.capturedCount > worstBlackCapture) {
+          if (!bAttempt.valid) continue;
+          if (bAttempt.capturedCount > worstBlackCapture) {
             worstBlackCapture = bAttempt.capturedCount;
+          }
+          // For 破陣+, check Black's immediate counter-atari / local punishment near our candidate move
+          if (
+            checkCounterTactics &&
+            Math.abs(r - cand.pos.r) <= 2 &&
+            Math.abs(c - cand.pos.c) <= 2
+          ) {
+            const playedGrp = getGroupAndLiberties(bAttempt.board, cand.pos.r, cand.pos.c);
+            let localThreat = bAttempt.capturedCount * 90;
+            if (playedGrp.stones.length > 0 && playedGrp.liberties === 1) {
+              localThreat += 35 + playedGrp.stones.length * 22;
+            }
+            if (localThreat > worstBlackLocalCounter) {
+              worstBlackLocalCounter = localThreat;
+            }
           }
         }
       }
     }
 
-    const finalScore = cand.score - worstBlackCapture * 85 + (Math.random() - 0.5) * 2;
+    const noise = band === 'chukui' ? 5 : band === 'buwang' ? 2.5 : 1.2;
+    const finalScore =
+      cand.score -
+      worstBlackCapture * 88 -
+      worstBlackLocalCounter * counterWeight +
+      (Math.random() - 0.5) * noise;
     ranked.push({ move: cand.pos, score: finalScore });
   }
 
   ranked.sort((a, b) => b.score - a.score);
-  return pickMoveWithSkill(ranked, skill) ?? topCandidates[0].pos;
+  return pickMoveWithSkill(ranked, skill, 35) ?? topCandidates[0].pos;
 }
 
 export function formatGoCoord(r: number, c: number): string {

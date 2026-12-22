@@ -147,12 +147,12 @@ function computeBotThinkingDelayMs(
   let minMs = 1700;
   let maxMs = 4200;
 
-  if (archetype === 'gambler_hustler' || archetype === 'tilted_fighter') {
-    minMs = 1400;
-    maxMs = 3300;
-  } else if (archetype === 'stoic_master' || archetype === 'pragmatic_draw') {
-    minMs = 2200;
-    maxMs = 4700;
+  if (archetype === 'spirited_duelist' || archetype === 'gambler_hustler' || archetype === 'tilted_fighter') {
+    minMs = 1500;
+    maxMs = 3400;
+  } else if (archetype === 'gentleman_scholar' || archetype === 'stoic_master' || archetype === 'pragmatic_draw') {
+    minMs = 2100;
+    maxMs = 4500;
   }
 
   let baseDelay = minMs + Math.random() * (maxMs - minMs);
@@ -295,10 +295,10 @@ export function planBotInitiatedRematch(params: {
       // Clear careless loss (blew winning lead / toying backfired / flagged ahead / late blunder)
       // Strong human "不甘心，再來一局！" impulse
       inviteChance = 0.84;
-      if (archetype === 'tilted_fighter' || archetype === 'gambler_hustler' || archetype === 'cat_and_mouse') {
-        inviteChance = 0.9;
-      } else if (archetype === 'stoic_master') {
-        inviteChance = 0.72;
+      if (archetype === 'spirited_duelist' || archetype === 'tilted_fighter' || archetype === 'gambler_hustler') {
+        inviteChance = 0.88;
+      } else if (archetype === 'gentleman_scholar' || archetype === 'stoic_master') {
+        inviteChance = 0.74;
       }
       // Subtle human-reaction calibration: if this player almost never accepts after winning, ease slightly
       inviteChance = inviteChance * (1 - w * 0.5) + Math.max(0.55, learned.humanInviteAcceptRateAfterWin) * (w * 0.5);

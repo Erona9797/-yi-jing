@@ -1,4 +1,9 @@
-import { pickMoveWithSkill, type BotSkillProfile } from '../utils/botBehavior';
+import {
+  pickMoveWithSkill,
+  resolveRankBandByElo,
+  type BotRankBand,
+  type BotSkillProfile,
+} from '../utils/botBehavior';
 
 export type ShogiSide = 'sente' | 'gote'; // sente = player (bottom, moves up), gote = AI (top, moves down)
 
@@ -639,25 +644,86 @@ function pickShogiOpeningBookMove(
     SHOGI_HAND_ORDER.some((t) => hands.gote[t] > 0 || hands.sente[t] > 0);
   if (hasHand || isShogiKingInCheck(board, 'gote')) return null;
 
-  // Classic Gote opening: open bishop diagonal (3四歩), advance rook pawn (8四歩 -> 8五歩), guard king (3二金, 7二銀)
-  const bookPlan: [number, number, number, number][] = [
-    [2, 5, 3, 5], // △3四歩 (open bishop diagonal)
+  // Detect already-chosen Gote Rook file so follow-up castle/formation stays coherent
+  const rookOn5 = board[1][4]?.side === 'gote' && board[1][4]?.type === 'R'; // 中飛車
+  const rookOn4 = board[1][5]?.side === 'gote' && board[1][5]?.type === 'R'; // 四間飛車
+  const rookOn3 = board[1][6]?.side === 'gote' && board[1][6]?.type === 'R'; // 三間飛車
+  const pawn8Pushed = board[3][1]?.side === 'gote' && board[3][1]?.type === 'P'; // 居飛車
+
+  type ShogiPlan = [number, number, number, number][];
+
+  // 1. 居飛車・矢倉 (Static Rook Yagura)
+  const staticYagura: ShogiPlan = [
+    [2, 6, 3, 6], // △3四歩 (open bishop diagonal)
     [2, 1, 3, 1], // △8四歩 (advance rook pawn)
-    [0, 5, 1, 5], // △3二金 (protect bishop head & start Yagura/Static Rook guard)
+    [0, 5, 1, 5], // △4二金 / 守衛
     [3, 1, 4, 1], // △8五歩 (press rook file)
+    [0, 6, 1, 6], // △3二銀 (protect bishop head)
     [0, 2, 1, 2], // △7二銀 (develop left silver)
-    [0, 4, 1, 3], // △4一玉 -> 6二玉 shelter step
+    [0, 4, 1, 3], // △6二玉 (shelter king)
   ];
 
-  for (const [fr, fc, tr, tc] of bookPlan) {
-    const mv = legal.find(
-      (m) => m.from && m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc
-    );
-    if (mv) {
-      const sim = applyShogiMove(board, hands, 'gote', mv);
-      // Never play a book move straight into an undefended capture
-      if (!isSquareAttackedBy(sim.board, mv.to.r, mv.to.c, 'sente')) {
-        return mv;
+  // 2. 四間飛車・美濃囲い (Fourth-File Ranging Rook + Mino Castle)
+  const fourthFileRook: ShogiPlan = [
+    [2, 6, 3, 6], // △3四歩
+    [2, 5, 3, 5], // △4四歩 (close bishop diagonal)
+    [1, 1, 1, 5], // △4二飛 (swing rook to 4th file!)
+    [0, 4, 1, 3], // △6二玉 (walk king toward Mino)
+    [1, 3, 1, 2], // △7二玉
+    [0, 2, 1, 1], // △8二銀 / wait: king to 8二 or silver to 7二
+    [0, 6, 1, 6], // △3二銀
+  ];
+
+  // 3. 中飛車 (Central Rook — sharp center breakthrough!)
+  const centralRook: ShogiPlan = [
+    [2, 6, 3, 6], // △3四歩
+    [2, 4, 3, 4], // △5四歩 (open central file)
+    [1, 1, 1, 4], // △5二飛 (Central Rook!)
+    [0, 4, 1, 3], // △6二玉
+    [1, 3, 1, 2], // △7二玉
+    [3, 4, 4, 4], // △5五歩 (seize central vanguard)
+    [0, 6, 1, 6], // △3二銀
+  ];
+
+  // 4. 三間飛車 (Third-File Ranging Rook)
+  const thirdFileRook: ShogiPlan = [
+    [2, 6, 3, 6], // △3四歩
+    [1, 1, 1, 6], // △3二飛 (swing rook to 3rd file!)
+    [0, 4, 1, 3], // △6二玉
+    [1, 3, 1, 2], // △7二玉
+    [2, 5, 3, 5], // △4四歩
+    [0, 5, 1, 4], // △5二金
+  ];
+
+  // 5. 急戰居飛車 (Fast Static Rook Push)
+  const fastStaticRook: ShogiPlan = [
+    [2, 1, 3, 1], // △8四歩 (immediate rook pawn!)
+    [3, 1, 4, 1], // △8五歩
+    [2, 6, 3, 6], // △3四歩
+    [0, 6, 1, 6], // △3二銀
+    [0, 5, 1, 5], // △4二金
+    [0, 2, 1, 2], // △7二銀
+  ];
+
+  let plans: ShogiPlan[];
+  if (rookOn5) plans = [centralRook];
+  else if (rookOn4) plans = [fourthFileRook];
+  else if (rookOn3) plans = [thirdFileRook];
+  else if (pawn8Pushed) plans = [staticYagura, fastStaticRook];
+  else plans = [staticYagura, fourthFileRook, centralRook, thirdFileRook, fastStaticRook];
+
+  const shuffled = [...plans].sort(() => Math.random() - 0.5);
+  for (const bookPlan of shuffled) {
+    for (const [fr, fc, tr, tc] of bookPlan) {
+      const mv = legal.find(
+        (m) => m.from && m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc
+      );
+      if (mv) {
+        const sim = applyShogiMove(board, hands, 'gote', mv);
+        // Never play a book move straight into an undefended capture
+        if (!isSquareAttackedBy(sim.board, mv.to.r, mv.to.c, 'sente')) {
+          return mv;
+        }
       }
     }
   }
@@ -682,6 +748,72 @@ export function isShogiBotSeverelyLost(board: ShogiBoard, hands: ShogiHands): bo
     }
   }
   return evaluateShogiPosition(board, hands) <= -1450;
+}
+
+function getShogiSearchConfig(band: BotRankBand): {
+  boardLimit: number;
+  replyLimit: number;
+  dropLimit: number;
+  checkRecapture: boolean;
+} {
+  switch (band) {
+    case 'chukui':
+      return { boardLimit: 12, replyLimit: 5, dropLimit: 6, checkRecapture: false };
+    case 'buwang':
+      return { boardLimit: 16, replyLimit: 8, dropLimit: 10, checkRecapture: false };
+    case 'suoju':
+      return { boardLimit: 22, replyLimit: 12, dropLimit: 14, checkRecapture: false };
+    case 'pozhen':
+      return { boardLimit: 28, replyLimit: 16, dropLimit: 18, checkRecapture: true };
+    case 'duoshuai':
+      return { boardLimit: 32, replyLimit: 19, dropLimit: 20, checkRecapture: true };
+    case 'guicai':
+      return { boardLimit: 36, replyLimit: 22, dropLimit: 22, checkRecapture: true };
+    case 'zhonghu':
+      return { boardLimit: 40, replyLimit: 24, dropLimit: 24, checkRecapture: true };
+    case 'zhiqizhe':
+    default:
+      return { boardLimit: 44, replyLimit: 26, dropLimit: 26, checkRecapture: true };
+  }
+}
+
+/**
+ * Fast 3rd-ply recapture quiescence: if Sente just captured a piece on (tr, tc),
+ * check Gote's best immediate legal recapture on that square so 破陣+ bots evaluate exchanges accurately.
+ */
+function resolveGoteRecapture(
+  board: ShogiBoard,
+  hands: ShogiHands,
+  targetR: number,
+  targetC: number,
+  standPat: number
+): number {
+  let best = standPat;
+  for (let r = 0; r < SHOGI_SIZE; r++) {
+    for (let c = 0; c < SHOGI_SIZE; c++) {
+      const p = board[r][c];
+      if (!p || p.side !== 'gote') continue;
+      const targets = getPseudoTargets(board, r, c);
+      if (!targets.some((t) => t.r === targetR && t.c === targetC)) continue;
+      const promote = canPromotePiece(p, r, targetR) || mustPromotePiece(p, targetR);
+      const afterRecap = applyShogiMove(board, hands, 'gote', {
+        from: { r, c },
+        to: { r: targetR, c: targetC },
+        promote,
+      });
+      if (isShogiKingInCheck(afterRecap.board, 'gote')) continue;
+      let val = evaluateShogiPosition(afterRecap.board, afterRecap.hands);
+      // Account for Sente re-recapturing our recapturing piece if the square is still attacked
+      if (isSquareAttackedBy(afterRecap.board, targetR, targetC, 'sente')) {
+        const recapPiece = afterRecap.board[targetR][targetC];
+        if (recapPiece) {
+          val -= PIECE_VALUES[recapPiece.type] * 0.72;
+        }
+      }
+      if (val > best) best = val;
+    }
+  }
+  return best;
 }
 
 export function pickAiShogiMove(
@@ -713,7 +845,9 @@ export function pickAiShogiMove(
     if (bookMove) return bookMove;
   }
 
-  // 3. Order and prune candidates (adjust breadth by skill tier)
+  // 3. Order and prune candidates calibrated to all 8 rank bands
+  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
+  const cfg = getShogiSearchConfig(band);
   const senteKing = findShogiKing(board, 'sente');
   const sortedMoves = [...moves].sort(
     (a, b) => scoreShogiMoveForOrdering(board, b) - scoreShogiMoveForOrdering(board, a)
@@ -727,10 +861,8 @@ export function pickAiShogiMove(
       }
       return m.to.r >= 2 && m.to.r <= 7;
     })
-    .slice(0, skill?.tier === 'beginner' ? 10 : 18);
-  const boardLimit = skill?.tier === 'beginner' ? 16 : skill?.tier === 'master' ? 32 : 26;
-  const replyLimit = skill?.tier === 'beginner' ? 6 : skill?.tier === 'master' ? 20 : 16;
-  const candidates = [...boardMoves.slice(0, boardLimit), ...tacticalDrops];
+    .slice(0, cfg.dropLimit);
+  const candidates = [...boardMoves.slice(0, cfg.boardLimit), ...tacticalDrops];
 
   const ranked: { move: ShogiMove; score: number }[] = [];
 
@@ -747,12 +879,17 @@ export function pickAiShogiMove(
         (a, b) =>
           scoreShogiMoveForOrdering(sim.board, b) - scoreShogiMoveForOrdering(sim.board, a)
       )
-      .slice(0, replyLimit);
+      .slice(0, cfg.replyLimit);
 
     let worstForGote = Infinity;
     for (const sMv of orderedReplies) {
+      const targetBefore = sim.board[sMv.to.r][sMv.to.c];
       const afterSente = applyShogiMove(sim.board, sim.hands, 'sente', sMv);
       let val = evaluateShogiPosition(afterSente.board, afterSente.hands);
+
+      if (cfg.checkRecapture && targetBefore !== null) {
+        val = resolveGoteRecapture(afterSente.board, afterSente.hands, sMv.to.r, sMv.to.c, val);
+      }
 
       if (isShogiKingInCheck(afterSente.board, 'gote')) {
         val -= 85;
@@ -773,5 +910,5 @@ export function pickAiShogiMove(
   }
 
   ranked.sort((a, b) => b.score - a.score);
-  return pickMoveWithSkill(ranked, skill) ?? moves[0];
+  return pickMoveWithSkill(ranked, skill, 120) ?? moves[0];
 }

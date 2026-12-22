@@ -42,6 +42,7 @@ const PENTATONIC_NOTES = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33];
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
+  private masterBus: AudioNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private pluckStep = 0;
   private unlockBound = false;
@@ -97,9 +98,28 @@ class SoundEngine {
     return buffer;
   }
 
+  private getMasterOutput(ctx: AudioContext): AudioNode {
+    if (this.masterBus && this.masterBus.context === ctx) {
+      return this.masterBus;
+    }
+    if (typeof ctx.createDynamicsCompressor === 'function') {
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.setValueAtTime(-5, ctx.currentTime);
+      limiter.knee.setValueAtTime(12, ctx.currentTime);
+      limiter.ratio.setValueAtTime(10, ctx.currentTime);
+      limiter.attack.setValueAtTime(0.002, ctx.currentTime);
+      limiter.release.setValueAtTime(0.08, ctx.currentTime);
+      limiter.connect(ctx.destination);
+      this.masterBus = limiter;
+      return limiter;
+    }
+    this.masterBus = ctx.destination;
+    return ctx.destination;
+  }
+
   /** Plays a short move + capture sample so the user immediately hears the style's distinct character */
   public playPreview(style: Exclude<SoundStyle, 'mute'>, volume: number) {
-    const safeVol = Math.max(45, volume);
+    const safeVol = Math.max(85, volume);
     this.play('move', { enabled: true, volume: safeVol, style, gameType: 'xiangqi' });
     window.setTimeout(() => {
       this.play('capture', { enabled: true, volume: safeVol, style, gameType: 'xiangqi' });
@@ -128,7 +148,9 @@ class SoundEngine {
 
   private renderSound(ctx: AudioContext, type: SoundEventType, options: PlaySoundOptions) {
     const now = ctx.currentTime;
-    const vol = Math.min(1, Math.max(0, options.volume / 100)) * 0.48;
+    const masterOut = this.getMasterOutput(ctx);
+    // Support expanded 0–200% volume slider with stronger default presence routed through master limiter
+    const vol = Math.min(2, Math.max(0, options.volume / 100)) * 0.68;
     const style = normalizeSoundStyle(options.style);
     const jitter = 0.975 + Math.random() * 0.05;
 
@@ -159,7 +181,7 @@ class SoundEngine {
 
       src.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(masterOut);
       src.start(now + delay);
       src.stop(now + delay + duration + 0.02);
     };
@@ -190,7 +212,7 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.0008, now + delay + duration);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(masterOut);
       osc.start(now + delay);
       osc.stop(now + delay + duration + 0.025);
     };
@@ -250,7 +272,7 @@ class SoundEngine {
       osc3.connect(g3);
       g3.connect(filter);
       filter.connect(master);
-      master.connect(ctx.destination);
+      master.connect(masterOut);
 
       osc1.start(now + delay);
       osc2.start(now + delay);
@@ -292,7 +314,7 @@ class SoundEngine {
       osc2.connect(g2);
       g2.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(masterOut);
 
       osc.start(now + delay);
       osc2.start(now + delay);

@@ -1523,5 +1523,70 @@
         "rule": "Verschiebe Blöcke und führe den goldenen 2×2-Block zum unteren Ausgang."
       }
     }
+  },
+  "onboarding": {
+    "badgeLabel": "Einstiegsguide",
+    "progressLabel": "Schritte",
+    "stepNumber": "Seite {{num}}",
+    "closeAria": "Guide schließen",
+    "pointsUnit": "Pkt.",
+    "skip": "Guide überspringen",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "finish": "Jetzt spielen",
+    "settingsEntryTitle": "Einstiegsguide",
+    "settingsEntryDesc": "Alle 8 Spiele, Ränge, Elo-Wertung und Kultivierungspavillon erneut ansehen",
+    "step1": {
+      "eyebrow": "Willkommen bei Yijing",
+      "title": "Acht klassische Brettspiele",
+      "subtitleNamed": "Willkommen, {{name}}! Acht zeitlose Strategiespiele aus Ost und West warten auf dich.",
+      "subtitle": "Willkommen! Acht zeitlose Strategiespiele aus Ost und West warten auf dich."
+    },
+    "step2": {
+      "eyebrow": "Ränge & Leiter",
+      "title": "Acht Stufen, getrennt pro Spiel",
+      "subtitle": "Jedes Spiel startet unabhängig bei {{elo}} Pkt. ({{rank}}). Jede Hauptstufe umfasst 3 Ränge zu je 100 Punkten.",
+      "startTag": "Startpunkt",
+      "subLevelNote": "Jede Stufe steigt von I über II nach III (je 100 Pkt.). Alle 8 Spiele werden eigenständig gewertet."
+    },
+    "step3": {
+      "eyebrow": "Wertung & Matchmaking",
+      "title": "Faire Elo-Punkte & dynamische Gegnerwahl",
+      "subtitle": "Ranglistenspiele nutzen das klassische Elo-System anhand der Spielstärke beider Seiten.",
+      "eloTitle": "Elo-Plus und -Minus",
+      "eloDesc": "Siege gegen stärkere Gegner bringen mehr Punkte, Niederlagen gegen schwächere kosten mehr. Unter 0 Punkte fällt man nie.",
+      "barBase": "Basiswert",
+      "barGain": "Gewinn",
+      "barLoss": "Abzug",
+      "matchTitle": "Formbasiertes Matchmaking",
+      "matchDesc": "Üblicherweise werden Gegner innerhalb von ±{{base}} Elo je nach jüngster Form gewählt; ab 4 Siegen oder Niederlagen in Folge erweitert sich der Bereich auf ±{{wide}} Elo.",
+      "etiquetteTitle": "Faires Spiel",
+      "etiquetteDesc": "Vor Abschluss des ersten Zuges ist ein verlustfreier Abbruch möglich; danach läuft die Uhr weiter."
+    },
+    "step4": {
+      "eyebrow": "Erholungssystem",
+      "title": "Kultivierungspavillon: Ruhig zurückfinden",
+      "subtitle": "Fällt ein Spiel unter {{unlock}} Elo, öffnet sich der Pavillon automatisch bis zur Rückkehr auf {{ceiling}} Elo.",
+      "stage1Tag": "Unter {{unlock}} Elo",
+      "stage1Title": "Tor öffnet sich",
+      "stage1Desc": "Unter 100 Punkten erscheint der Eingang zum Pavillon in der jeweiligen Spielhalle.",
+      "stage2Tag": "+{{reward}} Elo / Rätsel",
+      "stage2Title": "Sechs klassische Formationen",
+      "stage2Desc": "Löse ohne Ranglistendruck klassische Logikaufgaben und erhalte je +{{reward}} Elo.",
+      "stage3Tag": "Bis {{ceiling}} Elo",
+      "stage3Title": "Zurück zu {{rank}}",
+      "stage3Desc": "Mit Erreichen von {{ceiling}} Elo schließt der Pavillon und du startest frisch durch.",
+      "formationsTitle": "Sechs klassische Formationen"
+    },
+    "step5": {
+      "eyebrow": "Training & Abzeichen",
+      "title": "Akademie, Partieanalyse & Medaillen",
+      "subtitle": "Regeln üben, Partien Zug für Zug prüfen und eigene Medaillen je Spiel sammeln.",
+      "academyTitle": "Akademie & freies Üben",
+      "academyDesc": "Lerne Zugregeln wie die Bauernumwandlung im Schach und spiele ungewertete Übungspartien.",
+      "badgeTitle": "Spielspezifische Medaillen & Replay",
+      "badgeDesc": "Bis auf Allround-Abzeichen werden alle Medaillen pro Spiel gezählt. Jede Partie bleibt für die Analyse gespeichert.",
+      "reopenHint": "Diesen Guide kannst du jederzeit in den Einstellungen erneut öffnen und dort auch Lautstärke sowie Klänge anpassen."
+    }
   }
 }

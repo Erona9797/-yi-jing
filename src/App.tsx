@@ -7,6 +7,11 @@ import { AppShell } from './components/AppShell';
 import { IncomingRematchBanner } from './components/IncomingRematchBanner';
 import { MatchmakingModal } from './components/MatchmakingModal';
 import { HeaderActionIcon, NavTabIcon, type NavIconId } from './components/NavTabIcon';
+import {
+  NewPlayerGuideModal,
+  hasSeenOnboardingGuide,
+  markOnboardingGuideSeen,
+} from './components/NewPlayerGuideModal';
 import { PlayerProfileModal } from './components/PlayerProfileModal';
 import { useAuth } from './contexts/AuthContext';
 import { CheckersMatch } from './components/games/CheckersMatch';
@@ -270,6 +275,8 @@ export default function App() {
     () => records[0]?.id ?? 'rec-1'
   );
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [onboardingGuideOpen, setOnboardingGuideOpen] = useState(false);
+  const onboardingCheckedUidRef = useRef<string | null>(null);
   const [isPracticeMatch, setIsPracticeMatch] = useState(false);
   const [matchmakingGame, setMatchmakingGame] = useState<GameType | null>(null);
   const [activeOnlineMatch, setActiveOnlineMatch] = useState<{
@@ -514,6 +521,8 @@ export default function App() {
     if (!user) {
       setRoute('lobby');
       setNotificationsOpen(false);
+      setOnboardingGuideOpen(false);
+      onboardingCheckedUidRef.current = null;
       setIsPracticeMatch(false);
       setMatchmakingGame(null);
       setActiveOnlineMatch(null);
@@ -526,6 +535,23 @@ export default function App() {
       setRoute('lobby');
     }
   }, [route, isAdmin, user]);
+
+  // Show the New Player Onboarding Guide once automatically after registration or first login
+  useEffect(() => {
+    if (!authReady || !user || legalSlug) return;
+    if (onboardingCheckedUidRef.current === user.uid) return;
+    onboardingCheckedUidRef.current = user.uid;
+    if (!hasSeenOnboardingGuide(user.uid) && !loadPersistedActiveMatch(user.uid)) {
+      setOnboardingGuideOpen(true);
+    }
+  }, [authReady, user, legalSlug]);
+
+  const handleDismissOnboardingGuide = useCallback(() => {
+    if (user?.uid) {
+      markOnboardingGuideSeen(user.uid);
+    }
+    setOnboardingGuideOpen(false);
+  }, [user?.uid]);
 
   const localizedBrand = getLocalizedSiteBrand(t, siteConfig);
 
@@ -1910,6 +1936,7 @@ export default function App() {
             isAdmin={isAdmin}
             adminOpenFeedbackCount={adminOpenFeedbackCount}
             onOpenAdmin={() => navigate('admin')}
+            onOpenOnboardingGuide={() => setOnboardingGuideOpen(true)}
             onOpenLegalPage={openLegalPage}
             onSignOut={() => void signOutUser()}
             onUpdateProfile={updateProfile}
@@ -1994,6 +2021,12 @@ export default function App() {
       )}
 
       {matchmakingOverlay}
+      <NewPlayerGuideModal
+        open={onboardingGuideOpen && !isViewingAnyMatch && matchmakingGame === null}
+        playerName={profile.name}
+        onComplete={handleDismissOnboardingGuide}
+        onSkip={handleDismissOnboardingGuide}
+      />
       <IncomingRematchBanner
         request={incomingRematch}
         onAccept={handleAcceptIncomingRematch}

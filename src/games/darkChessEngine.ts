@@ -1,4 +1,9 @@
-import { pickMoveWithSkill, type BotSkillProfile } from '../utils/botBehavior';
+import {
+  pickMoveWithSkill,
+  resolveRankBandByElo,
+  type BotRankBand,
+  type BotSkillProfile,
+} from '../utils/botBehavior';
 
 export type DcSide = 'red' | 'black';
 export type DcType = 'king' | 'advisor' | 'elephant' | 'rook' | 'horse' | 'cannon' | 'pawn';
@@ -348,6 +353,36 @@ export function isDcBotSeverelyLost(board: DcBoard, side: DcSide): boolean {
   return hiddenCount === 0 && myCount <= 2 && oppCount >= 5 && oppValue - myValue >= 160;
 }
 
+/**
+ * Computes the opponent's best immediate capture swing on `afterBoard` (2-ply tactical lookahead),
+ * accounting for whether our side can immediately recapture the opponent's attacking piece.
+ */
+function evaluateBestOppDcCounterSwing(
+  afterBoard: DcBoard,
+  oppSide: DcSide,
+  mySide: DcSide
+): number {
+  let worstSwing = 0;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 8; c++) {
+      const oppPiece = afterBoard[r][c];
+      if (!oppPiece || !oppPiece.revealed || oppPiece.side !== oppSide) continue;
+      const targets = getDcLegalTargets(afterBoard, r, c);
+      for (const to of targets) {
+        const victim = afterBoard[to.r][to.c];
+        if (!victim || !victim.revealed || victim.side !== mySide) continue;
+        const victimVal = DC_STRATEGIC_VALUE[victim.type];
+        const oppVal = DC_STRATEGIC_VALUE[oppPiece.type];
+        const simAfterOpp = applyDcSimMove(afterBoard, { r, c }, to);
+        const canRecapture = isDcSquareThreatened(simAfterOpp, to.r, to.c, oppPiece, mySide);
+        const netLoss = canRecapture ? Math.max(0, victimVal - oppVal * 0.78) : victimVal;
+        if (netLoss > worstSwing) worstSwing = netLoss;
+      }
+    }
+  }
+  return worstSwing;
+}
+
 export function pickSmartDcAction(
   board: DcBoard,
   side: DcSide,
@@ -357,17 +392,52 @@ export function pickSmartDcAction(
   if (actions.length === 0) return null;
 
   const oppSide: DcSide = side === 'red' ? 'black' : 'red';
+  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
 
-  // Gather visible enemy targets for active pursuit scoring
+  // Rank-calibrated tactical parameters
+  const replyWeight =
+    band === 'chukui'
+      ? 0
+      : band === 'buwang'
+      ? 0.2
+      : band === 'suoju'
+      ? 0.6
+      : band === 'pozhen'
+      ? 0.92
+      : band === 'duoshuai'
+      ? 1.02
+      : 1.12;
+  const huntMultiplier =
+    band === 'chukui'
+      ? 0.55
+      : band === 'buwang'
+      ? 0.78
+      : band === 'suoju'
+      ? 0.95
+      : band === 'pozhen'
+      ? 1.12
+      : 1.25;
+  const safetyMultiplier =
+    band === 'chukui' ? 0.65 : band === 'buwang' ? 0.85 : 1.05;
+
+  // Gather visible enemy targets and hidden count
   const visibleEnemies: { r: number; c: number; piece: DcPiece }[] = [];
+  let hiddenCount = 0;
   for (let r = 0; r < 4; r++) {
     for (let c = 0; c < 8; c++) {
       const p = board[r][c];
-      if (p && p.revealed && p.side === oppSide) {
+      if (!p) continue;
+      if (!p.revealed) {
+        hiddenCount++;
+      } else if (p.side === oppSide) {
         visibleEnemies.push({ r, c, piece: p });
       }
     }
   }
+
+  // Baseline worst threat already hanging on current board so saving a hanging ally gets proper credit
+  const currentBoardThreat =
+    replyWeight > 0 ? evaluateBestOppDcCounterSwing(board, oppSide, side) : 0;
 
   const ranked: { move: DcAction; score: number }[] = [];
 
@@ -384,20 +454,22 @@ export function pickSmartDcAction(
 
       if (action.captured) {
         const capVal = DC_STRATEGIC_VALUE[action.captured.type];
-        sc += 95 + capVal * 1.6;
+        sc += 95 + capVal * 1.65;
         if (willBeThreatened) {
-          sc -= myVal * 1.35;
+          // If the capture square is defended by us, trading evenly is much better than losing cleanly
+          const canWeRecapture = isDcSquareThreatened(after, action.to.r, action.to.c, piece, side);
+          sc -= myVal * (canWeRecapture ? 0.85 : 1.38) * safetyMultiplier;
         }
         if (wasThreatened) {
-          sc += myVal * 0.6;
+          sc += myVal * 0.65;
         }
       } else {
         if (wasThreatened && !willBeThreatened) {
-          sc += 68 + myVal * 1.1;
+          sc += (68 + myVal * 1.15) * safetyMultiplier;
         } else if (wasThreatened && willBeThreatened) {
-          sc -= myVal * 0.8;
+          sc -= myVal * 0.85 * safetyMultiplier;
         } else if (willBeThreatened) {
-          sc -= 90 + myVal * 1.4;
+          sc -= (92 + myVal * 1.45) * safetyMultiplier;
         } else {
           let bestHuntGain = 0;
           for (const enemy of visibleEnemies) {
@@ -406,29 +478,68 @@ export function pickSmartDcAction(
               const alignedAfter =
                 action.to.r === enemy.r || action.to.c === enemy.c;
               if (alignedAfter) {
-                bestHuntGain = Math.max(bestHuntGain, 22 + DC_STRATEGIC_VALUE[enemy.piece.type] * 0.25);
+                // Extra bonus if we actually have a 1-screen firing line right now!
+                const cannonTargets = getDcLegalTargets(after, action.to.r, action.to.c);
+                const threatensDirectly = cannonTargets.some(
+                  (t) => t.r === enemy.r && t.c === enemy.c
+                );
+                const cannonGain =
+                  (threatensDirectly ? 42 : 20) +
+                  DC_STRATEGIC_VALUE[enemy.piece.type] * (threatensDirectly ? 0.48 : 0.24);
+                if (cannonGain > bestHuntGain) bestHuntGain = cannonGain;
               }
             } else {
               const distBefore = Math.abs(action.from.r - enemy.r) + Math.abs(action.from.c - enemy.c);
               const distAfter = Math.abs(action.to.r - enemy.r) + Math.abs(action.to.c - enemy.c);
               if (distAfter < distBefore) {
+                const endgameUrgency = hiddenCount <= 4 ? 1.25 : 1.0;
                 const gain =
-                  (distAfter === 1 ? 36 : 18) + DC_STRATEGIC_VALUE[enemy.piece.type] * 0.35;
+                  ((distAfter === 1 ? 38 : 18) + DC_STRATEGIC_VALUE[enemy.piece.type] * 0.36) *
+                  endgameUrgency;
                 if (gain > bestHuntGain) bestHuntGain = gain;
               }
             }
           }
-          sc += bestHuntGain;
+          sc += bestHuntGain * huntMultiplier;
+        }
+      }
+
+      // 2-ply global counter-threat check: catches leaving another piece exposed, opening enemy cannon lines, or rescuing a threatened ally
+      if (replyWeight > 0) {
+        const afterThreat = evaluateBestOppDcCounterSwing(after, oppSide, side);
+        sc -= afterThreat * 1.05 * replyWeight;
+        if (currentBoardThreat > 0 && afterThreat < currentBoardThreat) {
+          sc += (currentBoardThreat - afterThreat) * 0.45 * replyWeight;
         }
       }
     } else if (action.kind === 'flip') {
-      sc = 24 + scoreFlipSquare(board, action.from.r, action.from.c, oppSide, side);
+      const flipScore = scoreFlipSquare(board, action.from.r, action.from.c, oppSide, side);
+      // Vary opening flip style (corner ambush vs edge control vs center probe) when many tiles remain hidden
+      const isCornerTile =
+        (action.from.r === 0 || action.from.r === 3) &&
+        (action.from.c === 0 || action.from.c === 7);
+      const isCenterTile =
+        (action.from.r === 1 || action.from.r === 2) &&
+        action.from.c >= 2 &&
+        action.from.c <= 5;
+      const openingFlipBonus =
+        hiddenCount >= 18
+          ? (isCornerTile ? (Math.random() - 0.35) * 9 : isCenterTile ? (Math.random() - 0.4) * 8 : (Math.random() - 0.5) * 6)
+          : 0;
+      sc =
+        24 +
+        flipScore * (band === 'chukui' ? 0.45 : band === 'buwang' ? 0.75 : 1.15) +
+        openingFlipBonus;
+      // Higher ranks avoid flipping lazily when an urgent hanging piece needs rescue
+      if (replyWeight > 0 && currentBoardThreat > 0) {
+        sc -= currentBoardThreat * 0.85 * replyWeight;
+      }
     }
 
-    sc += Math.random() * 1.5;
+    sc += Math.random() * (band === 'chukui' ? 7 : band === 'buwang' ? 4 : 2.6);
     ranked.push({ move: action, score: sc });
   }
 
   ranked.sort((a, b) => b.score - a.score);
-  return pickMoveWithSkill(ranked, skill) ?? actions[0];
+  return pickMoveWithSkill(ranked, skill, 45) ?? actions[0];
 }

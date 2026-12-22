@@ -40,6 +40,7 @@ interface SettingsScreenProps {
   isAdmin?: boolean;
   adminOpenFeedbackCount?: number;
   onOpenAdmin?: () => void;
+  onOpenOnboardingGuide?: () => void;
   onOpenLegalPage?: (slug: LegalPageSlug) => void;
   onSignOut: () => void;
   onUpdateProfile: (patch: Partial<UserProfile>) => void;
@@ -64,6 +65,7 @@ export function SettingsScreen({
   isAdmin = false,
   adminOpenFeedbackCount = 0,
   onOpenAdmin,
+  onOpenOnboardingGuide,
   onOpenLegalPage,
   onSignOut,
   onUpdateProfile,
@@ -194,7 +196,7 @@ export function SettingsScreen({
     if (isAudioOn) {
       onUpdateSettings({ soundEnabled: false, alertSound: false });
     } else {
-      const nextVolume = settings.volume > 0 ? settings.volume : 75;
+      const nextVolume = settings.volume > 0 ? settings.volume : 120;
       onUpdateSettings({
         soundEnabled: true,
         alertSound: true,
@@ -481,9 +483,9 @@ export function SettingsScreen({
                 type="range"
                 aria-label={t('settings.volume')}
                 min="0"
-                max="100"
+                max="200"
                 step="1"
-                value={isAudioOn ? settings.volume : 0}
+                value={isAudioOn ? Math.min(200, settings.volume) : 0}
                 onChange={(e) => {
                   const val = Number(e.target.value);
                   onUpdateSettings({
@@ -513,6 +515,11 @@ export function SettingsScreen({
                 }}
                 className="w-full accent-primary h-2.5 bg-surface-2 rounded-full cursor-pointer"
               />
+              <div className="mt-1 flex items-center justify-between text-[11px] font-label text-ink-2/75 tabular-nums select-none">
+                <span>0%</span>
+                <span>100%</span>
+                <span>200%</span>
+              </div>
             </div>
           </div>
 
@@ -544,6 +551,34 @@ export function SettingsScreen({
               chevron_right
             </span>
           </button>
+
+          {/* Reopen New Player Onboarding Guide */}
+          {onOpenOnboardingGuide && (
+            <button
+              type="button"
+              onClick={onOpenOnboardingGuide}
+              className="w-full min-h-[66px] text-left px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-primary-soft/40 transition-colors duration-150 cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-10 h-10 rounded-xl bg-primary-soft/80 border border-line text-primary inline-flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[20px]">menu_book</span>
+                </span>
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <span className="font-title text-title-md text-ink">
+                    {t('onboarding.settingsEntryTitle', { defaultValue: '新手引導' })}
+                  </span>
+                  <span className="font-body text-body-sm text-ink-2">
+                    {t('onboarding.settingsEntryDesc', {
+                      defaultValue: '重新瀏覽八大棋種、段位天梯、加減分與潛修閣介紹',
+                    })}
+                  </span>
+                </div>
+              </div>
+              <span className="material-symbols-outlined text-ink-2 text-[20px] shrink-0">
+                chevron_right
+              </span>
+            </button>
+          )}
         </div>
       </section>
 
@@ -1479,7 +1514,7 @@ export function SettingsScreen({
                       <button
                         type="button"
                         onClick={() => {
-                          const nextVol = settings.volume > 0 ? settings.volume : 75;
+                          const nextVol = settings.volume > 0 ? settings.volume : 120;
                           onUpdateSettings({
                             soundStyle: styleId,
                             soundEnabled: true,

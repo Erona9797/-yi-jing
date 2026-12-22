@@ -135,7 +135,7 @@ export function useSocial(params: {
     if (hasIncoming && settings.chatSoundEnabled !== false && settings.volume > 0) {
       soundEngine.play('chatMessage', {
         enabled: true,
-        volume: Math.min(80, Math.max(30, settings.volume)),
+        volume: Math.min(160, Math.max(50, settings.volume)),
         style: normalizeSoundStyle(settings.soundStyle),
       });
     }

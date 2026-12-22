@@ -1523,5 +1523,70 @@
         "rule": "Faites glisser les blocs pour mener le bloc doré 2×2 vers la sortie."
       }
     }
+  },
+  "onboarding": {
+    "badgeLabel": "Guide débutant",
+    "progressLabel": "Étapes du guide",
+    "stepNumber": "Page {{num}}",
+    "closeAria": "Fermer le guide",
+    "pointsUnit": "pts",
+    "skip": "Passer le guide",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "finish": "Commencer",
+    "settingsEntryTitle": "Guide débutant",
+    "settingsEntryDesc": "Revoir les 8 jeux, rangs, score Elo et le Pavillon de Culture",
+    "step1": {
+      "eyebrow": "Bienvenue dans Yijing",
+      "title": "Huit jeux classiques de stratégie",
+      "subtitleNamed": "Bienvenue {{name}} ! Huit grands jeux de plateau d’Orient et d’Occident vous attendent.",
+      "subtitle": "Bienvenue ! Huit grands jeux de plateau d’Orient et d’Occident vous attendent."
+    },
+    "step2": {
+      "eyebrow": "Rangs et classement",
+      "title": "Huit paliers indépendants par jeu",
+      "subtitle": "Chaque jeu possède son propre Elo, démarrant à {{elo}} pts ({{rank}}), avec 3 divisions par palier (100 pts chacune).",
+      "startTag": "Point de départ",
+      "subLevelNote": "Chaque palier progresse de la division I à III (100 pts par étape). Vos classements sont séparés entre les 8 jeux."
+    },
+    "step3": {
+      "eyebrow": "Score et matchmaking",
+      "title": "Calcul Elo juste et appariement dynamique",
+      "subtitle": "Les parties classées utilisent le système Elo standard selon l’écart de niveau.",
+      "eloTitle": "Gains et pertes Elo",
+      "eloDesc": "Battre un adversaire mieux classé rapporte davantage ; perdre contre moins fort coûte plus. Le score ne descend jamais sous 0.",
+      "barBase": "Score initial",
+      "barGain": "Gain",
+      "barLoss": "Perte",
+      "matchTitle": "Appariement adaptatif",
+      "matchDesc": "L’appariement vise ±{{base}} Elo en tenant compte de votre forme récente, et s’élargit à ±{{wide}} Elo après 4 victoires ou défaites de suite.",
+      "etiquetteTitle": "Fair-play sur l’échiquier",
+      "etiquetteDesc": "Vous pouvez annuler sans pénalité avant la fin du premier coup ; ensuite, la pendule continue de tourner."
+    },
+    "step4": {
+      "eyebrow": "Sanctuaire de reprise",
+      "title": "Pavillon de Culture : rebondir sereinement",
+      "subtitle": "Si un jeu passe sous {{unlock}} Elo, le Pavillon s’ouvre automatiquement pour vous accompagner jusqu’à {{ceiling}} Elo.",
+      "stage1Tag": "Sous {{unlock}} Elo",
+      "stage1Title": "Ouverture automatique",
+      "stage1Desc": "Sous la barre des 100 pts, le Pavillon devient accessible depuis le salon du jeu.",
+      "stage2Tag": "+{{reward}} Elo / défi",
+      "stage2Title": "Six formations classiques",
+      "stage2Desc": "Résolvez des énigmes de logique sans pression pour regagner +{{reward}} Elo à chaque réussite.",
+      "stage3Tag": "Jusqu’à {{ceiling}} Elo",
+      "stage3Title": "Retour à {{rank}}",
+      "stage3Desc": "Le Pavillon reste ouvert jusqu’à {{ceiling}} Elo pour repartir du bon pied en classé.",
+      "formationsTitle": "Les six formations classiques"
+    },
+    "step5": {
+      "eyebrow": "Progrès et distinctions",
+      "title": "Académie, analyse et médailles",
+      "subtitle": "Apprenez les règles, revoyez vos parties et collectionnez les médailles de chaque jeu.",
+      "academyTitle": "Académie et entraînement libre",
+      "academyDesc": "Découvrez les déplacements, la promotion aux échecs et jouez sans impact sur votre Elo.",
+      "badgeTitle": "Médailles par jeu et rediffusion",
+      "badgeDesc": "Hormis les titres polyvalents, chaque médaille est suivie par jeu et chaque partie reste analysable coup par coup.",
+      "reopenHint": "Vous pouvez rouvrir ce guide à tout moment dans les Paramètres et y régler le volume sonore."
+    }
   }
 }

@@ -11,72 +11,180 @@ import {
   recordBotSelectedMove,
 } from './botSelfLearning';
 
+export type BotRankBand =
+  | 'chukui'
+  | 'buwang'
+  | 'suoju'
+  | 'pozhen'
+  | 'duoshuai'
+  | 'guicai'
+  | 'zhonghu'
+  | 'zhiqizhe';
+
 export type BotArchetype =
-  | 'cat_and_mouse'
-  | 'gambler_hustler'
-  | 'sore_loser_stall'
+  | 'gentleman_scholar'
+  | 'stoic_master'
+  | 'spirited_duelist'
   | 'pragmatic_draw'
+  | 'gambler_hustler'
   | 'tilted_fighter'
-  | 'stoic_master';
+  | 'sore_loser_stall'
+  | 'cat_and_mouse';
 
 export interface BotSkillProfile {
   tier: 'beginner' | 'intermediate' | 'advanced' | 'master';
+  /** Granular 8-band rank group matching eloRanking.ts */
+  rankBand?: BotRankBand;
+  /** Effective Elo rating of this opponent */
+  elo?: number;
   /** Search depth adjustment relative to each engine's default depth */
   depthOffset: number;
   /** Probability of choosing a realistic suboptimal move instead of the absolute best move */
   blunderRate: number;
+  /**
+   * Max allowed evaluation drop (in game-normalized tactical units, e.g. 1.0 ≈ 1 pawn / 100 cp)
+   * when blunderRate picks a suboptimal move. Prevents strong ranks (破陣+) from hanging major pieces.
+   */
+  maxBlunderUnits?: number;
   /** Whether the bot strictly consults opening book lines */
   useOpeningBook: boolean;
   /** Minimum plies before the bot considers resigning in a lost position */
   resignMinPly: number;
-  /** When true (cat-and-mouse winning big), deliberately toys with a non-lethal suboptimal move */
+  /** Retained for interface compatibility; always false to uphold 勝不驕 sportsmanship */
   toyingMode?: boolean;
 }
 
+export function resolveRankBandByElo(elo: number): BotRankBand {
+  if (elo < 600) return 'chukui';
+  if (elo < 900) return 'buwang';
+  if (elo < 1200) return 'suoju';
+  if (elo < 1500) return 'pozhen';
+  if (elo < 1800) return 'duoshuai';
+  if (elo < 2100) return 'guicai';
+  if (elo < 2400) return 'zhonghu';
+  return 'zhiqizhe';
+}
+
 /**
- * Computes competitive, human-realistic skill tier & suboptimal-move rate from Elo.
- * Bots play genuinely to win at their rank rather than artificially folding.
+ * Computes rank-accurate skill profile calibrated tightly to all 8 major Elo bands:
+ * - 初窺 (<600): true novice, shallow lookahead, noticeable tactical mistakes
+ * - 布網 (600-899): developing beginner, basic awareness with occasional slips
+ * - 鎖局 (900-1199): solid club player, 2-ply lookahead, avoids glaring collapses
+ * - 破陣 (1200-1499): sharp tactical contender — genuine 破陣 strength with tight error ceiling
+ * - 奪帥 (1500-1799): strong high-rank tactician, disciplined & punishing
+ * - 鬼才 (1800-2099): sharp expert with deep lookahead and minimal inaccuracies
+ * - 塚虎 (2100-2399): master-class precision and deep tactical conversion
+ * - 執棋者 (2400+): apex grandmaster strength, zero random blunders
  */
 export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
-  const elo = botElo ?? 1650;
-  if (elo < 1200) {
-    const normalized = Math.max(0, Math.min(1, (1200 - elo) / 600));
-    const blunderRate = 0.13 + normalized * 0.08; // 0.13 .. 0.21
-    return {
-      tier: 'beginner',
-      depthOffset: -1,
-      blunderRate,
-      useOpeningBook: false,
-      resignMinPly: 26,
-    };
+  const elo = Math.max(0, Math.round(botElo ?? 1500));
+  const rankBand = resolveRankBandByElo(elo);
+
+  switch (rankBand) {
+    case 'chukui': {
+      const t = Math.max(0, Math.min(1, (600 - elo) / 400));
+      return {
+        tier: 'beginner',
+        rankBand,
+        elo,
+        depthOffset: -1,
+        blunderRate: 0.26 + t * 0.12, // 0.26 .. 0.38
+        maxBlunderUnits: 5.2,
+        useOpeningBook: false,
+        resignMinPly: 24,
+      };
+    }
+    case 'buwang': {
+      const t = Math.max(0, Math.min(1, (900 - elo) / 300));
+      return {
+        tier: 'beginner',
+        rankBand,
+        elo,
+        depthOffset: -1,
+        blunderRate: 0.15 + t * 0.09, // 0.15 .. 0.24
+        maxBlunderUnits: 2.8,
+        useOpeningBook: Math.random() < 0.38,
+        resignMinPly: 26,
+      };
+    }
+    case 'suoju': {
+      const t = Math.max(0, Math.min(1, (1200 - elo) / 300));
+      return {
+        tier: 'intermediate',
+        rankBand,
+        elo,
+        depthOffset: 0,
+        blunderRate: 0.08 + t * 0.05, // 0.08 .. 0.13
+        maxBlunderUnits: 1.5,
+        useOpeningBook: Math.random() < 0.72,
+        resignMinPly: 28,
+      };
+    }
+    case 'pozhen': {
+      const t = Math.max(0, Math.min(1, (1500 - elo) / 300));
+      return {
+        tier: 'intermediate',
+        rankBand,
+        elo,
+        depthOffset: 0,
+        blunderRate: 0.035 + t * 0.03, // 0.035 .. 0.065 (strictly bounded positional choices)
+        maxBlunderUnits: 0.85,
+        useOpeningBook: Math.random() < 0.9,
+        resignMinPly: 30,
+      };
+    }
+    case 'duoshuai': {
+      const t = Math.max(0, Math.min(1, (1800 - elo) / 300));
+      return {
+        tier: 'advanced',
+        rankBand,
+        elo,
+        depthOffset: 0,
+        blunderRate: 0.018 + t * 0.017, // 0.018 .. 0.035
+        maxBlunderUnits: 0.55,
+        useOpeningBook: Math.random() < 0.96,
+        resignMinPly: 32,
+      };
+    }
+    case 'guicai': {
+      const t = Math.max(0, Math.min(1, (2100 - elo) / 300));
+      return {
+        tier: 'advanced',
+        rankBand,
+        elo,
+        depthOffset: 1,
+        blunderRate: 0.008 + t * 0.01, // 0.008 .. 0.018
+        maxBlunderUnits: 0.35,
+        useOpeningBook: true,
+        resignMinPly: 34,
+      };
+    }
+    case 'zhonghu': {
+      const t = Math.max(0, Math.min(1, (2400 - elo) / 300));
+      return {
+        tier: 'master',
+        rankBand,
+        elo,
+        depthOffset: 1,
+        blunderRate: 0.003 + t * 0.005, // 0.003 .. 0.008
+        maxBlunderUnits: 0.22,
+        useOpeningBook: true,
+        resignMinPly: 36,
+      };
+    }
+    case 'zhiqizhe':
+    default:
+      return {
+        tier: 'master',
+        rankBand: 'zhiqizhe',
+        elo,
+        depthOffset: 1,
+        blunderRate: 0,
+        maxBlunderUnits: 0.1,
+        useOpeningBook: true,
+        resignMinPly: 38,
+      };
   }
-  if (elo < 1700) {
-    const normalized = Math.max(0, Math.min(1, (1700 - elo) / 500));
-    return {
-      tier: 'intermediate',
-      depthOffset: 0,
-      blunderRate: 0.05 + normalized * 0.06, // 0.05 .. 0.11
-      useOpeningBook: Math.random() < 0.72,
-      resignMinPly: 28,
-    };
-  }
-  if (elo < 2200) {
-    const normalized = Math.max(0, Math.min(1, (2200 - elo) / 500));
-    return {
-      tier: 'advanced',
-      depthOffset: 0,
-      blunderRate: 0.015 + normalized * 0.03, // 0.015 .. 0.045
-      useOpeningBook: true,
-      resignMinPly: 30,
-    };
-  }
-  return {
-    tier: 'master',
-    depthOffset: 1,
-    blunderRate: 0.005,
-    useOpeningBook: true,
-    resignMinPly: 32,
-  };
 }
 
 export type BotDrawPositionState = 'winning' | 'losing' | 'even';
@@ -97,26 +205,34 @@ export interface BotPsychRuntime {
   playerDeclinedDrawCount: number;
 }
 
-const ARCHETYPE_POOL: BotArchetype[] = [
-  'cat_and_mouse',
-  'gambler_hustler',
-  'sore_loser_stall',
-  'pragmatic_draw',
-  'tilted_fighter',
-  'stoic_master',
-];
-
 /**
- * Assigns a hidden human psychological archetype for this match (seeded with randomness
- * so even rematches or different opponents exhibit rich, unpredictable human behavior).
+ * Assigns a consistent personal character per individual opponent:
+ * - ~88% of individuals embody honorable 君子之道 sportsmanship (勝不驕、敗不餒、落子無悔):
+ *   gentleman_scholar (44%), stoic_master (24%), spirited_duelist (20%).
+ *   They never stall, never rage-quit, never toy with a losing opponent, and never beg for draws when losing.
+ * - Only ~12% of specific individual personas carry occasional imperfect habits
+ *   (pragmatic_draw 5%, gambler_hustler 3%, tilted_fighter 2%, sore_loser_stall 2%),
+ *   and even they trigger those flaws only rarely so the arena stays dignified overall.
  */
-export function createBotPsychRuntime(botId?: string, salt?: number): BotPsychRuntime {
-  let h = (salt ?? Math.floor(Math.random() * 999999)) >>> 0;
-  const key = botId || 'opp';
+export function resolveBotArchetypeForId(botId?: string): BotArchetype {
+  const key = (botId || 'opp').trim();
+  let h = 2166136261;
   for (let i = 0; i < key.length; i++) {
-    h = (Math.imul(h, 31) + key.charCodeAt(i)) >>> 0;
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619);
   }
-  const archetype = ARCHETYPE_POOL[h % ARCHETYPE_POOL.length];
+  const bucket = (h >>> 0) % 100;
+  if (bucket < 44) return 'gentleman_scholar';
+  if (bucket < 68) return 'stoic_master';
+  if (bucket < 88) return 'spirited_duelist';
+  if (bucket < 93) return 'pragmatic_draw';
+  if (bucket < 96) return 'gambler_hustler';
+  if (bucket < 98) return 'tilted_fighter';
+  return 'sore_loser_stall';
+}
+
+export function createBotPsychRuntime(botId?: string, _salt?: number): BotPsychRuntime {
+  const archetype = resolveBotArchetypeForId(botId);
   return {
     archetype,
     prevAdvantage: 0,
@@ -278,22 +394,28 @@ export function planBotTurnPsychology(opts: {
   });
   const learned = getAdaptiveLearningProfile(opts.botId);
 
-  // Detect emotional tilt on sudden evaluation collapse (calibrated by learned human composure)
-  if (evalDrop >= 0.75 && plyCount >= 10) {
-    const composureDampener = 1.25 - learned.humanPressureComposure * 0.5;
+  const isHonorable =
+    arch === 'gentleman_scholar' || arch === 'stoic_master' || arch === 'spirited_duelist';
+
+  // Detect brief emotional tilt ONLY on rare impulsive individuals (never on honorable majority)
+  if (!isHonorable && evalDrop >= 0.85 && plyCount >= 12) {
+    const composureDampener = 1.15 - learned.humanPressureComposure * 0.45;
     if (
-      arch === 'tilted_fighter' ||
-      (arch === 'gambler_hustler' && Math.random() < 0.35 * composureDampener)
+      (arch === 'tilted_fighter' && Math.random() < 0.65 * composureDampener) ||
+      (arch === 'gambler_hustler' && Math.random() < 0.25 * composureDampener)
     ) {
-      runtime.tiltTurnsLeft = Math.max(runtime.tiltTurnsLeft, 2 + Math.floor(Math.random() * 3));
+      runtime.tiltTurnsLeft = Math.max(runtime.tiltTurnsLeft, 1 + Math.floor(Math.random() * 2));
     }
   }
 
-  // Apply self-learned focus multiplier (tighter focus against win streaks, sharp players, & rivalry rematches)
-  const adaptedBlunderRate = Math.max(
-    0.004,
-    Math.min(0.32, baseSkill.blunderRate * learned.focusMultiplier)
-  );
+  // Apply gentle self-learned focus multiplier while keeping true rank strength faithful
+  const adaptedBlunderRate =
+    baseSkill.blunderRate <= 0
+      ? 0
+      : Math.max(
+          0.002,
+          Math.min(baseSkill.blunderRate * 1.18, baseSkill.blunderRate * learned.focusMultiplier)
+        );
   let effectiveSkill: BotSkillProfile = {
     ...baseSkill,
     blunderRate: adaptedBlunderRate,
@@ -333,15 +455,15 @@ export function planBotTurnPsychology(opts: {
 
   // Human rhythm counter-adaptation learned from player's average move speed
   if (learned.playerIsFast && plyCount >= 6) {
-    if (arch === 'gambler_hustler' || arch === 'tilted_fighter') {
-      // Competitive blitz mirroring: match a fast human's tempo
-      delayMs = Math.max(920, Math.round(delayMs * 0.72));
-    } else if (arch === 'stoic_master' && Math.random() < 0.4) {
-      // Deliberate rhythm-break pause to cool down a rushing opponent
-      delayMs = Math.min(13000, Math.round(delayMs * 1.24));
+    if (arch === 'spirited_duelist' || arch === 'gambler_hustler' || arch === 'tilted_fighter') {
+      // Crisp tempo against a fast player
+      delayMs = Math.max(950, Math.round(delayMs * 0.78));
+    } else if ((arch === 'stoic_master' || arch === 'gentleman_scholar') && Math.random() < 0.35) {
+      // Calm, composed pacing against a rushing opponent
+      delayMs = Math.min(12000, Math.round(delayMs * 1.18));
     }
   } else if (learned.playerIsDeliberate && plyCount >= 8 && Math.random() < 0.35) {
-    // Against a slow methodical player, bots occasionally reply crisply on obvious moves
+    // Against a slow methodical player, reply crisply on routine moves
     delayMs = Math.max(1050, Math.round(delayMs * 0.85));
   }
 
@@ -379,75 +501,57 @@ export function planBotTurnPsychology(opts: {
     else runtime.evenDrawOffersSent += 1;
   };
 
-  // 1. WINNING PSYCHOLOGY: Killer instinct vs Cat-and-Mouse toying (刻意放水戲耍)
-  // If the human fights back sharply (evalDrop >= 0.45), even cat-and-mouse sobers up and gets serious!
+  // 1. WINNING COMPOSURE (勝不驕): Always play cleanly and respectfully to convert an advantage;
+  // never deliberately toy with or mock a losing opponent.
   if (botAdvantage >= 1.25 && plyCount >= 14) {
-    if (
-      arch === 'cat_and_mouse' &&
-      evalDrop < 0.45 &&
-      runtime.toyTurnsUsed < 3 &&
-      Math.random() < 0.58
-    ) {
-      // Deliberately toys with the opponent for 1-3 turns instead of immediate clinical finish
-      runtime.toyTurnsUsed += 1;
-      effectiveSkill = {
-        ...baseSkill,
-        blunderRate: Math.max(baseSkill.blunderRate, 0.72),
-        toyingMode: true,
-      };
-      // Leisurely pause while enjoying the lead (no fake chat bubbles)
-      delayMs = 4200 + Math.floor(Math.random() * 4800);
-    } else {
-      // Competitive killer instinct: lock in and convert the win cleanly!
-      effectiveSkill = {
-        ...baseSkill,
-        blunderRate: Math.min(baseSkill.blunderRate, 0.01),
-        toyingMode: false,
-      };
-    }
-  } else if (botAdvantage >= 0.55) {
-    // Pressing a clear edge: focus up so bots actually win games
-    effectiveSkill = {
-      ...baseSkill,
-      blunderRate: baseSkill.blunderRate * 0.45,
-      toyingMode: false,
-    };
-  }
-
-  // 2. EMOTIONAL TILT (好勝上頭): impulsive fast snap moves & emotional mistakes (silent, like real humans)
-  if (runtime.tiltTurnsLeft > 0) {
-    runtime.tiltTurnsLeft -= 1;
-    delayMs = 720 + Math.floor(Math.random() * 1150); // 0.72s – 1.87s impulsive snap!
     effectiveSkill = {
       ...effectiveSkill,
-      blunderRate: Math.min(0.38, effectiveSkill.blunderRate + 0.16),
+      blunderRate: Math.min(effectiveSkill.blunderRate, 0.015),
+      toyingMode: false,
+    };
+  } else if (botAdvantage >= 0.55) {
+    effectiveSkill = {
+      ...effectiveSkill,
+      blunderRate: effectiveSkill.blunderRate * 0.55,
       toyingMode: false,
     };
   }
 
-  // 3. LOSING PSYCHOLOGY: Gambler time-scramble, cheeky draw offers, sore-loser stall/rage-quit
+  // 2. RARE IMPULSIVE TILT (only on the ~2–5% impulsive individuals, never honorable majority)
+  if (!isHonorable && runtime.tiltTurnsLeft > 0) {
+    runtime.tiltTurnsLeft -= 1;
+    delayMs = 820 + Math.floor(Math.random() * 1100);
+    effectiveSkill = {
+      ...effectiveSkill,
+      blunderRate: Math.min(0.28, effectiveSkill.blunderRate + 0.08),
+      toyingMode: false,
+    };
+  }
+
+  // 3. LOSING BEHAVIOR & DRAW OFFERS:
+  // - Honorable majority (~88%): NEVER stall, NEVER rage-quit, NEVER beg for draws when losing.
+  //   Only offer draws in genuinely balanced endgames, and either fight cleanly or resign with grace.
+  // - Rare flawed individuals (~12%): only occasionally exhibit losing draw offer / brief stall / disconnect.
   const isLosingBadly = severelyLost || botAdvantage <= -1.45;
   const isBehind = botAdvantage <= -0.75;
 
   if (arch === 'gambler_hustler' && isBehind) {
-    // Suddenly blitzes moves ultra-fast to pressure the human's clock (超時戰術)!
+    // Scrappy time-pressure counterplay (still plays legally & sharply without stalling/disconnecting)
     const playerLowTime = (opts.playerClockSec ?? 600) <= 120;
     delayMs = playerLowTime
-      ? 480 + Math.floor(Math.random() * 720) // 0.48s – 1.2s relentless flagging!
-      : 620 + Math.floor(Math.random() * 920); // 0.62s – 1.54s sudden speed-up
-    // Plays sharply to complicate & flag rather than resigning
+      ? 680 + Math.floor(Math.random() * 820)
+      : 820 + Math.floor(Math.random() * 1000);
     effectiveSkill = {
-      ...baseSkill,
-      blunderRate: Math.min(baseSkill.blunderRate, 0.04),
+      ...effectiveSkill,
+      blunderRate: Math.min(effectiveSkill.blunderRate, 0.03),
     };
     if (
       canOfferDrawInState('losing') &&
       isLosingBadly &&
-      Math.random() < 0.45 * drawOfferDampener
+      Math.random() < 0.22 * drawOfferDampener
     ) {
       recordDrawOfferSent('losing');
     }
-    // Gambler NEVER resigns easily — fights to the bitter end!
     return {
       action: 'move',
       delayMs,
@@ -457,84 +561,89 @@ export function planBotTurnPsychology(opts: {
     };
   }
 
-  // Pragmatic Elo-protector & dead-even endgame draw offers:
-  // - Even position ('even'): allowed multiple times per match with natural tapering
-  // - Losing deficit ('losing'): strictly at most once per match
+  // Courteous even-position endgame draw offers (honorable majority + pragmatic players)
   if (drawPositionState === 'even' && canOfferDrawInState('even')) {
     const evenTaper = Math.max(0.45, 1 - runtime.evenDrawOffersSent * 0.15);
     const wantsEvenDraw =
       (arch === 'pragmatic_draw' &&
-        plyCount >= 26 &&
-        botAdvantage >= -0.35 &&
-        botAdvantage <= 0.35 &&
-        Math.random() < 0.34 * drawOfferDampener * evenTaper) ||
-      (arch === 'stoic_master' &&
-        plyCount >= 42 &&
+        plyCount >= 28 &&
+        Math.abs(botAdvantage) <= 0.3 &&
+        Math.random() < 0.3 * drawOfferDampener * evenTaper) ||
+      ((arch === 'gentleman_scholar' || arch === 'stoic_master') &&
+        plyCount >= 38 &&
         Math.abs(botAdvantage) <= 0.22 &&
         Math.random() < 0.24 * drawOfferDampener * evenTaper);
     if (wantsEvenDraw) {
       recordDrawOfferSent('even');
     }
   } else if (
+    // Rare losing draw offer: strictly limited to 'pragmatic_draw' (~5% of players), low chance, max 1 per game
     arch === 'pragmatic_draw' &&
     drawPositionState === 'losing' &&
     canOfferDrawInState('losing') &&
-    botAdvantage <= -0.55 &&
+    botAdvantage <= -0.65 &&
     botAdvantage >= -1.35 &&
-    Math.random() < 0.48 * drawOfferDampener
+    Math.random() < 0.24 * drawOfferDampener
   ) {
     recordDrawOfferSent('losing');
   }
 
-  // 4. SEVERELY LOST END-OF-GAME BEHAVIOR (No longer always politely resigning!)
-  if (isLosingBadly && plyCount >= Math.max(18, baseSkill.resignMinPly - 4)) {
-    // Sore Loser: refuses to admit defeat -> stalls bitterly or closes the app (rage-quit disconnect timeout!)
+  // 4. SEVERELY LOST END-OF-GAME BEHAVIOR:
+  // - Honorable majority (~88%): Dignified resignation or clean fight to checkmate (敗不餒).
+  // - Rare flawed individuals (~4% combined): occasional stall or disconnect, never guaranteed.
+  if (isLosingBadly && plyCount >= Math.max(18, baseSkill.resignMinPly - 2)) {
     if (arch === 'sore_loser_stall') {
       const oppClock = opts.opponentClockSec ?? 120;
-      // 45% chance to rage-quit & disconnect immediately when dead lost
-      if (Math.random() < 0.48) {
-        const disconnectWait = oppClock <= 28 ? Math.max(8, oppClock) : 18 + Math.floor(Math.random() * 9);
+      if (Math.random() < 0.24) {
+        const disconnectWait = oppClock <= 28 ? Math.max(8, oppClock) : 16 + Math.floor(Math.random() * 8);
         return {
           action: 'rage_quit_disconnect',
-          delayMs: 2600 + Math.floor(Math.random() * 2200),
+          delayMs: 2400 + Math.floor(Math.random() * 2000),
           effectiveSkill,
           proposeDraw: false,
           spontaneousBubble: null,
           rageQuitCountdownSec: disconnectWait,
         };
       }
-      // Otherwise, spite-stall for 12s–22s before reluctantly moving (max 2 stalls so it never drags forever)
-      if (runtime.stallsUsed < 2) {
+      if (runtime.stallsUsed < 1 && Math.random() < 0.38) {
         runtime.stallsUsed += 1;
-        delayMs = 12000 + Math.floor(Math.random() * 10000);
-      }
-      return {
-        action: 'move',
-        delayMs,
-        effectiveSkill,
-        proposeDraw: false,
-        spontaneousBubble: null,
-      };
-    }
-
-    // Tilted fighter: either rage-quits (22%), abruptly resigns (35%), or keeps snapping furiously
-    if (arch === 'tilted_fighter') {
-      const roll = Math.random();
-      if (roll < 0.22) {
-        const oppClock = opts.opponentClockSec ?? 120;
+        delayMs = 7500 + Math.floor(Math.random() * 4500); // 1 brief reluctant pause, never drags forever
         return {
-          action: 'rage_quit_disconnect',
-          delayMs: 1800 + Math.floor(Math.random() * 1600),
+          action: 'move',
+          delayMs,
           effectiveSkill,
           proposeDraw: false,
           spontaneousBubble: null,
-          rageQuitCountdownSec: oppClock <= 26 ? Math.max(8, oppClock) : 16 + Math.floor(Math.random() * 8),
+        };
+      }
+      if (severelyLost && plyCount >= baseSkill.resignMinPly && Math.random() < 0.45) {
+        return {
+          action: 'resign',
+          delayMs: 2200 + Math.floor(Math.random() * 2400),
+          effectiveSkill,
+          proposeDraw: false,
+          spontaneousBubble: null,
+        };
+      }
+    }
+
+    if (arch === 'tilted_fighter') {
+      const roll = Math.random();
+      if (roll < 0.14) {
+        const oppClock = opts.opponentClockSec ?? 120;
+        return {
+          action: 'rage_quit_disconnect',
+          delayMs: 1800 + Math.floor(Math.random() * 1400),
+          effectiveSkill,
+          proposeDraw: false,
+          spontaneousBubble: null,
+          rageQuitCountdownSec: oppClock <= 26 ? Math.max(8, oppClock) : 15 + Math.floor(Math.random() * 7),
         };
       }
       if (roll < 0.56) {
         return {
           action: 'resign',
-          delayMs: 1200 + Math.floor(Math.random() * 1400),
+          delayMs: 1400 + Math.floor(Math.random() * 1600),
           effectiveSkill,
           proposeDraw: false,
           spontaneousBubble: null,
@@ -542,14 +651,20 @@ export function planBotTurnPsychology(opts: {
       }
     }
 
-    // Stoic / Pragmatic / Cat-and-Mouse caught in reversal:
-    // Only resign ~28%–38% of lost turns (otherwise fight on or play out checkmate cleanly!)
+    // Honorable majority (gentleman_scholar, stoic_master, spirited_duelist) & pragmatic_draw:
+    // Graceful resignation when hopelessly lost (~40%–48% per lost turn) or fight cleanly to the end.
     const resignChance =
-      arch === 'pragmatic_draw' ? 0.36 : arch === 'stoic_master' ? 0.34 : 0.24;
+      arch === 'gentleman_scholar'
+        ? 0.46
+        : arch === 'stoic_master'
+        ? 0.44
+        : arch === 'pragmatic_draw'
+        ? 0.38
+        : 0.28; // spirited_duelist fights on a bit longer with honor
     if (severelyLost && plyCount >= baseSkill.resignMinPly && Math.random() < resignChance) {
       return {
         action: 'resign',
-        delayMs: 2800 + Math.floor(Math.random() * 3200),
+        delayMs: 2400 + Math.floor(Math.random() * 2800),
         effectiveSkill,
         proposeDraw: false,
         spontaneousBubble: null,
@@ -679,54 +794,66 @@ export function evaluateBotUndoRequest(opponentName?: string): UndoRequestDecisi
 }
 
 /**
- * Helper used by all 8 AI engines to pick either the best move, a toying move (when
- * cat-and-mouse dominates and toys with the player), or a realistic suboptimal move
- * according to `skill.blunderRate` — augmented by self-learned TD experience bonuses
- * so bots learn from winning lines and avoid repeating past mistakes.
+ * Helper used by all 8 AI engines to pick the best move or a rank-appropriate suboptimal move.
+ * `unitScale` normalizes 1 tactical unit (e.g. 100 cp in Chess/Xiangqi, 40 in Dark Chess/Go, 12000 in Gomoku)
+ * so high-rank tiers (破陣 / 奪帥 / 鬼才 / 塚虎 / 執棋者) never throw away forced mates or major pieces.
  */
 export function pickMoveWithSkill<T>(
   rankedMoves: { move: T; score: number }[],
-  skill?: BotSkillProfile
+  skill?: BotSkillProfile,
+  unitScale = 100
 ): T | null {
   if (rankedMoves.length === 0) return null;
 
-  // Apply persistent self-learned experience bonus to top candidate moves
+  // Apply persistent self-learned experience bonus to top candidate moves (small tie-break scale)
+  const learnedCap = Math.max(8, unitScale * 0.25);
   const adjusted = rankedMoves
-    .map((entry, idx) => ({
-      move: entry.move,
-      score: idx < 10 ? entry.score + getLearnedMoveBonus(entry.move) : entry.score,
-    }))
+    .map((entry, idx) => {
+      const rawBonus = idx < 10 ? getLearnedMoveBonus(entry.move) : 0;
+      const clampedBonus = Math.max(-learnedCap, Math.min(learnedCap, rawBonus));
+      return {
+        move: entry.move,
+        score: entry.score + clampedBonus,
+      };
+    })
     .sort((a, b) => b.score - a.score);
 
   let chosen: T;
+  const topScore = adjusted[0].score;
+
   if (adjusted.length === 1 || !skill) {
-    const topScore = adjusted[0].score;
-    const tied = adjusted.filter((m) => m.score >= topScore - 2);
+    const tied = adjusted.filter((m) => m.score >= topScore - Math.max(2, unitScale * 0.02));
     chosen = tied[Math.floor(Math.random() * tied.length)].move;
     recordBotSelectedMove(chosen);
     return chosen;
   }
 
-  // Cat-and-Mouse toying mode (刻意放水): intentionally skip the cleanest lethal finish
-  // and pick a flashy / lingering rank 1..3 move that still avoids throwing away the lead outright
-  if (skill.toyingMode && adjusted.length >= 2) {
-    const topScore = adjusted[0].score;
-    const playful = adjusted
-      .slice(1, Math.min(5, adjusted.length))
-      .filter((m) => m.score > 0 || topScore - m.score <= 350);
-    if (playful.length > 0) {
-      chosen = playful[Math.floor(Math.random() * playful.length)].move;
-      recordBotSelectedMove(chosen, { wasToyingPick: true });
-      return chosen;
-    }
-  }
+  const elo = skill.elo ?? (skill.tier === 'master' ? 2300 : skill.tier === 'advanced' ? 1850 : skill.tier === 'intermediate' ? 1350 : 750);
+  const rankBand = skill.rankBand ?? resolveRankBandByElo(elo);
 
   if (skill.blunderRate > 0 && Math.random() < skill.blunderRate) {
     const maxSubIdx = Math.min(
       adjusted.length - 1,
-      skill.tier === 'beginner' ? 5 : skill.tier === 'intermediate' ? 3 : 2
+      rankBand === 'chukui'
+        ? 6
+        : rankBand === 'buwang'
+        ? 4
+        : rankBand === 'suoju'
+        ? 3
+        : 2
     );
-    const subCandidates = adjusted.slice(1, maxSubIdx + 1);
+    const maxDrop = (skill.maxBlunderUnits ?? 1.5) * unitScale;
+
+    const subCandidates = adjusted.slice(1, maxSubIdx + 1).filter((cand) => {
+      // Never throw away a forced mate once Elo >= 900 (鎖局+)
+      if (elo >= 900 && topScore >= 15000 && cand.score < 10000) return false;
+      // Never walk into an avoidable forced mate once Elo >= 600 (布網+)
+      if (elo >= 600 && topScore > -10000 && cand.score <= -15000) return false;
+      // Enforce rank-calibrated maximum evaluation drop (e.g. 破陣+ stays tactically sound)
+      if (rankBand !== 'chukui' && topScore - cand.score > maxDrop) return false;
+      return true;
+    });
+
     if (subCandidates.length > 0) {
       chosen = subCandidates[Math.floor(Math.random() * subCandidates.length)].move;
       recordBotSelectedMove(chosen, { wasBlunderPick: true });
@@ -734,8 +861,13 @@ export function pickMoveWithSkill<T>(
     }
   }
 
-  const topScore = adjusted[0].score;
-  const tied = adjusted.filter((m) => m.score >= topScore - 4);
+  const tieBand =
+    rankBand === 'zhiqizhe'
+      ? Math.max(1, unitScale * 0.01)
+      : rankBand === 'zhonghu' || rankBand === 'guicai'
+      ? Math.max(2, unitScale * 0.025)
+      : Math.max(4, unitScale * 0.04);
+  const tied = adjusted.filter((m) => m.score >= topScore - tieBand);
   chosen = tied[Math.floor(Math.random() * tied.length)].move;
   recordBotSelectedMove(chosen);
   return chosen;

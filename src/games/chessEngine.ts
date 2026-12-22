@@ -1,4 +1,9 @@
-import { pickMoveWithSkill, type BotSkillProfile } from '../utils/botBehavior';
+import {
+  pickMoveWithSkill,
+  resolveRankBandByElo,
+  type BotRankBand,
+  type BotSkillProfile,
+} from '../utils/botBehavior';
 
 export type ChessColor = 'w' | 'b';
 export type ChessPieceType = 'p' | 'r' | 'n' | 'b' | 'q' | 'k';
@@ -508,6 +513,17 @@ function evaluateChessBoard(board: ChessBoard): number {
   let score = 0;
   let blackBishops = 0;
   let whiteBishops = 0;
+  let nonPawnMaterial = 0;
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = board[r][c];
+      if (p && p.type !== 'p' && p.type !== 'k') {
+        nonPawnMaterial += PIECE_VALUES[p.type];
+      }
+    }
+  }
+  const isEndgame = nonPawnMaterial <= 2600;
 
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
@@ -528,7 +544,12 @@ function evaluateChessBoard(board: ChessBoard): number {
         const dist = Math.abs(3.5 - r) + Math.abs(3.5 - c);
         val += Math.round((7 - dist) * 2.5);
       } else if (p.type === 'k') {
-        val += CHESS_KING_MID_PST[rr][c];
+        if (isEndgame) {
+          const centerDist = Math.abs(3.5 - r) + Math.abs(3.5 - c);
+          val += Math.round((7 - centerDist) * 8);
+        } else {
+          val += CHESS_KING_MID_PST[rr][c];
+        }
       }
 
       score += p.color === 'b' ? val : -val;
@@ -557,25 +578,43 @@ function orderChessMoves(state: ChessState, moves: ChessMove[]): ChessMove[] {
   });
 }
 
+function getLegalChessCaptures(state: ChessState): ChessMove[] {
+  const caps: ChessMove[] = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = state.board[r][c];
+      if (!p || p.color !== state.turn) continue;
+      const pseudo = getPseudoMovesForPiece(state, r, c);
+      for (const m of pseudo) {
+        if (!m.captured && !m.promotion) continue;
+        const next = applyChessMove(state, m);
+        if (!isChessKingInCheck(next.board, p.color)) {
+          caps.push(m);
+        }
+      }
+    }
+  }
+  return caps;
+}
+
 function chessQuiescence(
   state: ChessState,
   alpha: number,
   beta: number,
-  qDepth: number
+  qDepth: number,
+  deadline: number
 ): number {
   const standPat = evaluateChessBoard(state.board);
-  if (qDepth <= 0) return standPat;
+  if (qDepth <= 0 || Date.now() >= deadline) return standPat;
   const maximizing = state.turn === 'b';
 
   if (maximizing) {
     if (standPat >= beta) return beta;
     if (standPat > alpha) alpha = standPat;
-    const caps = orderChessMoves(
-      state,
-      getAllLegalChessMoves(state).filter((m) => m.captured || m.promotion)
-    ).slice(0, 8);
+    const caps = orderChessMoves(state, getLegalChessCaptures(state)).slice(0, 6);
     for (const mv of caps) {
-      const val = chessQuiescence(applyChessMove(state, mv), alpha, beta, qDepth - 1);
+      if (Date.now() >= deadline) break;
+      const val = chessQuiescence(applyChessMove(state, mv), alpha, beta, qDepth - 1, deadline);
       if (val > alpha) alpha = val;
       if (alpha >= beta) break;
     }
@@ -583,12 +622,10 @@ function chessQuiescence(
   } else {
     if (standPat <= alpha) return alpha;
     if (standPat < beta) beta = standPat;
-    const caps = orderChessMoves(
-      state,
-      getAllLegalChessMoves(state).filter((m) => m.captured || m.promotion)
-    ).slice(0, 8);
+    const caps = orderChessMoves(state, getLegalChessCaptures(state)).slice(0, 6);
     for (const mv of caps) {
-      const val = chessQuiescence(applyChessMove(state, mv), alpha, beta, qDepth - 1);
+      if (Date.now() >= deadline) break;
+      const val = chessQuiescence(applyChessMove(state, mv), alpha, beta, qDepth - 1, deadline);
       if (val < beta) beta = val;
       if (alpha >= beta) break;
     }
@@ -600,8 +637,13 @@ function chessAlphaBeta(
   state: ChessState,
   depth: number,
   alpha: number,
-  beta: number
+  beta: number,
+  qDepth: number = 2,
+  deadline: number = Infinity
 ): number {
+  if (depth === 0 || Date.now() >= deadline) {
+    return chessQuiescence(state, alpha, beta, qDepth, deadline);
+  }
   const moves = getAllLegalChessMoves(state);
   const maximizing = state.turn === 'b';
 
@@ -611,30 +653,28 @@ function chessAlphaBeta(
     }
     return 0; // Stalemate
   }
-  if (depth === 0) {
-    return chessQuiescence(state, alpha, beta, 2);
-  }
 
   const ordered = orderChessMoves(state, moves);
   const capCount = ordered.filter((m) => m.captured || m.promotion || m.isCastle).length;
-  const pruned = ordered.slice(0, Math.max(capCount + 10, depth >= 2 ? 22 : 18));
+  const baseLimit = depth >= 3 ? 9 : depth >= 2 ? 16 : 13;
+  const pruned = ordered.slice(0, Math.max(capCount + (depth >= 3 ? 4 : 7), baseLimit));
 
   if (maximizing) {
     let best = -Infinity;
     for (const mv of pruned) {
-      const val = chessAlphaBeta(applyChessMove(state, mv), depth - 1, alpha, beta);
+      const val = chessAlphaBeta(applyChessMove(state, mv), depth - 1, alpha, beta, qDepth, deadline);
       if (val > best) best = val;
       if (best > alpha) alpha = best;
-      if (alpha >= beta) break;
+      if (alpha >= beta || Date.now() >= deadline) break;
     }
     return best;
   } else {
     let best = Infinity;
     for (const mv of pruned) {
-      const val = chessAlphaBeta(applyChessMove(state, mv), depth - 1, alpha, beta);
+      const val = chessAlphaBeta(applyChessMove(state, mv), depth - 1, alpha, beta, qDepth, deadline);
       if (val < best) best = val;
       if (best < beta) beta = best;
-      if (alpha >= beta) break;
+      if (alpha >= beta || Date.now() >= deadline) break;
     }
     return best;
   }
@@ -653,37 +693,165 @@ function pickChessOpeningBookMove(state: ChessState, legal: ChessMove[]): ChessM
   const findLegal = (fr: number, fc: number, tr: number, tc: number) =>
     legal.find((m) => m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc) ?? null;
 
+  const isSafeBookMove = (mv: ChessMove): boolean => {
+    const next = applyChessMove(state, mv);
+    const val = chessAlphaBeta(next, 1, -Infinity, Infinity, 1);
+    return val > evaluateChessBoard(state.board) - 85;
+  };
+
   const whiteE4 = b[4][4]?.color === 'w' && b[4][4]?.type === 'p';
   const whiteD4 = b[4][3]?.color === 'w' && b[4][3]?.type === 'p';
 
-  const plan: [number, number, number, number][] = whiteE4
-    ? [
-        [1, 4, 3, 4], // ...e5
-        [0, 1, 2, 2], // ...Nc6
-        [0, 6, 2, 5], // ...Nf6
-        [0, 5, 3, 2], // ...Bc5
-        [0, 4, 0, 6], // ...O-O
-      ]
-    : whiteD4
-    ? [
-        [1, 3, 3, 3], // ...d5
-        [0, 6, 2, 5], // ...Nf6
-        [1, 4, 2, 4], // ...e6
-        [0, 5, 1, 4], // ...Be7
-        [0, 4, 0, 6], // ...O-O
-      ]
-    : [
-        [1, 4, 3, 4], // ...e5
-        [0, 6, 2, 5], // ...Nf6
-        [0, 1, 2, 2], // ...Nc6
-      ];
+  // Detect Black's already-committed pawn structure so multi-move lines stay coherent
+  const hasBlackC5 = b[3][2]?.color === 'b' && b[3][2]?.type === 'p';
+  const hasBlackE6 = b[2][4]?.color === 'b' && b[2][4]?.type === 'p';
+  const hasBlackC6 = b[2][2]?.color === 'b' && b[2][2]?.type === 'p';
+  const hasBlackE5 = b[3][4]?.color === 'b' && b[3][4]?.type === 'p';
+  const hasBlackD5 = b[3][3]?.color === 'b' && b[3][3]?.type === 'p';
+  const hasBlackG6 = b[2][6]?.color === 'b' && b[2][6]?.type === 'p';
+  const hasBlackB6 = b[2][1]?.color === 'b' && b[2][1]?.type === 'p';
 
-  for (const [fr, fc, tr, tc] of plan) {
-    const mv = findLegal(fr, fc, tr, tc);
-    if (mv) {
-      const next = applyChessMove(state, mv);
-      const val = chessAlphaBeta(next, 1, -Infinity, Infinity);
-      if (val > evaluateChessBoard(state.board) - 90) return mv;
+  type ChessPlan = [number, number, number, number][];
+  let plans: ChessPlan[] = [];
+
+  if (whiteE4) {
+    const sicilianDragon: ChessPlan = [
+      [1, 2, 3, 2], // ...c5
+      [1, 3, 2, 3], // ...d6
+      [0, 6, 2, 5], // ...Nf6
+      [0, 1, 2, 2], // ...Nc6
+      [1, 6, 2, 6], // ...g6
+      [0, 5, 1, 6], // ...Bg7
+      [0, 4, 0, 6], // ...O-O
+    ];
+    const sicilianClassical: ChessPlan = [
+      [1, 2, 3, 2], // ...c5
+      [0, 1, 2, 2], // ...Nc6
+      [1, 4, 2, 4], // ...e6
+      [0, 6, 2, 5], // ...Nf6
+      [0, 5, 1, 4], // ...Be7
+      [0, 4, 0, 6], // ...O-O
+    ];
+    const frenchDefense: ChessPlan = [
+      [1, 4, 2, 4], // ...e6
+      [1, 3, 3, 3], // ...d5
+      [0, 6, 2, 5], // ...Nf6
+      [1, 2, 3, 2], // ...c5
+      [0, 1, 2, 2], // ...Nc6
+      [0, 5, 1, 4], // ...Be7
+      [0, 4, 0, 6], // ...O-O
+    ];
+    const caroKann: ChessPlan = [
+      [1, 2, 2, 2], // ...c6
+      [1, 3, 3, 3], // ...d5
+      [1, 4, 2, 4], // ...e6
+      [0, 6, 2, 5], // ...Nf6
+      [0, 5, 1, 4], // ...Be7
+      [0, 4, 0, 6], // ...O-O
+    ];
+    const openItalian: ChessPlan = [
+      [1, 4, 3, 4], // ...e5
+      [0, 1, 2, 2], // ...Nc6
+      [0, 5, 3, 2], // ...Bc5
+      [0, 6, 2, 5], // ...Nf6
+      [0, 4, 0, 6], // ...O-O
+    ];
+    const openTwoKnights: ChessPlan = [
+      [1, 4, 3, 4], // ...e5
+      [0, 1, 2, 2], // ...Nc6
+      [0, 6, 2, 5], // ...Nf6
+      [0, 5, 1, 4], // ...Be7
+      [0, 4, 0, 6], // ...O-O
+    ];
+    const pircModern: ChessPlan = [
+      [1, 3, 2, 3], // ...d6
+      [0, 6, 2, 5], // ...Nf6
+      [1, 6, 2, 6], // ...g6
+      [0, 5, 1, 6], // ...Bg7
+      [0, 4, 0, 6], // ...O-O
+    ];
+
+    if (hasBlackC5) plans = [sicilianDragon, sicilianClassical];
+    else if (hasBlackE6) plans = [frenchDefense];
+    else if (hasBlackC6) plans = [caroKann];
+    else if (hasBlackE5) plans = [openItalian, openTwoKnights];
+    else if (hasBlackG6) plans = [pircModern];
+    else plans = [sicilianDragon, sicilianClassical, frenchDefense, caroKann, openItalian, openTwoKnights, pircModern];
+  } else if (whiteD4) {
+    const qgd: ChessPlan = [
+      [1, 3, 3, 3], // ...d5
+      [1, 4, 2, 4], // ...e6
+      [0, 6, 2, 5], // ...Nf6
+      [0, 5, 1, 4], // ...Be7
+      [0, 4, 0, 6], // ...O-O
+      [1, 2, 3, 2], // ...c5
+    ];
+    const kingsIndian: ChessPlan = [
+      [0, 6, 2, 5], // ...Nf6
+      [1, 6, 2, 6], // ...g6
+      [0, 5, 1, 6], // ...Bg7
+      [1, 3, 2, 3], // ...d6
+      [0, 4, 0, 6], // ...O-O
+      [1, 4, 3, 4], // ...e5
+    ];
+    const slavDefense: ChessPlan = [
+      [1, 3, 3, 3], // ...d5
+      [1, 2, 2, 2], // ...c6
+      [0, 6, 2, 5], // ...Nf6
+      [1, 4, 2, 4], // ...e6
+      [0, 5, 2, 3], // ...Bd6
+      [0, 4, 0, 6], // ...O-O
+    ];
+    const queensIndian: ChessPlan = [
+      [0, 6, 2, 5], // ...Nf6
+      [1, 4, 2, 4], // ...e6
+      [1, 1, 2, 1], // ...b6
+      [0, 2, 1, 1], // ...Bb7
+      [0, 5, 1, 4], // ...Be7
+      [0, 4, 0, 6], // ...O-O
+    ];
+
+    if (hasBlackG6) plans = [kingsIndian];
+    else if (hasBlackB6) plans = [queensIndian];
+    else if (hasBlackC6) plans = [slavDefense];
+    else if (hasBlackD5) plans = [qgd, slavDefense];
+    else plans = [qgd, kingsIndian, slavDefense, queensIndian];
+  } else {
+    // Against English (c4), Reti (Nf3), Bird (f4), etc.
+    const reversedSicilian: ChessPlan = [
+      [1, 4, 3, 4], // ...e5
+      [0, 1, 2, 2], // ...Nc6
+      [0, 6, 2, 5], // ...Nf6
+      [0, 5, 3, 2], // ...Bc5
+      [0, 4, 0, 6], // ...O-O
+    ];
+    const indianFlank: ChessPlan = [
+      [0, 6, 2, 5], // ...Nf6
+      [1, 6, 2, 6], // ...g6
+      [0, 5, 1, 6], // ...Bg7
+      [0, 4, 0, 6], // ...O-O
+      [1, 3, 2, 3], // ...d6
+    ];
+    const classicalCenter: ChessPlan = [
+      [1, 3, 3, 3], // ...d5
+      [0, 6, 2, 5], // ...Nf6
+      [1, 4, 2, 4], // ...e6
+      [0, 5, 1, 4], // ...Be7
+      [0, 4, 0, 6], // ...O-O
+    ];
+    if (hasBlackE5) plans = [reversedSicilian];
+    else if (hasBlackG6) plans = [indianFlank];
+    else if (hasBlackD5) plans = [classicalCenter];
+    else plans = [reversedSicilian, indianFlank, classicalCenter];
+  }
+
+  const shuffled = [...plans].sort(() => Math.random() - 0.5);
+  for (const plan of shuffled) {
+    for (const [fr, fc, tr, tc] of plan) {
+      const mv = findLegal(fr, fc, tr, tc);
+      if (mv && isSafeBookMove(mv)) {
+        return mv;
+      }
     }
   }
   return null;
@@ -720,6 +888,68 @@ export function isChessBotSeverelyLost(state: ChessState): boolean {
   return evaluateChessBoard(state.board) <= -950;
 }
 
+function getChessSearchConfig(
+  band: BotRankBand,
+  totalPieces: number
+): {
+  baseDepth: number;
+  qDepth: number;
+  maxCandidates: number;
+  deepTopCount: number;
+  budgetMs: number;
+} {
+  const isEndgame = totalPieces <= 16;
+  switch (band) {
+    case 'chukui':
+      return { baseDepth: 1, qDepth: 1, maxCandidates: 14, deepTopCount: 0, budgetMs: 60 };
+    case 'buwang':
+      return { baseDepth: 1, qDepth: 1, maxCandidates: 20, deepTopCount: 0, budgetMs: 80 };
+    case 'suoju':
+      return { baseDepth: 2, qDepth: 2, maxCandidates: 24, deepTopCount: 0, budgetMs: 120 };
+    case 'pozhen':
+      return {
+        baseDepth: 2,
+        qDepth: 2,
+        maxCandidates: 32,
+        deepTopCount: isEndgame ? 5 : 0,
+        budgetMs: 160,
+      };
+    case 'duoshuai':
+      return {
+        baseDepth: 2,
+        qDepth: 3,
+        maxCandidates: 36,
+        deepTopCount: isEndgame ? 6 : 4,
+        budgetMs: 190,
+      };
+    case 'guicai':
+      return {
+        baseDepth: 2,
+        qDepth: 3,
+        maxCandidates: 40,
+        deepTopCount: isEndgame ? 7 : 5,
+        budgetMs: 210,
+      };
+    case 'zhonghu':
+      return {
+        baseDepth: 2,
+        qDepth: 3,
+        maxCandidates: 44,
+        deepTopCount: isEndgame ? 8 : 6,
+        budgetMs: 230,
+      };
+    case 'zhiqizhe':
+    default:
+      return {
+        baseDepth: 2,
+        qDepth: 3,
+        maxCandidates: 48,
+        deepTopCount: isEndgame ? 10 : 7,
+        budgetMs: 250,
+      };
+  }
+}
+
 export function pickAiChessMove(state: ChessState, skill?: BotSkillProfile): ChessMove | null {
   const blackMoves = getAllLegalChessMoves(state);
   if (blackMoves.length === 0) return null;
@@ -739,20 +969,48 @@ export function pickAiChessMove(state: ChessState, skill?: BotSkillProfile): Che
     if (book) return book;
   }
 
-  const ordered = orderChessMoves(state, blackMoves);
-  const searchDepth = Math.max(1, Math.min(2, 2 + (skill?.depthOffset ?? 0)));
-  const maxCandidates = skill?.tier === 'beginner' ? 16 : skill?.tier === 'master' ? 36 : 30;
-  const ranked: { move: ChessMove; score: number }[] = [];
+  let totalPieces = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      if (state.board[r][c]) totalPieces++;
+    }
+  }
 
-  for (const move of ordered.slice(0, Math.min(ordered.length, maxCandidates))) {
+  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
+  const cfg = getChessSearchConfig(band, totalPieces);
+  const startTime = Date.now();
+  const baseDeadline = startTime + Math.round(cfg.budgetMs * 0.65);
+  const deepDeadline = startTime + cfg.budgetMs;
+
+  const ordered = orderChessMoves(state, blackMoves);
+  const candidates = ordered.slice(0, Math.min(ordered.length, cfg.maxCandidates));
+  const ranked: { move: ChessMove; score: number; afterBlack: ChessState; bonus: number }[] = [];
+
+  for (let i = 0; i < candidates.length; i++) {
+    const move = candidates[i];
     const afterBlack = applyChessMove(state, move);
-    const val = chessAlphaBeta(afterBlack, searchDepth, -Infinity, Infinity);
-    const castleBonus = move.isCastle ? 22 : 0;
-    ranked.push({ move, score: val + castleBonus });
+    const val =
+      i === 0 || Date.now() < baseDeadline
+        ? chessAlphaBeta(afterBlack, cfg.baseDepth, -Infinity, Infinity, cfg.qDepth, baseDeadline)
+        : chessAlphaBeta(afterBlack, 1, -Infinity, Infinity, 1, deepDeadline);
+    const bonus = (move.isCastle ? 22 : 0) + (move.promotion ? 25 : 0);
+    ranked.push({ move, score: val + bonus, afterBlack, bonus });
   }
 
   ranked.sort((a, b) => b.score - a.score);
-  return pickMoveWithSkill(ranked, skill) || blackMoves[0];
+
+  if (cfg.deepTopCount > 0 && ranked.length > 1 && Date.now() < deepDeadline - 20) {
+    const deepCount = Math.min(cfg.deepTopCount, ranked.length);
+    for (let i = 0; i < deepCount; i++) {
+      if (Date.now() >= deepDeadline) break;
+      const item = ranked[i];
+      const deepVal = chessAlphaBeta(item.afterBlack, 3, -Infinity, Infinity, cfg.qDepth, deepDeadline);
+      item.score = deepVal + item.bonus;
+    }
+    ranked.sort((a, b) => b.score - a.score);
+  }
+
+  return pickMoveWithSkill(ranked, skill, 100) || blackMoves[0];
 }
 
 export function formatChessAlgebraic(piece: ChessPiece, move: ChessMove): string {

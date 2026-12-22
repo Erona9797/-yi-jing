@@ -1523,5 +1523,70 @@
         "rule": "Slide blocks to guide the golden 2×2 commander out the bottom gate."
       }
     }
+  },
+  "onboarding": {
+    "badgeLabel": "Starter Guide",
+    "progressLabel": "Guide Steps",
+    "stepNumber": "Page {{num}}",
+    "closeAria": "Close Starter Guide",
+    "pointsUnit": "pts",
+    "skip": "Skip Guide",
+    "prev": "Back",
+    "next": "Next",
+    "finish": "Start Playing",
+    "settingsEntryTitle": "New Player Guide",
+    "settingsEntryDesc": "Review all 8 games, rank ladder, Elo scoring, and Cultivation Pavilion",
+    "step1": {
+      "eyebrow": "Welcome to Yijing",
+      "title": "Eight Classic Board Games",
+      "subtitleNamed": "Welcome, {{name}}! Eight timeless Eastern and Western strategy games are ready whenever you are.",
+      "subtitle": "Welcome! Eight timeless Eastern and Western strategy games are ready whenever you are."
+    },
+    "step2": {
+      "eyebrow": "Ranks & Ladder",
+      "title": "Eight Tiers, Ranked Per Game",
+      "subtitle": "Each game tracks its own independent Elo and rank, starting at {{elo}} pts ({{rank}}). Every major tier has 3 divisions (100 pts each).",
+      "startTag": "Starting Rank",
+      "subLevelNote": "Each tier climbs from Division I to III (100 pts per step). Ratings are independent per game—master Xiangqi while starting fresh at {{elo}} pts ({{rank}}) in Go."
+    },
+    "step3": {
+      "eyebrow": "Rating & Matchmaking",
+      "title": "Fair Elo Scoring & Smart Matching",
+      "subtitle": "Ranked matches use standard Elo ratings so every win, loss, and draw reflects opponent strength.",
+      "eloTitle": "Elo Gains & Deductions",
+      "eloDesc": "Beating stronger opponents earns bigger gains, while losing to lower-rated players costs more. Draws adjust gently, with a 0-point floor (never negative).",
+      "barBase": "Base Rating",
+      "barGain": "Win Gain",
+      "barLoss": "Loss Deduction",
+      "matchTitle": "Form-Aware Matchmaking",
+      "matchDesc": "You are matched within roughly ±{{base}} Elo, leaning upward or downward with recent form. On a 4+ win or loss streak, the range widens to ±{{wide}} Elo to keep matches balanced.",
+      "etiquetteTitle": "Honorable Play",
+      "etiquetteDesc": "Matches can be aborted penalty-free before the opening move completes. Once underway, clocks continue running even if you leave."
+    },
+    "step4": {
+      "eyebrow": "Comeback Sanctuary",
+      "title": "Cultivation Pavilion: Rebuild Steadily",
+      "subtitle": "If any game dips below {{unlock}} Elo, its Cultivation Pavilion opens automatically to guide you back up to {{ceiling}} Elo.",
+      "stage1Tag": "Below {{unlock}} Elo",
+      "stage1Title": "Gate Opens",
+      "stage1Desc": "When a game drops under 100 pts, the Pavilion unlocks inside that game hub.",
+      "stage2Tag": "+{{reward}} Elo / Puzzle",
+      "stage2Title": "Six Classical Formations",
+      "stage2Desc": "Solve calm logic puzzles with zero rank pressure to earn a steady +{{reward}} Elo per completion.",
+      "stage3Tag": "Up to {{ceiling}} Elo",
+      "stage3Title": "Return to {{rank}}",
+      "stage3Desc": "The Pavilion stays open until you reach {{ceiling}} Elo, then closes as you return to ranked play.",
+      "formationsTitle": "Six Classical Formations"
+    },
+    "step5": {
+      "eyebrow": "Growth & Honors",
+      "title": "Academy, Match Replay & Badges",
+      "subtitle": "Sharpen rules in the Academy, study every move in Replay, and earn per-game medals.",
+      "academyTitle": "Academy & Unrated Practice",
+      "academyDesc": "Learn piece moves, special rules like Chess pawn promotion, and practice freely with zero Elo risk.",
+      "badgeTitle": "Per-Game Medals & Replay",
+      "badgeDesc": "Aside from All-Rounder honors, badges are earned and tracked independently per game. Every finished match is saved for step-by-step replay.",
+      "reopenHint": "You can reopen this guide anytime in Settings, where you can also tune piece sound effects and volume."
+    }
   }
 }
