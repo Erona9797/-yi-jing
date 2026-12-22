@@ -348,6 +348,7 @@ export function MoveArcTrailSvg({
   toY,
   prefix,
   isCapture = false,
+  isOpponent = false,
 }: {
   fromX: number;
   fromY: number;
@@ -355,6 +356,7 @@ export function MoveArcTrailSvg({
   toY: number;
   prefix: string;
   isCapture?: boolean;
+  isOpponent?: boolean;
 }) {
   const casingRef = useRef<SVGPathElement | null>(null);
   const bodyRef = useRef<SVGPathElement | null>(null);
@@ -368,33 +370,43 @@ export function MoveArcTrailSvg({
   const durMs = getSlideDurationMs(fromX, fromY, toX, toY);
   const knightLeap = isKnightLikeLeap(dx, dy);
 
-  const curve = knightLeap ? Math.min(18, dist * 0.22) : 0;
-  const mx = (fromX + toX) / 2 - (dy / dist) * curve;
-  const my = (fromY + toY) / 2 + (dx / dist) * curve;
-  const d = knightLeap ? `M ${fromX} ${fromY} Q ${mx} ${my} ${toX} ${toY}` : `M ${fromX} ${fromY} L ${toX} ${toY}`;
+  // Stop the beam cleanly at the rim of the landed piece so glyphs remain crisp when rendered on top
+  const trimDist = dist > 24 ? Math.min(13, dist * 0.28) : 0;
+  const beamEndX = toX - (dx / dist) * trimDist;
+  const beamEndY = toY - (dy / dist) * trimDist;
+  const beamDx = beamEndX - fromX;
+  const beamDy = beamEndY - fromY;
+  const beamDist = Math.hypot(beamDx, beamDy) || 1;
 
-  // Sample point and tangent angle along the path at normalized fraction t in [0, 1]
+  const curve = knightLeap ? Math.min(18, beamDist * 0.22) : 0;
+  const mx = (fromX + beamEndX) / 2 - (beamDy / beamDist) * curve;
+  const my = (fromY + beamEndY) / 2 + (beamDx / beamDist) * curve;
+  const d = knightLeap
+    ? `M ${fromX} ${fromY} Q ${mx} ${my} ${beamEndX} ${beamEndY}`
+    : `M ${fromX} ${fromY} L ${beamEndX} ${beamEndY}`;
+
+  // Sample point and tangent angle along the beam at normalized fraction t in [0, 1]
   const sampleAt = (t: number) => {
     if (!knightLeap) {
       return {
-        x: fromX + dx * t,
-        y: fromY + dy * t,
-        angleDeg: (Math.atan2(dy, dx) * 180) / Math.PI,
+        x: fromX + beamDx * t,
+        y: fromY + beamDy * t,
+        angleDeg: (Math.atan2(beamDy, beamDx) * 180) / Math.PI,
       };
     }
     const u = 1 - t;
-    const x = u * u * fromX + 2 * u * t * mx + t * t * toX;
-    const y = u * u * fromY + 2 * u * t * my + t * t * toY;
-    const tx = 2 * u * (mx - fromX) + 2 * t * (toX - mx);
-    const ty = 2 * u * (my - fromY) + 2 * t * (toY - my);
+    const x = u * u * fromX + 2 * u * t * mx + t * t * beamEndX;
+    const y = u * u * fromY + 2 * u * t * my + t * t * beamEndY;
+    const tx = 2 * u * (mx - fromX) + 2 * t * (beamEndX - mx);
+    const ty = 2 * u * (my - fromY) + 2 * t * (beamEndY - my);
     return { x, y, angleDeg: (Math.atan2(ty, tx) * 180) / Math.PI };
   };
 
-  // Place primary arrowhead clearly behind the landed piece, plus speed chevrons for long charges
+  // Place primary arrowhead right near the rim of the landed piece (even for 1-square moves), plus chevrons on long charges
   const chevronSamples: Array<{ x: number; y: number; angleDeg: number; scale: number }> = [];
-  if (dist >= 26) {
-    const headT = dist >= 56 ? Math.max(0.46, 1 - 22 / dist) : 0.5;
-    chevronSamples.push({ ...sampleAt(headT), scale: 1 });
+  if (dist >= 14) {
+    const headT = beamDist >= 42 ? Math.max(0.55, 1 - 10 / beamDist) : 0.62;
+    chevronSamples.push({ ...sampleAt(headT), scale: dist >= 32 ? 1.04 : 0.88 });
   }
   if (dist >= 105 && dist < 210) {
     chevronSamples.push({ ...sampleAt(0.42), scale: 0.78 });
@@ -440,12 +452,12 @@ export function MoveArcTrailSvg({
         impactRingRef.current.animate(
           [
             { opacity: 0, transform: 'scale(0.55)' },
-            { opacity: isHeavyImpact ? 0.96 : 0.78, transform: 'scale(1.05)', offset: 0.22 },
-            { opacity: 0, transform: `scale(${isHeavyImpact ? 2.05 : 1.68})` },
+            { opacity: isHeavyImpact ? 0.96 : 0.84, transform: 'scale(1.05)', offset: 0.22 },
+            { opacity: 0, transform: `scale(${isHeavyImpact ? 2.05 : 1.72})` },
           ],
           {
             delay: impactDelay,
-            duration: isHeavyImpact ? 440 : 340,
+            duration: isHeavyImpact ? 440 : 360,
             easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
             fill: 'both',
           }
@@ -457,12 +469,12 @@ export function MoveArcTrailSvg({
         impactOuterRef.current.animate(
           [
             { opacity: 0, transform: 'scale(0.65)' },
-            { opacity: isHeavyImpact ? 0.82 : 0.52, transform: 'scale(1.12)', offset: 0.28 },
-            { opacity: 0, transform: `scale(${isHeavyImpact ? 2.45 : 1.95})` },
+            { opacity: isHeavyImpact ? 0.82 : 0.58, transform: 'scale(1.12)', offset: 0.28 },
+            { opacity: 0, transform: `scale(${isHeavyImpact ? 2.45 : 2.0})` },
           ],
           {
             delay: impactDelay + 45,
-            duration: isHeavyImpact ? 520 : 390,
+            duration: isHeavyImpact ? 520 : 410,
             easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
             fill: 'both',
           }
@@ -477,9 +489,13 @@ export function MoveArcTrailSvg({
 
   const rawId = useId();
   const safeGradId = `${prefix}-trail-u-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  const casingColor = isCapture ? '#4A0808' : '#0B2545';
-  const accentColor = isCapture ? '#EF4444' : '#2563EB';
-  const highlightColor = isCapture ? '#FFE4E6' : '#E0F2FE';
+  // Vivid vermilion-amber for opponent moves so enemy actions pop unmistakably;
+  // sapphire-cyan for player moves; blazing crimson for captures.
+  const casingColor = isCapture ? '#4A0808' : isOpponent ? '#431407' : '#0B2545';
+  const accentColor = isCapture ? '#EF4444' : isOpponent ? '#F97316' : '#2563EB';
+  const ringStroke = isCapture ? '#EF4444' : isOpponent ? '#FB923C' : '#38BDF8';
+  const originFill = isCapture ? '#B91C1C' : isOpponent ? '#EA580C' : '#1D4ED8';
+  const highlightColor = isCapture ? '#FFE4E6' : isOpponent ? '#FEF3C7' : '#E0F2FE';
 
   return (
     <g pointerEvents="none">
@@ -489,14 +505,20 @@ export function MoveArcTrailSvg({
           gradientUnits="userSpaceOnUse"
           x1={fromX}
           y1={fromY}
-          x2={toX}
-          y2={toY}
+          x2={beamEndX}
+          y2={beamEndY}
         >
           {isCapture ? (
             <>
-              <stop offset="0%" stopColor="#991B1B" stopOpacity="0.9" />
+              <stop offset="0%" stopColor="#991B1B" stopOpacity="0.92" />
               <stop offset="52%" stopColor="#EF4444" stopOpacity="1" />
               <stop offset="100%" stopColor="#FFE4E6" stopOpacity="1" />
+            </>
+          ) : isOpponent ? (
+            <>
+              <stop offset="0%" stopColor="#C2410C" stopOpacity="0.92" />
+              <stop offset="52%" stopColor="#FB923C" stopOpacity="1" />
+              <stop offset="100%" stopColor="#FEF3C7" stopOpacity="1" />
             </>
           ) : (
             <>
@@ -508,16 +530,16 @@ export function MoveArcTrailSvg({
         </linearGradient>
       </defs>
 
-      {/* High-contrast origin ring + sapphire/crimson diamond */}
+      {/* High-contrast origin ring + directional diamond at vacated square */}
       <circle
         cx={fromX}
         cy={fromY}
         r="8.5"
-        fill={isCapture ? '#B91C1C' : '#1D4ED8'}
-        fillOpacity="0.26"
+        fill={originFill}
+        fillOpacity="0.28"
         stroke={casingColor}
-        strokeWidth="4.2"
-        opacity="0.65"
+        strokeWidth="4"
+        opacity="0.62"
       />
       <circle
         cx={fromX}
@@ -526,7 +548,7 @@ export function MoveArcTrailSvg({
         fill="none"
         stroke={accentColor}
         strokeWidth="2.4"
-        opacity="0.96"
+        opacity="0.98"
       />
       <polygon
         points={`${fromX},${fromY - 4.4} ${fromX + 4.4},${fromY} ${fromX},${fromY + 4.4} ${fromX - 4.4},${fromY}`}
@@ -542,23 +564,23 @@ export function MoveArcTrailSvg({
         pathLength={100}
         fill="none"
         stroke={casingColor}
-        strokeWidth={isCapture ? 10 : 8.5}
+        strokeWidth={isCapture ? 9.4 : 8}
         strokeLinecap="round"
         strokeDasharray="100"
-        opacity="0.62"
+        opacity="0.54"
       />
 
-      {/* 2. Vivid molten amber-gold or blazing crimson main charge beam */}
+      {/* 2. Vivid opponent vermilion / player sapphire / capture crimson charge beam */}
       <path
         ref={bodyRef}
         d={d}
         pathLength={100}
         fill="none"
         stroke={`url(#${safeGradId})`}
-        strokeWidth={isCapture ? 6.2 : 5.2}
+        strokeWidth={isCapture ? 5.8 : 4.8}
         strokeLinecap="round"
         strokeDasharray="100"
-        opacity="0.96"
+        opacity="0.9"
       />
 
       {/* 3. Hot luminous center speed streak */}
@@ -568,13 +590,13 @@ export function MoveArcTrailSvg({
         pathLength={100}
         fill="none"
         stroke={highlightColor}
-        strokeWidth={isCapture ? 2.4 : 2.1}
+        strokeWidth={isCapture ? 2.2 : 1.9}
         strokeLinecap="round"
         strokeDasharray="100"
-        opacity="0.95"
+        opacity="0.92"
       />
 
-      {/* Directional speed chevrons along trajectory */}
+      {/* Directional speed chevrons / arrowhead along trajectory */}
       {chevronSamples.map((ch, idx) => (
         <g
           key={idx}
@@ -587,13 +609,13 @@ export function MoveArcTrailSvg({
             strokeWidth="4.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity="0.72"
+            opacity="0.78"
           />
           <path
             d="M -6.5 -6.2 L 5 0 L -6.5 6.2"
             fill="none"
             stroke={highlightColor}
-            strokeWidth="2.4"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -608,8 +630,8 @@ export function MoveArcTrailSvg({
           cy="0"
           r={isCapture ? 18 : 15}
           fill="none"
-          stroke={isCapture ? '#EF4444' : '#38BDF8'}
-          strokeWidth={isCapture ? 3.2 : 2.5}
+          stroke={ringStroke}
+          strokeWidth={isCapture ? 3.2 : 2.6}
           opacity="0"
         />
         <circle
@@ -625,7 +647,7 @@ export function MoveArcTrailSvg({
         />
       </g>
 
-      {/* Bold double-layered destination corner brackets */}
+      {/* Bold double-layered destination corner brackets framing the landed piece */}
       <g
         stroke={casingColor}
         strokeWidth="4.2"
@@ -639,7 +661,7 @@ export function MoveArcTrailSvg({
         <path d={`M${toX + 17} ${toY + 10} L${toX + 17} ${toY + 17} L${toX + 10} ${toY + 17}`} />
       </g>
       <g
-        stroke={isCapture ? '#EF4444' : '#38BDF8'}
+        stroke={ringStroke}
         strokeWidth="2.4"
         strokeLinecap="round"
         fill="none"
@@ -650,6 +672,150 @@ export function MoveArcTrailSvg({
         <path d={`M${toX - 17} ${toY + 10} L${toX - 17} ${toY + 17} L${toX - 10} ${toY + 17}`} />
         <path d={`M${toX + 17} ${toY + 10} L${toX + 17} ${toY + 17} L${toX + 10} ${toY + 17}`} />
       </g>
+    </g>
+  );
+}
+
+/**
+ * Persistent high-contrast arrival beacon for non-sliding actions:
+ * - Stone placements (Go, Gomoku, Othello)
+ * - Face-down tile flips (Dark Chess)
+ * - Captured piece drops (Shogi)
+ * Color-coded unmistakably: vivid vermilion-orange for opponent actions, sapphire-cyan for player actions.
+ */
+export function ActionBeaconSvg({
+  x,
+  y,
+  radius = 15,
+  isOpponent = false,
+  showCenterDot = false,
+}: {
+  x: number;
+  y: number;
+  radius?: number;
+  isOpponent?: boolean;
+  showCenterDot?: boolean;
+}) {
+  const pulseRef = useRef<SVGCircleElement | null>(null);
+  const outerPulseRef = useRef<SVGCircleElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const anims: Animation[] = [];
+    if (pulseRef.current && typeof pulseRef.current.animate === 'function') {
+      anims.push(
+        pulseRef.current.animate(
+          [
+            { opacity: 0.95, transform: 'scale(0.65)' },
+            { opacity: 0.72, transform: 'scale(1.18)', offset: 0.4 },
+            { opacity: 0, transform: 'scale(1.85)' },
+          ],
+          {
+            duration: 520,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'both',
+          }
+        )
+      );
+    }
+    if (outerPulseRef.current && typeof outerPulseRef.current.animate === 'function') {
+      anims.push(
+        outerPulseRef.current.animate(
+          [
+            { opacity: 0.7, transform: 'scale(0.8)' },
+            { opacity: 0, transform: 'scale(2.15)' },
+          ],
+          {
+            delay: 70,
+            duration: 600,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'both',
+          }
+        )
+      );
+    }
+    return () => {
+      for (const a of anims) a.cancel();
+    };
+  }, [x, y, radius, isOpponent]);
+
+  const casingColor = isOpponent ? '#431407' : '#0B2545';
+  const mainStroke = isOpponent ? '#FB923C' : '#38BDF8';
+  const brightStroke = isOpponent ? '#FEF3C7' : '#E0F2FE';
+  const b = Math.max(9, Math.round(radius + 2.5));
+  const arm = Math.max(4.5, Math.round(b * 0.42));
+
+  return (
+    <g pointerEvents="none" transform={`translate(${x}, ${y})`}>
+      {/* One-shot landing shockwave */}
+      <circle
+        ref={pulseRef}
+        cx="0"
+        cy="0"
+        r={radius}
+        fill="none"
+        stroke={mainStroke}
+        strokeWidth="2.8"
+        opacity="0"
+      />
+      <circle
+        ref={outerPulseRef}
+        cx="0"
+        cy="0"
+        r={radius + 2}
+        fill="none"
+        stroke={brightStroke}
+        strokeWidth="1.5"
+        strokeDasharray="4 3"
+        opacity="0"
+      />
+
+      {/* Persistent high-contrast outer halo ring */}
+      <circle
+        cx="0"
+        cy="0"
+        r={radius + 1.2}
+        fill="none"
+        stroke={casingColor}
+        strokeWidth="3.6"
+        opacity="0.58"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        r={radius + 1.2}
+        fill="none"
+        stroke={mainStroke}
+        strokeWidth="2.1"
+        opacity="0.96"
+      />
+
+      {/* Persistent double-layered corner reticles */}
+      <g stroke={casingColor} strokeWidth="3.4" strokeLinecap="round" fill="none" opacity="0.58">
+        <path d={`M${-b} ${-b + arm} L${-b} ${-b} L${-b + arm} ${-b}`} />
+        <path d={`M${b} ${-b + arm} L${b} ${-b} L${b - arm} ${-b}`} />
+        <path d={`M${-b} ${b - arm} L${-b} ${b} L${-b + arm} ${b}`} />
+        <path d={`M${b} ${b - arm} L${b} ${b} L${b - arm} ${b}`} />
+      </g>
+      <g stroke={brightStroke} strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.95">
+        <path d={`M${-b} ${-b + arm} L${-b} ${-b} L${-b + arm} ${-b}`} />
+        <path d={`M${b} ${-b + arm} L${b} ${-b} L${b - arm} ${-b}`} />
+        <path d={`M${-b} ${b - arm} L${-b} ${b} L${-b + arm} ${b}`} />
+        <path d={`M${b} ${b - arm} L${b} ${b} L${b - arm} ${b}`} />
+      </g>
+
+      {/* Optional crisp center indicator dot (for Go/Gomoku/Othello stones) */}
+      {showCenterDot && (
+        <>
+          <circle cx="0" cy="0" r={Math.max(3, radius * 0.28)} fill={casingColor} opacity="0.72" />
+          <circle cx="0" cy="0" r={Math.max(2.1, radius * 0.2)} fill={mainStroke} />
+        </>
+      )}
     </g>
   );
 }

@@ -10,6 +10,8 @@ import {
 import {
   evaluateBotUndoRequest,
 } from '../../utils/botBehavior';
+import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
+import { evaluateShogiLive } from '../../utils/liveEvaluation';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
 import { soundEngine } from '../../utils/sound';
 import {
@@ -44,6 +46,7 @@ import {
   type ShogiSide,
 } from '../../games/shogiEngine';
 import {
+  ActionBeaconSvg,
   CaptureBurstSvg,
   CaptureReticleSvg,
   CheckThreatHaloSvg,
@@ -152,13 +155,17 @@ export function ShogiMatch({
   } | null;
 
   const [playerGoesFirst, setPlayerGoesFirst] = useState<boolean>(
-    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? Math.random() < 0.5
+    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? pickBalancedPlayerGoesFirst('shogi')
   );
+  const playerSide: ShogiSide = playerGoesFirst ? 'sente' : 'gote';
+  const aiSide: ShogiSide = playerGoesFirst ? 'gote' : 'sente';
+  const isFlipped = playerSide === 'gote';
+  const playerSideLabel = playerSide === 'sente' ? '先手 ▲' : '後手 △';
+  const aiSideLabel = aiSide === 'sente' ? '先手 ▲' : '後手 △';
+
   const [board, setBoard] = useState<ShogiBoard>(() => snap?.board ?? createInitialShogiBoard());
   const [hands, setHands] = useState<ShogiHands>(() => snap?.hands ?? createInitialShogiHands());
-  const [turn, setTurn] = useState<ShogiSide>(
-    () => snap?.turn ?? (playerGoesFirst ? 'sente' : 'gote')
-  );
+  const [turn, setTurn] = useState<ShogiSide>(() => snap?.turn ?? 'sente');
   const [selected, setSelected] = useState<ShogiPos | null>(null);
   const [selectedDrop, setSelectedDrop] = useState<Exclude<ShogiPieceType, 'K'> | null>(null);
   const [legalTargets, setLegalTargets] = useState<ShogiPos[]>([]);
@@ -181,8 +188,8 @@ export function ShogiMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-      : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+      ? '隨機抽籤：您執【先手 ▲】，請先落子（單步限時 2 分鐘）'
+      : `隨機抽籤：您執【後手 △】，${oppName} 執先手落子`
   );
   const [gameOver, setGameOver] = useState<{
     result: 'win' | 'loss' | 'draw';
@@ -201,8 +208,8 @@ export function ShogiMatch({
   const wood = getBoardWoodColors(settings.boardTheme);
 
   const {
-    playerClock: senteClock,
-    opponentClock: goteClock,
+    playerClock,
+    opponentClock,
     turnClock,
     timedOutSide,
     timeoutReason,
@@ -211,7 +218,7 @@ export function ShogiMatch({
     getClockSnapshot,
   } = useMatchClock({
     timeControl: settings.timeControl,
-    isPlayerTurn: turn === 'sente',
+    isPlayerTurn: turn === playerSide,
     active: !gameOver,
     moves,
     sessionId: isPractice ? undefined : sessionId,
@@ -359,9 +366,10 @@ export function ShogiMatch({
         Boolean(move.promote),
         Boolean(move.dropType)
       );
+      const isPlayer = side === playerSide;
       const nextMoves: ReviewMove[] = [
         ...curMoves,
-        { ply: curMoves.length + 1, notation, actor: side === 'sente' ? 'player' : 'opponent' },
+        { ply: curMoves.length + 1, notation, actor: isPlayer ? 'player' : 'opponent' },
       ];
 
       setBoard(res.board);
@@ -382,7 +390,7 @@ export function ShogiMatch({
         triggerShake();
         triggerSeal({
           title: '詰 み · 絕 殺',
-          subtitle: side === 'sente' ? `${notation} 斬落敵王` : `${notation} 玉將無路可退`,
+          subtitle: isPlayer ? `${notation} 斬落敵王` : `${notation} 玉將無路可退`,
           tone: 'check',
         });
         soundEngine.play('check', {
@@ -393,9 +401,9 @@ export function ShogiMatch({
           boardTheme: settings.boardTheme,
         });
         finishMatch(
-          side === 'sente' ? 'win' : 'loss',
-          side === 'sente' ? '詰み！將殺獲勝' : '玉將遭詰み',
-          side === 'sente' ? `以 ${notation} 將死 ${oppDisplayName} 王將` : `${oppDisplayName} 以 ${notation} 完成將殺`,
+          isPlayer ? 'win' : 'loss',
+          isPlayer ? '詰み！將殺獲勝' : '玉將遭詰み',
+          isPlayer ? `以 ${notation} 將死 ${oppDisplayName} 王將` : `${oppDisplayName} 以 ${notation} 完成將殺`,
           nextMoves
         );
         return;
@@ -403,7 +411,7 @@ export function ShogiMatch({
 
       if (oppInCheck) {
         triggerImpact(move.to, false, Boolean(move.dropType));
-        setStatusBanner(opp === 'sente' ? '王手警告！己方玉將正被將軍' : '王手！對手王將受脅');
+        setStatusBanner(opp === playerSide ? '王手警告！己方玉將正被將軍' : '王手！對手王將受脅');
         soundEngine.play(settings.alertSound ? 'check' : 'capture', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -428,7 +436,7 @@ export function ShogiMatch({
         });
       } else if (res.captured) {
         triggerImpact(move.to, false);
-        setStatusBanner(`${side === 'sente' ? '收入駒台' : '對手俘獲'}：${SHOGI_KANJI[res.captured].normal}`);
+        setStatusBanner(`${isPlayer ? '收入駒台' : '對手俘獲'}：${SHOGI_KANJI[res.captured].normal}`);
         soundEngine.play('capture', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -457,6 +465,7 @@ export function ShogiMatch({
     [
       finishMatch,
       oppDisplayName,
+      playerSide,
       settings.alertSound,
       settings.boardTheme,
       settings.soundEnabled,
@@ -468,8 +477,8 @@ export function ShogiMatch({
     ]
   );
 
-  const clocksRef = useRef({ player: senteClock, opp: goteClock });
-  clocksRef.current = { player: senteClock, opp: goteClock };
+  const clocksRef = useRef({ player: playerClock, opp: opponentClock });
+  clocksRef.current = { player: playerClock, opp: opponentClock };
   const movesRef = useRef(moves);
   movesRef.current = moves;
 
@@ -484,15 +493,15 @@ export function ShogiMatch({
       finishMatch('win', '對手離線超時獲勝', `${oppDisplayName} 離開對局且逾時未歸，您獲勝！`, movesRef.current),
   });
 
-  // Opponent Turn (Gote)
+  // Opponent Turn
   useEffect(() => {
-    if (turn !== 'gote' || gameOver) return;
+    if (turn !== aiSide || gameOver) return;
     const isCritical =
-      isShogiKingInCheck(board, 'gote') || moves.length >= 48 || Boolean(lastMove?.isCapture);
+      isShogiKingInCheck(board, aiSide) || moves.length >= 48 || Boolean(lastMove?.isCapture);
     const plan = botPsych.planTurn({
       baseSkill: botSkill,
-      botAdvantage: evaluateShogiBotAdvantage(board, hands),
-      severelyLost: isShogiBotSeverelyLost(board, hands),
+      botAdvantage: evaluateShogiBotAdvantage(board, hands, aiSide),
+      severelyLost: isShogiBotSeverelyLost(board, hands, aiSide),
       plyCount: moves.length,
       isCritical,
       opponentClockSec: clocksRef.current.opp,
@@ -511,18 +520,19 @@ export function ShogiMatch({
       if (plan.proposeDraw) {
         botPsych.triggerProposeDraw();
       }
-      const mv = pickAiShogiMove(board, hands, plan.effectiveSkill);
+      const mv = pickAiShogiMove(board, hands, plan.effectiveSkill, aiSide);
       if (!mv) {
         finishMatch('win', '對手無子可動！', `${oppDisplayName} 無合法應手`, moves);
         return;
       }
-      commitMove('gote', mv, board, hands, moves, false);
+      commitMove(aiSide, mv, board, hands, moves, false);
     }, plan.delayMs);
 
     return () => {
       if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     };
   }, [
+    aiSide,
     board,
     botPsych.planTurn,
     botPsych.triggerProposeDraw,
@@ -539,13 +549,13 @@ export function ShogiMatch({
   ]);
 
   const handleSelectDrop = (pieceType: Exclude<ShogiPieceType, 'K'>) => {
-    if (turn !== 'sente' || gameOver || hands.sente[pieceType] <= 0) return;
+    if (turn !== playerSide || gameOver || hands[playerSide][pieceType] <= 0) return;
     if (selectedDrop === pieceType) {
       setSelectedDrop(null);
       setLegalTargets([]);
       return;
     }
-    const targets = getLegalShogiDrops(board, hands, 'sente', pieceType);
+    const targets = getLegalShogiDrops(board, hands, playerSide, pieceType);
     setSelected(null);
     setSelectedDrop(pieceType);
     setLegalTargets(targets);
@@ -564,15 +574,15 @@ export function ShogiMatch({
   };
 
   const handleSquareClick = (r: number, c: number) => {
-    if (turn !== 'sente' || gameOver || pendingPromote) return;
+    if (turn !== playerSide || gameOver || pendingPromote) return;
 
     // 1. Completing a Drop
     if (selectedDrop) {
       if (legalTargets.some((t) => t.r === r && t.c === c)) {
-        commitMove('sente', { dropType: selectedDrop, to: { r, c } }, board, hands, moves, true);
+        commitMove(playerSide, { dropType: selectedDrop, to: { r, c } }, board, hands, moves, true);
         return;
       }
-      const pseudoDrops = getPseudoShogiDrops(board, hands, 'sente', selectedDrop);
+      const pseudoDrops = getPseudoShogiDrops(board, hands, playerSide, selectedDrop);
       if (pseudoDrops.some((t) => t.r === r && t.c === c)) {
         triggerShake();
         soundEngine.play('check', {
@@ -582,7 +592,7 @@ export function ShogiMatch({
           gameType: 'shogi',
           boardTheme: settings.boardTheme,
         });
-        if (selectedDrop === 'P' && isDropPawnMate(board, hands, 'sente', r, c)) {
+        if (selectedDrop === 'P' && isDropPawnMate(board, hands, playerSide, r, c)) {
           setFatalWarning({
             title: '禁手攔截：違反「打步詰」規則！',
             message: '日本將棋嚴禁「打步詰」（不可直接打入步兵一步將死敵王）！系統已拒絕此動作，請改選其他著法。',
@@ -611,17 +621,17 @@ export function ShogiMatch({
       const mustP = mustPromotePiece(moving, r);
       const canP = canPromotePiece(moving, selected.r, r);
       if (mustP) {
-        commitMove('sente', { from: selected, to: { r, c }, promote: true }, board, hands, moves, true);
+        commitMove(playerSide, { from: selected, to: { r, c }, promote: true }, board, hands, moves, true);
       } else if (canP) {
         setPendingPromote({ from: selected, to: { r, c }, pieceType: moving.type });
       } else {
-        commitMove('sente', { from: selected, to: { r, c }, promote: false }, board, hands, moves, true);
+        commitMove(playerSide, { from: selected, to: { r, c }, promote: false }, board, hands, moves, true);
       }
       return;
     }
 
-    // 3. Selecting a Sente piece
-    if (clicked && clicked.side === 'sente') {
+    // 3. Selecting a player piece
+    if (clicked && clicked.side === playerSide) {
       if (selected && selected.r === r && selected.c === c) {
         setSelected(null);
         setLegalTargets([]);
@@ -642,7 +652,7 @@ export function ShogiMatch({
       if (selected) {
         const pseudo = getPseudoTargets(board, selected.r, selected.c);
         if (pseudo.some((t) => t.r === r && t.c === c)) {
-          const alreadyInCheck = isShogiKingInCheck(board, 'sente');
+          const alreadyInCheck = isShogiKingInCheck(board, playerSide);
           triggerShake();
           soundEngine.play('check', {
             enabled: settings.soundEnabled,
@@ -692,7 +702,7 @@ export function ShogiMatch({
       }, decision.thinkDelayMs);
       return;
     }
-    if (history.length === 0 || turn !== 'sente') return;
+    if (history.length === 0 || turn !== playerSide) return;
     const prev = history[history.length - 1];
     setHistory((h) => h.slice(0, -1));
     setBoard(prev.board);
@@ -714,11 +724,11 @@ export function ShogiMatch({
     matchFinishedRef.current = false;
     if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    const nextFirst = Math.random() < 0.5;
+    const nextFirst = pickBalancedPlayerGoesFirst('shogi', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     setBoard(createInitialShogiBoard());
     setHands(createInitialShogiHands());
-    setTurn(nextFirst ? 'sente' : 'gote');
+    setTurn('sente');
     setSelected(null);
     setSelectedDrop(null);
     setLegalTargets([]);
@@ -732,8 +742,8 @@ export function ShogiMatch({
     setUndoCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-        : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+        ? '隨機抽籤：您執【先手 ▲】，請先落子（單步限時 2 分鐘）'
+        : `隨機抽籤：您執【後手 △】，${oppName} 執先手落子`
     );
     resetClocks();
     botPsych.resetPsychology();
@@ -747,9 +757,10 @@ export function ShogiMatch({
   const padY = 18;
   const svgW = padX * 2 + cellW * SHOGI_SIZE;
   const svgH = padY * 2 + cellH * SHOGI_SIZE;
+  const toDisp = (idx: number) => (isFlipped ? SHOGI_SIZE - 1 - idx : idx);
   const getCenter = (r: number, c: number) => ({
-    x: padX + c * cellW + cellW / 2,
-    y: padY + r * cellH + cellH / 2,
+    x: padX + toDisp(c) * cellW + cellW / 2,
+    y: padY + toDisp(r) * cellH + cellH / 2,
   });
 
   const senteInCheck = isShogiKingInCheck(board, 'sente');
@@ -764,40 +775,40 @@ export function ShogiMatch({
       aria-label="雙方駒台持子"
       className="bg-surface border border-line rounded-xl p-3 flex flex-col gap-2.5 shadow-sm"
     >
-      {/* Opponent (Gote) Hand */}
+      {/* Opponent Hand */}
       <div className="flex items-center justify-between gap-2">
         <span className="font-label text-label-sm text-ink-2 shrink-0">對手駒台</span>
         <div className="flex items-center gap-1.5 flex-wrap justify-end">
-          {SHOGI_HAND_ORDER.filter((t) => hands.gote[t] > 0).length === 0 ? (
+          {SHOGI_HAND_ORDER.filter((t) => hands[aiSide][t] > 0).length === 0 ? (
             <span className="font-label text-label-sm text-ink-2/70">無持子</span>
           ) : (
-            SHOGI_HAND_ORDER.filter((t) => hands.gote[t] > 0).map((t) => (
+            SHOGI_HAND_ORDER.filter((t) => hands[aiSide][t] > 0).map((t) => (
               <span
-                key={`gote-h-${t}`}
+                key={`opp-h-${t}`}
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-2 border border-line font-headline text-sm text-ink tabular-nums"
               >
                 <span>{SHOGI_KANJI[t].normal}</span>
-                {hands.gote[t] > 1 && <span className="text-xs text-ink-2">×{hands.gote[t]}</span>}
+                {hands[aiSide][t] > 1 && <span className="text-xs text-ink-2">×{hands[aiSide][t]}</span>}
               </span>
             ))
           )}
         </div>
       </div>
 
-      {/* Player (Sente) Interactive Drop Hand */}
+      {/* Player Interactive Drop Hand */}
       <div className="pt-2 border-t border-line flex items-center justify-between gap-2">
         <span className="font-label text-label-sm text-primary shrink-0">己方駒台（點擊打入）</span>
         <div className="flex items-center gap-1.5 flex-wrap justify-end">
-          {SHOGI_HAND_ORDER.filter((t) => hands.sente[t] > 0).length === 0 ? (
+          {SHOGI_HAND_ORDER.filter((t) => hands[playerSide][t] > 0).length === 0 ? (
             <span className="font-label text-label-sm text-ink-2/70">吃子後可於此打入</span>
           ) : (
-            SHOGI_HAND_ORDER.filter((t) => hands.sente[t] > 0).map((t) => {
+            SHOGI_HAND_ORDER.filter((t) => hands[playerSide][t] > 0).map((t) => {
               const active = selectedDrop === t;
               return (
                 <button
-                  key={`sente-h-${t}`}
+                  key={`player-h-${t}`}
                   type="button"
-                  disabled={turn !== 'sente' || !!gameOver}
+                  disabled={turn !== playerSide || !!gameOver}
                   onClick={() => handleSelectDrop(t)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-headline text-sm transition-all cursor-pointer tabular-nums ${
                     active
@@ -806,7 +817,7 @@ export function ShogiMatch({
                   }`}
                 >
                   <span>{SHOGI_KANJI[t].normal}</span>
-                  {hands.sente[t] > 1 && <span className="text-xs opacity-80">×{hands.sente[t]}</span>}
+                  {hands[playerSide][t] > 1 && <span className="text-xs opacity-80">×{hands[playerSide][t]}</span>}
                 </button>
               );
             })
@@ -814,6 +825,11 @@ export function ShogiMatch({
         </div>
       </div>
     </section>
+  );
+
+  const liveEvaluation = useMemo(
+    () => evaluateShogiLive(board, hands, playerSide),
+    [board, hands, playerSide]
   );
 
   return (
@@ -829,30 +845,31 @@ export function ShogiMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
+        liveEvaluation={liveEvaluation}
         extraTray={komadaiTray}
         opponentStrip={
           <PlayerStrip
-            nameLine={`${oppDisplayName}（${playerGoesFirst ? '後手' : '先手'} △${turn === 'gote' ? ' · 思考中' : ''}）`}
+            nameLine={`${oppDisplayName}（${aiSideLabel}${turn === aiSide ? ' · 思考中' : ''}）`}
             subLine={`${oppSubLinePrefix}`}
             avatarUrl={oppAvatar}
             avatarAlt={oppName}
-            clockText={formatClock(goteClock)}
+            clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'gote' && !gameOver}
+            isActiveTurn={turn === aiSide && !gameOver}
             badges={oppBadges}
           />
         }
         playerStrip={
           <PlayerStrip
-            nameLine={`${profile.name}（${playerGoesFirst ? '先手' : '後手'} ▲${turn === 'sente' ? ' · 輪到己方' : ''}）`}
+            nameLine={`${profile.name}（${playerSideLabel}${turn === playerSide ? ' · 輪到己方' : ''}）`}
             subLine={`${gameStats.rankTitle} · ${gameStats.elo}`}
             avatarUrl={profile.avatarUrl}
             avatarAlt={profile.name}
-            clockText={formatClock(senteClock)}
+            clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'sente' && !gameOver}
+            isActiveTurn={turn === playerSide && !gameOver}
           />
         }
         actions={[
@@ -861,7 +878,7 @@ export function ShogiMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length === 0 || turn !== 'sente' || !!gameOver
+              ? history.length === 0 || turn !== playerSide || !!gameOver
               : moves.length === 0 || !!gameOver || undoPending,
             onClick: handleUndo,
           },
@@ -981,19 +998,6 @@ export function ShogiMatch({
                 />
               ))}
 
-              {/* Last Move Charge Trail */}
-              {lastMove && lastMove.from && (
-                <MoveArcTrailSvg
-                  key={`shogi-trail-${lastMoveId}`}
-                  fromX={getCenter(lastMove.from.r, lastMove.from.c).x}
-                  fromY={getCenter(lastMove.from.r, lastMove.from.c).y}
-                  toX={getCenter(lastMove.to.r, lastMove.to.c).x}
-                  toY={getCenter(lastMove.to.r, lastMove.to.c).y}
-                  prefix="shogi"
-                  isCapture={lastMove.isCapture}
-                />
-              )}
-
               {/* Selection Halo */}
               {selected && (
                 <RoyalSelectionHaloSvg
@@ -1010,16 +1014,24 @@ export function ShogiMatch({
                   const { x, y } = getCenter(r, c);
                   const isSel = selected?.r === r && selected?.c === c;
                   const isLastTo = Boolean(lastMove && lastMove.to.r === r && lastMove.to.c === c);
+                  const isOppDropTint =
+                    isLastTo && !lastMove?.from && board[r]?.[c]?.side === aiSide;
 
                   return (
                     <g key={`sq-${r}-${c}`}>
                       <rect
-                        x={padX + c * cellW}
-                        y={padY + r * cellH}
+                        x={padX + toDisp(c) * cellW}
+                        y={padY + toDisp(r) * cellH}
                         width={cellW}
                         height={cellH}
-                        fill={isLastTo && !lastMove?.from ? '#38BDF8' : 'transparent'}
-                        fillOpacity={isLastTo && !lastMove?.from ? 0.24 : 0}
+                        fill={
+                          isLastTo && !lastMove?.from
+                            ? isOppDropTint
+                              ? '#FB923C'
+                              : '#38BDF8'
+                            : 'transparent'
+                        }
+                        fillOpacity={isLastTo && !lastMove?.from ? 0.26 : 0}
                         className="cursor-pointer"
                         onClick={() => handleSquareClick(r, c)}
                       />
@@ -1027,9 +1039,9 @@ export function ShogiMatch({
                       {piece && !isLastTo && (
                         <g
                           transform={`translate(${x}, ${isSel ? y - 2.5 : y}) rotate(${
-                            piece.side === 'gote' ? 180 : 0
+                            piece.side !== playerSide ? 180 : 0
                           })`}
-                          className={piece.side === 'sente' && turn === 'sente' ? 'cursor-pointer' : ''}
+                          className={piece.side === playerSide && turn === playerSide ? 'cursor-pointer' : ''}
                           onClick={() => handleSquareClick(r, c)}
                           filter="url(#shogi-piece-shadow)"
                         >
@@ -1077,7 +1089,7 @@ export function ShogiMatch({
                   const isSel = selected?.r === lastMove.to.r && selected?.c === lastMove.to.c;
                   const komaBody = (
                     <g
-                      transform={`rotate(${movedPiece.side === 'gote' ? 180 : 0})`}
+                      transform={`rotate(${movedPiece.side !== playerSide ? 180 : 0})`}
                       filter="url(#shogi-piece-shadow)"
                     >
                       <polygon
@@ -1110,7 +1122,7 @@ export function ShogiMatch({
                     <g
                       transform={`translate(${toCoord.x}, ${isSel ? toCoord.y - 2.5 : toCoord.y})`}
                       className={
-                        movedPiece.side === 'sente' && turn === 'sente' ? 'cursor-pointer' : ''
+                        movedPiece.side === playerSide && turn === playerSide ? 'cursor-pointer' : ''
                       }
                       onClick={() => handleSquareClick(lastMove.to.r, lastMove.to.c)}
                     >
@@ -1124,6 +1136,47 @@ export function ShogiMatch({
                       >
                         {komaBody}
                       </SlidingPieceSvg>
+                    </g>
+                  );
+                })()}
+
+              {/* High-contrast Move & Drop Trajectory rendered above pieces (vermilion for opponent, sapphire for player) */}
+              {lastMove &&
+                (() => {
+                  const isOppMove = board[lastMove.to.r]?.[lastMove.to.c]?.side === aiSide;
+                  const toCoord = getCenter(lastMove.to.r, lastMove.to.c);
+                  if (lastMove.from) {
+                    const fromCoord = getCenter(lastMove.from.r, lastMove.from.c);
+                    return (
+                      <MoveArcTrailSvg
+                        key={`shogi-trail-${lastMoveId}`}
+                        fromX={fromCoord.x}
+                        fromY={fromCoord.y}
+                        toX={toCoord.x}
+                        toY={toCoord.y}
+                        prefix="shogi"
+                        isCapture={lastMove.isCapture}
+                        isOpponent={isOppMove}
+                      />
+                    );
+                  }
+                  return (
+                    <g key={`shogi-drop-trail-${lastMoveId}`}>
+                      <MoveArcTrailSvg
+                        fromX={toCoord.x}
+                        fromY={isOppMove ? 6 : svgH - 6}
+                        toX={toCoord.x}
+                        toY={toCoord.y}
+                        prefix="shogi"
+                        isCapture={false}
+                        isOpponent={isOppMove}
+                      />
+                      <ActionBeaconSvg
+                        x={toCoord.x}
+                        y={toCoord.y}
+                        radius={16}
+                        isOpponent={isOppMove}
+                      />
                     </g>
                   );
                 })()}
@@ -1254,7 +1307,7 @@ export function ShogiMatch({
                 onClick={() => {
                   const p = pendingPromote;
                   setPendingPromote(null);
-                  commitMove('sente', { from: p.from, to: p.to, promote: true }, board, hands, moves, true);
+                  commitMove(playerSide, { from: p.from, to: p.to, promote: true }, board, hands, moves, true);
                 }}
                 className="py-2.5 px-3 rounded-xl bg-primary text-on-primary font-label text-label-lg cursor-pointer"
               >
@@ -1265,7 +1318,7 @@ export function ShogiMatch({
                 onClick={() => {
                   const p = pendingPromote;
                   setPendingPromote(null);
-                  commitMove('sente', { from: p.from, to: p.to, promote: false }, board, hands, moves, true);
+                  commitMove(playerSide, { from: p.from, to: p.to, promote: false }, board, hands, moves, true);
                 }}
                 className="py-2.5 px-3 rounded-xl bg-surface-2 border border-line text-ink font-label text-label-lg cursor-pointer"
               >
@@ -1288,6 +1341,8 @@ export function ShogiMatch({
         subtitle={gameOver?.subtitle ?? ''}
         eloDelta={gameOver?.record.eloDelta ?? 0}
         postMatchElo={gameOver?.record.postMatchElo}
+        opponentEloDelta={gameOver?.record.opponentEloDelta}
+        opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
         gameType="shogi"
         player={{
           name: profile.name,

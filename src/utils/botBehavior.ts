@@ -88,9 +88,9 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         rankBand,
         elo,
         depthOffset: -1,
-        blunderRate: 0.26 + t * 0.12, // 0.26 .. 0.38
-        maxBlunderUnits: 5.2,
-        useOpeningBook: false,
+        blunderRate: 0.14 + t * 0.08, // 0.14 .. 0.22
+        maxBlunderUnits: 2.8,
+        useOpeningBook: Math.random() < 0.25,
         resignMinPly: 24,
       };
     }
@@ -100,10 +100,10 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         tier: 'beginner',
         rankBand,
         elo,
-        depthOffset: -1,
-        blunderRate: 0.15 + t * 0.09, // 0.15 .. 0.24
-        maxBlunderUnits: 2.8,
-        useOpeningBook: Math.random() < 0.38,
+        depthOffset: 0,
+        blunderRate: 0.065 + t * 0.055, // 0.065 .. 0.12
+        maxBlunderUnits: 1.45,
+        useOpeningBook: Math.random() < 0.65,
         resignMinPly: 26,
       };
     }
@@ -114,9 +114,9 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         rankBand,
         elo,
         depthOffset: 0,
-        blunderRate: 0.08 + t * 0.05, // 0.08 .. 0.13
-        maxBlunderUnits: 1.5,
-        useOpeningBook: Math.random() < 0.72,
+        blunderRate: 0.025 + t * 0.03, // 0.025 .. 0.055
+        maxBlunderUnits: 0.78,
+        useOpeningBook: Math.random() < 0.88,
         resignMinPly: 28,
       };
     }
@@ -127,9 +127,9 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         rankBand,
         elo,
         depthOffset: 0,
-        blunderRate: 0.035 + t * 0.03, // 0.035 .. 0.065 (strictly bounded positional choices)
-        maxBlunderUnits: 0.85,
-        useOpeningBook: Math.random() < 0.9,
+        blunderRate: 0.008 + t * 0.015, // 0.008 .. 0.023 (sharp, disciplined tactical play)
+        maxBlunderUnits: 0.38,
+        useOpeningBook: true,
         resignMinPly: 30,
       };
     }
@@ -139,10 +139,10 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         tier: 'advanced',
         rankBand,
         elo,
-        depthOffset: 0,
-        blunderRate: 0.018 + t * 0.017, // 0.018 .. 0.035
-        maxBlunderUnits: 0.55,
-        useOpeningBook: Math.random() < 0.96,
+        depthOffset: 1,
+        blunderRate: 0.003 + t * 0.006, // 0.003 .. 0.009
+        maxBlunderUnits: 0.2,
+        useOpeningBook: true,
         resignMinPly: 32,
       };
     }
@@ -153,21 +153,20 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         rankBand,
         elo,
         depthOffset: 1,
-        blunderRate: 0.008 + t * 0.01, // 0.008 .. 0.018
-        maxBlunderUnits: 0.35,
+        blunderRate: 0.001 + t * 0.002, // 0.001 .. 0.003
+        maxBlunderUnits: 0.12,
         useOpeningBook: true,
         resignMinPly: 34,
       };
     }
     case 'zhonghu': {
-      const t = Math.max(0, Math.min(1, (2400 - elo) / 300));
       return {
         tier: 'master',
         rankBand,
         elo,
         depthOffset: 1,
-        blunderRate: 0.003 + t * 0.005, // 0.003 .. 0.008
-        maxBlunderUnits: 0.22,
+        blunderRate: 0,
+        maxBlunderUnits: 0.06,
         useOpeningBook: true,
         resignMinPly: 36,
       };
@@ -180,7 +179,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         elo,
         depthOffset: 1,
         blunderRate: 0,
-        maxBlunderUnits: 0.1,
+        maxBlunderUnits: 0.03,
         useOpeningBook: true,
         resignMinPly: 38,
       };
@@ -862,11 +861,13 @@ export function pickMoveWithSkill<T>(
   }
 
   const tieBand =
-    rankBand === 'zhiqizhe'
-      ? Math.max(1, unitScale * 0.01)
-      : rankBand === 'zhonghu' || rankBand === 'guicai'
-      ? Math.max(2, unitScale * 0.025)
-      : Math.max(4, unitScale * 0.04);
+    rankBand === 'zhiqizhe' || rankBand === 'zhonghu'
+      ? Math.max(0.5, unitScale * 0.006)
+      : rankBand === 'guicai' || rankBand === 'duoshuai'
+      ? Math.max(1, unitScale * 0.014)
+      : rankBand === 'pozhen'
+      ? Math.max(1.5, unitScale * 0.02)
+      : Math.max(2.5, unitScale * 0.032);
   const tied = adjusted.filter((m) => m.score >= topScore - tieBand);
   chosen = tied[Math.floor(Math.random() * tied.length)].move;
   recordBotSelectedMove(chosen);

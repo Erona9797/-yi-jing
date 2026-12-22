@@ -5,7 +5,9 @@ import {
   type MatchmakingStreakInfo,
 } from '../utils/eloRanking';
 import { resolveBotAvatar } from '../utils/botAvatars';
+import { RECENT_OPPONENTS_LIMIT } from '../utils/recentOpponents';
 import { GAME_ORDER } from './initialData';
+import { EXTRA_BOT_SEEDS } from './extraBotSeeds';
 import type { BadgeTier, GameType, PublicGameRankSummary, PublicPlayerProfile } from '../types';
 
 export interface BotEquippedBadge {
@@ -1887,30 +1889,169 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
 ];
 
-export const BOT_POOL: BotPoolProfile[] = RAW_BOT_SEEDS.map((seed, idx) => {
-  const rank = resolveRankByElo(seed.elo);
+export interface BotPersistentRatingState {
+  elo: number;
+  totalGames: number;
+  wins: number;
+  gameElos?: Partial<Record<GameType, number>>;
+}
+
+const BOT_ELO_OVERRIDES_KEY = 'yijing_bot_elo_overrides_v1';
+const memoryBotOverrides = new Map<string, BotPersistentRatingState>();
+
+function loadBotRatingOverrides(): Record<string, BotPersistentRatingState> {
+  const result: Record<string, BotPersistentRatingState> = {};
+  memoryBotOverrides.forEach((val, key) => {
+    result[key] = val;
+  });
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(BOT_ELO_OVERRIDES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+            if (v && typeof v === 'object') {
+              const rec = v as Partial<BotPersistentRatingState>;
+              if (typeof rec.elo === 'number' && Number.isFinite(rec.elo)) {
+                const entry: BotPersistentRatingState = {
+                  elo: Math.max(MIN_ELO_FLOOR, Math.round(rec.elo)),
+                  totalGames: typeof rec.totalGames === 'number' && rec.totalGames >= 0 ? Math.round(rec.totalGames) : 0,
+                  wins: typeof rec.wins === 'number' && rec.wins >= 0 ? Math.round(rec.wins) : 0,
+                  gameElos: rec.gameElos && typeof rec.gameElos === 'object' ? { ...rec.gameElos } : undefined,
+                };
+                result[k] = entry;
+                memoryBotOverrides.set(k, entry);
+              }
+            }
+          }
+        }
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return result;
+}
+
+function saveBotRatingOverrides(overrides: Record<string, BotPersistentRatingState>): void {
+  Object.entries(overrides).forEach(([k, v]) => {
+    memoryBotOverrides.set(k, v);
+  });
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(BOT_ELO_OVERRIDES_KEY, JSON.stringify(overrides));
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+const INITIAL_BOT_OVERRIDES = loadBotRatingOverrides();
+
+const ALL_BOT_SEEDS: RawBotSeed[] = [...RAW_BOT_SEEDS, ...EXTRA_BOT_SEEDS];
+
+export const BOT_POOL: BotPoolProfile[] = ALL_BOT_SEEDS.map((seed, idx) => {
+  const saved = INITIAL_BOT_OVERRIDES[seed.id];
+  const effectiveElo = saved ? Math.max(MIN_ELO_FLOOR, saved.elo) : seed.elo;
+  const effectiveTotalGames = saved ? Math.max(seed.totalGames, saved.totalGames) : seed.totalGames;
+  const effectiveWinRate =
+    saved && effectiveTotalGames > 0
+      ? Math.max(1, Math.min(99, Math.round((saved.wins / effectiveTotalGames) * 100)))
+      : seed.winRate;
+  const rank = resolveRankByElo(effectiveElo);
   return {
     id: seed.id,
     nickname: seed.nickname,
     countryCode: seed.countryCode,
     flag: seed.flag,
-    elo: seed.elo,
+    elo: effectiveElo,
     rankTitle: rank.title,
     badges: seed.badges,
     avatarUrl: resolveBotAvatar(seed.id, idx),
     bio: seed.bio,
-    winRate: seed.winRate,
-    totalGames: seed.totalGames,
+    winRate: effectiveWinRate,
+    totalGames: effectiveTotalGames,
     preferredGames: seed.preferredGames,
   };
 });
 
 /**
- * Selects a virtual opponent strictly excluding all IDs in `excludeIds` (last 20 opponents)
+ * Applies the exact zero-sum opponent Elo change after a ranked match settles.
+ * For example, when the player wins +30, pass opponentEloDelta = -30 so the opponent
+ * loses 30 points (clamped at MIN_ELO_FLOOR) and persists the updated rating across sessions.
+ */
+export function applyBotMatchEloDelta(
+  botId: string,
+  gameType: GameType,
+  opponentEloDelta: number,
+  opponentResult: 'win' | 'loss' | 'draw',
+  preMatchElo?: number
+): {
+  preMatchElo: number;
+  postMatchElo: number;
+  appliedDelta: number;
+  rankTitle: string;
+} | null {
+  const bot = BOT_POOL.find((b) => b.id === botId);
+  if (!bot) return null;
+
+  const overrides = loadBotRatingOverrides();
+  const existing = overrides[bot.id];
+  const baseline = Math.max(
+    MIN_ELO_FLOOR,
+    Math.round(
+      typeof preMatchElo === 'number' && Number.isFinite(preMatchElo)
+        ? preMatchElo
+        : existing?.gameElos?.[gameType] ?? bot.elo
+    )
+  );
+  const nextElo = Math.max(MIN_ELO_FLOOR, Math.round(baseline + opponentEloDelta));
+  const appliedDelta = nextElo - baseline;
+  const nextRank = resolveRankByElo(nextElo).title;
+
+  const prevGames = existing ? Math.max(bot.totalGames, existing.totalGames) : bot.totalGames;
+  const prevWins = existing
+    ? existing.wins
+    : Math.round((bot.totalGames * bot.winRate) / 100);
+  const nextGames = prevGames + 1;
+  const nextWins = prevWins + (opponentResult === 'win' ? 1 : 0);
+  const nextWinRate =
+    nextGames > 0 ? Math.max(1, Math.min(99, Math.round((nextWins / nextGames) * 100))) : bot.winRate;
+
+  bot.elo = nextElo;
+  bot.rankTitle = nextRank;
+  bot.totalGames = nextGames;
+  bot.winRate = nextWinRate;
+
+  overrides[bot.id] = {
+    elo: nextElo,
+    totalGames: nextGames,
+    wins: nextWins,
+    gameElos: {
+      ...(existing?.gameElos ?? {}),
+      [gameType]: nextElo,
+    },
+  };
+  saveBotRatingOverrides(overrides);
+
+  return {
+    preMatchElo: baseline,
+    postMatchElo: nextElo,
+    appliedDelta,
+    rankTitle: nextRank,
+  };
+}
+
+/**
+ * Selects a virtual opponent strictly excluding all IDs in `excludeIds` (up to 120 most recent opponents)
  * and strictly respecting the matchmaking Elo bounds:
  * - Default: [playerElo - 200, playerElo + 200]
  * - Consecutive losses > 3: [playerElo - 500, playerElo + 200] (biased toward lower-Elo relief)
  * - Consecutive wins > 3: [playerElo - 200, playerElo + 500] (biased toward higher-Elo challengers)
+ *
+ * With 320 unique bots and 348 unique zero-repeat avatars, players can play 120+ matches
+ * without encountering a single repeated opponent or repeated avatar.
  */
 export function selectClosestBotOpponent(
   playerElo: number,
@@ -1922,24 +2063,23 @@ export function selectClosestBotOpponent(
     playerElo,
     streaks
   );
-  const blocked = new Set(excludeIds.slice(0, 20));
+  const recentOrder = excludeIds.slice(0, RECENT_OPPONENTS_LIMIT);
+  const blocked = new Set(recentOrder);
   const notRecentlyPlayed = BOT_POOL.filter((b) => !blocked.has(b.id));
-  // With 68 bots and a 20-opponent cooldown, notRecentlyPlayed always has >= 48 bots.
-  // Keep full-pool fallback purely as a defensive safeguard against any custom caller passing 68+ IDs.
   const basePool = notRecentlyPlayed.length > 0 ? notRecentlyPlayed : BOT_POOL;
 
-  // Strictly filter candidates inside [minElo, maxElo]
+  // Strictly filter unseen candidates inside [minElo, maxElo]
   const inRangePool = basePool.filter((bot) => bot.elo >= minElo && bot.elo <= maxElo);
 
   // Determine a realistic target Elo inside [minElo, maxElo] driven by recent win/loss form
-  const targetSpread = Math.floor(Math.random() * 71) - 35; // -35 .. +35 natural variation
+  const targetSpread = Math.floor(Math.random() * 111) - 55; // -55 .. +55 broad natural variation
   const targetElo = Math.max(
     minElo,
     Math.min(maxElo, Math.round(playerElo + recommendedTargetOffset + targetSpread))
   );
 
   if (inRangePool.length > 0) {
-    // Strictly prefer bots matching the form direction ('down' -> <= playerElo, 'up' -> >= playerElo)
+    // Prefer bots matching the form direction ('down' -> <= playerElo, 'up' -> >= playerElo)
     const directionalPool =
       formDirection === 'down'
         ? inRangePool.filter((b) => b.elo <= playerElo)
@@ -1950,18 +2090,23 @@ export function selectClosestBotOpponent(
 
     const scored = activePool.map((bot) => {
       const eloDiff = Math.abs(bot.elo - targetElo);
-      const prefBonus = bot.preferredGames.includes(gameType) ? -65 : 0;
-      return { bot, score: eloDiff + prefBonus };
+      const prefBonus = bot.preferredGames.includes(gameType) ? -55 : 0;
+      // Add mild jitter so all unseen bots in the player's tier get genuine rotation
+      const varietyJitter = Math.random() * 45;
+      return { bot, score: eloDiff + prefBonus + varietyJitter };
     });
     scored.sort((a, b) => a.score - b.score);
-    const topCandidates = scored.slice(0, Math.min(4, scored.length));
+    const windowSize = Math.min(14, scored.length);
+    const topCandidates = scored.slice(0, windowSize);
     const picked = topCandidates[Math.floor(Math.random() * topCandidates.length)].bot;
 
-    // Small natural variance (+/- 18), strictly clamped within [minElo, maxElo]
-    const jitter = Math.floor(Math.random() * 37) - 18;
+    const hasPersisted = memoryBotOverrides.has(picked.id);
+    const persistedGameElo = memoryBotOverrides.get(picked.id)?.gameElos?.[gameType];
+    const jitter = hasPersisted ? 0 : Math.floor(Math.random() * 37) - 18;
+    const basePickedElo = typeof persistedGameElo === 'number' ? persistedGameElo : picked.elo;
     const effectiveElo = Math.max(
       minElo,
-      Math.min(maxElo, Math.max(MIN_ELO_FLOOR, picked.elo + jitter))
+      Math.min(maxElo, Math.max(MIN_ELO_FLOOR, basePickedElo + jitter))
     );
     const resolvedRank = resolveRankByElo(effectiveElo);
 
@@ -1972,15 +2117,19 @@ export function selectClosestBotOpponent(
     };
   }
 
-  // Edge case (e.g. extreme low or ultra-high Elo outside static seed extremes):
-  // pick the closest non-recent bot persona and calibrate its Elo strictly inside [minElo, maxElo].
+  // If every bot in the exact [minElo, maxElo] slice was played recently,
+  // pick an UNSEEN bot closest to targetElo and calibrate its effective Elo inside [minElo, maxElo]
+  // rather than repeating any recently played opponent.
   const fallbackScored = basePool.map((bot) => {
     const eloDiff = Math.abs(bot.elo - targetElo);
-    const prefBonus = bot.preferredGames.includes(gameType) ? -65 : 0;
-    return { bot, score: eloDiff + prefBonus };
+    const prefBonus = bot.preferredGames.includes(gameType) ? -55 : 0;
+    const recencyIndex = recentOrder.indexOf(bot.id);
+    // If basePool ever fell back to full pool, strongly penalize most-recently-played bots
+    const recencyPenalty = recencyIndex >= 0 ? (RECENT_OPPONENTS_LIMIT - recencyIndex) * 40 : 0;
+    return { bot, score: eloDiff + prefBonus + recencyPenalty + Math.random() * 45 };
   });
   fallbackScored.sort((a, b) => a.score - b.score);
-  const topFallback = fallbackScored.slice(0, Math.min(4, fallbackScored.length));
+  const topFallback = fallbackScored.slice(0, Math.min(12, fallbackScored.length));
   const picked = topFallback[Math.floor(Math.random() * topFallback.length)].bot;
 
   const effectiveElo = Math.max(
@@ -2025,12 +2174,17 @@ export function botToPublicPlayerProfile(bot: BotPoolProfile): PublicPlayerProfi
   const goldBadges = bot.badges.filter((b) => b.tier === 'gold').length;
   const silverBadges = bot.badges.filter((b) => b.tier === 'silver').length;
   const bronzeBadges = bot.badges.filter((b) => b.tier === 'bronze').length;
+  const persisted = memoryBotOverrides.get(bot.id) ?? loadBotRatingOverrides()[bot.id];
 
   const gameRanks: Partial<Record<GameType, PublicGameRankSummary>> = {};
   GAME_ORDER.forEach((gType, idx) => {
     const isPref = bot.preferredGames.includes(gType);
     const offset = isPref ? 0 : -((idx % 3) * 45 + 30);
-    const gElo = Math.max(520, bot.elo + offset);
+    const overrideGameElo = persisted?.gameElos?.[gType];
+    const gElo =
+      typeof overrideGameElo === 'number' && Number.isFinite(overrideGameElo)
+        ? Math.max(MIN_ELO_FLOOR, Math.round(overrideGameElo))
+        : Math.max(MIN_ELO_FLOOR, bot.elo + offset);
     gameRanks[gType] = {
       elo: gElo,
       rankTitle: resolveRankByElo(gElo).title,

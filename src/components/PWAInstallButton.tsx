@@ -82,9 +82,9 @@ export function PWAInstallCard() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
-                  src="/pwa-192x192.png"
+                  src="/pwa-192x192.png?v=3"
                   alt="弈境"
-                  className="w-10 h-10 rounded-xl border border-[#D8B467]/50 shrink-0"
+                  className="w-10 h-10 rounded-[10px] shrink-0"
                 />
                 <div className="flex flex-col min-w-0">
                   <h3 className="font-headline text-title-md text-ink truncate">

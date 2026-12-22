@@ -51,7 +51,8 @@ import {
   resolveDefaultLanguageByNationality,
 } from '../i18n';
 import { DEFAULT_PRACTICE_BOT_AVATAR, isPracticeBotIdentity } from '../utils/practiceBot';
-import { findBotProfileByIdOrName } from '../data/botPool';
+import { applyBotMatchEloDelta, findBotProfileByIdOrName } from '../data/botPool';
+import { markOnboardingGuideSeen } from '../components/NewPlayerGuideModal';
 import type {
   ActivityItem,
   GameProfileStats,
@@ -415,6 +416,8 @@ export function useAppStore() {
   const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>('offline');
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [cloudSyncError, setCloudSyncError] = useState<string | null>(null);
+  const [newlyRegisteredUid, setNewlyRegisteredUid] = useState<string | null>(null);
+  const clearNewlyRegisteredUid = useCallback(() => setNewlyRegisteredUid(null), []);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -470,10 +473,12 @@ export function useAppStore() {
       setLastSyncedAt(null);
       setCloudSyncStatus('offline');
       setCloudSyncError(null);
+      setNewlyRegisteredUid(null);
       return;
     }
 
     let cancelled = false;
+    setNewlyRegisteredUid(null);
     const activeUser = user;
     const uid = activeUser.uid;
 
@@ -520,6 +525,9 @@ export function useAppStore() {
         const today = new Date().toISOString().slice(0, 10);
 
         if (account && !isLegacyDemoSeededAccount(account)) {
+          // Existing cloud account: never auto-show newcomer onboarding guide
+          markOnboardingGuideSeen(uid);
+          setNewlyRegisteredUid(null);
           const mergedCloudGameStats = mergeGameStats(account.gameStats);
           const cloudGames = GAME_ORDER.map((g) => mergedCloudGameStats[g]);
           const cloudSumTotal = cloudGames.reduce((acc, g) => acc + g.totalGames, 0);
@@ -695,6 +703,11 @@ export function useAppStore() {
           if (!cancelled) {
             setLastSyncedAt(ts);
             setCloudSyncStatus('synced');
+            if (!account && isExplicitNewSignup) {
+              setNewlyRegisteredUid(uid);
+            } else {
+              markOnboardingGuideSeen(uid);
+            }
           }
         }
       } catch (err) {
@@ -898,6 +911,38 @@ export function useAppStore() {
       const postMatchElo = payload.isPractice
         ? currentGameSnapshot.elo
         : Math.max(MIN_ELO_FLOOR, currentGameSnapshot.elo + eloDelta);
+      const opponentPreMatchElo = Math.max(
+        MIN_ELO_FLOOR,
+        Math.round(payload.opponentElo ?? currentGameSnapshot.elo)
+      );
+      const rawOpponentEloDelta = payload.isPractice ? 0 : -eloDelta;
+      const opponentResult: 'win' | 'loss' | 'draw' =
+        payload.result === 'win' ? 'loss' : payload.result === 'loss' ? 'win' : 'draw';
+      let opponentPostMatchElo = Math.max(
+        MIN_ELO_FLOOR,
+        Math.round(opponentPreMatchElo + rawOpponentEloDelta)
+      );
+      let opponentEloDelta = payload.isPractice
+        ? 0
+        : opponentPostMatchElo - opponentPreMatchElo;
+
+      if (!payload.isPractice) {
+        const matchedBot = findBotProfileByIdOrName(payload.opponentUid, payload.opponentName);
+        if (matchedBot) {
+          const applied = applyBotMatchEloDelta(
+            matchedBot.id,
+            payload.gameType,
+            rawOpponentEloDelta,
+            opponentResult,
+            opponentPreMatchElo
+          );
+          if (applied) {
+            opponentPostMatchElo = applied.postMatchElo;
+            opponentEloDelta = applied.appliedDelta;
+          }
+        }
+      }
+
       const exactOpponentAvatar = resolveOpponentAvatar(
         payload.opponentName,
         payload.opponentAvatar,
@@ -910,7 +955,10 @@ export function useAppStore() {
         matchTitle: `${stateRef.current.profile.name}對戰${payload.opponentName}`,
         opponentUid: payload.opponentUid,
         opponentName: payload.opponentName,
-        opponentRank: payload.opponentRank,
+        opponentRank:
+          !payload.isPractice
+            ? resolveRankForGame(payload.gameType, opponentPostMatchElo).title
+            : payload.opponentRank,
         opponentAvatar: exactOpponentAvatar,
         date: today,
         duration: payload.duration,
@@ -922,6 +970,9 @@ export function useAppStore() {
         moves: payload.moves,
         createdAt: nowIso,
         postMatchElo,
+        opponentEloDelta,
+        opponentPreMatchElo,
+        opponentPostMatchElo,
       };
 
       setState((prev) => {
@@ -1488,6 +1539,8 @@ export function useAppStore() {
     cloudSyncStatus,
     lastSyncedAt,
     cloudSyncError,
+    newlyRegisteredUid,
+    clearNewlyRegisteredUid,
     syncNow,
     updateProfile,
     updateSettings,

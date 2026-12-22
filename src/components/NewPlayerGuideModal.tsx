@@ -31,6 +31,32 @@ import {
 import { ResilientImage } from './ResilientImage';
 
 export const ONBOARDING_STORAGE_PREFIX = 'yijing_onboarding_seen_v1_';
+export const ONBOARDING_DEVICE_SEEN_KEY = 'yijing_device_onboarding_seen_v1';
+
+// Snapshot at initial page load (before auth/store effects write new keys)
+// so returning users who already installed or used this app never auto-see onboarding.
+const HAD_PRIOR_APP_USAGE_AT_BOOT: boolean = (() => {
+  if (typeof window === 'undefined') return true;
+  try {
+    if (window.localStorage.getItem(ONBOARDING_DEVICE_SEEN_KEY) === '1') return true;
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (!key) continue;
+      if (
+        key.startsWith(ONBOARDING_STORAGE_PREFIX) ||
+        key.startsWith('yijing_user_state_v3_') ||
+        key.startsWith('qiyuan_app_state_v2') ||
+        key.startsWith('yijing_recent_opponents_v1') ||
+        key.startsWith('yijing_active_match_v1_')
+      ) {
+        return true;
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+})();
 
 export function getOnboardingStorageKey(uid: string): string {
   return `${ONBOARDING_STORAGE_PREFIX}${uid}`;
@@ -38,7 +64,9 @@ export function getOnboardingStorageKey(uid: string): string {
 
 export function hasSeenOnboardingGuide(uid: string): boolean {
   if (typeof window === 'undefined') return true;
+  if (HAD_PRIOR_APP_USAGE_AT_BOOT) return true;
   try {
+    if (window.localStorage.getItem(ONBOARDING_DEVICE_SEEN_KEY) === '1') return true;
     return window.localStorage.getItem(getOnboardingStorageKey(uid)) === '1';
   } catch {
     return false;
@@ -48,6 +76,7 @@ export function hasSeenOnboardingGuide(uid: string): boolean {
 export function markOnboardingGuideSeen(uid: string): void {
   if (typeof window === 'undefined') return;
   try {
+    window.localStorage.setItem(ONBOARDING_DEVICE_SEEN_KEY, '1');
     window.localStorage.setItem(getOnboardingStorageKey(uid), '1');
   } catch {
     // Ignore storage access errors

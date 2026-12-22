@@ -394,31 +394,31 @@ export function pickSmartDcAction(
   const oppSide: DcSide = side === 'red' ? 'black' : 'red';
   const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
 
-  // Rank-calibrated tactical parameters
+  // Rank-calibrated tactical parameters (sharpened across all bands)
   const replyWeight =
     band === 'chukui'
-      ? 0
+      ? 0.15
       : band === 'buwang'
-      ? 0.2
+      ? 0.45
       : band === 'suoju'
-      ? 0.6
+      ? 0.78
       : band === 'pozhen'
-      ? 0.92
-      : band === 'duoshuai'
       ? 1.02
-      : 1.12;
+      : band === 'duoshuai'
+      ? 1.12
+      : 1.22;
   const huntMultiplier =
     band === 'chukui'
-      ? 0.55
+      ? 0.7
       : band === 'buwang'
-      ? 0.78
+      ? 0.92
       : band === 'suoju'
-      ? 0.95
+      ? 1.08
       : band === 'pozhen'
-      ? 1.12
-      : 1.25;
+      ? 1.24
+      : 1.38;
   const safetyMultiplier =
-    band === 'chukui' ? 0.65 : band === 'buwang' ? 0.85 : 1.05;
+    band === 'chukui' ? 0.8 : band === 'buwang' ? 0.98 : 1.16;
 
   // Gather visible enemy targets and hidden count
   const visibleEnemies: { r: number; c: number; piece: DcPiece }[] = [];

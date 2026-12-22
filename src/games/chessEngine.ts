@@ -680,8 +680,94 @@ function chessAlphaBeta(
   }
 }
 
-function pickChessOpeningBookMove(state: ChessState, legal: ChessMove[]): ChessMove | null {
+function pickChessOpeningBookMove(
+  state: ChessState,
+  legal: ChessMove[],
+  aiColor: ChessColor = state.turn
+): ChessMove | null {
   const b = state.board;
+  const findLegal = (fr: number, fc: number, tr: number, tc: number) =>
+    legal.find((m) => m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc) ?? null;
+
+  const sign = aiColor === 'b' ? 1 : -1;
+  const isSafeBookMove = (mv: ChessMove): boolean => {
+    const next = applyChessMove(state, mv);
+    const val = chessAlphaBeta(next, 1, -Infinity, Infinity, 1) * sign;
+    return val > evaluateChessBoard(state.board) * sign - 85;
+  };
+
+  type ChessPlan = [number, number, number, number][];
+
+  if (aiColor === 'w') {
+    let developed = 0;
+    if (!b[7][1] || b[7][1]?.type !== 'n') developed++;
+    if (!b[7][6] || b[7][6]?.type !== 'n') developed++;
+    if (!b[7][2] || b[7][2]?.type !== 'b') developed++;
+    if (!b[7][5] || b[7][5]?.type !== 'b') developed++;
+    if (developed >= 3 && !state.castling.wK) return null;
+
+    const hasWhiteE4 = b[4][4]?.color === 'w' && b[4][4]?.type === 'p';
+    const hasWhiteD4 = b[4][3]?.color === 'w' && b[4][3]?.type === 'p';
+    const hasWhiteC4 = b[4][2]?.color === 'w' && b[4][2]?.type === 'p';
+
+    const italianGame: ChessPlan = [
+      [6, 4, 4, 4], // e4
+      [7, 6, 5, 5], // Nf3
+      [7, 5, 4, 2], // Bc4
+      [6, 3, 5, 3], // d3
+      [7, 4, 7, 6], // O-O
+      [7, 1, 5, 2], // Nc3
+    ];
+    const ruyLopez: ChessPlan = [
+      [6, 4, 4, 4], // e4
+      [7, 6, 5, 5], // Nf3
+      [7, 5, 3, 1], // Bb5
+      [7, 4, 7, 6], // O-O
+      [6, 3, 5, 3], // d3
+      [7, 1, 5, 2], // Nc3
+    ];
+    const queensGambit: ChessPlan = [
+      [6, 3, 4, 3], // d4
+      [6, 2, 4, 2], // c4
+      [7, 1, 5, 2], // Nc3
+      [7, 6, 5, 5], // Nf3
+      [6, 4, 5, 4], // e3
+      [7, 5, 5, 3], // Bd3
+      [7, 4, 7, 6], // O-O
+    ];
+    const londonSystem: ChessPlan = [
+      [6, 3, 4, 3], // d4
+      [7, 2, 4, 5], // Bf4
+      [6, 4, 5, 4], // e3
+      [7, 6, 5, 5], // Nf3
+      [7, 5, 5, 3], // Bd3
+      [7, 4, 7, 6], // O-O
+    ];
+    const englishOpening: ChessPlan = [
+      [6, 2, 4, 2], // c4
+      [7, 1, 5, 2], // Nc3
+      [6, 6, 5, 6], // g3
+      [7, 5, 6, 6], // Bg2
+      [7, 6, 5, 5], // Nf3
+      [7, 4, 7, 6], // O-O
+    ];
+
+    let plans: ChessPlan[];
+    if (hasWhiteE4) plans = [italianGame, ruyLopez];
+    else if (hasWhiteD4) plans = [queensGambit, londonSystem];
+    else if (hasWhiteC4) plans = [englishOpening];
+    else plans = [italianGame, ruyLopez, queensGambit, londonSystem, englishOpening];
+
+    const shuffled = [...plans].sort(() => Math.random() - 0.5);
+    for (const plan of shuffled) {
+      for (const [fr, fc, tr, tc] of plan) {
+        const mv = findLegal(fr, fc, tr, tc);
+        if (mv && isSafeBookMove(mv)) return mv;
+      }
+    }
+    return null;
+  }
+
   // Count developed black pieces (knights/bishops moved off row 0)
   let developed = 0;
   if (!b[0][1] || b[0][1]?.type !== 'n') developed++;
@@ -690,19 +776,9 @@ function pickChessOpeningBookMove(state: ChessState, legal: ChessMove[]): ChessM
   if (!b[0][5] || b[0][5]?.type !== 'b') developed++;
   if (developed >= 3 && !state.castling.bK) return null;
 
-  const findLegal = (fr: number, fc: number, tr: number, tc: number) =>
-    legal.find((m) => m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc) ?? null;
-
-  const isSafeBookMove = (mv: ChessMove): boolean => {
-    const next = applyChessMove(state, mv);
-    const val = chessAlphaBeta(next, 1, -Infinity, Infinity, 1);
-    return val > evaluateChessBoard(state.board) - 85;
-  };
-
   const whiteE4 = b[4][4]?.color === 'w' && b[4][4]?.type === 'p';
   const whiteD4 = b[4][3]?.color === 'w' && b[4][3]?.type === 'p';
 
-  // Detect Black's already-committed pawn structure so multi-move lines stay coherent
   const hasBlackC5 = b[3][2]?.color === 'b' && b[3][2]?.type === 'p';
   const hasBlackE6 = b[2][4]?.color === 'b' && b[2][4]?.type === 'p';
   const hasBlackC6 = b[2][2]?.color === 'b' && b[2][2]?.type === 'p';
@@ -711,64 +787,63 @@ function pickChessOpeningBookMove(state: ChessState, legal: ChessMove[]): ChessM
   const hasBlackG6 = b[2][6]?.color === 'b' && b[2][6]?.type === 'p';
   const hasBlackB6 = b[2][1]?.color === 'b' && b[2][1]?.type === 'p';
 
-  type ChessPlan = [number, number, number, number][];
   let plans: ChessPlan[] = [];
 
   if (whiteE4) {
     const sicilianDragon: ChessPlan = [
-      [1, 2, 3, 2], // ...c5
-      [1, 3, 2, 3], // ...d6
-      [0, 6, 2, 5], // ...Nf6
-      [0, 1, 2, 2], // ...Nc6
-      [1, 6, 2, 6], // ...g6
-      [0, 5, 1, 6], // ...Bg7
-      [0, 4, 0, 6], // ...O-O
+      [1, 2, 3, 2],
+      [1, 3, 2, 3],
+      [0, 6, 2, 5],
+      [0, 1, 2, 2],
+      [1, 6, 2, 6],
+      [0, 5, 1, 6],
+      [0, 4, 0, 6],
     ];
     const sicilianClassical: ChessPlan = [
-      [1, 2, 3, 2], // ...c5
-      [0, 1, 2, 2], // ...Nc6
-      [1, 4, 2, 4], // ...e6
-      [0, 6, 2, 5], // ...Nf6
-      [0, 5, 1, 4], // ...Be7
-      [0, 4, 0, 6], // ...O-O
+      [1, 2, 3, 2],
+      [0, 1, 2, 2],
+      [1, 4, 2, 4],
+      [0, 6, 2, 5],
+      [0, 5, 1, 4],
+      [0, 4, 0, 6],
     ];
     const frenchDefense: ChessPlan = [
-      [1, 4, 2, 4], // ...e6
-      [1, 3, 3, 3], // ...d5
-      [0, 6, 2, 5], // ...Nf6
-      [1, 2, 3, 2], // ...c5
-      [0, 1, 2, 2], // ...Nc6
-      [0, 5, 1, 4], // ...Be7
-      [0, 4, 0, 6], // ...O-O
+      [1, 4, 2, 4],
+      [1, 3, 3, 3],
+      [0, 6, 2, 5],
+      [1, 2, 3, 2],
+      [0, 1, 2, 2],
+      [0, 5, 1, 4],
+      [0, 4, 0, 6],
     ];
     const caroKann: ChessPlan = [
-      [1, 2, 2, 2], // ...c6
-      [1, 3, 3, 3], // ...d5
-      [1, 4, 2, 4], // ...e6
-      [0, 6, 2, 5], // ...Nf6
-      [0, 5, 1, 4], // ...Be7
-      [0, 4, 0, 6], // ...O-O
+      [1, 2, 2, 2],
+      [1, 3, 3, 3],
+      [1, 4, 2, 4],
+      [0, 6, 2, 5],
+      [0, 5, 1, 4],
+      [0, 4, 0, 6],
     ];
     const openItalian: ChessPlan = [
-      [1, 4, 3, 4], // ...e5
-      [0, 1, 2, 2], // ...Nc6
-      [0, 5, 3, 2], // ...Bc5
-      [0, 6, 2, 5], // ...Nf6
-      [0, 4, 0, 6], // ...O-O
+      [1, 4, 3, 4],
+      [0, 1, 2, 2],
+      [0, 5, 3, 2],
+      [0, 6, 2, 5],
+      [0, 4, 0, 6],
     ];
     const openTwoKnights: ChessPlan = [
-      [1, 4, 3, 4], // ...e5
-      [0, 1, 2, 2], // ...Nc6
-      [0, 6, 2, 5], // ...Nf6
-      [0, 5, 1, 4], // ...Be7
-      [0, 4, 0, 6], // ...O-O
+      [1, 4, 3, 4],
+      [0, 1, 2, 2],
+      [0, 6, 2, 5],
+      [0, 5, 1, 4],
+      [0, 4, 0, 6],
     ];
     const pircModern: ChessPlan = [
-      [1, 3, 2, 3], // ...d6
-      [0, 6, 2, 5], // ...Nf6
-      [1, 6, 2, 6], // ...g6
-      [0, 5, 1, 6], // ...Bg7
-      [0, 4, 0, 6], // ...O-O
+      [1, 3, 2, 3],
+      [0, 6, 2, 5],
+      [1, 6, 2, 6],
+      [0, 5, 1, 6],
+      [0, 4, 0, 6],
     ];
 
     if (hasBlackC5) plans = [sicilianDragon, sicilianClassical];
@@ -779,36 +854,36 @@ function pickChessOpeningBookMove(state: ChessState, legal: ChessMove[]): ChessM
     else plans = [sicilianDragon, sicilianClassical, frenchDefense, caroKann, openItalian, openTwoKnights, pircModern];
   } else if (whiteD4) {
     const qgd: ChessPlan = [
-      [1, 3, 3, 3], // ...d5
-      [1, 4, 2, 4], // ...e6
-      [0, 6, 2, 5], // ...Nf6
-      [0, 5, 1, 4], // ...Be7
-      [0, 4, 0, 6], // ...O-O
-      [1, 2, 3, 2], // ...c5
+      [1, 3, 3, 3],
+      [1, 4, 2, 4],
+      [0, 6, 2, 5],
+      [0, 5, 1, 4],
+      [0, 4, 0, 6],
+      [1, 2, 3, 2],
     ];
     const kingsIndian: ChessPlan = [
-      [0, 6, 2, 5], // ...Nf6
-      [1, 6, 2, 6], // ...g6
-      [0, 5, 1, 6], // ...Bg7
-      [1, 3, 2, 3], // ...d6
-      [0, 4, 0, 6], // ...O-O
-      [1, 4, 3, 4], // ...e5
+      [0, 6, 2, 5],
+      [1, 6, 2, 6],
+      [0, 5, 1, 6],
+      [1, 3, 2, 3],
+      [0, 4, 0, 6],
+      [1, 4, 3, 4],
     ];
     const slavDefense: ChessPlan = [
-      [1, 3, 3, 3], // ...d5
-      [1, 2, 2, 2], // ...c6
-      [0, 6, 2, 5], // ...Nf6
-      [1, 4, 2, 4], // ...e6
-      [0, 5, 2, 3], // ...Bd6
-      [0, 4, 0, 6], // ...O-O
+      [1, 3, 3, 3],
+      [1, 2, 2, 2],
+      [0, 6, 2, 5],
+      [1, 4, 2, 4],
+      [0, 5, 2, 3],
+      [0, 4, 0, 6],
     ];
     const queensIndian: ChessPlan = [
-      [0, 6, 2, 5], // ...Nf6
-      [1, 4, 2, 4], // ...e6
-      [1, 1, 2, 1], // ...b6
-      [0, 2, 1, 1], // ...Bb7
-      [0, 5, 1, 4], // ...Be7
-      [0, 4, 0, 6], // ...O-O
+      [0, 6, 2, 5],
+      [1, 4, 2, 4],
+      [1, 1, 2, 1],
+      [0, 2, 1, 1],
+      [0, 5, 1, 4],
+      [0, 4, 0, 6],
     ];
 
     if (hasBlackG6) plans = [kingsIndian];
@@ -817,27 +892,26 @@ function pickChessOpeningBookMove(state: ChessState, legal: ChessMove[]): ChessM
     else if (hasBlackD5) plans = [qgd, slavDefense];
     else plans = [qgd, kingsIndian, slavDefense, queensIndian];
   } else {
-    // Against English (c4), Reti (Nf3), Bird (f4), etc.
     const reversedSicilian: ChessPlan = [
-      [1, 4, 3, 4], // ...e5
-      [0, 1, 2, 2], // ...Nc6
-      [0, 6, 2, 5], // ...Nf6
-      [0, 5, 3, 2], // ...Bc5
-      [0, 4, 0, 6], // ...O-O
+      [1, 4, 3, 4],
+      [0, 1, 2, 2],
+      [0, 6, 2, 5],
+      [0, 5, 3, 2],
+      [0, 4, 0, 6],
     ];
     const indianFlank: ChessPlan = [
-      [0, 6, 2, 5], // ...Nf6
-      [1, 6, 2, 6], // ...g6
-      [0, 5, 1, 6], // ...Bg7
-      [0, 4, 0, 6], // ...O-O
-      [1, 3, 2, 3], // ...d6
+      [0, 6, 2, 5],
+      [1, 6, 2, 6],
+      [0, 5, 1, 6],
+      [0, 4, 0, 6],
+      [1, 3, 2, 3],
     ];
     const classicalCenter: ChessPlan = [
-      [1, 3, 3, 3], // ...d5
-      [0, 6, 2, 5], // ...Nf6
-      [1, 4, 2, 4], // ...e6
-      [0, 5, 1, 4], // ...Be7
-      [0, 4, 0, 6], // ...O-O
+      [1, 3, 3, 3],
+      [0, 6, 2, 5],
+      [1, 4, 2, 4],
+      [0, 5, 1, 4],
+      [0, 4, 0, 6],
     ];
     if (hasBlackE5) plans = [reversedSicilian];
     else if (hasBlackG6) plans = [indianFlank];
@@ -858,34 +932,39 @@ function pickChessOpeningBookMove(state: ChessState, legal: ChessMove[]): ChessM
 }
 
 /**
- * Normalized advantage from Black (opponent) perspective for draw-offer evaluation:
+ * Normalized advantage from `aiColor` perspective for draw-offer evaluation:
  *   +1.0 ≈ ahead by ~1 minor piece (300 cp), negative = behind.
  */
-export function evaluateChessBotAdvantage(state: ChessState): number {
-  const blackMoves = getAllLegalChessMoves(state);
-  if (state.turn === 'b') {
-    if (blackMoves.length === 0) return isChessKingInCheck(state.board, 'b') ? -10 : 0;
-    for (const mv of blackMoves) {
+export function evaluateChessBotAdvantage(state: ChessState, aiColor: ChessColor = 'b'): number {
+  const oppColor: ChessColor = aiColor === 'b' ? 'w' : 'b';
+  const aiMoves = getAllLegalChessMoves(state);
+  if (state.turn === aiColor) {
+    if (aiMoves.length === 0) return isChessKingInCheck(state.board, aiColor) ? -10 : 0;
+    for (const mv of aiMoves) {
       const after = applyChessMove(state, mv);
-      if (getAllLegalChessMoves(after).length === 0 && isChessKingInCheck(after.board, 'w')) {
+      if (getAllLegalChessMoves(after).length === 0 && isChessKingInCheck(after.board, oppColor)) {
         return 5;
       }
     }
   }
-  return evaluateChessBoard(state.board) / 300;
+  const sign = aiColor === 'b' ? 1 : -1;
+  return (evaluateChessBoard(state.board) * sign) / 300;
 }
 
-export function isChessBotSeverelyLost(state: ChessState): boolean {
-  const blackMoves = getAllLegalChessMoves(state);
-  if (blackMoves.length === 0) return false;
-  for (const mv of blackMoves) {
-    const after = applyChessMove(state, mv);
-    if (getAllLegalChessMoves(after).length === 0 && isChessKingInCheck(after.board, 'w')) {
-      return false;
+export function isChessBotSeverelyLost(state: ChessState, aiColor: ChessColor = 'b'): boolean {
+  const oppColor: ChessColor = aiColor === 'b' ? 'w' : 'b';
+  const aiMoves = getAllLegalChessMoves(state);
+  if (aiMoves.length === 0) return false;
+  if (state.turn === aiColor) {
+    for (const mv of aiMoves) {
+      const after = applyChessMove(state, mv);
+      if (getAllLegalChessMoves(after).length === 0 && isChessKingInCheck(after.board, oppColor)) {
+        return false;
+      }
     }
   }
-  // Black (positive in evaluateChessBoard) down >= 950 cp (Queen+ equivalent)
-  return evaluateChessBoard(state.board) <= -950;
+  const sign = aiColor === 'b' ? 1 : -1;
+  return evaluateChessBoard(state.board) * sign <= -950;
 }
 
 function getChessSearchConfig(
@@ -901,100 +980,114 @@ function getChessSearchConfig(
   const isEndgame = totalPieces <= 16;
   switch (band) {
     case 'chukui':
-      return { baseDepth: 1, qDepth: 1, maxCandidates: 14, deepTopCount: 0, budgetMs: 60 };
+      return { baseDepth: 1, qDepth: 1, maxCandidates: 16, deepTopCount: 0, budgetMs: 70 };
     case 'buwang':
-      return { baseDepth: 1, qDepth: 1, maxCandidates: 20, deepTopCount: 0, budgetMs: 80 };
+      return { baseDepth: 2, qDepth: 1, maxCandidates: 22, deepTopCount: 0, budgetMs: 105 };
     case 'suoju':
-      return { baseDepth: 2, qDepth: 2, maxCandidates: 24, deepTopCount: 0, budgetMs: 120 };
+      return {
+        baseDepth: 2,
+        qDepth: 2,
+        maxCandidates: 28,
+        deepTopCount: isEndgame ? 4 : 2,
+        budgetMs: 145,
+      };
     case 'pozhen':
       return {
         baseDepth: 2,
         qDepth: 2,
-        maxCandidates: 32,
-        deepTopCount: isEndgame ? 5 : 0,
-        budgetMs: 160,
+        maxCandidates: 36,
+        deepTopCount: isEndgame ? 7 : 4,
+        budgetMs: 185,
       };
     case 'duoshuai':
       return {
         baseDepth: 2,
         qDepth: 3,
-        maxCandidates: 36,
-        deepTopCount: isEndgame ? 6 : 4,
-        budgetMs: 190,
+        maxCandidates: 40,
+        deepTopCount: isEndgame ? 8 : 6,
+        budgetMs: 215,
       };
     case 'guicai':
       return {
         baseDepth: 2,
         qDepth: 3,
-        maxCandidates: 40,
-        deepTopCount: isEndgame ? 7 : 5,
-        budgetMs: 210,
+        maxCandidates: 44,
+        deepTopCount: isEndgame ? 9 : 7,
+        budgetMs: 235,
       };
     case 'zhonghu':
       return {
         baseDepth: 2,
         qDepth: 3,
-        maxCandidates: 44,
-        deepTopCount: isEndgame ? 8 : 6,
-        budgetMs: 230,
+        maxCandidates: 48,
+        deepTopCount: isEndgame ? 10 : 8,
+        budgetMs: 250,
       };
     case 'zhiqizhe':
     default:
       return {
         baseDepth: 2,
         qDepth: 3,
-        maxCandidates: 48,
-        deepTopCount: isEndgame ? 10 : 7,
-        budgetMs: 250,
+        maxCandidates: 52,
+        deepTopCount: isEndgame ? 12 : 9,
+        budgetMs: 265,
       };
   }
 }
 
-export function pickAiChessMove(state: ChessState, skill?: BotSkillProfile): ChessMove | null {
-  const blackMoves = getAllLegalChessMoves(state);
-  if (blackMoves.length === 0) return null;
+export function pickAiChessMove(
+  state: ChessState,
+  skill?: BotSkillProfile,
+  aiColor: ChessColor = state.turn
+): ChessMove | null {
+  const oppColor: ChessColor = aiColor === 'b' ? 'w' : 'b';
+  const aiState: ChessState = state.turn === aiColor ? state : { ...state, turn: aiColor };
+  const aiMoves = getAllLegalChessMoves(aiState);
+  if (aiMoves.length === 0) return null;
 
   // Immediate checkmate
-  for (const mv of blackMoves) {
-    const after = applyChessMove(state, mv);
-    if (getAllLegalChessMoves(after).length === 0 && isChessKingInCheck(after.board, 'w')) {
+  for (const mv of aiMoves) {
+    const after = applyChessMove(aiState, mv);
+    if (getAllLegalChessMoves(after).length === 0 && isChessKingInCheck(after.board, oppColor)) {
       return mv;
     }
   }
 
   // Opening book when no immediate winning capture or check and skill permits
-  const hasTacticalCapture = blackMoves.some((m) => m.captured);
-  if ((!skill || skill.useOpeningBook) && !hasTacticalCapture && !isChessKingInCheck(state.board, 'b')) {
-    const book = pickChessOpeningBookMove(state, blackMoves);
+  const hasTacticalCapture = aiMoves.some((m) => m.captured);
+  if ((!skill || skill.useOpeningBook) && !hasTacticalCapture && !isChessKingInCheck(aiState.board, aiColor)) {
+    const book = pickChessOpeningBookMove(aiState, aiMoves, aiColor);
     if (book) return book;
   }
 
   let totalPieces = 0;
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
-      if (state.board[r][c]) totalPieces++;
+      if (aiState.board[r][c]) totalPieces++;
     }
   }
 
   const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
   const cfg = getChessSearchConfig(band, totalPieces);
   const startTime = Date.now();
-  const baseDeadline = startTime + Math.round(cfg.budgetMs * 0.65);
+  const baseDeadline = startTime + Math.round(cfg.budgetMs * 0.62);
   const deepDeadline = startTime + cfg.budgetMs;
+  const sign = aiColor === 'b' ? 1 : -1;
 
-  const ordered = orderChessMoves(state, blackMoves);
+  const ordered = orderChessMoves(aiState, aiMoves);
   const candidates = ordered.slice(0, Math.min(ordered.length, cfg.maxCandidates));
-  const ranked: { move: ChessMove; score: number; afterBlack: ChessState; bonus: number }[] = [];
+  const ranked: { move: ChessMove; score: number; afterAi: ChessState; bonus: number }[] = [];
 
   for (let i = 0; i < candidates.length; i++) {
     const move = candidates[i];
-    const afterBlack = applyChessMove(state, move);
-    const val =
+    const afterAi = applyChessMove(aiState, move);
+    const rawBlackPerspective =
       i === 0 || Date.now() < baseDeadline
-        ? chessAlphaBeta(afterBlack, cfg.baseDepth, -Infinity, Infinity, cfg.qDepth, baseDeadline)
-        : chessAlphaBeta(afterBlack, 1, -Infinity, Infinity, 1, deepDeadline);
+        ? chessAlphaBeta(afterAi, cfg.baseDepth, -Infinity, Infinity, cfg.qDepth, baseDeadline)
+        : chessAlphaBeta(afterAi, 1, -Infinity, Infinity, 1, deepDeadline);
+    const val = rawBlackPerspective * sign;
     const bonus = (move.isCastle ? 22 : 0) + (move.promotion ? 25 : 0);
-    ranked.push({ move, score: val + bonus, afterBlack, bonus });
+    ranked.push({ move, score: val + bonus, afterAi, bonus });
   }
 
   ranked.sort((a, b) => b.score - a.score);
@@ -1004,13 +1097,14 @@ export function pickAiChessMove(state: ChessState, skill?: BotSkillProfile): Che
     for (let i = 0; i < deepCount; i++) {
       if (Date.now() >= deepDeadline) break;
       const item = ranked[i];
-      const deepVal = chessAlphaBeta(item.afterBlack, 3, -Infinity, Infinity, cfg.qDepth, deepDeadline);
+      const deepVal =
+        chessAlphaBeta(item.afterAi, 3, -Infinity, Infinity, cfg.qDepth, deepDeadline) * sign;
       item.score = deepVal + item.bonus;
     }
     ranked.sort((a, b) => b.score - a.score);
   }
 
-  return pickMoveWithSkill(ranked, skill, 100) || blackMoves[0];
+  return pickMoveWithSkill(ranked, skill, 100) || aiMoves[0];
 }
 
 export function formatChessAlgebraic(piece: ChessPiece, move: ChessMove): string {

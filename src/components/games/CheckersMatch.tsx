@@ -12,6 +12,8 @@ import {
 } from '../../utils/botBehavior';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
 import { soundEngine } from '../../utils/sound';
+import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
+import { evaluateCheckersLive } from '../../utils/liveEvaluation';
 import {
   applyCheckersMove,
   CHECKERS_SIZE,
@@ -128,14 +130,18 @@ export function CheckersMatch({
   } | null;
 
   const [playerGoesFirst, setPlayerGoesFirst] = useState<boolean>(
-    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? Math.random() < 0.5
+    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? pickBalancedPlayerGoesFirst('checkers')
   );
+  const playerSide: CheckersSide = playerGoesFirst ? 'white' : 'black';
+  const aiSide: CheckersSide = playerGoesFirst ? 'black' : 'white';
+  const isFlipped = playerSide === 'black';
+  const playerColorLabel = playerSide === 'white' ? '象牙白' : '烏木黑';
+  const aiColorLabel = aiSide === 'white' ? '象牙白' : '烏木黑';
+
   const [board, setBoard] = useState<CheckersBoard>(
     () => snap?.board ?? createInitialCheckersBoard()
   );
-  const [turn, setTurn] = useState<CheckersSide>(
-    () => snap?.turn ?? (playerGoesFirst ? 'white' : 'black')
-  );
+  const [turn, setTurn] = useState<CheckersSide>(() => snap?.turn ?? 'white');
   const [selected, setSelected] = useState<CheckersPos | null>(null);
   const [lockedJumpPos, setLockedJumpPos] = useState<CheckersPos | null>(
     () => snap?.lockedJumpPos ?? null
@@ -143,6 +149,9 @@ export function CheckersMatch({
   const [jumpCombo, setJumpCombo] = useState(() => snap?.jumpCombo ?? 0);
   const [lastMove, setLastMove] = useState<CheckersMove | null>(() => snap?.lastMove ?? null);
   const [lastMoveId, setLastMoveId] = useState(0);
+  const [lastJumpSegments, setLastJumpSegments] = useState<
+    Array<{ from: CheckersPos; to: CheckersPos; isCapture: boolean; isOpponent: boolean; id: number }>
+  >([]);
   const [impactVfx, setImpactVfx] = useState<{
     id: number;
     pos: CheckersPos;
@@ -159,8 +168,8 @@ export function CheckersMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-      : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+      ? '隨機抽籤：您執【象牙白・先手】，請先落子（單步限時 2 分鐘）'
+      : `隨機抽籤：您執【烏木黑・後手】，${oppName} 執白先行`
   );
   const [gameOver, setGameOver] = useState<{
     result: 'win' | 'loss' | 'draw';
@@ -178,8 +187,8 @@ export function CheckersMatch({
   const [undoCooldownUntilPly, setUndoCooldownUntilPly] = useState(0);
 
   const {
-    playerClock: whiteClock,
-    opponentClock: blackClock,
+    playerClock,
+    opponentClock,
     turnClock,
     timedOutSide,
     timeoutReason,
@@ -188,7 +197,7 @@ export function CheckersMatch({
     getClockSnapshot,
   } = useMatchClock({
     timeControl: settings.timeControl,
-    isPlayerTurn: turn === 'white',
+    isPlayerTurn: turn === playerSide,
     active: !gameOver,
     moves,
     sessionId: isPractice ? undefined : sessionId,
@@ -332,18 +341,28 @@ export function CheckersMatch({
         ]);
       }
 
+      const isPlayer = side === playerSide;
       const res = applyCheckersMove(curBoard, mv);
       const nextCombo = mv.captured ? comboSoFar + 1 : 0;
       const notation = formatCheckersNotation(mv);
       const nextMoves: ReviewMove[] = [
         ...curMoves,
-        { ply: curMoves.length + 1, notation, actor: side === 'white' ? 'player' : 'opponent' },
+        { ply: curMoves.length + 1, notation, actor: isPlayer ? 'player' : 'opponent' },
       ];
 
       setBoard(res.board);
       setMoves(nextMoves);
       setLastMove(mv);
+      const nextTrailId = Date.now() + Math.floor(Math.random() * 1000);
       setLastMoveId((id) => id + 1);
+      const seg = {
+        from: mv.from,
+        to: mv.to,
+        isCapture: Boolean(mv.captured),
+        isOpponent: !isPlayer,
+        id: nextTrailId,
+      };
+      setLastJumpSegments((prev) => (comboSoFar > 0 ? [...prev, seg] : [seg]));
 
       const counts = countCheckersPieces(res.board);
       const opp: CheckersSide = side === 'white' ? 'black' : 'white';
@@ -354,13 +373,13 @@ export function CheckersMatch({
         triggerShake();
         triggerSeal({
           title: '全 殲 稱 王',
-          subtitle: side === 'white' ? '清場奪勝！' : '敵軍全殲己方棋子',
+          subtitle: isPlayer ? '清場奪勝！' : '敵軍全殲己方棋子',
           tone: 'royal',
         });
         finishMatch(
-          side === 'white' ? 'win' : 'loss',
-          side === 'white' ? '國際跳棋大獲全勝！' : '棋子耗盡惜敗',
-          side === 'white' ? `成功清除 ${oppDisplayName} 全部棋子` : `${oppDisplayName} 全數跳吃己方棋子`,
+          isPlayer ? 'win' : 'loss',
+          isPlayer ? '國際跳棋大獲全勝！' : '棋子耗盡惜敗',
+          isPlayer ? `成功清除 ${oppDisplayName} 全部棋子` : `${oppDisplayName} 全數跳吃己方棋子`,
           nextMoves
         );
         return;
@@ -369,10 +388,10 @@ export function CheckersMatch({
       if (res.canContinueJump) {
         triggerImpact(mv.captured ?? mv.to, false);
         setLockedJumpPos(mv.to);
-        setSelected(side === 'white' ? mv.to : null);
+        setSelected(isPlayer ? mv.to : null);
         setJumpCombo(nextCombo);
         setStatusBanner(
-          side === 'white' ? '可連續跳吃！請繼續以該棋子躍過敵子' : '對手發動連跳攻勢...'
+          isPlayer ? '可連續跳吃！請繼續以該棋子躍過敵子' : '對手發動連跳攻勢...'
         );
         soundEngine.play('capture', {
           enabled: settings.soundEnabled,
@@ -395,9 +414,9 @@ export function CheckersMatch({
           tone: 'royal',
         });
         finishMatch(
-          side === 'white' ? 'win' : 'loss',
-          side === 'white' ? '封鎖困殺獲勝！' : '無子可動惜敗',
-          side === 'white' ? `${oppDisplayName} 所有棋子均被封鎖無法移動` : '己方棋子已無合法路徑',
+          isPlayer ? 'win' : 'loss',
+          isPlayer ? '封鎖困殺獲勝！' : '無子可動惜敗',
+          isPlayer ? `${oppDisplayName} 所有棋子均被封鎖無法移動` : '己方棋子已無合法路徑',
           nextMoves
         );
         return;
@@ -414,7 +433,7 @@ export function CheckersMatch({
           subtitle: `${notation} 晉升雙向王棋`,
           tone: 'royal',
         });
-        setStatusBanner(`${side === 'white' ? '己方' : '對手'}棋子抵達底線加冕成王！`);
+        setStatusBanner(`${isPlayer ? '己方' : '對手'}棋子抵達底線加冕成王！`);
         soundEngine.play('royalFlip', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -441,7 +460,7 @@ export function CheckersMatch({
       } else if (mv.captured) {
         triggerImpact(mv.captured, false);
         const oppMustJump = oppMoves.some((m) => Boolean(m.captured));
-        setStatusBanner(opp === 'white' && oppMustJump ? '注意：輪到己方，依規則有吃必跳' : null);
+        setStatusBanner(opp === playerSide && oppMustJump ? '注意：輪到己方，依規則有吃必跳' : null);
         soundEngine.play('capture', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -451,7 +470,7 @@ export function CheckersMatch({
         });
       } else {
         const oppMustJump = oppMoves.some((m) => Boolean(m.captured));
-        setStatusBanner(opp === 'white' && oppMustJump ? '有吃必跳：請以標記棋子跳吃敵子' : null);
+        setStatusBanner(opp === playerSide && oppMustJump ? '有吃必跳：請以標記棋子跳吃敵子' : null);
         soundEngine.play('move', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -466,6 +485,7 @@ export function CheckersMatch({
     [
       finishMatch,
       oppDisplayName,
+      playerSide,
       settings.boardTheme,
       settings.soundEnabled,
       settings.soundStyle,
@@ -476,8 +496,8 @@ export function CheckersMatch({
     ]
   );
 
-  const clocksRef = useRef({ player: whiteClock, opp: blackClock });
-  clocksRef.current = { player: whiteClock, opp: blackClock };
+  const clocksRef = useRef({ player: playerClock, opp: opponentClock });
+  clocksRef.current = { player: playerClock, opp: opponentClock };
   const movesRef = useRef(moves);
   movesRef.current = moves;
 
@@ -492,9 +512,9 @@ export function CheckersMatch({
       finishMatch('win', '對手離線超時獲勝', `${oppDisplayName} 離開對局且逾時未歸，您獲勝！`, movesRef.current),
   });
 
-  // Opponent Turn (Black — handles both single moves and multi-jump chain ticks)
+  // Opponent Turn (handles both single moves and multi-jump chain ticks)
   useEffect(() => {
-    if (turn !== 'black' || gameOver) return;
+    if (turn !== aiSide || gameOver) return;
     let delayMs: number;
     let effectiveSkill = botSkill;
     let planAction: 'move' | 'resign' | 'rage_quit_disconnect' = 'move';
@@ -504,14 +524,14 @@ export function CheckersMatch({
     if (lockedJumpPos) {
       delayMs = isPractice ? 520 : Math.round(700 + Math.random() * 450);
     } else {
-      const legalBlack = getAllLegalCheckersMoves(board, 'black', null);
+      const legalAi = getAllLegalCheckersMoves(board, aiSide, null);
       const pieceCounts = countCheckersPieces(board);
       const isCritical =
-        legalBlack.some((m) => Boolean(m.captured)) || pieceCounts.white + pieceCounts.black <= 8;
+        legalAi.some((m) => Boolean(m.captured)) || pieceCounts.white + pieceCounts.black <= 8;
       const plan = botPsych.planTurn({
         baseSkill: botSkill,
-        botAdvantage: evaluateCheckersBotAdvantage(board),
-        severelyLost: isCheckersBotSeverelyLost(board),
+        botAdvantage: evaluateCheckersBotAdvantage(board, aiSide),
+        severelyLost: isCheckersBotSeverelyLost(board, aiSide),
         plyCount: moves.length,
         isCritical,
         opponentClockSec: clocksRef.current.opp,
@@ -537,18 +557,19 @@ export function CheckersMatch({
       if (!lockedJumpPos && shouldOfferDraw) {
         botPsych.triggerProposeDraw();
       }
-      const mv = pickAiCheckersMove(board, lockedJumpPos, effectiveSkill);
+      const mv = pickAiCheckersMove(board, lockedJumpPos, effectiveSkill, aiSide);
       if (!mv) {
         finishMatch('win', '封鎖制勝！', `${oppDisplayName} 無子可動`, moves);
         return;
       }
-      executeMove('black', mv, board, moves, jumpCombo, false);
+      executeMove(aiSide, mv, board, moves, jumpCombo, false);
     }, delayMs);
 
     return () => {
       if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     };
   }, [
+    aiSide,
     board,
     botPsych.planTurn,
     botPsych.triggerProposeDraw,
@@ -565,26 +586,27 @@ export function CheckersMatch({
     turn,
   ]);
 
-  const legalWhiteMoves =
-    turn === 'white' && !gameOver
-      ? getAllLegalCheckersMoves(board, 'white', lockedJumpPos)
+  const legalPlayerMoves =
+    turn === playerSide && !gameOver
+      ? getAllLegalCheckersMoves(board, playerSide, lockedJumpPos)
       : [];
-  const mustCapture = legalWhiteMoves.some((m) => Boolean(m.captured));
+  const mustCapture = legalPlayerMoves.some((m) => Boolean(m.captured));
   const selectedMoves = selected
-    ? legalWhiteMoves.filter((m) => m.from.r === selected.r && m.from.c === selected.c)
+    ? legalPlayerMoves.filter((m) => m.from.r === selected.r && m.from.c === selected.c)
     : [];
 
   const handleSquareClick = (r: number, c: number) => {
-    if (turn !== 'white' || gameOver) return;
+    if (turn !== playerSide || gameOver) return;
 
     // 1. Click a legal destination for the selected piece
     const chosen = selectedMoves.find((m) => m.to.r === r && m.to.c === c);
     if (chosen) {
       // Check if moving our last piece walks straight into an immediate losing jump-capture
       const countsNow = countCheckersPieces(board);
-      if (countsNow.white === 1 && !lockedJumpPos) {
+      const myCount = playerSide === 'white' ? countsNow.white : countsNow.black;
+      if (myCount === 1 && !lockedJumpPos) {
         const simRes = applyCheckersMove(board, chosen);
-        const oppReplies = getAllLegalCheckersMoves(simRes.board, 'black');
+        const oppReplies = getAllLegalCheckersMoves(simRes.board, aiSide);
         const instantDeath = oppReplies.some((m) => Boolean(m.captured));
         if (instantDeath) {
           triggerShake();
@@ -601,23 +623,23 @@ export function CheckersMatch({
             detail: '請選擇能避開對手斜向跳吃路線的安全黑格。',
             onConfirmAnyway: () => {
               setFatalWarning(null);
-              executeMove('white', chosen, board, moves, jumpCombo, !lockedJumpPos);
+              executeMove(playerSide, chosen, board, moves, jumpCombo, !lockedJumpPos);
             },
           });
           return;
         }
       }
-      executeMove('white', chosen, board, moves, jumpCombo, !lockedJumpPos);
+      executeMove(playerSide, chosen, board, moves, jumpCombo, !lockedJumpPos);
       return;
     }
 
     // During a multi-jump chain, piece is locked
     if (lockedJumpPos) return;
 
-    // 2. Select a white piece that has legal moves
+    // 2. Select a player piece that has legal moves
     const clicked = board[r][c];
-    if (clicked && clicked.side === 'white') {
-      const pieceMoves = legalWhiteMoves.filter((m) => m.from.r === r && m.from.c === c);
+    if (clicked && clicked.side === playerSide) {
+      const pieceMoves = legalPlayerMoves.filter((m) => m.from.r === r && m.from.c === c);
       if (pieceMoves.length === 0) {
         setStatusBanner(
           mustCapture ? '依國際跳棋規則「有吃必跳」，請選擇可跳吃的棋子！' : '該棋子目前無合法路徑'
@@ -662,7 +684,7 @@ export function CheckersMatch({
       }, decision.thinkDelayMs);
       return;
     }
-    if (history.length === 0 || turn !== 'white') return;
+    if (history.length === 0 || turn !== playerSide) return;
     const prev = history[history.length - 1];
     setHistory((h) => h.slice(0, -1));
     setBoard(prev.board);
@@ -671,6 +693,7 @@ export function CheckersMatch({
     setLockedJumpPos(null);
     setJumpCombo(0);
     setLastMove(null);
+    setLastJumpSegments([]);
     setStatusBanner('已悔棋回到上一手');
   };
 
@@ -683,14 +706,15 @@ export function CheckersMatch({
     matchFinishedRef.current = false;
     if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    const nextFirst = Math.random() < 0.5;
+    const nextFirst = pickBalancedPlayerGoesFirst('checkers', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     setBoard(createInitialCheckersBoard());
-    setTurn(nextFirst ? 'white' : 'black');
+    setTurn('white');
     setSelected(null);
     setLockedJumpPos(null);
     setJumpCombo(0);
     setLastMove(null);
+    setLastJumpSegments([]);
     setImpactVfx(null);
     setSeal(null);
     setHistory([]);
@@ -699,8 +723,8 @@ export function CheckersMatch({
     setUndoCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-        : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+        ? '隨機抽籤：您執【象牙白・先手】，請先落子（單步限時 2 分鐘）'
+        : `隨機抽籤：您執【烏木黑・後手】，${oppName} 執白先行`
     );
     resetClocks();
     botPsych.resetPsychology();
@@ -708,16 +732,26 @@ export function CheckersMatch({
   };
 
   const counts = countCheckersPieces(board);
+  const playerCount = playerSide === 'white' ? counts.white : counts.black;
+  const playerKings = playerSide === 'white' ? counts.whiteKings : counts.blackKings;
+  const oppCount = aiSide === 'black' ? counts.black : counts.white;
+  const oppKings = aiSide === 'black' ? counts.blackKings : counts.whiteKings;
+
   const cellSize = 40;
   const pad = 20;
   const boardPx = pad * 2 + cellSize * CHECKERS_SIZE;
+  const toDisp = (idx: number) => (isFlipped ? CHECKERS_SIZE - 1 - idx : idx);
   const getCenter = (r: number, c: number) => ({
-    x: pad + c * cellSize + cellSize / 2,
-    y: pad + r * cellSize + cellSize / 2,
+    x: pad + toDisp(c) * cellSize + cellSize / 2,
+    y: pad + toDisp(r) * cellSize + cellSize / 2,
   });
 
   const forcedPieceKeys = new Set(
-    mustCapture ? legalWhiteMoves.map((m) => `${m.from.r}-${m.from.c}`) : []
+    mustCapture ? legalPlayerMoves.map((m) => `${m.from.r}-${m.from.c}`) : []
+  );
+  const liveEvaluation = useMemo(
+    () => evaluateCheckersLive(board, playerSide),
+    [board, playerSide]
   );
 
   return (
@@ -733,31 +767,32 @@ export function CheckersMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
+        liveEvaluation={liveEvaluation}
         opponentStrip={
           <PlayerStrip
-            nameLine={`${oppDisplayName}（烏木黑 · 餘 ${counts.black} 子${turn === 'black' ? ' · 思考中' : ''}）`}
-            subLine={`${oppSubLinePrefix} · 王棋 ${counts.blackKings} · ${playerGoesFirst ? '後手' : '先手'}`}
+            nameLine={`${oppDisplayName}（${aiColorLabel} · 餘 ${oppCount} 子${turn === aiSide ? ' · 思考中' : ''}）`}
+            subLine={`${oppSubLinePrefix} · 王棋 ${oppKings} · ${playerGoesFirst ? '後手' : '先手'}`}
             avatarUrl={oppAvatar}
             avatarAlt={oppName}
-            clockText={formatClock(blackClock)}
+            clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'black' && !gameOver}
+            isActiveTurn={turn === aiSide && !gameOver}
             badges={oppBadges}
           />
         }
         playerStrip={
           <PlayerStrip
-            nameLine={`${profile.name}（象牙白 · 餘 ${counts.white} 子${
-              turn === 'white' ? ' · 輪到己方' : ''
+            nameLine={`${profile.name}（${playerColorLabel} · 餘 ${playerCount} 子${
+              turn === playerSide ? ' · 輪到己方' : ''
             }）`}
-            subLine={`${gameStats.rankTitle} · ${gameStats.elo} · 王棋 ${counts.whiteKings} · ${playerGoesFirst ? '先手' : '後手'}`}
+            subLine={`${gameStats.rankTitle} · ${gameStats.elo} · 王棋 ${playerKings} · ${playerGoesFirst ? '先手' : '後手'}`}
             avatarUrl={profile.avatarUrl}
             avatarAlt={profile.name}
-            clockText={formatClock(whiteClock)}
+            clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'white' && !gameOver}
+            isActiveTurn={turn === playerSide && !gameOver}
           />
         }
         actions={[
@@ -766,7 +801,7 @@ export function CheckersMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length === 0 || turn !== 'white' || !!gameOver
+              ? history.length === 0 || turn !== playerSide || !!gameOver
               : moves.length === 0 || !!gameOver || undoPending,
             onClick: handleUndo,
           },
@@ -821,8 +856,8 @@ export function CheckersMatch({
                   return (
                     <rect
                       key={`ck-sq-${r}-${c}`}
-                      x={pad + c * cellSize}
-                      y={pad + r * cellSize}
+                      x={pad + toDisp(c) * cellSize}
+                      y={pad + toDisp(r) * cellSize}
                       width={cellSize}
                       height={cellSize}
                       fill={isDark ? '#5C3A20' : '#F3E5CE'}
@@ -842,19 +877,6 @@ export function CheckersMatch({
                 stroke="#D4A860"
                 strokeWidth="1.6"
               />
-
-              {/* Last Move Charge Trail */}
-              {lastMove && (
-                <MoveArcTrailSvg
-                  key={`chk-trail-${lastMoveId}`}
-                  fromX={getCenter(lastMove.from.r, lastMove.from.c).x}
-                  fromY={getCenter(lastMove.from.r, lastMove.from.c).y}
-                  toX={getCenter(lastMove.to.r, lastMove.to.c).x}
-                  toY={getCenter(lastMove.to.r, lastMove.to.c).y}
-                  prefix="chk"
-                  isCapture={Boolean(lastMove.captured)}
-                />
-              )}
 
               {/* Selection Halo */}
               {selected && (
@@ -880,7 +902,7 @@ export function CheckersMatch({
                       {piece && !isJustMoved && (
                         <g
                           transform={`translate(${x}, ${isSel ? y - 3 : y})`}
-                          className={piece.side === 'white' && turn === 'white' ? 'cursor-pointer' : ''}
+                          className={piece.side === playerSide && turn === playerSide ? 'cursor-pointer' : ''}
                           onClick={() => handleSquareClick(r, c)}
                         >
                           {/* 3D shadow + ridged rim */}
@@ -942,7 +964,7 @@ export function CheckersMatch({
                     <g
                       transform={`translate(${toCoord.x}, ${isSel ? toCoord.y - 3 : toCoord.y})`}
                       className={
-                        movedPiece.side === 'white' && turn === 'white' ? 'cursor-pointer' : ''
+                        movedPiece.side === playerSide && turn === playerSide ? 'cursor-pointer' : ''
                       }
                       onClick={() => handleSquareClick(lastMove.to.r, lastMove.to.c)}
                     >
@@ -1006,6 +1028,33 @@ export function CheckersMatch({
                     </g>
                   );
                 })()}
+
+              {/* High-contrast Move & Multi-Jump Trajectory rendered above pieces */}
+              {lastJumpSegments.length > 0
+                ? lastJumpSegments.map((seg, idx) => (
+                    <MoveArcTrailSvg
+                      key={`chk-seg-${seg.id}-${idx}`}
+                      fromX={getCenter(seg.from.r, seg.from.c).x}
+                      fromY={getCenter(seg.from.r, seg.from.c).y}
+                      toX={getCenter(seg.to.r, seg.to.c).x}
+                      toY={getCenter(seg.to.r, seg.to.c).y}
+                      prefix={`chk${idx}`}
+                      isCapture={seg.isCapture}
+                      isOpponent={seg.isOpponent}
+                    />
+                  ))
+                : lastMove && (
+                    <MoveArcTrailSvg
+                      key={`chk-trail-${lastMoveId}`}
+                      fromX={getCenter(lastMove.from.r, lastMove.from.c).x}
+                      fromY={getCenter(lastMove.from.r, lastMove.from.c).y}
+                      toX={getCenter(lastMove.to.r, lastMove.to.c).x}
+                      toY={getCenter(lastMove.to.r, lastMove.to.c).y}
+                      prefix="chk"
+                      isCapture={Boolean(lastMove.captured)}
+                      isOpponent={board[lastMove.to.r]?.[lastMove.to.c]?.side === aiSide}
+                    />
+                  )}
 
               {/* Legal Move Nodes above pieces */}
               {selectedMoves.map((m) => {
@@ -1079,6 +1128,8 @@ export function CheckersMatch({
         subtitle={gameOver?.subtitle ?? ''}
         eloDelta={gameOver?.record.eloDelta ?? 0}
         postMatchElo={gameOver?.record.postMatchElo}
+        opponentEloDelta={gameOver?.record.opponentEloDelta}
+        opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
         gameType="checkers"
         player={{
           name: profile.name,

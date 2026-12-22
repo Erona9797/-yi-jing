@@ -12,6 +12,8 @@ import {
 } from '../../utils/botBehavior';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
 import { soundEngine } from '../../utils/sound';
+import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
+import { evaluateGomokuLive } from '../../utils/liveEvaluation';
 import {
   cloneGomokuBoard,
   createInitialGomokuBoard,
@@ -29,6 +31,7 @@ import {
   type GomokuSide,
 } from '../../games/gomokuEngine';
 import {
+  ActionBeaconSvg,
   CaptureBurstSvg,
   CheckThreatHaloSvg,
   FatalMoveWarningModal,
@@ -123,12 +126,15 @@ export function GomokuMatch({
   } | null;
 
   const [playerGoesFirst, setPlayerGoesFirst] = useState<boolean>(
-    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? Math.random() < 0.5
+    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? pickBalancedPlayerGoesFirst('gomoku')
   );
+  const playerSide: GomokuSide = playerGoesFirst ? 'black' : 'white';
+  const aiSide: GomokuSide = playerGoesFirst ? 'white' : 'black';
+  const playerColorLabel = playerSide === 'black' ? '黑' : '白';
+  const aiColorLabel = aiSide === 'black' ? '黑' : '白';
+
   const [board, setBoard] = useState<GomokuBoard>(() => snap?.board ?? createInitialGomokuBoard());
-  const [turn, setTurn] = useState<GomokuSide>(
-    () => snap?.turn ?? (playerGoesFirst ? 'black' : 'white')
-  );
+  const [turn, setTurn] = useState<GomokuSide>(() => snap?.turn ?? 'black');
   const [lastMove, setLastMove] = useState<GomokuPos | null>(() => snap?.lastMove ?? null);
   const [winLine, setWinLine] = useState<GomokuPos[] | null>(null);
   const [placeVfx, setPlaceVfx] = useState<{ id: number; pos: GomokuPos; winning: boolean } | null>(null);
@@ -143,8 +149,8 @@ export function GomokuMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-      : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+      ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
+      : `隨機抽籤：您執【白子・後手】，${oppName} 執黑先落子`
   );
   const [gameOver, setGameOver] = useState<{
     result: 'win' | 'loss' | 'draw';
@@ -163,8 +169,8 @@ export function GomokuMatch({
   const wood = getBoardWoodColors(settings.boardTheme);
 
   const {
-    playerClock: blackClock,
-    opponentClock: whiteClock,
+    playerClock,
+    opponentClock,
     turnClock,
     timedOutSide,
     timeoutReason,
@@ -173,7 +179,7 @@ export function GomokuMatch({
     getClockSnapshot,
   } = useMatchClock({
     timeControl: settings.timeControl,
-    isPlayerTurn: turn === 'black',
+    isPlayerTurn: turn === playerSide,
     active: !gameOver,
     moves,
     sessionId: isPractice ? undefined : sessionId,
@@ -283,11 +289,11 @@ export function GomokuMatch({
       return;
     }
     if (timedOutSide === 'player') {
-      finishMatch('loss', '超時判負', '黑方思考時間已耗盡', moves);
+      finishMatch('loss', '超時判負', `${playerColorLabel}方思考時間已耗盡`, moves);
     } else {
       finishMatch('win', '對手超時獲勝', `${oppDisplayName} 思考時間已耗盡`, moves);
     }
-  }, [finishMatch, gameOver, moves, oppDisplayName, timedOutSide, timeoutReason]);
+  }, [finishMatch, gameOver, moves, oppDisplayName, playerColorLabel, timedOutSide, timeoutReason]);
 
   const placeStone = useCallback(
     (
@@ -307,6 +313,8 @@ export function GomokuMatch({
         ]);
       }
 
+      const isPlayer = side === playerSide;
+      const sideLabel = side === 'black' ? '黑' : '白';
       const nextBoard = cloneGomokuBoard(curBoard);
       nextBoard[r][c] = side;
       const coord = formatGomokuCoord(r, c);
@@ -314,8 +322,8 @@ export function GomokuMatch({
         ...curMoves,
         {
           ply: curMoves.length + 1,
-          notation: `${side === 'black' ? '黑' : '白'} ${coord}`,
-          actor: side === 'black' ? 'player' : 'opponent',
+          notation: `${sideLabel} ${coord}`,
+          actor: isPlayer ? 'player' : 'opponent',
         },
       ];
 
@@ -330,8 +338,8 @@ export function GomokuMatch({
         triggerShake();
         triggerSeal({
           title: '五 子 連 珠',
-          subtitle: side === 'black' ? `黑落 ${coord} 一線貫穿` : `白落 ${coord} 率先連五`,
-          tone: side === 'black' ? 'jade' : 'check',
+          subtitle: isPlayer ? `${sideLabel}落 ${coord} 一線貫穿` : `${sideLabel}落 ${coord} 率先連五`,
+          tone: isPlayer ? 'jade' : 'check',
         });
         soundEngine.play('check', {
           enabled: settings.soundEnabled,
@@ -341,9 +349,9 @@ export function GomokuMatch({
           boardTheme: settings.boardTheme,
         });
         finishMatch(
-          side === 'black' ? 'win' : 'loss',
-          side === 'black' ? '五子連珠獲勝！' : '對手五子連珠',
-          side === 'black' ? `第 ${nextMoves.length} 手落子 ${coord} 連成五子` : `${oppDisplayName} 於 ${coord} 完成五子連線`,
+          isPlayer ? 'win' : 'loss',
+          isPlayer ? '五子連珠獲勝！' : '對手五子連珠',
+          isPlayer ? `第 ${nextMoves.length} 手落子 ${coord} 連成五子` : `${oppDisplayName} 於 ${coord} 完成五子連線`,
           nextMoves
         );
         return;
@@ -356,17 +364,17 @@ export function GomokuMatch({
 
       triggerVfx({ r, c }, false);
       const nextTurn: GomokuSide = side === 'black' ? 'white' : 'black';
-      if (nextTurn === 'black') {
-        const whiteThreats = findGomokuImmediateWinPoints(nextBoard, 'white');
-        if (whiteThreats.length > 0) {
+      if (nextTurn === playerSide) {
+        const oppThreats = findGomokuImmediateWinPoints(nextBoard, aiSide);
+        if (oppThreats.length > 0) {
           setStatusBanner(
-            `勝負警報！白方下一手將於紅圈處（${whiteThreats
+            `勝負警報！${aiColorLabel}方下一手將於紅圈處（${oppThreats
               .map((p) => formatGomokuCoord(p.r, p.c))
               .join(' / ')}）五子連珠，請立即封堵！`
           );
           triggerSeal({
             title: '衝 四 警 報',
-            subtitle: '白方下一手直接五子連珠！',
+            subtitle: `${aiColorLabel}方下一手直接五子連珠！`,
             tone: 'check',
           });
           soundEngine.play(settings.alertSound ? 'check' : 'move', {
@@ -391,8 +399,11 @@ export function GomokuMatch({
       setTurn(nextTurn);
     },
     [
+      aiColorLabel,
+      aiSide,
       finishMatch,
       oppDisplayName,
+      playerSide,
       settings.alertSound,
       settings.boardTheme,
       settings.soundEnabled,
@@ -404,8 +415,8 @@ export function GomokuMatch({
     ]
   );
 
-  const clocksRef = useRef({ player: blackClock, opp: whiteClock });
-  clocksRef.current = { player: blackClock, opp: whiteClock };
+  const clocksRef = useRef({ player: playerClock, opp: opponentClock });
+  clocksRef.current = { player: playerClock, opp: opponentClock };
   const movesRef = useRef(moves);
   movesRef.current = moves;
 
@@ -420,14 +431,14 @@ export function GomokuMatch({
       finishMatch('win', '對手離線超時獲勝', `${oppDisplayName} 離開對局且逾時未歸，您獲勝！`, movesRef.current),
   });
 
-  // Opponent Turn (White)
+  // Opponent Turn
   useEffect(() => {
-    if (turn !== 'white' || gameOver) return;
-    const isCritical = hasUrgentGomokuThreat(board) || moves.length >= 24;
+    if (turn !== aiSide || gameOver) return;
+    const isCritical = hasUrgentGomokuThreat(board, playerSide) || moves.length >= 24;
     const plan = botPsych.planTurn({
       baseSkill: botSkill,
-      botAdvantage: evaluateGomokuBotAdvantage(board),
-      severelyLost: isGomokuBotSeverelyLost(board),
+      botAdvantage: evaluateGomokuBotAdvantage(board, aiSide),
+      severelyLost: isGomokuBotSeverelyLost(board, aiSide),
       plyCount: moves.length,
       isCritical,
       opponentClockSec: clocksRef.current.opp,
@@ -446,18 +457,19 @@ export function GomokuMatch({
       if (plan.proposeDraw) {
         botPsych.triggerProposeDraw();
       }
-      const pt = pickAiGomokuMove(board, plan.effectiveSkill);
+      const pt = pickAiGomokuMove(board, plan.effectiveSkill, aiSide);
       if (!pt) {
         finishMatch('draw', '滿盤弈和', '盤面已無空位', moves);
         return;
       }
-      placeStone('white', pt.r, pt.c, board, moves, lastMove, false);
+      placeStone(aiSide, pt.r, pt.c, board, moves, lastMove, false);
     }, plan.delayMs);
 
     return () => {
       if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     };
   }, [
+    aiSide,
     board,
     botPsych.planTurn,
     botPsych.triggerProposeDraw,
@@ -469,17 +481,18 @@ export function GomokuMatch({
     moves,
     oppDisplayName,
     placeStone,
+    playerSide,
     turn,
   ]);
 
   const aiLethalPoints =
-    turn === 'black' && !gameOver ? findGomokuImmediateWinPoints(board, 'white') : [];
+    turn === playerSide && !gameOver ? findGomokuImmediateWinPoints(board, aiSide) : [];
 
   const handleIntersectionClick = (r: number, c: number) => {
-    if (turn !== 'black' || gameOver || board[r][c] !== null) return;
+    if (turn !== playerSide || gameOver || board[r][c] !== null) return;
     // Check if opponent has an immediate 1-move five-in-a-row threat that player failed to block (and player isn't winning right now)
     if (aiLethalPoints.length > 0) {
-      const playerWinsNow = Boolean(findGomokuWinLine(board, r, c, 'black'));
+      const playerWinsNow = Boolean(findGomokuWinLine(board, r, c, playerSide));
       const blocksThreat = aiLethalPoints.some((pt) => pt.r === r && pt.c === c);
       if (!playerWinsNow && !blocksThreat) {
         triggerShake();
@@ -493,21 +506,21 @@ export function GomokuMatch({
         setFatalWarning({
           title: '勝負警報：落子於此您將直接落敗！',
           message: '如果移動此步您將立即落敗，請重新移動至紅圈標記處封堵！',
-          detail: `對手白棋已在 ${aiLethalPoints
+          detail: `對手${aiColorLabel}棋已在 ${aiLethalPoints
             .map((p) => formatGomokuCoord(p.r, p.c))
             .join('、')} 形成四子連線，若不優先封堵（除非己方直接五子連珠獲勝），對手下一手將直接取勝。`,
           onConfirmAnyway:
             aiLethalPoints.length >= 2
               ? () => {
                   setFatalWarning(null);
-                  placeStone('black', r, c, board, moves, lastMove, true);
+                  placeStone(playerSide, r, c, board, moves, lastMove, true);
                 }
               : undefined,
         });
         return;
       }
     }
-    placeStone('black', r, c, board, moves, lastMove, true);
+    placeStone(playerSide, r, c, board, moves, lastMove, true);
   };
 
   const handleUndo = () => {
@@ -535,7 +548,7 @@ export function GomokuMatch({
       }, decision.thinkDelayMs);
       return;
     }
-    if (history.length === 0 || turn !== 'black') return;
+    if (history.length === 0 || turn !== playerSide) return;
     const prev = history[history.length - 1];
     setHistory((h) => h.slice(0, -1));
     setBoard(prev.board);
@@ -554,10 +567,10 @@ export function GomokuMatch({
     matchFinishedRef.current = false;
     if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    const nextFirst = Math.random() < 0.5;
+    const nextFirst = pickBalancedPlayerGoesFirst('gomoku', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     setBoard(createInitialGomokuBoard());
-    setTurn(nextFirst ? 'black' : 'white');
+    setTurn('black');
     setLastMove(null);
     setWinLine(null);
     setPlaceVfx(null);
@@ -568,8 +581,8 @@ export function GomokuMatch({
     setUndoCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-        : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+        ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
+        : `隨機抽籤：您執【白子・後手】，${oppName} 執黑先落子`
     );
     resetClocks();
     botPsych.resetPsychology();
@@ -590,6 +603,11 @@ export function GomokuMatch({
     { r: 11, c: 11 },
   ];
 
+  const liveEvaluation = useMemo(
+    () => evaluateGomokuLive(board, playerSide),
+    [board, playerSide]
+  );
+
   return (
     <>
       <MatchLayout
@@ -603,31 +621,32 @@ export function GomokuMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
+        liveEvaluation={liveEvaluation}
         opponentStrip={
           <PlayerStrip
-            nameLine={`${oppDisplayName}（執白${turn === 'white' ? ' · 思考中' : ''}）`}
+            nameLine={`${oppDisplayName}（執${aiColorLabel}${turn === aiSide ? ' · 思考中' : ''}）`}
             subLine={`${oppSubLinePrefix} · ${playerGoesFirst ? '後手' : '先手'}`}
             avatarUrl={oppAvatar}
             avatarAlt={oppName}
-            clockText={formatClock(whiteClock)}
+            clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'white' && !gameOver}
+            isActiveTurn={turn === aiSide && !gameOver}
             badges={oppBadges}
           />
         }
         playerStrip={
           <PlayerStrip
-            nameLine={`${profile.name}（第 ${moves.length + 1} 手 · ${
-              turn === 'black' ? '輪到黑方' : '等待對手'
+            nameLine={`${profile.name}（執${playerColorLabel} · 第 ${moves.length + 1} 手 · ${
+              turn === playerSide ? '輪到己方' : '等待對手'
             }）`}
             subLine={`${gameStats.rankTitle} · ${gameStats.elo} · ${playerGoesFirst ? '先手' : '後手'}`}
             avatarUrl={profile.avatarUrl}
             avatarAlt={profile.name}
-            clockText={formatClock(blackClock)}
+            clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'black' && !gameOver}
+            isActiveTurn={turn === playerSide && !gameOver}
           />
         }
         actions={[
@@ -636,7 +655,7 @@ export function GomokuMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length === 0 || turn !== 'black' || !!gameOver
+              ? history.length === 0 || turn !== playerSide || !!gameOver
               : moves.length === 0 || !!gameOver || undoPending,
             onClick: handleUndo,
           },
@@ -742,13 +761,12 @@ export function GomokuMatch({
               {board.map((row, r) =>
                 row.map((stone, c) => {
                   const { x, y } = getPt(r, c);
-                  const isLast = lastMove?.r === r && lastMove?.c === c;
                   const isWinStone = winLine?.some((p) => p.r === r && p.c === c);
 
                   return (
                     <g
                       key={`gmk-${r}-${c}`}
-                      className={stone === null && turn === 'black' && !gameOver ? 'cursor-pointer' : ''}
+                      className={stone === null && turn === playerSide && !gameOver ? 'cursor-pointer' : ''}
                       onClick={() => handleIntersectionClick(r, c)}
                     >
                       <rect
@@ -770,17 +788,24 @@ export function GomokuMatch({
                           filter="url(#gmk-shadow)"
                         />
                       )}
-
-                      {isLast && stone && !isWinStone && (
-                        <g pointerEvents="none">
-                          <circle cx={x} cy={y} r="4.6" fill="none" stroke="#38BDF8" strokeWidth="1.6" />
-                          <circle cx={x} cy={y} r="2.2" fill="#DC2626" stroke="#FFFFFF" strokeWidth="0.8" />
-                        </g>
-                      )}
                     </g>
                   );
                 })
               )}
+
+              {/* Persistent High-Contrast Last-Placed Stone Beacon (vermilion for opponent, sapphire for player) */}
+              {lastMove &&
+                board[lastMove.r]?.[lastMove.c] &&
+                !winLine?.some((p) => p.r === lastMove.r && p.c === lastMove.c) && (
+                  <ActionBeaconSvg
+                    key={`gmk-last-beacon-${lastMove.r}-${lastMove.c}-${moves.length}`}
+                    x={getPt(lastMove.r, lastMove.c).x}
+                    y={getPt(lastMove.r, lastMove.c).y}
+                    radius={10}
+                    isOpponent={board[lastMove.r]?.[lastMove.c] === aiSide}
+                    showCenterDot
+                  />
+                )}
 
               {/* Crimson Warning Circles on Immediate Opponent 5-in-a-row Lethal Points */}
               {aiLethalPoints.map((pt, idx) => {
@@ -862,6 +887,8 @@ export function GomokuMatch({
         subtitle={gameOver?.subtitle ?? ''}
         eloDelta={gameOver?.record.eloDelta ?? 0}
         postMatchElo={gameOver?.record.postMatchElo}
+        opponentEloDelta={gameOver?.record.opponentEloDelta}
+        opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
         gameType="gomoku"
         player={{
           name: profile.name,

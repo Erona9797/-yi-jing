@@ -200,6 +200,12 @@ export interface MatchRecord {
   createdAt?: string;
   /** Client-only snapshot of the player's Elo right after this match settled (not written to Firestore). */
   postMatchElo?: number;
+  /** Client-only symmetric opponent Elo delta (e.g. -30 when player wins +30; 0 in practice). */
+  opponentEloDelta?: number;
+  /** Client-only snapshot of opponent's Elo before this match settled. */
+  opponentPreMatchElo?: number;
+  /** Client-only snapshot of opponent's Elo right after this match settled. */
+  opponentPostMatchElo?: number;
 }
 
 export interface ActivityItem {

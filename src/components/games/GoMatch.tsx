@@ -9,6 +9,8 @@ import {
 } from '../../utils/activeMatchPersistence';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
 import { soundEngine } from '../../utils/sound';
+import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
+import { evaluateGoLive } from '../../utils/liveEvaluation';
 import {
   computeGoScore,
   createInitialGoBoard,
@@ -18,14 +20,16 @@ import {
   GO_SIZE,
   hashGoBoard,
   isGoBotSeverelyLost,
-  isGoWhiteInAtari,
+  isGoSideInAtari,
   pickAiGoMove,
   tryPlaceGoStone,
   type GoBoard,
   type GoPos,
+  type GoSide,
   type GoTerritoryResult,
 } from '../../games/goEngine';
 import {
+  ActionBeaconSvg,
   CaptureBurstSvg,
   CheckThreatHaloSvg,
   FatalMoveWarningModal,
@@ -149,12 +153,15 @@ export function GoMatch({
   } | null;
 
   const [playerGoesFirst, setPlayerGoesFirst] = useState<boolean>(
-    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? Math.random() < 0.5
+    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? pickBalancedPlayerGoesFirst('go')
   );
+  const playerSide: GoSide = playerGoesFirst ? 'black' : 'white';
+  const aiSide: GoSide = playerGoesFirst ? 'white' : 'black';
+  const playerColorLabel = playerSide === 'black' ? '黑' : '白';
+  const aiColorLabel = aiSide === 'black' ? '黑' : '白';
+
   const [board, setBoard] = useState<GoBoard>(() => snap?.board ?? createInitialGoBoard());
-  const [turn, setTurn] = useState<'black' | 'white'>(
-    () => snap?.turn ?? (playerGoesFirst ? 'black' : 'white')
-  );
+  const [turn, setTurn] = useState<GoSide>(() => snap?.turn ?? 'black');
   const [lastMove, setLastMove] = useState<GoPos | null>(() => snap?.lastMove ?? null);
   const [lastMoveId, setLastMoveId] = useState(0);
   const [koForbiddenHash, setKoForbiddenHash] = useState<string | null>(
@@ -176,8 +183,8 @@ export function GoMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-      : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+      ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
+      : `隨機抽籤：您執【白子・後手】，${oppName} 執黑先落子（白方貼目 6.5）`
   );
   const [gameOver, setGameOver] = useState<{
     result: 'win' | 'loss' | 'draw';
@@ -193,8 +200,8 @@ export function GoMatch({
   const wood = getBoardWoodColors(settings.boardTheme);
 
   const {
-    playerClock: blackClock,
-    opponentClock: whiteClock,
+    playerClock,
+    opponentClock,
     turnClock,
     timedOutSide,
     timeoutReason,
@@ -203,7 +210,7 @@ export function GoMatch({
     getClockSnapshot,
   } = useMatchClock({
     timeControl: settings.timeControl,
-    isPlayerTurn: turn === 'black',
+    isPlayerTurn: turn === playerSide,
     active: !gameOver,
     moves,
     sessionId: isPractice ? undefined : sessionId,
@@ -323,14 +330,14 @@ export function GoMatch({
       return;
     }
     if (timedOutSide === 'player') {
-      finishMatch('loss', '超時判負', '黑方讀秒超時', moves);
+      finishMatch('loss', '超時判負', `${playerColorLabel}方讀秒超時`, moves);
     } else {
       finishMatch('win', '對手超時獲勝', `${oppName} 思考時間已耗盡`, moves);
     }
-  }, [finishMatch, gameOver, moves, oppName, timedOutSide, timeoutReason]);
+  }, [finishMatch, gameOver, moves, oppName, playerColorLabel, timedOutSide, timeoutReason]);
 
-  const clocksRef = useRef({ player: blackClock, opp: whiteClock });
-  clocksRef.current = { player: blackClock, opp: whiteClock };
+  const clocksRef = useRef({ player: playerClock, opp: opponentClock });
+  clocksRef.current = { player: playerClock, opp: opponentClock };
   const movesRef = useRef(moves);
   movesRef.current = moves;
 
@@ -345,15 +352,15 @@ export function GoMatch({
       finishMatch('win', '對手離線超時獲勝', `${oppName} 離開對局且逾時未歸，您獲勝！`, movesRef.current),
   });
 
-  // AI Turn (White)
+  // Opponent Turn
   useEffect(() => {
-    if (turn !== 'white' || gameOver) return;
+    if (turn !== aiSide || gameOver) return;
 
-    const isCritical = isGoWhiteInAtari(board) || moves.length >= 68;
+    const isCritical = isGoSideInAtari(board, aiSide) || moves.length >= 68;
     const plan = botPsych.planTurn({
       baseSkill: botSkill,
-      botAdvantage: evaluateGoBotAdvantage(board),
-      severelyLost: isGoBotSeverelyLost(board, moves.length),
+      botAdvantage: evaluateGoBotAdvantage(board, aiSide),
+      severelyLost: isGoBotSeverelyLost(board, moves.length, aiSide),
       plyCount: moves.length,
       isCritical,
       opponentClockSec: clocksRef.current.opp,
@@ -374,34 +381,35 @@ export function GoMatch({
         botPsych.triggerProposeDraw();
       }
 
-      const aiMove = pickAiGoMove(board, koForbiddenHash, moves.length, plan.effectiveSkill);
+      const aiMove = pickAiGoMove(board, koForbiddenHash, moves.length, plan.effectiveSkill, aiSide);
       if (!aiMove) {
         const nextPasses = consecutivePasses + 1;
         const nextMoves: ReviewMove[] = [
           ...moves,
-          { ply: moves.length + 1, notation: '白 虛手', actor: 'opponent' },
+          { ply: moves.length + 1, notation: `${aiColorLabel} 虛手`, actor: 'opponent' },
         ];
         setMoves(nextMoves);
         setConsecutivePasses(nextPasses);
         if (nextPasses >= 2) {
           const score = computeGoScore(board);
           const blackWins = score.blackTotal > score.whiteTotal;
+          const playerWins = playerSide === 'black' ? blackWins : !blackWins;
           finishMatch(
-            blackWins ? 'win' : 'loss',
-            blackWins ? '數子黑勝！' : '數子白勝',
+            playerWins ? 'win' : 'loss',
+            blackWins ? '數子黑勝！' : '數子白勝！',
             `黑 ${score.blackTotal} 目 vs 白 ${score.whiteTotal} 目（含貼目 6.5）`,
             nextMoves
           );
           return;
         }
-        setStatusBanner(`${oppName} 選擇虛手，輪到黑方落子`);
-        setTurn('black');
+        setStatusBanner(`${oppName} 選擇虛手，輪到${playerColorLabel}方落子`);
+        setTurn(playerSide);
         return;
       }
 
-      const attempt = tryPlaceGoStone(board, aiMove.r, aiMove.c, 'white', koForbiddenHash);
+      const attempt = tryPlaceGoStone(board, aiMove.r, aiMove.c, aiSide, koForbiddenHash);
       if (!attempt.valid) {
-        setTurn('black');
+        setTurn(playerSide);
         return;
       }
 
@@ -415,19 +423,23 @@ export function GoMatch({
       setTerritoryView(null);
       triggerBurst(aiMove, attempt.capturedPositions);
 
-      const putBlackInAtari = checkAtariThreat(attempt.board, aiMove.r, aiMove.c, 'black');
+      const putPlayerInAtari = checkAtariThreat(attempt.board, aiMove.r, aiMove.c, playerSide);
 
       if (attempt.capturedCount > 0) {
-        setWhiteCaptures((c) => c + attempt.capturedCount);
+        if (aiSide === 'white') {
+          setWhiteCaptures((c) => c + attempt.capturedCount);
+        } else {
+          setBlackCaptures((c) => c + attempt.capturedCount);
+        }
         if (attempt.capturedCount >= 3) {
           triggerShake();
           triggerSeal({
             title: `屠 龍 提 ×${attempt.capturedCount}`,
-            subtitle: `白方落子 ${formatGoCoord(aiMove.r, aiMove.c)} 斬斷大龍`,
+            subtitle: `${aiColorLabel}方落子 ${formatGoCoord(aiMove.r, aiMove.c)} 斬斷大龍`,
             tone: 'check',
           });
         }
-        setStatusBanner(`白方提走黑棋 ${attempt.capturedCount} 子`);
+        setStatusBanner(`${aiColorLabel}方提走${playerColorLabel}棋 ${attempt.capturedCount} 子`);
         soundEngine.play(attempt.capturedCount >= 3 ? 'check' : 'capture', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -435,13 +447,13 @@ export function GoMatch({
           gameType: 'go',
           boardTheme: settings.boardTheme,
         });
-      } else if (putBlackInAtari) {
+      } else if (putPlayerInAtari) {
         triggerSeal({
           title: '叫 吃',
-          subtitle: '己方黑棋僅餘一氣！',
+          subtitle: `己方${playerColorLabel}棋僅餘一氣！`,
           tone: 'check',
         });
-        setStatusBanner('叫吃警告！白方緊逼，黑棋危急');
+        setStatusBanner(`叫吃警告！${aiColorLabel}方緊逼，${playerColorLabel}棋危急`);
         soundEngine.play(settings.alertSound ? 'check' : 'move', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -462,16 +474,22 @@ export function GoMatch({
 
       const nextMoves: ReviewMove[] = [
         ...moves,
-        { ply: moves.length + 1, notation: `白 ${formatGoCoord(aiMove.r, aiMove.c)}`, actor: 'opponent' },
+        {
+          ply: moves.length + 1,
+          notation: `${aiColorLabel} ${formatGoCoord(aiMove.r, aiMove.c)}`,
+          actor: 'opponent',
+        },
       ];
       setMoves(nextMoves);
-      setTurn('black');
+      setTurn(playerSide);
     }, plan.delayMs);
 
     return () => {
       if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     };
   }, [
+    aiColorLabel,
+    aiSide,
     board,
     botPsych.planTurn,
     botPsych.triggerProposeDraw,
@@ -483,6 +501,8 @@ export function GoMatch({
     oppName,
     koForbiddenHash,
     moves,
+    playerColorLabel,
+    playerSide,
     settings.alertSound,
     settings.boardTheme,
     settings.soundEnabled,
@@ -495,10 +515,10 @@ export function GoMatch({
   ]);
 
   const handleIntersectionClick = (r: number, c: number) => {
-    if (turn !== 'black' || gameOver) return;
+    if (turn !== playerSide || gameOver) return;
     if (board[r][c] !== null) return;
 
-    const attempt = tryPlaceGoStone(board, r, c, 'black', koForbiddenHash);
+    const attempt = tryPlaceGoStone(board, r, c, playerSide, koForbiddenHash);
     if (!attempt.valid) {
       triggerShake();
       soundEngine.play('check', {
@@ -526,19 +546,23 @@ export function GoMatch({
     setTerritoryView(null);
     triggerBurst({ r, c }, attempt.capturedPositions);
 
-    const putWhiteInAtari = checkAtariThreat(attempt.board, r, c, 'white');
+    const putAiInAtari = checkAtariThreat(attempt.board, r, c, aiSide);
 
     if (attempt.capturedCount > 0) {
-      setBlackCaptures((cnt) => cnt + attempt.capturedCount);
+      if (playerSide === 'black') {
+        setBlackCaptures((cnt) => cnt + attempt.capturedCount);
+      } else {
+        setWhiteCaptures((cnt) => cnt + attempt.capturedCount);
+      }
       if (attempt.capturedCount >= 3) {
         triggerShake();
         triggerSeal({
           title: `屠 龍 提 ×${attempt.capturedCount}`,
-          subtitle: `黑落 ${formatGoCoord(r, c)} 拔除白棋大龍`,
+          subtitle: `${playerColorLabel}落 ${formatGoCoord(r, c)} 拔除${aiColorLabel}棋大龍`,
           tone: 'jade',
         });
       }
-      setStatusBanner(`提走白棋 ${attempt.capturedCount} 子`);
+      setStatusBanner(`提走${aiColorLabel}棋 ${attempt.capturedCount} 子`);
       soundEngine.play(attempt.capturedCount >= 3 ? 'check' : 'capture', {
         enabled: settings.soundEnabled,
         volume: settings.volume,
@@ -546,13 +570,13 @@ export function GoMatch({
         gameType: 'go',
         boardTheme: settings.boardTheme,
       });
-    } else if (putWhiteInAtari) {
+    } else if (putAiInAtari) {
       triggerSeal({
         title: '叫 吃',
-        subtitle: `黑落 ${formatGoCoord(r, c)} 緊氣逼迫`,
+        subtitle: `${playerColorLabel}落 ${formatGoCoord(r, c)} 緊氣逼迫`,
         tone: 'royal',
       });
-      setStatusBanner('叫吃！白方僅餘一氣');
+      setStatusBanner(`叫吃！${aiColorLabel}方僅餘一氣`);
       soundEngine.play('move', {
         enabled: settings.soundEnabled,
         volume: settings.volume,
@@ -573,17 +597,17 @@ export function GoMatch({
 
     setMoves((prev) => [
       ...prev,
-      { ply: prev.length + 1, notation: `黑 ${formatGoCoord(r, c)}`, actor: 'player' },
+      { ply: prev.length + 1, notation: `${playerColorLabel} ${formatGoCoord(r, c)}`, actor: 'player' },
     ]);
-    setTurn('white');
+    setTurn(aiSide);
   };
 
   const handlePass = () => {
-    if (turn !== 'black' || gameOver) return;
+    if (turn !== playerSide || gameOver) return;
     const nextPasses = consecutivePasses + 1;
     const nextMoves: ReviewMove[] = [
       ...moves,
-      { ply: moves.length + 1, notation: '黑 虛手', actor: 'player' },
+      { ply: moves.length + 1, notation: `${playerColorLabel} 虛手`, actor: 'player' },
     ];
     setMoves(nextMoves);
     setConsecutivePasses(nextPasses);
@@ -598,9 +622,10 @@ export function GoMatch({
     if (nextPasses >= 2) {
       const score = computeGoScore(board);
       const blackWins = score.blackTotal > score.whiteTotal;
+      const playerWins = playerSide === 'black' ? blackWins : !blackWins;
       finishMatch(
-        blackWins ? 'win' : 'loss',
-        blackWins ? '終局數子：黑勝！' : '終局數子：白勝',
+        playerWins ? 'win' : 'loss',
+        blackWins ? '終局數子：黑勝！' : '終局數子：白勝！',
         `黑 ${score.blackTotal} 目 vs 白 ${score.whiteTotal} 目（含貼目 6.5）`,
         nextMoves
       );
@@ -608,7 +633,7 @@ export function GoMatch({
     }
 
     setStatusBanner(`己方虛手，輪到 ${oppName} 思考`);
-    setTurn('white');
+    setTurn(aiSide);
   };
 
   const handleEstimateScore = () => {
@@ -639,11 +664,11 @@ export function GoMatch({
   const handleReset = () => {
     matchFinishedRef.current = false;
     if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
-    const nextFirst = Math.random() < 0.5;
+    const nextFirst = pickBalancedPlayerGoesFirst('go', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     const initial = createInitialGoBoard();
     setBoard(initial);
-    setTurn(nextFirst ? 'black' : 'white');
+    setTurn('black');
     setLastMove(null);
     setKoForbiddenHash(null);
     setPrevHash(hashGoBoard(initial));
@@ -656,8 +681,8 @@ export function GoMatch({
     setMoves([]);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-        : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+        ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
+        : `隨機抽籤：您執【白子・後手】，${oppName} 執黑先落子（白方貼目 6.5）`
     );
     resetClocks();
     botPsych.resetPsychology();
@@ -673,14 +698,16 @@ export function GoMatch({
   ];
 
   const currentHand = moves.length + 1;
+  const playerCaptures = playerSide === 'black' ? blackCaptures : whiteCaptures;
+  const oppCaptures = aiSide === 'black' ? blackCaptures : whiteCaptures;
 
-  // Find any Black stone group (size >= 2) currently in Atari (only 1 liberty left!)
+  // Find any player stone group (size >= 2) currently in Atari (only 1 liberty left!)
   const atariMarkers: GoPos[] = [];
   if (!gameOver) {
     const seen = new Set<string>();
     for (let rr = 0; rr < GO_SIZE; rr++) {
       for (let cc = 0; cc < GO_SIZE; cc++) {
-        if (board[rr][cc] !== 'black') continue;
+        if (board[rr][cc] !== playerSide) continue;
         const k = `${rr}-${cc}`;
         if (seen.has(k)) continue;
         const grp = getGroupAndLiberties(board, rr, cc);
@@ -691,6 +718,11 @@ export function GoMatch({
       }
     }
   }
+
+  const liveEvaluation = useMemo(
+    () => evaluateGoLive(board, playerSide),
+    [board, playerSide]
+  );
 
   return (
     <>
@@ -705,33 +737,34 @@ export function GoMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
+        liveEvaluation={liveEvaluation}
         opponentStrip={
           <PlayerStrip
-            nameLine={`${oppDisplayName}（執白 · 提子 ${whiteCaptures}${
-              turn === 'white' ? ' · 思考中' : ''
+            nameLine={`${oppDisplayName}（執${aiColorLabel} · 提子 ${oppCaptures}${
+              turn === aiSide ? ' · 思考中' : ''
             }）`}
             subLine={`${oppSubLinePrefix} · ${playerGoesFirst ? '後手' : '先手'}`}
             avatarUrl={oppAvatar}
             avatarAlt={oppName}
             badges={oppBadges}
-            clockText={formatClock(whiteClock)}
+            clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'white' && !gameOver}
+            isActiveTurn={turn === aiSide && !gameOver}
           />
         }
         playerStrip={
           <PlayerStrip
-            nameLine={`${profile.name}（第 ${currentHand} 手 · ${
-              turn === 'black' ? '輪到黑方' : '等待對手'
+            nameLine={`${profile.name}（執${playerColorLabel} · 第 ${currentHand} 手 · ${
+              turn === playerSide ? '輪到己方' : '等待對手'
             }）`}
-            subLine={`${gameStats.rankTitle} · ${gameStats.elo} · 提子 ${blackCaptures} · ${playerGoesFirst ? '先手' : '後手'}`}
+            subLine={`${gameStats.rankTitle} · ${gameStats.elo} · 提子 ${playerCaptures} · ${playerGoesFirst ? '先手' : '後手'}`}
             avatarUrl={profile.avatarUrl}
             avatarAlt={profile.name}
-            clockText={formatClock(blackClock)}
+            clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'black' && !gameOver}
+            isActiveTurn={turn === playerSide && !gameOver}
           />
         }
         actions={[
@@ -739,7 +772,7 @@ export function GoMatch({
             label: '虛手',
             icon: 'skip_next',
             variant: 'primary',
-            disabled: turn !== 'black' || !!gameOver,
+            disabled: turn !== playerSide || !!gameOver,
             onClick: handlePass,
           },
           {
@@ -883,7 +916,7 @@ export function GoMatch({
                   return (
                     <g
                       key={`go-${r}-${c}`}
-                      className={stone === null && turn === 'black' && !gameOver ? 'cursor-pointer' : ''}
+                      className={stone === null && turn === playerSide && !gameOver ? 'cursor-pointer' : ''}
                       onClick={() => handleIntersectionClick(r, c)}
                     >
                       <rect x={cx - 13} y={cy - 13} width="26" height="26" fill="transparent" />
@@ -912,28 +945,6 @@ export function GoMatch({
                               filter="url(#stone-shadow)"
                             />
                           )}
-                        </g>
-                      )}
-
-                      {/* Ornate Gilded Crimson Marker on Last Placed Stone */}
-                      {isLast && stone && (
-                        <g pointerEvents="none">
-                          <circle
-                            cx={cx}
-                            cy={cy}
-                            r="5.2"
-                            fill="none"
-                            stroke="#38BDF8"
-                            strokeWidth="1.8"
-                          />
-                          <circle
-                            cx={cx}
-                            cy={cy}
-                            r="2.6"
-                            fill="#C4322B"
-                            stroke="#FFF4DA"
-                            strokeWidth="0.8"
-                          />
                         </g>
                       )}
 
@@ -967,6 +978,18 @@ export function GoMatch({
                     </g>
                   );
                 })
+              )}
+
+              {/* Persistent High-Contrast Last-Placed Stone Beacon (vermilion for opponent, sapphire for player) */}
+              {lastMove && board[lastMove.r]?.[lastMove.c] && (
+                <ActionBeaconSvg
+                  key={`go-last-beacon-${lastMoveId}-${lastMove.r}-${lastMove.c}`}
+                  x={24 + lastMove.c * 26}
+                  y={24 + lastMove.r * 26}
+                  radius={11.5}
+                  isOpponent={board[lastMove.r]?.[lastMove.c] === aiSide}
+                  showCenterDot
+                />
               )}
 
               {/* Crimson Atari Warning Circles on Endangered Black Groups */}
@@ -1031,6 +1054,8 @@ export function GoMatch({
         subtitle={gameOver?.subtitle ?? ''}
         eloDelta={gameOver?.record.eloDelta ?? 0}
         postMatchElo={gameOver?.record.postMatchElo}
+        opponentEloDelta={gameOver?.record.opponentEloDelta}
+        opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
         gameType="go"
         player={{
           name: profile.name,

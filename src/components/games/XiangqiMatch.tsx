@@ -13,6 +13,8 @@ import {
 } from '../../utils/botBehavior';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
 import { soundEngine } from '../../utils/sound';
+import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
+import { evaluateXiangqiLive } from '../../utils/liveEvaluation';
 import {
   applyXqMove,
   cloneXqBoard,
@@ -100,8 +102,8 @@ interface Snapshot {
 
 interface CaptureVfx {
   id: number;
-  x: number;
-  y: number;
+  r: number;
+  c: number;
   captured: XqPiece;
   dramatic: boolean;
 }
@@ -160,10 +162,18 @@ export function XiangqiMatch({
   } | null;
 
   const [playerGoesFirst, setPlayerGoesFirst] = useState<boolean>(
-    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? Math.random() < 0.5
+    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? pickBalancedPlayerGoesFirst('xiangqi')
   );
+  const playerSide: XqSide = playerGoesFirst ? 'red' : 'black';
+  const aiSide: XqSide = playerGoesFirst ? 'black' : 'red';
+  const isFlipped = playerSide === 'black';
+  const playerColorLabel = playerSide === 'red' ? '紅' : '黑';
+  const aiColorLabel = aiSide === 'red' ? '紅' : '黑';
+  const playerKingLabel = playerSide === 'red' ? '紅帥' : '黑將';
+  const aiKingLabel = aiSide === 'red' ? '紅帥' : '黑將';
+
   const [board, setBoard] = useState<XqBoard>(() => snap?.board ?? createInitialXiangqiBoard());
-  const [turn, setTurn] = useState<XqSide>(() => snap?.turn ?? (playerGoesFirst ? 'red' : 'black'));
+  const [turn, setTurn] = useState<XqSide>(() => snap?.turn ?? 'red');
   const [selected, setSelected] = useState<XqPos | null>(null);
   const [legalTargets, setLegalTargets] = useState<XqPos[]>([]);
   const [lastMove, setLastMove] = useState<XqMove | null>(() => snap?.lastMove ?? null);
@@ -174,8 +184,8 @@ export function XiangqiMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-      : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+      ? '隨機抽籤：您執【紅棋・先手】，請先落子（單步限時 2 分鐘）'
+      : `隨機抽籤：您執【黑棋・後手】，${oppName} 執紅先行`
   );
   const [seal, setSeal] = useState<BattleSeal | null>(null);
   const [captureVfx, setCaptureVfx] = useState<CaptureVfx | null>(null);
@@ -203,8 +213,8 @@ export function XiangqiMatch({
   const wood = getBoardWoodColors(settings.boardTheme);
 
   const {
-    playerClock: redClock,
-    opponentClock: blackClock,
+    playerClock,
+    opponentClock,
     turnClock,
     timedOutSide,
     timeoutReason,
@@ -213,7 +223,7 @@ export function XiangqiMatch({
     getClockSnapshot,
   } = useMatchClock({
     timeControl: settings.timeControl,
-    isPlayerTurn: turn === 'red',
+    isPlayerTurn: turn === playerSide,
     active: !gameOver && !finishing,
     moves: moveList,
     sessionId: isPractice ? undefined : sessionId,
@@ -272,7 +282,7 @@ export function XiangqiMatch({
   const triggerCaptureVfx = useCallback(
     (r: number, c: number, captured: XqPiece, dramatic: boolean) => {
       const id = Date.now() + Math.random();
-      setCaptureVfx({ id, x: 20 + c * 40, y: 20 + r * 40, captured, dramatic });
+      setCaptureVfx({ id, r, c, captured, dramatic });
       if (vfxTimerRef.current) window.clearTimeout(vfxTimerRef.current);
       vfxTimerRef.current = window.setTimeout(() => setCaptureVfx(null), dramatic ? 950 : 520);
     },
@@ -333,14 +343,14 @@ export function XiangqiMatch({
       return;
     }
     if (timedOutSide === 'player') {
-      finishMatch('loss', '超時判負', '紅方思考時間已耗盡', moveList);
+      finishMatch('loss', '超時判負', `${playerColorLabel}方思考時間已耗盡`, moveList);
     } else {
       finishMatch('win', '對手超時獲勝', `${oppName} 思考時間已耗盡`, moveList);
     }
-  }, [finishMatch, finishing, gameOver, moveList, oppName, timedOutSide, timeoutReason]);
+  }, [finishMatch, finishing, gameOver, moveList, oppName, playerColorLabel, timedOutSide, timeoutReason]);
 
-  const clocksRef = useRef({ player: redClock, opp: blackClock });
-  clocksRef.current = { player: redClock, opp: blackClock };
+  const clocksRef = useRef({ player: playerClock, opp: opponentClock });
+  clocksRef.current = { player: playerClock, opp: opponentClock };
   const movesRef = useRef(moveList);
   movesRef.current = moveList;
 
@@ -355,18 +365,18 @@ export function XiangqiMatch({
       finishMatch('win', '對手離線超時獲勝', `${oppName} 離開對局且逾時未歸，您獲勝！`, movesRef.current),
   });
 
-  // AI Turn
+  // Opponent Turn
   useEffect(() => {
-    if (turn !== 'black' || gameOver || finishing) return;
+    if (turn !== aiSide || gameOver || finishing) return;
     const isCritical =
-      isKingInCheck(board, 'black') ||
+      isKingInCheck(board, aiSide) ||
       moveList.length >= 44 ||
       Boolean(lastMove?.captured && ['rook', 'horse', 'cannon'].includes(lastMove.captured.type));
 
     const plan = botPsych.planTurn({
       baseSkill: botSkill,
-      botAdvantage: evaluateXiangqiBotAdvantage(board),
-      severelyLost: isXiangqiBotSeverelyLost(board),
+      botAdvantage: evaluateXiangqiBotAdvantage(board, aiSide),
+      severelyLost: isXiangqiBotSeverelyLost(board, aiSide),
       plyCount: moveList.length,
       isCritical,
       opponentClockSec: clocksRef.current.opp,
@@ -387,9 +397,9 @@ export function XiangqiMatch({
         botPsych.triggerProposeDraw();
       }
 
-      const move = pickAiXiangqiMove(board, plan.effectiveSkill);
+      const move = pickAiXiangqiMove(board, plan.effectiveSkill, aiSide);
       if (!move) {
-        finishMatch('win', '紅方獲勝！', `${oppName} 無子可走（絕殺）`, moveList);
+        finishMatch('win', `${playerColorLabel}方獲勝！`, `${oppName} 無子可走（絕殺）`, moveList);
         return;
       }
       const attacker = board[move.from.r][move.from.c];
@@ -399,28 +409,28 @@ export function XiangqiMatch({
         ...moveList,
         { ply: moveList.length + 1, notation, actor: 'opponent' },
       ];
-      setHistory((prev) => [...prev, { board: cloneXqBoard(board), turn: 'black', lastMove }]);
+      setHistory((prev) => [...prev, { board: cloneXqBoard(board), turn: aiSide, lastMove }]);
       setBoard(nextBoard);
       setLastMove(move);
       setLastMoveId((n) => n + 1);
       setMoveList(nextMoves);
 
-      const redInCheck = isKingInCheck(nextBoard, 'red');
-      const redLegal = getAllLegalMoves(nextBoard, 'red');
-      const isKingFall = move.captured?.type === 'king' || redLegal.length === 0;
+      const playerInCheck = isKingInCheck(nextBoard, playerSide);
+      const playerLegal = getAllLegalMoves(nextBoard, playerSide);
+      const isKingFall = move.captured?.type === 'king' || playerLegal.length === 0;
 
       if (isKingFall) {
         const defeatedKingPos =
-          move.captured?.type === 'king' ? move.to : findKingPos(nextBoard, 'red');
+          move.captured?.type === 'king' ? move.to : findKingPos(nextBoard, playerSide);
         if (defeatedKingPos) {
           triggerCaptureVfx(
             defeatedKingPos.r,
             defeatedKingPos.c,
-            { side: 'red', type: 'king' },
+            { side: playerSide, type: 'king' },
             true
           );
         }
-        triggerSeal({ title: '絕 殺', subtitle: '紅帥隕落 · 黑方定乾坤', tone: 'check' });
+        triggerSeal({ title: '絕 殺', subtitle: `${playerKingLabel}隕落 · ${aiColorLabel}方定乾坤`, tone: 'check' });
         triggerShake();
         soundEngine.play('check', {
           enabled: settings.soundEnabled,
@@ -431,7 +441,7 @@ export function XiangqiMatch({
         });
         setFinishing(true);
         endModalTimerRef.current = window.setTimeout(() => {
-          finishMatch('loss', '黑方絕殺', '黑方完成將殺，請再接再厲', nextMoves);
+          finishMatch('loss', `${aiColorLabel}方絕殺`, `${aiColorLabel}方完成將殺，請再接再厲`, nextMoves);
         }, 1150);
         return;
       }
@@ -440,8 +450,8 @@ export function XiangqiMatch({
         triggerCaptureVfx(move.to.r, move.to.c, move.captured, false);
       }
 
-      if (redInCheck) {
-        setStatusBanner('將軍！紅帥危急，請立即解殺');
+      if (playerInCheck) {
+        setStatusBanner(`將軍！${playerKingLabel}危急，請立即解殺`);
         if (settings.alertSound) {
           soundEngine.play('check', {
             enabled: settings.soundEnabled,
@@ -472,13 +482,15 @@ export function XiangqiMatch({
           boardTheme: settings.boardTheme,
         });
       }
-      setTurn('red');
+      setTurn(playerSide);
     }, plan.delayMs);
 
     return () => {
       if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     };
   }, [
+    aiColorLabel,
+    aiSide,
     board,
     botPsych.planTurn,
     botPsych.triggerProposeDraw,
@@ -490,6 +502,9 @@ export function XiangqiMatch({
     gameOver,
     lastMove,
     moveList,
+    playerColorLabel,
+    playerKingLabel,
+    playerSide,
     settings.alertSound,
     settings.boardTheme,
     settings.soundEnabled,
@@ -502,7 +517,7 @@ export function XiangqiMatch({
   ]);
 
   const handleIntersectionClick = (r: number, c: number) => {
-    if (turn !== 'red' || gameOver || finishing) return;
+    if (turn !== playerSide || gameOver || finishing) return;
 
     const clickedPiece = board[r][c];
     const isTarget = legalTargets.some((t) => t.r === r && t.c === c);
@@ -521,7 +536,7 @@ export function XiangqiMatch({
         ...moveList,
         { ply: moveList.length + 1, notation, actor: 'player' },
       ];
-      setHistory((prev) => [...prev, { board: cloneXqBoard(board), turn: 'red', lastMove }]);
+      setHistory((prev) => [...prev, { board: cloneXqBoard(board), turn: playerSide, lastMove }]);
       setBoard(nextBoard);
       setLastMove(move);
       setLastMoveId((n) => n + 1);
@@ -529,22 +544,22 @@ export function XiangqiMatch({
       setSelected(null);
       setLegalTargets([]);
 
-      const blackInCheck = isKingInCheck(nextBoard, 'black');
-      const blackLegal = getAllLegalMoves(nextBoard, 'black');
-      const isKingFall = captured?.type === 'king' || blackLegal.length === 0;
+      const oppInCheck = isKingInCheck(nextBoard, aiSide);
+      const oppLegal = getAllLegalMoves(nextBoard, aiSide);
+      const isKingFall = captured?.type === 'king' || oppLegal.length === 0;
 
       if (isKingFall) {
         const defeatedKingPos =
-          captured?.type === 'king' ? { r, c } : findKingPos(nextBoard, 'black');
+          captured?.type === 'king' ? { r, c } : findKingPos(nextBoard, aiSide);
         if (defeatedKingPos) {
           triggerCaptureVfx(
             defeatedKingPos.r,
             defeatedKingPos.c,
-            { side: 'black', type: 'king' },
+            { side: aiSide, type: 'king' },
             true
           );
         }
-        triggerSeal({ title: '絕 殺', subtitle: '黑將陣亡 · 紅方大勝', tone: 'check' });
+        triggerSeal({ title: '絕 殺', subtitle: `${aiKingLabel}陣亡 · ${playerColorLabel}方大勝`, tone: 'check' });
         triggerShake();
         soundEngine.play('check', {
           enabled: settings.soundEnabled,
@@ -555,7 +570,7 @@ export function XiangqiMatch({
         });
         setFinishing(true);
         endModalTimerRef.current = window.setTimeout(() => {
-          finishMatch('win', '紅方絕殺勝！', '精彩的將殺定乾坤', nextMoves);
+          finishMatch('win', `${playerColorLabel}方絕殺勝！`, '精彩的將殺定乾坤', nextMoves);
         }, 1150);
         return;
       }
@@ -564,8 +579,8 @@ export function XiangqiMatch({
         triggerCaptureVfx(r, c, captured, false);
       }
 
-      if (blackInCheck) {
-        setStatusBanner('將軍！黑將受脅，對手思考應著中');
+      if (oppInCheck) {
+        setStatusBanner(`將軍！${aiKingLabel}受脅，對手思考應著中`);
         if (settings.alertSound) {
           soundEngine.play('check', {
             enabled: settings.soundEnabled,
@@ -578,7 +593,7 @@ export function XiangqiMatch({
       } else if (captured && attacker) {
         const atkName = XQ_LABELS[attacker.side][attacker.type];
         const capName = XQ_LABELS[captured.side][captured.type];
-        setStatusBanner(`妙手 ${notation}（紅${atkName}吃黑${capName}）`);
+        setStatusBanner(`妙手 ${notation}（${playerColorLabel}${atkName}吃${aiColorLabel}${capName}）`);
         soundEngine.play('capture', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -596,11 +611,11 @@ export function XiangqiMatch({
           boardTheme: settings.boardTheme,
         });
       }
-      setTurn('black');
+      setTurn(aiSide);
       return;
     }
 
-    if (clickedPiece && clickedPiece.side === 'red') {
+    if (clickedPiece && clickedPiece.side === playerSide) {
       if (selected && selected.r === r && selected.c === c) {
         setSelected(null);
         setLegalTargets([]);
@@ -624,7 +639,7 @@ export function XiangqiMatch({
       if (pseudoTargets.some((t) => t.r === r && t.c === c)) {
         const simBoard = applyXqMove(board, { from: selected, to: { r, c } });
         const flying = isFlyingGeneralExposed(simBoard);
-        const alreadyInCheck = isKingInCheck(board, 'red');
+        const alreadyInCheck = isKingInCheck(board, playerSide);
         triggerShake();
         soundEngine.play('check', {
           enabled: settings.soundEnabled,
@@ -637,10 +652,10 @@ export function XiangqiMatch({
           title: flying ? '違反王不見王：移動即死！' : '致命警告：移動此步您將死亡！',
           message: '如果移動此步您將死亡，系統已拒絕此動作，請重新移動！',
           detail: flying
-            ? '此步會導致紅帥與黑將在同一縱線無子遮擋照面（王不見王），敵將將直接斬殺紅帥。'
+            ? `此步會導致紅帥與黑將在同一縱線無子遮擋照面（王不見王），敵將將直接斬殺${playerKingLabel}。`
             : alreadyInCheck
-            ? '紅帥目前正被將軍（紅圈標示），此步無法解除將軍威脅，請改走解將應手！'
-            : '此步將使己方紅帥暴露於敵方火力之下，移動後將立即陣亡！',
+            ? `${playerKingLabel}目前正被將軍（紅圈標示），此步無法解除將軍威脅，請改走解將應手！`
+            : `此步將使己方${playerKingLabel}暴露於敵方火力之下，移動後將立即陣亡！`,
         });
         setStatusBanner('系統已攔截致命錯誤：如果移動此步您將死亡，請重新移動！');
         return;
@@ -676,14 +691,14 @@ export function XiangqiMatch({
       }, decision.thinkDelayMs);
       return;
     }
-    if (history.length < 2 || turn !== 'red') {
+    if (history.length < 2 || turn !== playerSide) {
       setStatusBanner('至少完成一回合後才能悔棋');
       return;
     }
     const prevIdx = history.length - 2;
     const snap = history[prevIdx];
     setBoard(cloneXqBoard(snap.board));
-    setTurn('red');
+    setTurn(playerSide);
     setLastMove(snap.lastMove);
     setHistory((prev) => prev.slice(0, prevIdx));
     setMoveList((prev) => prev.slice(0, -2));
@@ -705,7 +720,7 @@ export function XiangqiMatch({
       return;
     }
 
-    const botAdvantage = evaluateXiangqiBotAdvantage(board);
+    const botAdvantage = evaluateXiangqiBotAdvantage(board, aiSide);
     const decision = evaluateBotDrawOffer({
       botAdvantage,
       plyCount: moveList.length,
@@ -742,10 +757,10 @@ export function XiangqiMatch({
     if (endModalTimerRef.current) window.clearTimeout(endModalTimerRef.current);
     if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    const nextFirst = Math.random() < 0.5;
+    const nextFirst = pickBalancedPlayerGoesFirst('xiangqi', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     setBoard(createInitialXiangqiBoard());
-    setTurn(nextFirst ? 'red' : 'black');
+    setTurn('red');
     setSelected(null);
     setLegalTargets([]);
     setLastMove(null);
@@ -753,8 +768,8 @@ export function XiangqiMatch({
     setMoveList([]);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-        : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+        ? '隨機抽籤：您執【紅棋・先手】，請先落子（單步限時 2 分鐘）'
+        : `隨機抽籤：您執【黑棋・後手】，${oppName} 執紅先行`
     );
     setSeal(null);
     setCaptureVfx(null);
@@ -768,11 +783,18 @@ export function XiangqiMatch({
     setGameOver(null);
   };
 
+  const toPtX = (c: number) => 20 + (isFlipped ? 8 - c : c) * 40;
+  const toPtY = (r: number) => 20 + (isFlipped ? 9 - r : r) * 40;
+
   const currentHand = Math.floor(moveList.length / 2) + 1;
   const redKingInCheckPos = isKingInCheck(board, 'red') ? findKingPos(board, 'red') : null;
   const blackKingInCheckPos = isKingInCheck(board, 'black') ? findKingPos(board, 'black') : null;
   const redCheckAttackers = redKingInCheckPos ? getXiangqiCheckingAttackers(board, 'red') : [];
   const blackCheckAttackers = blackKingInCheckPos ? getXiangqiCheckingAttackers(board, 'black') : [];
+  const liveEvaluation = useMemo(
+    () => evaluateXiangqiLive(board, playerSide),
+    [board, playerSide]
+  );
 
   return (
     <>
@@ -787,31 +809,32 @@ export function XiangqiMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moveList.map((m) => m.notation)}
+        liveEvaluation={liveEvaluation}
         opponentStrip={
           <PlayerStrip
-            nameLine={`${oppDisplayName}${turn === 'black' ? '（思考中…）' : ''}`}
+            nameLine={`${oppDisplayName}（執${aiColorLabel}${turn === aiSide ? ' · 思考中…' : ''}）`}
             subLine={`${oppSubLinePrefix} · ${playerGoesFirst ? '後手' : '先手'}`}
             avatarUrl={oppAvatar}
             avatarAlt={oppName}
             badges={oppBadges}
-            clockText={formatClock(blackClock)}
+            clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'black' && !gameOver}
+            isActiveTurn={turn === aiSide && !gameOver}
           />
         }
         playerStrip={
           <PlayerStrip
-            nameLine={`${profile.name}（第 ${currentHand} 手 · ${
-              turn === 'red' ? '輪到紅方' : '等待對手'
+            nameLine={`${profile.name}（執${playerColorLabel} · 第 ${currentHand} 手 · ${
+              turn === playerSide ? '輪到己方' : '等待對手'
             }）`}
             subLine={`${gameStats.rankTitle} · ${gameStats.elo} · ${playerGoesFirst ? '先手' : '後手'}`}
             avatarUrl={profile.avatarUrl}
             avatarAlt={profile.name}
-            clockText={formatClock(redClock)}
+            clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'red' && !gameOver}
+            isActiveTurn={turn === playerSide && !gameOver}
           />
         }
         actions={[
@@ -820,7 +843,7 @@ export function XiangqiMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length < 2 || turn !== 'red' || !!gameOver || finishing
+              ? history.length < 2 || turn !== playerSide || !!gameOver || finishing
               : moveList.length === 0 || !!gameOver || finishing || undoPending,
             onClick: handleUndo,
           },
@@ -1048,24 +1071,11 @@ export function XiangqiMatch({
                 漢 界
               </text>
 
-              {/* Ornate Silk-Gold Move Arc Trail */}
-              {lastMove && (
-                <MoveArcTrailSvg
-                  key={`xq-trail-${lastMoveId}`}
-                  fromX={20 + lastMove.from.c * 40}
-                  fromY={20 + lastMove.from.r * 40}
-                  toX={20 + lastMove.to.c * 40}
-                  toY={20 + lastMove.to.r * 40}
-                  prefix="xq"
-                  isCapture={!!lastMove.captured}
-                />
-              )}
-
               {/* Selected Piece Imperial Rotating Filigree Halo */}
               {selected && (
                 <RoyalSelectionHaloSvg
-                  x={20 + selected.c * 40}
-                  y={20 + selected.r * 40 - 2}
+                  x={toPtX(selected.c)}
+                  y={toPtY(selected.r) - 2}
                   prefix="xq"
                   radius={20}
                 />
@@ -1074,8 +1084,8 @@ export function XiangqiMatch({
               {/* Static Pieces & Empty Hit Targets */}
               {board.map((row, r) =>
                 row.map((piece, c) => {
-                  const x = 20 + c * 40;
-                  const y = 20 + r * 40;
+                  const x = toPtX(c);
+                  const y = toPtY(r);
                   const isSel = selected?.r === r && selected?.c === c;
                   const isLegal = legalTargets.some((t) => t.r === r && t.c === c);
                   const isJustMoved = Boolean(lastMove && lastMove.to.r === r && lastMove.to.c === c);
@@ -1119,10 +1129,10 @@ export function XiangqiMatch({
                 (() => {
                   const movedPiece = board[lastMove.to.r]?.[lastMove.to.c];
                   if (!movedPiece) return null;
-                  const toX = 20 + lastMove.to.c * 40;
-                  const toY = 20 + lastMove.to.r * 40;
-                  const fromX = 20 + lastMove.from.c * 40;
-                  const fromY = 20 + lastMove.from.r * 40;
+                  const toX = toPtX(lastMove.to.c);
+                  const toY = toPtY(lastMove.to.r);
+                  const fromX = toPtX(lastMove.from.c);
+                  const fromY = toPtY(lastMove.from.r);
                   const isSel = selected?.r === lastMove.to.r && selected?.c === lastMove.to.c;
                   return (
                     <g
@@ -1153,10 +1163,24 @@ export function XiangqiMatch({
                   );
                 })()}
 
+              {/* High-contrast Move Trajectory rendered above pieces (vermilion for opponent, sapphire for player) */}
+              {lastMove && (
+                <MoveArcTrailSvg
+                  key={`xq-trail-${lastMoveId}`}
+                  fromX={toPtX(lastMove.from.c)}
+                  fromY={toPtY(lastMove.from.r)}
+                  toX={toPtX(lastMove.to.c)}
+                  toY={toPtY(lastMove.to.r)}
+                  prefix="xq"
+                  isCapture={!!lastMove.captured}
+                  isOpponent={board[lastMove.to.r]?.[lastMove.to.c]?.side === aiSide}
+                />
+              )}
+
               {/* Legal Move Nodes & Capture Reticles above pieces */}
               {legalTargets.map((t) => {
-                const x = 20 + t.c * 40;
-                const y = 20 + t.r * 40;
+                const x = toPtX(t.c);
+                const y = toPtY(t.r);
                 const targetPiece = board[t.r]?.[t.c];
                 return targetPiece ? (
                   <CaptureReticleSvg
@@ -1182,15 +1206,15 @@ export function XiangqiMatch({
                   {redCheckAttackers.map((atk, idx) => (
                     <ThreatBeamSvg
                       key={`xq-ratk-${idx}`}
-                      fromX={20 + atk.c * 40}
-                      fromY={20 + atk.r * 40}
-                      toX={20 + redKingInCheckPos.c * 40}
-                      toY={20 + redKingInCheckPos.r * 40}
+                      fromX={toPtX(atk.c)}
+                      fromY={toPtY(atk.r)}
+                      toX={toPtX(redKingInCheckPos.c)}
+                      toY={toPtY(redKingInCheckPos.r)}
                     />
                   ))}
                   <CheckThreatHaloSvg
-                    x={20 + redKingInCheckPos.c * 40}
-                    y={20 + redKingInCheckPos.r * 40}
+                    x={toPtX(redKingInCheckPos.c)}
+                    y={toPtY(redKingInCheckPos.r)}
                     prefix="xq"
                     radius={19}
                     label="將軍!"
@@ -1204,15 +1228,15 @@ export function XiangqiMatch({
                   {blackCheckAttackers.map((atk, idx) => (
                     <ThreatBeamSvg
                       key={`xq-batk-${idx}`}
-                      fromX={20 + atk.c * 40}
-                      fromY={20 + atk.r * 40}
-                      toX={20 + blackKingInCheckPos.c * 40}
-                      toY={20 + blackKingInCheckPos.r * 40}
+                      fromX={toPtX(atk.c)}
+                      fromY={toPtY(atk.r)}
+                      toX={toPtX(blackKingInCheckPos.c)}
+                      toY={toPtY(blackKingInCheckPos.r)}
                     />
                   ))}
                   <CheckThreatHaloSvg
-                    x={20 + blackKingInCheckPos.c * 40}
-                    y={20 + blackKingInCheckPos.r * 40}
+                    x={toPtX(blackKingInCheckPos.c)}
+                    y={toPtY(blackKingInCheckPos.r)}
                     prefix="xq"
                     radius={19}
                     label="將軍!"
@@ -1228,7 +1252,7 @@ export function XiangqiMatch({
                   {captureVfx.dramatic ? (
                     <>
                       <g
-                        transform={`translate(${captureVfx.x}, ${captureVfx.y})`}
+                        transform={`translate(${toPtX(captureVfx.c)}, ${toPtY(captureVfx.r)})`}
                         fontFamily="serif"
                         fontWeight="700"
                         fontSize="15.5"
@@ -1248,8 +1272,8 @@ export function XiangqiMatch({
                         </g>
                       </g>
                       <CaptureBurstSvg
-                        x={captureVfx.x}
-                        y={captureVfx.y}
+                        x={toPtX(captureVfx.c)}
+                        y={toPtY(captureVfx.r)}
                         prefix="xq"
                         radius={28}
                         variant="crimson"
@@ -1257,8 +1281,8 @@ export function XiangqiMatch({
                     </>
                   ) : (
                     <SubtleCaptureRippleSvg
-                      x={captureVfx.x}
-                      y={captureVfx.y}
+                      x={toPtX(captureVfx.c)}
+                      y={toPtY(captureVfx.r)}
                       prefix="xq"
                       radius={17}
                     />
@@ -1282,6 +1306,8 @@ export function XiangqiMatch({
         subtitle={gameOver?.subtitle ?? ''}
         eloDelta={gameOver?.record.eloDelta ?? 0}
         postMatchElo={gameOver?.record.postMatchElo}
+        opponentEloDelta={gameOver?.record.opponentEloDelta}
+        opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
         gameType="xiangqi"
         player={{
           name: profile.name,

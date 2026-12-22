@@ -607,7 +607,7 @@ function evaluateShogiPosition(board: ShogiBoard, hands: ShogiHands): number {
   return score;
 }
 
-function scoreShogiMoveForOrdering(board: ShogiBoard, mv: ShogiMove): number {
+function scoreShogiMoveForOrdering(board: ShogiBoard, mv: ShogiMove, moverSide: ShogiSide = 'gote'): number {
   let sc = 0;
   const target = board[mv.to.r][mv.to.c];
   if (target) {
@@ -615,8 +615,8 @@ function scoreShogiMoveForOrdering(board: ShogiBoard, mv: ShogiMove): number {
   }
   if (mv.promote) sc += 500;
   if (mv.dropType) {
-    // Prefer tactical drops near center or opponent camp
-    sc += PIECE_VALUES[mv.dropType] * 0.4 + mv.to.r * 15;
+    const advance = moverSide === 'gote' ? mv.to.r : 8 - mv.to.r;
+    sc += PIECE_VALUES[mv.dropType] * 0.4 + advance * 15;
   }
   return sc;
 }
@@ -637,72 +637,75 @@ function isSquareAttackedBy(board: ShogiBoard, r: number, c: number, attackerSid
 function pickShogiOpeningBookMove(
   board: ShogiBoard,
   hands: ShogiHands,
-  legal: ShogiMove[]
+  legal: ShogiMove[],
+  aiSide: ShogiSide = 'gote'
 ): ShogiMove | null {
-  // Only apply during quiet opening when neither side has pieces in hand
+  const oppSide: ShogiSide = aiSide === 'gote' ? 'sente' : 'gote';
   const hasHand =
     SHOGI_HAND_ORDER.some((t) => hands.gote[t] > 0 || hands.sente[t] > 0);
-  if (hasHand || isShogiKingInCheck(board, 'gote')) return null;
+  if (hasHand || isShogiKingInCheck(board, aiSide)) return null;
 
-  // Detect already-chosen Gote Rook file so follow-up castle/formation stays coherent
-  const rookOn5 = board[1][4]?.side === 'gote' && board[1][4]?.type === 'R'; // 中飛車
-  const rookOn4 = board[1][5]?.side === 'gote' && board[1][5]?.type === 'R'; // 四間飛車
-  const rookOn3 = board[1][6]?.side === 'gote' && board[1][6]?.type === 'R'; // 三間飛車
-  const pawn8Pushed = board[3][1]?.side === 'gote' && board[3][1]?.type === 'P'; // 居飛車
+  // Map Gote coordinates into Sente coordinates via exact 180-degree board rotation (r, c) -> (8 - r, 8 - c)
+  const mapCoord = (r: number, c: number): [number, number] =>
+    aiSide === 'gote' ? [r, c] : [8 - r, 8 - c];
+  const hasOwnPieceAt = (r: number, c: number, type: ShogiPieceType): boolean => {
+    const [mr, mc] = mapCoord(r, c);
+    return board[mr][mc]?.side === aiSide && board[mr][mc]?.type === type;
+  };
+
+  const rookOn5 = hasOwnPieceAt(1, 4, 'R');
+  const rookOn4 = hasOwnPieceAt(1, 5, 'R');
+  const rookOn3 = hasOwnPieceAt(1, 6, 'R');
+  const pawn8Pushed = hasOwnPieceAt(3, 1, 'P');
 
   type ShogiPlan = [number, number, number, number][];
 
-  // 1. 居飛車・矢倉 (Static Rook Yagura)
   const staticYagura: ShogiPlan = [
-    [2, 6, 3, 6], // △3四歩 (open bishop diagonal)
-    [2, 1, 3, 1], // △8四歩 (advance rook pawn)
-    [0, 5, 1, 5], // △4二金 / 守衛
-    [3, 1, 4, 1], // △8五歩 (press rook file)
-    [0, 6, 1, 6], // △3二銀 (protect bishop head)
-    [0, 2, 1, 2], // △7二銀 (develop left silver)
-    [0, 4, 1, 3], // △6二玉 (shelter king)
+    [2, 6, 3, 6],
+    [2, 1, 3, 1],
+    [0, 5, 1, 5],
+    [3, 1, 4, 1],
+    [0, 6, 1, 6],
+    [0, 2, 1, 2],
+    [0, 4, 1, 3],
   ];
 
-  // 2. 四間飛車・美濃囲い (Fourth-File Ranging Rook + Mino Castle)
   const fourthFileRook: ShogiPlan = [
-    [2, 6, 3, 6], // △3四歩
-    [2, 5, 3, 5], // △4四歩 (close bishop diagonal)
-    [1, 1, 1, 5], // △4二飛 (swing rook to 4th file!)
-    [0, 4, 1, 3], // △6二玉 (walk king toward Mino)
-    [1, 3, 1, 2], // △7二玉
-    [0, 2, 1, 1], // △8二銀 / wait: king to 8二 or silver to 7二
-    [0, 6, 1, 6], // △3二銀
+    [2, 6, 3, 6],
+    [2, 5, 3, 5],
+    [1, 1, 1, 5],
+    [0, 4, 1, 3],
+    [1, 3, 1, 2],
+    [0, 2, 1, 1],
+    [0, 6, 1, 6],
   ];
 
-  // 3. 中飛車 (Central Rook — sharp center breakthrough!)
   const centralRook: ShogiPlan = [
-    [2, 6, 3, 6], // △3四歩
-    [2, 4, 3, 4], // △5四歩 (open central file)
-    [1, 1, 1, 4], // △5二飛 (Central Rook!)
-    [0, 4, 1, 3], // △6二玉
-    [1, 3, 1, 2], // △7二玉
-    [3, 4, 4, 4], // △5五歩 (seize central vanguard)
-    [0, 6, 1, 6], // △3二銀
+    [2, 6, 3, 6],
+    [2, 4, 3, 4],
+    [1, 1, 1, 4],
+    [0, 4, 1, 3],
+    [1, 3, 1, 2],
+    [3, 4, 4, 4],
+    [0, 6, 1, 6],
   ];
 
-  // 4. 三間飛車 (Third-File Ranging Rook)
   const thirdFileRook: ShogiPlan = [
-    [2, 6, 3, 6], // △3四歩
-    [1, 1, 1, 6], // △3二飛 (swing rook to 3rd file!)
-    [0, 4, 1, 3], // △6二玉
-    [1, 3, 1, 2], // △7二玉
-    [2, 5, 3, 5], // △4四歩
-    [0, 5, 1, 4], // △5二金
+    [2, 6, 3, 6],
+    [1, 1, 1, 6],
+    [0, 4, 1, 3],
+    [1, 3, 1, 2],
+    [2, 5, 3, 5],
+    [0, 5, 1, 4],
   ];
 
-  // 5. 急戰居飛車 (Fast Static Rook Push)
   const fastStaticRook: ShogiPlan = [
-    [2, 1, 3, 1], // △8四歩 (immediate rook pawn!)
-    [3, 1, 4, 1], // △8五歩
-    [2, 6, 3, 6], // △3四歩
-    [0, 6, 1, 6], // △3二銀
-    [0, 5, 1, 5], // △4二金
-    [0, 2, 1, 2], // △7二銀
+    [2, 1, 3, 1],
+    [3, 1, 4, 1],
+    [2, 6, 3, 6],
+    [0, 6, 1, 6],
+    [0, 5, 1, 5],
+    [0, 2, 1, 2],
   ];
 
   let plans: ShogiPlan[];
@@ -715,13 +718,14 @@ function pickShogiOpeningBookMove(
   const shuffled = [...plans].sort(() => Math.random() - 0.5);
   for (const bookPlan of shuffled) {
     for (const [fr, fc, tr, tc] of bookPlan) {
+      const [mfr, mfc] = mapCoord(fr, fc);
+      const [mtr, mtc] = mapCoord(tr, tc);
       const mv = legal.find(
-        (m) => m.from && m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc
+        (m) => m.from && m.from.r === mfr && m.from.c === mfc && m.to.r === mtr && m.to.c === mtc
       );
       if (mv) {
-        const sim = applyShogiMove(board, hands, 'gote', mv);
-        // Never play a book move straight into an undefended capture
-        if (!isSquareAttackedBy(sim.board, mv.to.r, mv.to.c, 'sente')) {
+        const sim = applyShogiMove(board, hands, aiSide, mv);
+        if (!isSquareAttackedBy(sim.board, mv.to.r, mv.to.c, oppSide)) {
           return mv;
         }
       }
@@ -730,24 +734,35 @@ function pickShogiOpeningBookMove(
   return null;
 }
 
-export function evaluateShogiBotAdvantage(board: ShogiBoard, hands: ShogiHands): number {
-  const raw = evaluateShogiPosition(board, hands) / 700;
+export function evaluateShogiBotAdvantage(
+  board: ShogiBoard,
+  hands: ShogiHands,
+  aiSide: ShogiSide = 'gote'
+): number {
+  const sign = aiSide === 'gote' ? 1 : -1;
+  const raw = (evaluateShogiPosition(board, hands) * sign) / 700;
   return Math.max(-3, Math.min(3, raw));
 }
 
-export function isShogiBotSeverelyLost(board: ShogiBoard, hands: ShogiHands): boolean {
-  const moves = getAllLegalShogiMoves(board, hands, 'gote');
+export function isShogiBotSeverelyLost(
+  board: ShogiBoard,
+  hands: ShogiHands,
+  aiSide: ShogiSide = 'gote'
+): boolean {
+  const oppSide: ShogiSide = aiSide === 'gote' ? 'sente' : 'gote';
+  const moves = getAllLegalShogiMoves(board, hands, aiSide);
   if (moves.length === 0) return false;
   for (const mv of moves) {
-    const sim = applyShogiMove(board, hands, 'gote', mv);
+    const sim = applyShogiMove(board, hands, aiSide, mv);
     if (
-      isShogiKingInCheck(sim.board, 'sente') &&
-      getAllLegalShogiMoves(sim.board, sim.hands, 'sente').length === 0
+      isShogiKingInCheck(sim.board, oppSide) &&
+      getAllLegalShogiMoves(sim.board, sim.hands, oppSide).length === 0
     ) {
       return false;
     }
   }
-  return evaluateShogiPosition(board, hands) <= -1450;
+  const sign = aiSide === 'gote' ? 1 : -1;
+  return evaluateShogiPosition(board, hands) * sign <= -1450;
 }
 
 function getShogiSearchConfig(band: BotRankBand): {
@@ -755,56 +770,59 @@ function getShogiSearchConfig(band: BotRankBand): {
   replyLimit: number;
   dropLimit: number;
   checkRecapture: boolean;
+  budgetMs: number;
 } {
   switch (band) {
     case 'chukui':
-      return { boardLimit: 12, replyLimit: 5, dropLimit: 6, checkRecapture: false };
+      return { boardLimit: 14, replyLimit: 6, dropLimit: 8, checkRecapture: false, budgetMs: 85 };
     case 'buwang':
-      return { boardLimit: 16, replyLimit: 8, dropLimit: 10, checkRecapture: false };
+      return { boardLimit: 19, replyLimit: 10, dropLimit: 12, checkRecapture: false, budgetMs: 115 };
     case 'suoju':
-      return { boardLimit: 22, replyLimit: 12, dropLimit: 14, checkRecapture: false };
+      return { boardLimit: 26, replyLimit: 14, dropLimit: 16, checkRecapture: true, budgetMs: 155 };
     case 'pozhen':
-      return { boardLimit: 28, replyLimit: 16, dropLimit: 18, checkRecapture: true };
+      return { boardLimit: 32, replyLimit: 18, dropLimit: 20, checkRecapture: true, budgetMs: 190 };
     case 'duoshuai':
-      return { boardLimit: 32, replyLimit: 19, dropLimit: 20, checkRecapture: true };
+      return { boardLimit: 36, replyLimit: 21, dropLimit: 22, checkRecapture: true, budgetMs: 215 };
     case 'guicai':
-      return { boardLimit: 36, replyLimit: 22, dropLimit: 22, checkRecapture: true };
+      return { boardLimit: 40, replyLimit: 24, dropLimit: 24, checkRecapture: true, budgetMs: 235 };
     case 'zhonghu':
-      return { boardLimit: 40, replyLimit: 24, dropLimit: 24, checkRecapture: true };
+      return { boardLimit: 44, replyLimit: 26, dropLimit: 26, checkRecapture: true, budgetMs: 250 };
     case 'zhiqizhe':
     default:
-      return { boardLimit: 44, replyLimit: 26, dropLimit: 26, checkRecapture: true };
+      return { boardLimit: 48, replyLimit: 28, dropLimit: 28, checkRecapture: true, budgetMs: 265 };
   }
 }
 
 /**
- * Fast 3rd-ply recapture quiescence: if Sente just captured a piece on (tr, tc),
- * check Gote's best immediate legal recapture on that square so 破陣+ bots evaluate exchanges accurately.
+ * Fast 3rd-ply recapture quiescence: if opponent just captured a piece on (tr, tc),
+ * check AI's best immediate legal recapture on that square so 鎖局+/破陣+ bots evaluate exchanges accurately.
  */
-function resolveGoteRecapture(
+function resolveAiRecapture(
   board: ShogiBoard,
   hands: ShogiHands,
   targetR: number,
   targetC: number,
-  standPat: number
+  standPatAiScore: number,
+  aiSide: ShogiSide
 ): number {
-  let best = standPat;
+  const oppSide: ShogiSide = aiSide === 'gote' ? 'sente' : 'gote';
+  const sign = aiSide === 'gote' ? 1 : -1;
+  let best = standPatAiScore;
   for (let r = 0; r < SHOGI_SIZE; r++) {
     for (let c = 0; c < SHOGI_SIZE; c++) {
       const p = board[r][c];
-      if (!p || p.side !== 'gote') continue;
+      if (!p || p.side !== aiSide) continue;
       const targets = getPseudoTargets(board, r, c);
       if (!targets.some((t) => t.r === targetR && t.c === targetC)) continue;
       const promote = canPromotePiece(p, r, targetR) || mustPromotePiece(p, targetR);
-      const afterRecap = applyShogiMove(board, hands, 'gote', {
+      const afterRecap = applyShogiMove(board, hands, aiSide, {
         from: { r, c },
         to: { r: targetR, c: targetC },
         promote,
       });
-      if (isShogiKingInCheck(afterRecap.board, 'gote')) continue;
-      let val = evaluateShogiPosition(afterRecap.board, afterRecap.hands);
-      // Account for Sente re-recapturing our recapturing piece if the square is still attacked
-      if (isSquareAttackedBy(afterRecap.board, targetR, targetC, 'sente')) {
+      if (isShogiKingInCheck(afterRecap.board, aiSide)) continue;
+      let val = evaluateShogiPosition(afterRecap.board, afterRecap.hands) * sign;
+      if (isSquareAttackedBy(afterRecap.board, targetR, targetC, oppSide)) {
         const recapPiece = afterRecap.board[targetR][targetC];
         if (recapPiece) {
           val -= PIECE_VALUES[recapPiece.type] * 0.72;
@@ -819,17 +837,20 @@ function resolveGoteRecapture(
 export function pickAiShogiMove(
   board: ShogiBoard,
   hands: ShogiHands,
-  skill?: BotSkillProfile
+  skill?: BotSkillProfile,
+  aiSide: ShogiSide = 'gote'
 ): ShogiMove | null {
-  const moves = getAllLegalShogiMoves(board, hands, 'gote');
+  const oppSide: ShogiSide = aiSide === 'gote' ? 'sente' : 'gote';
+  const sign = aiSide === 'gote' ? 1 : -1;
+  const moves = getAllLegalShogiMoves(board, hands, aiSide);
   if (moves.length === 0) return null;
 
   // 1. Check for instant checkmate (詰み)
   for (const mv of moves) {
-    const sim = applyShogiMove(board, hands, 'gote', mv);
+    const sim = applyShogiMove(board, hands, aiSide, mv);
     if (
-      isShogiKingInCheck(sim.board, 'sente') &&
-      getAllLegalShogiMoves(sim.board, sim.hands, 'sente').length === 0
+      isShogiKingInCheck(sim.board, oppSide) &&
+      getAllLegalShogiMoves(sim.board, sim.hands, oppSide).length === 0
     ) {
       return mv;
     }
@@ -841,72 +862,77 @@ export function pickAiShogiMove(
     return t && PIECE_VALUES[t.type] >= 300;
   });
   if ((!skill || skill.useOpeningBook) && !hasMajorCapture) {
-    const bookMove = pickShogiOpeningBookMove(board, hands, moves);
+    const bookMove = pickShogiOpeningBookMove(board, hands, moves, aiSide);
     if (bookMove) return bookMove;
   }
 
   // 3. Order and prune candidates calibrated to all 8 rank bands
   const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
   const cfg = getShogiSearchConfig(band);
-  const senteKing = findShogiKing(board, 'sente');
+  const deadline = Date.now() + cfg.budgetMs;
+  const oppKing = findShogiKing(board, oppSide);
   const sortedMoves = [...moves].sort(
-    (a, b) => scoreShogiMoveForOrdering(board, b) - scoreShogiMoveForOrdering(board, a)
+    (a, b) => scoreShogiMoveForOrdering(board, b, aiSide) - scoreShogiMoveForOrdering(board, a, aiSide)
   );
   const boardMoves = sortedMoves.filter((m) => m.from !== undefined);
   const tacticalDrops = sortedMoves
     .filter((m) => {
       if (!m.dropType) return false;
-      if (senteKing && Math.abs(senteKing.r - m.to.r) <= 2 && Math.abs(senteKing.c - m.to.c) <= 2) {
+      if (oppKing && Math.abs(oppKing.r - m.to.r) <= 2 && Math.abs(oppKing.c - m.to.c) <= 2) {
         return true;
       }
-      return m.to.r >= 2 && m.to.r <= 7;
+      return m.to.r >= 1 && m.to.r <= 7;
     })
     .slice(0, cfg.dropLimit);
   const candidates = [...boardMoves.slice(0, cfg.boardLimit), ...tacticalDrops];
 
   const ranked: { move: ShogiMove; score: number }[] = [];
 
-  for (const mv of candidates) {
-    const sim = applyShogiMove(board, hands, 'gote', mv);
-    const senteReplies = getAllLegalShogiMoves(sim.board, sim.hands, 'sente');
+  for (let i = 0; i < candidates.length; i++) {
+    const mv = candidates[i];
+    if (i > 0 && Date.now() >= deadline) break;
 
-    if (senteReplies.length === 0) {
+    const sim = applyShogiMove(board, hands, aiSide, mv);
+    const oppReplies = getAllLegalShogiMoves(sim.board, sim.hands, oppSide);
+
+    if (oppReplies.length === 0) {
       return mv;
     }
 
-    const orderedReplies = senteReplies
+    const orderedReplies = oppReplies
       .sort(
         (a, b) =>
-          scoreShogiMoveForOrdering(sim.board, b) - scoreShogiMoveForOrdering(sim.board, a)
+          scoreShogiMoveForOrdering(sim.board, b, oppSide) -
+          scoreShogiMoveForOrdering(sim.board, a, oppSide)
       )
       .slice(0, cfg.replyLimit);
 
-    let worstForGote = Infinity;
-    for (const sMv of orderedReplies) {
-      const targetBefore = sim.board[sMv.to.r][sMv.to.c];
-      const afterSente = applyShogiMove(sim.board, sim.hands, 'sente', sMv);
-      let val = evaluateShogiPosition(afterSente.board, afterSente.hands);
+    let worstForAi = Infinity;
+    for (const oMv of orderedReplies) {
+      const targetBefore = sim.board[oMv.to.r][oMv.to.c];
+      const afterOpp = applyShogiMove(sim.board, sim.hands, oppSide, oMv);
+      let val = evaluateShogiPosition(afterOpp.board, afterOpp.hands) * sign;
 
       if (cfg.checkRecapture && targetBefore !== null) {
-        val = resolveGoteRecapture(afterSente.board, afterSente.hands, sMv.to.r, sMv.to.c, val);
+        val = resolveAiRecapture(afterOpp.board, afterOpp.hands, oMv.to.r, oMv.to.c, val, aiSide);
       }
 
-      if (isShogiKingInCheck(afterSente.board, 'gote')) {
+      if (isShogiKingInCheck(afterOpp.board, aiSide)) {
         val -= 85;
       }
-      if (val < worstForGote) {
-        worstForGote = val;
+      if (val < worstForAi) {
+        worstForAi = val;
       }
     }
 
-    if (isShogiKingInCheck(sim.board, 'sente')) {
-      worstForGote += 35;
+    if (isShogiKingInCheck(sim.board, oppSide)) {
+      worstForAi += 35;
     }
     if (mv.promote) {
-      worstForGote += 30;
+      worstForAi += 30;
     }
 
-    ranked.push({ move: mv, score: worstForGote });
+    ranked.push({ move: mv, score: worstForAi });
   }
 
   ranked.sort((a, b) => b.score - a.score);

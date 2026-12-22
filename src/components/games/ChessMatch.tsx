@@ -14,6 +14,8 @@ import {
 } from '../../utils/botBehavior';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
 import { soundEngine } from '../../utils/sound';
+import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
+import { evaluateChessLive } from '../../utils/liveEvaluation';
 import {
   applyChessMove,
   createInitialChessState,
@@ -170,14 +172,16 @@ export function ChessMatch({
   } | null;
 
   const [playerGoesFirst, setPlayerGoesFirst] = useState<boolean>(
-    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? Math.random() < 0.5
+    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? pickBalancedPlayerGoesFirst('chess')
   );
+  const playerColor: ChessColor = playerGoesFirst ? 'w' : 'b';
+  const aiColor: ChessColor = playerGoesFirst ? 'b' : 'w';
+  const isFlipped = playerColor === 'b';
+  const playerColorLabel = playerColor === 'w' ? '白' : '黑';
+  const aiColorLabel = aiColor === 'w' ? '白' : '黑';
+
   const [gameState, setGameState] = useState<ChessState>(
-    () =>
-      snap?.gameState ?? {
-        ...createInitialChessState(),
-        turn: playerGoesFirst ? 'w' : 'b',
-      }
+    () => snap?.gameState ?? createInitialChessState()
   );
   const [selected, setSelected] = useState<ChessPos | null>(null);
   const [legalMoves, setLegalMoves] = useState<ChessMove[]>([]);
@@ -191,8 +195,8 @@ export function ChessMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-      : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+      ? '隨機抽籤：您執【白棋・先手】，請先落子（單步限時 2 分鐘）'
+      : `隨機抽籤：您執【黑棋・後手】，${oppName} 執白先行`
   );
   const [captureVfx, setCaptureVfx] = useState<ChessCaptureVfx | null>(null);
   const [seal, setSeal] = useState<BattleSeal | null>(null);
@@ -220,8 +224,8 @@ export function ChessMatch({
   const [undoCooldownUntilPly, setUndoCooldownUntilPly] = useState(0);
 
   const {
-    playerClock: whiteClock,
-    opponentClock: blackClock,
+    playerClock,
+    opponentClock,
     turnClock,
     timedOutSide,
     timeoutReason,
@@ -230,7 +234,7 @@ export function ChessMatch({
     getClockSnapshot,
   } = useMatchClock({
     timeControl: settings.timeControl,
-    isPlayerTurn: gameState.turn === 'w',
+    isPlayerTurn: gameState.turn === playerColor,
     active: !gameOver && !finishing,
     moves,
     sessionId: isPractice ? undefined : sessionId,
@@ -362,14 +366,14 @@ export function ChessMatch({
       return;
     }
     if (timedOutSide === 'player') {
-      finishMatch('loss', '超時判負', '白方思考時間已耗盡', moves);
+      finishMatch('loss', '超時判負', `${playerColorLabel}方思考時間已耗盡`, moves);
     } else {
       finishMatch('win', '對手超時獲勝', `${oppName} 思考時間已耗盡`, moves);
     }
-  }, [finishMatch, finishing, gameOver, moves, oppName, timedOutSide, timeoutReason]);
+  }, [finishMatch, finishing, gameOver, moves, oppName, playerColorLabel, timedOutSide, timeoutReason]);
 
-  const clocksRef = useRef({ player: whiteClock, opp: blackClock });
-  clocksRef.current = { player: whiteClock, opp: blackClock };
+  const clocksRef = useRef({ player: playerClock, opp: opponentClock });
+  clocksRef.current = { player: playerClock, opp: opponentClock };
   const movesRef = useRef(moves);
   movesRef.current = moves;
 
@@ -384,19 +388,19 @@ export function ChessMatch({
       finishMatch('win', '對手離線超時獲勝', `${oppName} 離開對局且逾時未歸，您獲勝！`, movesRef.current),
   });
 
-  // AI Turn (Black)
+  // Opponent Turn
   useEffect(() => {
-    if (gameState.turn !== 'b' || gameOver || finishing) return;
+    if (gameState.turn !== aiColor || gameOver || finishing) return;
 
     const isCritical =
-      isChessKingInCheck(gameState.board, 'b') ||
+      isChessKingInCheck(gameState.board, aiColor) ||
       moves.length >= 46 ||
       Boolean(lastMove?.captured);
 
     const plan = botPsych.planTurn({
       baseSkill: botSkill,
-      botAdvantage: evaluateChessBotAdvantage(gameState),
-      severelyLost: isChessBotSeverelyLost(gameState),
+      botAdvantage: evaluateChessBotAdvantage(gameState, aiColor),
+      severelyLost: isChessBotSeverelyLost(gameState, aiColor),
       plyCount: moves.length,
       isCritical,
       opponentClockSec: clocksRef.current.opp,
@@ -419,11 +423,11 @@ export function ChessMatch({
 
       const move = pickAiChessMove(gameState, plan.effectiveSkill);
       if (!move) {
-        const inCheck = isChessKingInCheck(gameState.board, 'b');
+        const inCheck = isChessKingInCheck(gameState.board, aiColor);
         finishMatch(
           inCheck ? 'win' : 'draw',
           inCheck ? '將殺勝！' : '逼和局',
-          inCheck ? '白方完成將殺' : '黑方無子可動形成逼和',
+          inCheck ? `${playerColorLabel}方完成將殺` : `${aiColorLabel}方無子可動形成逼和`,
           moves
         );
         return;
@@ -443,16 +447,16 @@ export function ChessMatch({
       setLastMoveId((n) => n + 1);
       setMoves(nextMoves);
 
-      const whiteLegal = getAllLegalChessMoves(nextState);
-      const whiteInCheck = isChessKingInCheck(nextState.board, 'w');
+      const playerLegal = getAllLegalChessMoves(nextState);
+      const playerInCheck = isChessKingInCheck(nextState.board, playerColor);
 
-      if (whiteLegal.length === 0) {
-        if (whiteInCheck) {
-          const wKing = findChessKingPos(nextState.board, 'w');
-          if (wKing) {
-            triggerCaptureVfx(wKing.r, wKing.c, { color: 'w', type: 'k' }, true);
+      if (playerLegal.length === 0) {
+        if (playerInCheck) {
+          const pKing = findChessKingPos(nextState.board, playerColor);
+          if (pKing) {
+            triggerCaptureVfx(pKing.r, pKing.c, { color: playerColor, type: 'k' }, true);
           }
-          triggerSeal({ title: '將 殺', subtitle: 'CHECKMATE · 白王落幕', tone: 'check' });
+          triggerSeal({ title: '將 殺', subtitle: `CHECKMATE · ${playerColorLabel}王落幕`, tone: 'check' });
           triggerShake();
           soundEngine.play('check', {
             enabled: settings.soundEnabled,
@@ -463,11 +467,11 @@ export function ChessMatch({
           });
           setFinishing(true);
           endModalTimerRef.current = window.setTimeout(() => {
-            finishMatch('loss', '黑方將殺', `${oppName} 完成將殺，再接再厲`, nextMoves);
+            finishMatch('loss', `${aiColorLabel}方將殺`, `${oppName} 完成將殺，再接再厲`, nextMoves);
           }, 1150);
           return;
         }
-        finishMatch('draw', '逼和局', '白方無子可動形成逼和', nextMoves);
+        finishMatch('draw', '逼和局', `${playerColorLabel}方無子可動形成逼和`, nextMoves);
         return;
       }
 
@@ -480,8 +484,8 @@ export function ChessMatch({
         triggerCaptureVfx(move.to.r, move.to.c, move.captured, false);
       }
 
-      if (whiteInCheck) {
-        setStatusBanner('將軍！白王受到攻擊，請立即護王');
+      if (playerInCheck) {
+        setStatusBanner(`將軍！${playerColorLabel}王受到攻擊，請立即護王`);
         if (settings.alertSound) {
           soundEngine.play('check', {
             enabled: settings.soundEnabled,
@@ -492,7 +496,7 @@ export function ChessMatch({
           });
         }
       } else if (move.captured) {
-        setStatusBanner(`${oppName} ${notation}（黑${PIECE_ZH_MAP[mover.type]}吃白${PIECE_ZH_MAP[move.captured.type]}）`);
+        setStatusBanner(`${oppName} ${notation}（${aiColorLabel}${PIECE_ZH_MAP[mover.type]}吃${playerColorLabel}${PIECE_ZH_MAP[move.captured.type]}）`);
         soundEngine.play('capture', {
           enabled: settings.soundEnabled,
           volume: settings.volume,
@@ -525,6 +529,8 @@ export function ChessMatch({
       if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     };
   }, [
+    aiColor,
+    aiColorLabel,
     botPsych.planTurn,
     botPsych.triggerProposeDraw,
     botPsych.triggerRageQuitDisconnect,
@@ -536,6 +542,8 @@ export function ChessMatch({
     oppName,
     lastMove,
     moves,
+    playerColor,
+    playerColorLabel,
     settings.alertSound,
     settings.boardTheme,
     settings.soundEnabled,
@@ -564,14 +572,14 @@ export function ChessMatch({
     setLegalMoves([]);
     setPendingPromotion(null);
 
-    const blackLegal = getAllLegalChessMoves(nextState);
-    const blackInCheck = isChessKingInCheck(nextState.board, 'b');
+    const oppLegal = getAllLegalChessMoves(nextState);
+    const oppInCheck = isChessKingInCheck(nextState.board, aiColor);
 
-    if (blackLegal.length === 0) {
-      if (blackInCheck) {
-        const bKing = findChessKingPos(nextState.board, 'b');
-        if (bKing) {
-          triggerCaptureVfx(bKing.r, bKing.c, { color: 'b', type: 'k' }, true);
+    if (oppLegal.length === 0) {
+      if (oppInCheck) {
+        const oppKing = findChessKingPos(nextState.board, aiColor);
+        if (oppKing) {
+          triggerCaptureVfx(oppKing.r, oppKing.c, { color: aiColor, type: 'k' }, true);
         }
         triggerSeal({ title: '將 殺', subtitle: 'CHECKMATE · 榮耀勝出', tone: 'check' });
         triggerShake();
@@ -584,11 +592,11 @@ export function ChessMatch({
         });
         setFinishing(true);
         endModalTimerRef.current = window.setTimeout(() => {
-          finishMatch('win', '白方將殺勝！', '精彩的將殺定局', nextMoves);
+          finishMatch('win', `${playerColorLabel}方將殺勝！`, '精彩的將殺定局', nextMoves);
         }, 1150);
         return;
       }
-      finishMatch('draw', '逼和局', '黑方無合法著法形成逼和', nextMoves);
+      finishMatch('draw', '逼和局', `${aiColorLabel}方無合法著法形成逼和`, nextMoves);
       return;
     }
 
@@ -601,8 +609,8 @@ export function ChessMatch({
       triggerCaptureVfx(chosenMove.to.r, chosenMove.to.c, chosenMove.captured, false);
     }
 
-    if (blackInCheck) {
-      setStatusBanner(`將軍！黑王告急，${oppName} 應對中`);
+    if (oppInCheck) {
+      setStatusBanner(`將軍！${aiColorLabel}王告急，${oppName} 應對中`);
       if (settings.alertSound) {
         soundEngine.play('check', {
           enabled: settings.soundEnabled,
@@ -635,7 +643,7 @@ export function ChessMatch({
         boardTheme: settings.boardTheme,
       });
     } else if (chosenMove.captured) {
-      setStatusBanner(`妙手 ${notation}（白${PIECE_ZH_MAP[mover.type]}吃黑${PIECE_ZH_MAP[chosenMove.captured.type]}）`);
+      setStatusBanner(`妙手 ${notation}（${playerColorLabel}${PIECE_ZH_MAP[mover.type]}吃${aiColorLabel}${PIECE_ZH_MAP[chosenMove.captured.type]}）`);
       soundEngine.play('capture', {
         enabled: settings.soundEnabled,
         volume: settings.volume,
@@ -656,7 +664,7 @@ export function ChessMatch({
   };
 
   const handleSquareClick = (r: number, c: number) => {
-    if (gameState.turn !== 'w' || gameOver || finishing || pendingPromotion) return;
+    if (gameState.turn !== playerColor || gameOver || finishing || pendingPromotion) return;
 
     const targetMove = legalMoves.find((m) => m.to.r === r && m.to.c === c);
     if (selected && targetMove) {
@@ -671,7 +679,7 @@ export function ChessMatch({
     }
 
     const clicked = gameState.board[r][c];
-    if (clicked && clicked.color === 'w') {
+    if (clicked && clicked.color === playerColor) {
       if (selected && selected.r === r && selected.c === c) {
         setSelected(null);
         setLegalMoves([]);
@@ -689,11 +697,11 @@ export function ChessMatch({
       return;
     }
 
-    // Intercept pseudo-legal suicidal moves that ignore check or expose White King
+    // Intercept pseudo-legal suicidal moves that ignore check or expose own King
     if (selected) {
       const pseudo = getPseudoMovesForPiece(gameState, selected.r, selected.c);
       if (pseudo.some((m) => m.to.r === r && m.to.c === c)) {
-        const alreadyInCheck = isChessKingInCheck(gameState.board, 'w');
+        const alreadyInCheck = isChessKingInCheck(gameState.board, playerColor);
         triggerShake();
         soundEngine.play('check', {
           enabled: settings.soundEnabled,
@@ -704,10 +712,10 @@ export function ChessMatch({
         });
         setFatalWarning({
           title: '致命警告：移動此步您將死亡！',
-          message: '如果移動此步您將死亡（白王將遭斬殺），系統已拒絕此動作，請重新移動！',
+          message: `如果移動此步您將死亡（${playerColorLabel}王將遭斬殺），系統已拒絕此動作，請重新移動！`,
           detail: alreadyInCheck
-            ? '白王目前正遭將軍（紅圈標示），此步無法解除將軍，請以避王、格擋或吃掉攻擊子的方式解將。'
-            : '此步將導致己方白王暴露在敵方攻擊線（或違反牽制規則）下，移動後將立即被吃掉！',
+            ? `${playerColorLabel}王目前正遭將軍（紅圈標示），此步無法解除將軍，請以避王、格擋或吃掉攻擊子的方式解將。`
+            : `此步將導致己方${playerColorLabel}王暴露在敵方攻擊線（或違反牽制規則）下，移動後將立即被吃掉！`,
         });
         setStatusBanner('系統已攔截致命錯誤：如果移動此步您將死亡，請重新移動！');
         return;
@@ -743,7 +751,7 @@ export function ChessMatch({
       }, decision.thinkDelayMs);
       return;
     }
-    if (history.length < 2 || gameState.turn !== 'w') {
+    if (history.length < 2 || gameState.turn !== playerColor) {
       setStatusBanner('至少完成一回合後才能悔棋');
       return;
     }
@@ -772,7 +780,7 @@ export function ChessMatch({
       return;
     }
 
-    const botAdvantage = evaluateChessBotAdvantage(gameState);
+    const botAdvantage = evaluateChessBotAdvantage(gameState, aiColor);
     const decision = evaluateBotDrawOffer({
       botAdvantage,
       plyCount: moves.length,
@@ -809,9 +817,9 @@ export function ChessMatch({
     if (endModalTimerRef.current) window.clearTimeout(endModalTimerRef.current);
     if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    const nextFirst = Math.random() < 0.5;
+    const nextFirst = pickBalancedPlayerGoesFirst('chess', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
-    setGameState({ ...createInitialChessState(), turn: nextFirst ? 'w' : 'b' });
+    setGameState(createInitialChessState());
     setSelected(null);
     setLegalMoves([]);
     setPendingPromotion(null);
@@ -824,8 +832,8 @@ export function ChessMatch({
     setMoves([]);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-        : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+        ? '隨機抽籤：您執【白棋・先手】，請先落子（單步限時 2 分鐘）'
+        : `隨機抽籤：您執【黑棋・後手】，${oppName} 執白先行`
     );
     setCaptureVfx(null);
     setSeal(null);
@@ -834,6 +842,12 @@ export function ChessMatch({
     botPsych.resetPsychology();
     setGameOver(null);
   };
+
+  const toDisp = (idx: number) => (isFlipped ? 7 - idx : idx);
+  const sqX = (c: number) => 20 + toDisp(c) * 40;
+  const sqY = (r: number) => 20 + toDisp(r) * 40;
+  const sqCx = (c: number) => 40 + toDisp(c) * 40;
+  const sqCy = (r: number) => 40 + toDisp(r) * 40;
 
   const currentHand = Math.floor(moves.length / 2) + 1;
   const whiteKingCheckPos = isChessKingInCheck(gameState.board, 'w')
@@ -844,6 +858,10 @@ export function ChessMatch({
     : null;
   const whiteCheckAttackers = whiteKingCheckPos ? getChessCheckingAttackers(gameState, 'w') : [];
   const blackCheckAttackers = blackKingCheckPos ? getChessCheckingAttackers(gameState, 'b') : [];
+  const liveEvaluation = useMemo(
+    () => evaluateChessLive(gameState, playerColor),
+    [gameState, playerColor]
+  );
 
   return (
     <>
@@ -858,31 +876,32 @@ export function ChessMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
+        liveEvaluation={liveEvaluation}
         opponentStrip={
           <PlayerStrip
-            nameLine={`${oppDisplayName}（執黑${gameState.turn === 'b' ? ' · 思考中' : ''}）`}
+            nameLine={`${oppDisplayName}（執${aiColorLabel}${gameState.turn === aiColor ? ' · 思考中' : ''}）`}
             subLine={`${oppSubLinePrefix} · ${playerGoesFirst ? '後手' : '先手'}`}
             avatarUrl={oppAvatar}
             avatarAlt={oppName}
             badges={oppBadges}
-            clockText={formatClock(blackClock)}
+            clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={gameState.turn === 'b' && !gameOver}
+            isActiveTurn={gameState.turn === aiColor && !gameOver}
           />
         }
         playerStrip={
           <PlayerStrip
-            nameLine={`${profile.name}（第 ${currentHand} 手 · ${
-              gameState.turn === 'w' ? '輪到白方' : '等待對手'
+            nameLine={`${profile.name}（執${playerColorLabel} · 第 ${currentHand} 手 · ${
+              gameState.turn === playerColor ? '輪到己方' : '等待對手'
             }）`}
             subLine={`${gameStats.rankTitle} · ${gameStats.elo} · ${playerGoesFirst ? '先手' : '後手'}`}
             avatarUrl={profile.avatarUrl}
             avatarAlt={profile.name}
-            clockText={formatClock(whiteClock)}
+            clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={gameState.turn === 'w' && !gameOver}
+            isActiveTurn={gameState.turn === playerColor && !gameOver}
           />
         }
         actions={[
@@ -891,7 +910,7 @@ export function ChessMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length < 2 || gameState.turn !== 'w' || !!gameOver || finishing
+              ? history.length < 2 || gameState.turn !== playerColor || !!gameOver || finishing
               : moves.length === 0 || !!gameOver || finishing || undoPending,
             onClick: handleUndo,
           },
@@ -972,8 +991,8 @@ export function ChessMatch({
                 {Array.from({ length: 8 }, (_, r) =>
                   Array.from({ length: 8 }, (__, c) => {
                     const isDark = (r + c) % 2 === 1;
-                    const x = 20 + c * 40;
-                    const y = 20 + r * 40;
+                    const x = sqX(c);
+                    const y = sqY(r);
                     return (
                       <rect
                         key={`sq-${r}-${c}`}
@@ -1000,36 +1019,29 @@ export function ChessMatch({
                 fontFamily="sans-serif"
                 pointerEvents="none"
               >
-                {['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((f, i) => (
+                {(isFlipped
+                  ? ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a']
+                  : ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+                ).map((f, i) => (
                   <text key={f} x={40 + i * 40} y={351}>
                     {f}
                   </text>
                 ))}
-                {['8', '7', '6', '5', '4', '3', '2', '1'].map((rk, i) => (
+                {(isFlipped
+                  ? ['1', '2', '3', '4', '5', '6', '7', '8']
+                  : ['8', '7', '6', '5', '4', '3', '2', '1']
+                ).map((rk, i) => (
                   <text key={rk} x={10} y={40 + i * 40}>
                     {rk}
                   </text>
                 ))}
               </g>
 
-              {/* Sweeping Silk-Gold Charge Arc Trail */}
-              {lastMove && (
-                <MoveArcTrailSvg
-                  key={`ch-trail-${lastMoveId}`}
-                  fromX={40 + lastMove.from.c * 40}
-                  fromY={40 + lastMove.from.r * 40}
-                  toX={40 + lastMove.to.c * 40}
-                  toY={40 + lastMove.to.r * 40}
-                  prefix="ch"
-                  isCapture={!!lastMove.captured}
-                />
-              )}
-
               {/* Rotating Royal Gold Filigree Halo on Selected Square */}
               {selected && (
                 <RoyalSelectionHaloSvg
-                  x={40 + selected.c * 40}
-                  y={40 + selected.r * 40}
+                  x={sqCx(selected.c)}
+                  y={sqCy(selected.r)}
                   prefix="ch"
                   radius={18}
                 />
@@ -1038,8 +1050,8 @@ export function ChessMatch({
               {/* Render Static Pieces + Square Hit Targets */}
               {gameState.board.map((row, r) =>
                 row.map((piece, c) => {
-                  const cx = 40 + c * 40;
-                  const cy = 40 + r * 40;
+                  const cx = sqCx(c);
+                  const cy = sqCy(r);
                   const isJustMoved = Boolean(
                     lastMove && lastMove.to.r === r && lastMove.to.c === c
                   );
@@ -1052,8 +1064,8 @@ export function ChessMatch({
                       onClick={() => handleSquareClick(r, c)}
                     >
                       <rect
-                        x={20 + c * 40}
-                        y={20 + r * 40}
+                        x={sqX(c)}
+                        y={sqY(r)}
                         width="40"
                         height="40"
                         fill="transparent"
@@ -1080,10 +1092,10 @@ export function ChessMatch({
                 (() => {
                   const movedPiece = gameState.board[lastMove.to.r]?.[lastMove.to.c];
                   if (!movedPiece) return null;
-                  const fromX = 40 + lastMove.from.c * 40;
-                  const fromY = 40 + lastMove.from.r * 40;
-                  const toX = 40 + lastMove.to.c * 40;
-                  const toY = 40 + lastMove.to.r * 40;
+                  const fromX = sqCx(lastMove.from.c);
+                  const fromY = sqCy(lastMove.from.r);
+                  const toX = sqCx(lastMove.to.c);
+                  const toY = sqCy(lastMove.to.r);
                   const isSelected =
                     selected?.r === lastMove.to.r && selected?.c === lastMove.to.c;
                   return (
@@ -1113,10 +1125,24 @@ export function ChessMatch({
                   );
                 })()}
 
+              {/* High-contrast Move Trajectory rendered above pieces (vermilion for opponent, sapphire for player) */}
+              {lastMove && (
+                <MoveArcTrailSvg
+                  key={`ch-trail-${lastMoveId}`}
+                  fromX={sqCx(lastMove.from.c)}
+                  fromY={sqCy(lastMove.from.r)}
+                  toX={sqCx(lastMove.to.c)}
+                  toY={sqCy(lastMove.to.r)}
+                  prefix="ch"
+                  isCapture={!!lastMove.captured}
+                  isOpponent={gameState.board[lastMove.to.r]?.[lastMove.to.c]?.color === aiColor}
+                />
+              )}
+
               {/* Legal Move Nodes & Capture Reticles above pieces */}
               {legalMoves.map((m) => {
-                const cx = 40 + m.to.c * 40;
-                const cy = 40 + m.to.r * 40;
+                const cx = sqCx(m.to.c);
+                const cy = sqCy(m.to.r);
                 const targetPiece = gameState.board[m.to.r]?.[m.to.c];
                 return targetPiece ? (
                   <CaptureReticleSvg
@@ -1142,15 +1168,15 @@ export function ChessMatch({
                   {whiteCheckAttackers.map((atk, idx) => (
                     <ThreatBeamSvg
                       key={`ch-watk-${idx}`}
-                      fromX={40 + atk.c * 40}
-                      fromY={40 + atk.r * 40}
-                      toX={40 + whiteKingCheckPos.c * 40}
-                      toY={40 + whiteKingCheckPos.r * 40}
+                      fromX={sqCx(atk.c)}
+                      fromY={sqCy(atk.r)}
+                      toX={sqCx(whiteKingCheckPos.c)}
+                      toY={sqCy(whiteKingCheckPos.r)}
                     />
                   ))}
                   <CheckThreatHaloSvg
-                    x={40 + whiteKingCheckPos.c * 40}
-                    y={40 + whiteKingCheckPos.r * 40}
+                    x={sqCx(whiteKingCheckPos.c)}
+                    y={sqCy(whiteKingCheckPos.r)}
                     prefix="ch"
                     radius={19}
                     label="將軍!"
@@ -1164,15 +1190,15 @@ export function ChessMatch({
                   {blackCheckAttackers.map((atk, idx) => (
                     <ThreatBeamSvg
                       key={`ch-batk-${idx}`}
-                      fromX={40 + atk.c * 40}
-                      fromY={40 + atk.r * 40}
-                      toX={40 + blackKingCheckPos.c * 40}
-                      toY={40 + blackKingCheckPos.r * 40}
+                      fromX={sqCx(atk.c)}
+                      fromY={sqCy(atk.r)}
+                      toX={sqCx(blackKingCheckPos.c)}
+                      toY={sqCy(blackKingCheckPos.r)}
                     />
                   ))}
                   <CheckThreatHaloSvg
-                    x={40 + blackKingCheckPos.c * 40}
-                    y={40 + blackKingCheckPos.r * 40}
+                    x={sqCx(blackKingCheckPos.c)}
+                    y={sqCy(blackKingCheckPos.r)}
                     prefix="ch"
                     radius={19}
                     label="將軍!"
@@ -1188,7 +1214,7 @@ export function ChessMatch({
                   {captureVfx.dramatic ? (
                     <>
                       <g
-                        transform={`translate(${40 + captureVfx.c * 40}, ${40 + captureVfx.r * 40})`}
+                        transform={`translate(${sqCx(captureVfx.c)}, ${sqCy(captureVfx.r)})`}
                       >
                         <g className="animate-knocked-ghost">
                           <ChessPieceG
@@ -1202,8 +1228,8 @@ export function ChessMatch({
                         </g>
                       </g>
                       <CaptureBurstSvg
-                        x={40 + captureVfx.c * 40}
-                        y={40 + captureVfx.r * 40}
+                        x={sqCx(captureVfx.c)}
+                        y={sqCy(captureVfx.r)}
                         prefix="ch"
                         radius={28}
                         variant="crimson"
@@ -1211,8 +1237,8 @@ export function ChessMatch({
                     </>
                   ) : (
                     <SubtleCaptureRippleSvg
-                      x={40 + captureVfx.c * 40}
-                      y={40 + captureVfx.r * 40}
+                      x={sqCx(captureVfx.c)}
+                      y={sqCy(captureVfx.r)}
                       prefix="ch"
                       radius={17}
                     />
@@ -1234,7 +1260,7 @@ export function ChessMatch({
           <div className="w-full max-w-sm rounded-2xl bg-surface border-2 border-accent/60 shadow-2xl p-5 text-center">
             <h3 className="font-display text-title-lg text-ink">兵底升變（Promotion）</h3>
             <p className="font-body text-body-md text-ink-2 mt-1">
-              白兵已抵達敵方底線，請選擇要升變成的棋子：
+              {playerColorLabel}兵已抵達敵方底線，請選擇要升變成的棋子：
             </p>
             <div className="grid grid-cols-4 gap-2.5 mt-4">
               {(
@@ -1251,7 +1277,7 @@ export function ChessMatch({
                   onClick={() => executePlayerMove({ ...pendingPromotion, promotion: opt.type })}
                   className="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl bg-surface-2 hover:bg-primary hover:text-on-primary border border-line hover:border-primary transition-all cursor-pointer"
                 >
-                  <ChessPieceIcon type={opt.type} color="w" className="w-10 h-10" />
+                  <ChessPieceIcon type={opt.type} color={playerColor} className="w-10 h-10" />
                   <span className="font-label text-label-md">{opt.name}</span>
                 </button>
               ))}
@@ -1279,6 +1305,8 @@ export function ChessMatch({
         subtitle={gameOver?.subtitle ?? ''}
         eloDelta={gameOver?.record.eloDelta ?? 0}
         postMatchElo={gameOver?.record.postMatchElo}
+        opponentEloDelta={gameOver?.record.opponentEloDelta}
+        opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
         gameType="chess"
         player={{
           name: profile.name,

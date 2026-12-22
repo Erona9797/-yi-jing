@@ -13,6 +13,8 @@ import {
 } from '../../utils/botBehavior';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
 import { soundEngine } from '../../utils/sound';
+import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
+import { evaluateDarkChessLive } from '../../utils/liveEvaluation';
 import {
   cloneDcBoard,
   countDcSidePieces,
@@ -29,6 +31,7 @@ import {
   type DcSide,
 } from '../../games/darkChessEngine';
 import {
+  ActionBeaconSvg,
   CaptureBurstSvg,
   CaptureReticleSvg,
   CheckThreatHaloSvg,
@@ -92,6 +95,14 @@ interface DcMoveTrail {
   from: DcPos;
   to: DcPos;
   isCapture: boolean;
+  isOpponent?: boolean;
+}
+
+interface DcLastFlip {
+  id: number;
+  r: number;
+  c: number;
+  isOpponent: boolean;
 }
 
 interface DcCaptureVfx {
@@ -157,7 +168,7 @@ export function DarkChessMatch({
   } | null;
 
   const [playerGoesFirst, setPlayerGoesFirst] = useState<boolean>(
-    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? Math.random() < 0.5
+    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? pickBalancedPlayerGoesFirst('dark-chess')
   );
   const [board, setBoard] = useState<DcBoard>(() => snap?.board ?? createInitialDarkChessBoard());
   const [playerSide, setPlayerSide] = useState<DcSide | null>(() => snap?.playerSide ?? null);
@@ -168,6 +179,7 @@ export function DarkChessMatch({
   const [legalTargets, setLegalTargets] = useState<DcPos[]>([]);
   const [hintPos, setHintPos] = useState<DcPos | null>(null);
   const [lastTrail, setLastTrail] = useState<DcMoveTrail | null>(() => snap?.lastTrail ?? null);
+  const [lastFlip, setLastFlip] = useState<DcLastFlip | null>(null);
   const [captureVfx, setCaptureVfx] = useState<DcCaptureVfx | null>(null);
   const [flipVfx, setFlipVfx] = useState<DcFlipVfx | null>(null);
   const [seal, setSeal] = useState<BattleSeal | null>(null);
@@ -411,6 +423,7 @@ export function DarkChessMatch({
         setPlayerSide(nextPlayerSide);
         triggerFlipVfx(pick.r, pick.c);
         setLastTrail(null);
+        setLastFlip({ id: Date.now() + Math.random(), r: pick.r, c: pick.c, isOpponent: true });
         triggerSeal({
           title: nextOppSide === 'red' ? '對手執紅先行' : '對手執黑先行',
           subtitle: `${oppName} 首翻 ${flipped.label}，您執${nextPlayerSide === 'red' ? '紅棋' : '黑棋'}`,
@@ -484,6 +497,12 @@ export function DarkChessMatch({
         notation = `翻開 ${piece.side === 'red' ? '紅' : '黑'}${piece.label} (${action.from.r + 1},${action.from.c + 1})`;
         triggerFlipVfx(action.from.r, action.from.c);
         setLastTrail(null);
+        setLastFlip({
+          id: Date.now() + Math.random(),
+          r: action.from.r,
+          c: action.from.c,
+          isOpponent: true,
+        });
         if (piece.type === 'king') {
           triggerSeal({
             title: piece.side === 'red' ? '紅 帥 現 世' : '黑 將 臨 陣',
@@ -512,11 +531,13 @@ export function DarkChessMatch({
         if (cap) didFlipOrCapture = true;
         next[action.to.r][action.to.c] = mover;
         next[action.from.r][action.from.c] = null;
+        setLastFlip(null);
         setLastTrail({
           id: Date.now() + Math.random(),
           from: action.from,
           to: action.to,
           isCapture: !!cap,
+          isOpponent: true,
         });
 
         const playerWiped = countDcSidePieces(next, playerSide) === 0;
@@ -649,11 +670,13 @@ export function DarkChessMatch({
         next[r][c] = mover;
         next[selected.r][selected.c] = null;
 
+        setLastFlip(null);
         setLastTrail({
           id: Date.now() + Math.random(),
           from: selected,
           to: { r, c },
           isCapture: !!cap,
+          isOpponent: false,
         });
 
         const oppWiped = !!oppSide && countDcSidePieces(next, oppSide) === 0;
@@ -796,6 +819,7 @@ export function DarkChessMatch({
       flipped.revealed = true;
       triggerFlipVfx(r, c);
       setLastTrail(null);
+      setLastFlip({ id: Date.now() + Math.random(), r, c, isOpponent: false });
 
       let activePlayerSide = playerSide;
       if (!activePlayerSide) {
@@ -968,7 +992,7 @@ export function DarkChessMatch({
     if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     if (endModalTimerRef.current) window.clearTimeout(endModalTimerRef.current);
     if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
-    const nextFirst = Math.random() < 0.5;
+    const nextFirst = pickBalancedPlayerGoesFirst('dark-chess', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     setBoard(createInitialDarkChessBoard());
     setPlayerSide(null);
@@ -978,6 +1002,7 @@ export function DarkChessMatch({
     setQuietPlies(0);
     setHintPos(null);
     setLastTrail(null);
+    setLastFlip(null);
     setCaptureVfx(null);
     setFlipVfx(null);
     setDrawPending(false);
@@ -1032,6 +1057,11 @@ export function DarkChessMatch({
     }
   }
 
+  const liveEvaluation = useMemo(
+    () => evaluateDarkChessLive(board, playerSide),
+    [board, playerSide]
+  );
+
   return (
     <>
       <MatchLayout
@@ -1045,6 +1075,7 @@ export function DarkChessMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
+        liveEvaluation={liveEvaluation}
         opponentStrip={
           <PlayerStrip
             nameLine={`${oppDisplayName}（${oppSideText}${turn === 'opponent' ? ' · 思考中' : ''}）`}
@@ -1323,19 +1354,6 @@ export function DarkChessMatch({
                 ))}
               </g>
 
-              {/* Ornate Silk-Gold Move Trail */}
-              {lastTrail && (
-                <MoveArcTrailSvg
-                  key={`dc-trail-${lastTrail.id}`}
-                  fromX={36.5 + lastTrail.from.c * 41}
-                  fromY={39.5 + lastTrail.from.r * 47}
-                  toX={36.5 + lastTrail.to.c * 41}
-                  toY={39.5 + lastTrail.to.r * 47}
-                  prefix="dc"
-                  isCapture={lastTrail.isCapture}
-                />
-              )}
-
               {/* Selected Rotating Gold Filigree Halo */}
               {selected && (
                 <RoyalSelectionHaloSvg
@@ -1462,6 +1480,32 @@ export function DarkChessMatch({
                     );
                   })()}
 
+                {/* High-contrast Move Trajectory & Persistent Flip Beacon rendered above pieces */}
+                {lastTrail && (
+                  <MoveArcTrailSvg
+                    key={`dc-trail-${lastTrail.id}`}
+                    fromX={36.5 + lastTrail.from.c * 41}
+                    fromY={39.5 + lastTrail.from.r * 47}
+                    toX={36.5 + lastTrail.to.c * 41}
+                    toY={39.5 + lastTrail.to.r * 47}
+                    prefix="dc"
+                    isCapture={lastTrail.isCapture}
+                    isOpponent={
+                      lastTrail.isOpponent ??
+                      Boolean(oppSide && board[lastTrail.to.r]?.[lastTrail.to.c]?.side === oppSide)
+                    }
+                  />
+                )}
+                {lastFlip && (
+                  <ActionBeaconSvg
+                    key={`dc-flip-beacon-${lastFlip.id}`}
+                    x={36.5 + lastFlip.c * 41}
+                    y={39.5 + lastFlip.r * 47}
+                    radius={17}
+                    isOpponent={lastFlip.isOpponent}
+                  />
+                )}
+
                 {/* Legal Move Nodes & Capture Reticles above pieces */}
                 {legalTargets.map((t) => {
                   const cx = 36.5 + t.c * 41;
@@ -1579,6 +1623,8 @@ export function DarkChessMatch({
         subtitle={gameOver?.subtitle ?? ''}
         eloDelta={gameOver?.record.eloDelta ?? 0}
         postMatchElo={gameOver?.record.postMatchElo}
+        opponentEloDelta={gameOver?.record.opponentEloDelta}
+        opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
         gameType="dark-chess"
         player={{
           name: profile.name,

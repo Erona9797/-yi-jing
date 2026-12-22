@@ -278,13 +278,14 @@ function checkersAlphaBeta(
   side: CheckersSide,
   alpha: number,
   beta: number,
-  lockedPos: CheckersPos | null
+  lockedPos: CheckersPos | null,
+  deadline: number
 ): number {
   const moves = getAllLegalCheckersMoves(board, side, lockedPos);
   if (moves.length === 0) {
     return side === 'black' ? -40000 - depth * 100 : 40000 + depth * 100;
   }
-  if (depth === 0) {
+  if (depth === 0 || Date.now() >= deadline) {
     return evaluateCheckersBoard(board);
   }
 
@@ -297,10 +298,10 @@ function checkersAlphaBeta(
       const nextSide = res.canContinueJump ? 'black' : opp;
       const nextLocked = res.canContinueJump ? mv.to : null;
       const nextDepth = res.canContinueJump ? depth : depth - 1;
-      const val = checkersAlphaBeta(res.board, nextDepth, nextSide, alpha, beta, nextLocked);
+      const val = checkersAlphaBeta(res.board, nextDepth, nextSide, alpha, beta, nextLocked, deadline);
       if (val > best) best = val;
       if (best > alpha) alpha = best;
-      if (alpha >= beta) break;
+      if (alpha >= beta || Date.now() >= deadline) break;
     }
     return best;
   } else {
@@ -310,16 +311,19 @@ function checkersAlphaBeta(
       const nextSide = res.canContinueJump ? 'white' : opp;
       const nextLocked = res.canContinueJump ? mv.to : null;
       const nextDepth = res.canContinueJump ? depth : depth - 1;
-      const val = checkersAlphaBeta(res.board, nextDepth, nextSide, alpha, beta, nextLocked);
+      const val = checkersAlphaBeta(res.board, nextDepth, nextSide, alpha, beta, nextLocked, deadline);
       if (val < best) best = val;
       if (best < beta) beta = best;
-      if (alpha >= beta) break;
+      if (alpha >= beta || Date.now() >= deadline) break;
     }
     return best;
   }
 }
 
-export function evaluateCheckersBotAdvantage(board: CheckersBoard): number {
+export function evaluateCheckersBotAdvantage(
+  board: CheckersBoard,
+  aiSide: CheckersSide = 'black'
+): number {
   let wPower = 0;
   let bPower = 0;
   for (let r = 0; r < 8; r++) {
@@ -331,34 +335,41 @@ export function evaluateCheckersBotAdvantage(board: CheckersBoard): number {
       else bPower += w;
     }
   }
-  return Math.max(-3, Math.min(3, (bPower - wPower) * 0.45));
+  const diff = aiSide === 'black' ? bPower - wPower : wPower - bPower;
+  return Math.max(-3, Math.min(3, diff * 0.45));
 }
 
-export function isCheckersBotSeverelyLost(board: CheckersBoard): boolean {
-  let wPower = 0;
-  let bPower = 0;
-  let bCount = 0;
+export function isCheckersBotSeverelyLost(
+  board: CheckersBoard,
+  aiSide: CheckersSide = 'black'
+): boolean {
+  let aiPower = 0;
+  let oppPower = 0;
+  let aiCount = 0;
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
       const p = board[r][c];
       if (!p) continue;
       const w = p.king ? 2 : 1;
-      if (p.side === 'white') wPower += w;
-      else {
-        bPower += w;
-        bCount++;
+      if (p.side === aiSide) {
+        aiPower += w;
+        aiCount++;
+      } else {
+        oppPower += w;
       }
     }
   }
-  return bCount <= 2 && wPower - bPower >= 5;
+  return aiCount <= 2 && oppPower - aiPower >= 5;
 }
 
 export function pickAiCheckersMove(
   board: CheckersBoard,
   lockedPos?: CheckersPos | null,
-  skill?: BotSkillProfile
+  skill?: BotSkillProfile,
+  aiSide: CheckersSide = 'black'
 ): CheckersMove | null {
-  const moves = getAllLegalCheckersMoves(board, 'black', lockedPos ?? null);
+  const oppSide: CheckersSide = aiSide === 'black' ? 'white' : 'black';
+  const moves = getAllLegalCheckersMoves(board, aiSide, lockedPos ?? null);
   if (moves.length === 0) return null;
   if (moves.length === 1) return moves[0];
 
@@ -367,39 +378,49 @@ export function pickAiCheckersMove(
   const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
   const searchDepth =
     band === 'chukui'
-      ? 2
-      : band === 'buwang'
       ? 3
-      : band === 'suoju'
+      : band === 'buwang'
       ? 4
-      : band === 'pozhen'
+      : band === 'suoju'
       ? 5
-      : band === 'duoshuai'
-      ? totalPieces <= 12
-        ? 6
-        : 5
-      : band === 'guicai'
+      : band === 'pozhen'
       ? 6
-      : band === 'zhonghu'
-      ? totalPieces <= 12
+      : band === 'duoshuai'
+      ? totalPieces <= 14
         ? 7
         : 6
-      : totalPieces <= 14
+      : band === 'guicai'
       ? 7
-      : 6;
+      : band === 'zhonghu'
+      ? totalPieces <= 14
+        ? 8
+        : 7
+      : totalPieces <= 16
+      ? 8
+      : 7;
 
+  const deadline = Date.now() + (band === 'chukui' || band === 'buwang' ? 95 : 215);
   const ranked: { move: CheckersMove; score: number }[] = [];
   const isOpeningPhase = totalPieces === 24 && !moves[0].captured;
+  const sign = aiSide === 'black' ? 1 : -1;
 
   for (const mv of moves) {
     const res = applyCheckersMove(board, mv);
-    const nextSide: CheckersSide = res.canContinueJump ? 'black' : 'white';
+    const nextSide: CheckersSide = res.canContinueJump ? aiSide : oppSide;
     const nextLocked = res.canContinueJump ? mv.to : null;
-    const sc = checkersAlphaBeta(res.board, searchDepth, nextSide, -Infinity, Infinity, nextLocked);
-    // Gentle tie-breaking so classical openings (Old Fourteenth, Single Corner, Cross, Switcher, Bristol) vary naturally
+    const scBlackPerspective = checkersAlphaBeta(
+      res.board,
+      searchDepth,
+      nextSide,
+      -Infinity,
+      Infinity,
+      nextLocked,
+      deadline
+    );
+    const sc = scBlackPerspective * sign;
     const variety =
       Math.abs(sc) < 20000
-        ? (Math.random() - 0.5) * (isOpeningPhase ? 16 : 6)
+        ? (Math.random() - 0.5) * (isOpeningPhase ? 12 : 4)
         : 0;
     ranked.push({ move: mv, score: sc + variety });
   }

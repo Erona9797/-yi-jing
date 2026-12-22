@@ -5,13 +5,20 @@ import avatarAnimeCatgirlImg from '../assets/images/avatar_anime_catgirl_1797584
 import avatarAnimeSamuraiImg from '../assets/images/avatar_anime_samurai_1797584573675.jpg';
 import avatarAnimeKitsuneImg from '../assets/images/avatar_anime_kitsune_1797584574337.jpg';
 import avatarAnimeScholarImg from '../assets/images/avatar_anime_scholar_1797584574348.jpg';
+import avatarAnimeCyberGirlImg from '../assets/images/avatar_anime_cyber_girl_1797941589653.jpg';
+import avatarAnimeDragonMageImg from '../assets/images/avatar_anime_dragon_mage_1797941589432.jpg';
 import avatarCartoonShibaImg from '../assets/images/avatar_cartoon_shiba_1797155446174.jpg';
+import avatarPetRagdollCatImg from '../assets/images/avatar_pet_ragdoll_cat_1797941590478.jpg';
 import avatarScenicLakeImg from '../assets/images/avatar_scenic_lake_1797155445144.jpg';
+import avatarScenicAuroraImg from '../assets/images/avatar_scenic_aurora_1797941590244.jpg';
+import avatarScenicAutumnMapleImg from '../assets/images/avatar_scenic_autumn_maple_1797941589617.jpg';
+import avatarScenicOceanCliffImg from '../assets/images/avatar_scenic_ocean_cliff_1797941591582.jpg';
 import avatarArchPagodaImg from '../assets/images/avatar_arch_pagoda_1797155446694.jpg';
 import avatarFlowerSakuraImg from '../assets/images/avatar_flower_sakura_1797155447694.jpg';
 import avatarStarPortraitImg from '../assets/images/avatar_star_portrait_1797155448184.jpg';
 import avatarZhimingImg from '../assets/images/avatar_zhiming_1796991653888.jpg';
 import avatarLinImg from '../assets/images/avatar_lin_master_1796991656508.jpg';
+import { buildProceduralAvatarGallery } from './proceduralAvatars';
 
 function svgUri(svg: string): string {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg.trim())}`;
@@ -25,8 +32,14 @@ export const GENERATED_BOT_AVATARS = {
   animeSamurai: avatarAnimeSamuraiImg,
   animeKitsune: avatarAnimeKitsuneImg,
   animeScholar: avatarAnimeScholarImg,
+  animeCyberGirl: avatarAnimeCyberGirlImg,
+  animeDragonMage: avatarAnimeDragonMageImg,
   cartoonShiba: avatarCartoonShibaImg,
+  petRagdollCat: avatarPetRagdollCatImg,
   scenicLake: avatarScenicLakeImg,
+  scenicAurora: avatarScenicAuroraImg,
+  scenicAutumnMaple: avatarScenicAutumnMapleImg,
+  scenicOceanCliff: avatarScenicOceanCliffImg,
   archPagoda: avatarArchPagodaImg,
   flowerSakura: avatarFlowerSakuraImg,
   starPortrait: avatarStarPortraitImg,
@@ -397,7 +410,49 @@ export const PRESET_AVATAR_GALLERY: PresetAvatarItem[] = [
     labelKey: 'profile.avatarPresets.animeMoonlight',
     defaultLabel: '月下軍師',
   },
+  {
+    id: 'anime-cyber-girl',
+    url: GENERATED_BOT_AVATARS.animeCyberGirl,
+    category: 'anime',
+    labelKey: 'profile.avatarPresets.animeCyberGirl',
+    defaultLabel: '雨夜霓虹',
+  },
+  {
+    id: 'anime-dragon-mage',
+    url: GENERATED_BOT_AVATARS.animeDragonMage,
+    category: 'anime',
+    labelKey: 'profile.avatarPresets.animeDragonMage',
+    defaultLabel: '星辰策師',
+  },
   // Classic, Scenic & Cute Pet Collection
+  {
+    id: 'classic-aurora',
+    url: GENERATED_BOT_AVATARS.scenicAurora,
+    category: 'classic',
+    labelKey: 'profile.avatarPresets.classicAurora',
+    defaultLabel: '極光峽灣',
+  },
+  {
+    id: 'classic-autumn-maple',
+    url: GENERATED_BOT_AVATARS.scenicAutumnMaple,
+    category: 'classic',
+    labelKey: 'profile.avatarPresets.classicAutumnMaple',
+    defaultLabel: '秋楓朱橋',
+  },
+  {
+    id: 'classic-ocean-cliff',
+    url: GENERATED_BOT_AVATARS.scenicOceanCliff,
+    category: 'classic',
+    labelKey: 'profile.avatarPresets.classicOceanCliff',
+    defaultLabel: '愛琴海色',
+  },
+  {
+    id: 'classic-ragdoll-cat',
+    url: GENERATED_BOT_AVATARS.petRagdollCat,
+    category: 'classic',
+    labelKey: 'profile.avatarPresets.classicRagdollCat',
+    defaultLabel: '窗畔布偶貓',
+  },
   {
     id: 'classic-shiba',
     url: GENERATED_BOT_AVATARS.cartoonShiba,
@@ -449,54 +504,64 @@ export const PRESET_AVATAR_GALLERY: PresetAvatarItem[] = [
   },
 ];
 
-// Interleave all 14 high-resolution generated portraits (including 7 anime portraits) with illustrated avatars
-// so players frequently encounter rich anime, cartoon, landscape, architecture, flower & editorial avatars.
-export const BOT_AVATAR_POOL: string[] = [
+// Build a strictly 100% unique, zero-duplicate avatar pool of 348 distinct avatars:
+// - 20 high-resolution generated JPG portraits/landscapes/anime/pets (each used AT MOST ONCE!)
+// - 18 hand-crafted illustrated SVG avatars (each used AT MOST ONCE!)
+// - 310 diverse multi-genre procedural SVG artworks (landscapes, anime, pets, architecture, flowers, space, lifestyle, classical ink)
+const UNIQUE_HIGH_RES_AVATARS: string[] = [
   GENERATED_BOT_AVATARS.animeStrategist,
+  GENERATED_BOT_AVATARS.scenicAurora,
+  GENERATED_BOT_AVATARS.animeCyberGirl,
+  GENERATED_BOT_AVATARS.scenicAutumnMaple,
   GENERATED_BOT_AVATARS.animeSakuraGirl,
+  GENERATED_BOT_AVATARS.petRagdollCat,
+  GENERATED_BOT_AVATARS.animeDragonMage,
+  GENERATED_BOT_AVATARS.scenicOceanCliff,
   GENERATED_BOT_AVATARS.animeCatgirl,
-  GENERATED_BOT_AVATARS.animeSamurai,
-  GENERATED_BOT_AVATARS.animeKitsune,
-  GENERATED_BOT_AVATARS.animeScholar,
-  GENERATED_BOT_AVATARS.animeHero,
-  GENERATED_BOT_AVATARS.cartoonShiba,
   GENERATED_BOT_AVATARS.scenicLake,
+  GENERATED_BOT_AVATARS.animeSamurai,
   GENERATED_BOT_AVATARS.archPagoda,
+  GENERATED_BOT_AVATARS.animeKitsune,
   GENERATED_BOT_AVATARS.flowerSakura,
+  GENERATED_BOT_AVATARS.animeScholar,
+  GENERATED_BOT_AVATARS.cartoonShiba,
+  GENERATED_BOT_AVATARS.animeHero,
   GENERATED_BOT_AVATARS.starPortrait,
-  ILLUSTRATED_AVATARS[0],
-  GENERATED_BOT_AVATARS.animeCatgirl,
-  ILLUSTRATED_AVATARS[1],
-  GENERATED_BOT_AVATARS.animeStrategist,
-  ILLUSTRATED_AVATARS[2],
   GENERATED_BOT_AVATARS.portraitLin,
-  GENERATED_BOT_AVATARS.animeSakuraGirl,
-  ILLUSTRATED_AVATARS[3],
-  GENERATED_BOT_AVATARS.animeSamurai,
-  ILLUSTRATED_AVATARS[4],
-  GENERATED_BOT_AVATARS.animeKitsune,
-  ILLUSTRATED_AVATARS[5],
-  GENERATED_BOT_AVATARS.animeHero,
-  ILLUSTRATED_AVATARS[6],
-  GENERATED_BOT_AVATARS.animeScholar,
-  GENERATED_BOT_AVATARS.flowerSakura,
-  ILLUSTRATED_AVATARS[7],
-  GENERATED_BOT_AVATARS.scenicLake,
-  ILLUSTRATED_AVATARS[8],
-  GENERATED_BOT_AVATARS.cartoonShiba,
-  ILLUSTRATED_AVATARS[9],
-  GENERATED_BOT_AVATARS.starPortrait,
-  ILLUSTRATED_AVATARS[10],
-  GENERATED_BOT_AVATARS.archPagoda,
-  ILLUSTRATED_AVATARS[11],
   GENERATED_BOT_AVATARS.portraitZhiming,
-  ILLUSTRATED_AVATARS[12],
-  ILLUSTRATED_AVATARS[13],
-  ILLUSTRATED_AVATARS[14],
-  ILLUSTRATED_AVATARS[15],
-  ILLUSTRATED_AVATARS[16],
-  ILLUSTRATED_AVATARS[17],
 ];
+
+function buildUniqueBotAvatarPool(): string[] {
+  const procedural = buildProceduralAvatarGallery(); // 310 unique
+  const secondary = [...ILLUSTRATED_AVATARS, ...procedural]; // 328 unique
+  const result: string[] = [];
+  const seen = new Set<string>();
+
+  const pushUnique = (url: string) => {
+    if (!seen.has(url)) {
+      seen.add(url);
+      result.push(url);
+    }
+  };
+
+  // Evenly spread the 20 high-res JPG avatars across the entire 348-avatar pool
+  // so players at every Elo tier encounter photorealistic & high-res anime portraits alongside rich art,
+  // with ZERO duplicated avatars anywhere in the bot roster.
+  const stride = Math.max(1, Math.floor(secondary.length / UNIQUE_HIGH_RES_AVATARS.length));
+  let hiIdx = 0;
+  for (let i = 0; i < secondary.length; i++) {
+    if (i % stride === 0 && hiIdx < UNIQUE_HIGH_RES_AVATARS.length) {
+      pushUnique(UNIQUE_HIGH_RES_AVATARS[hiIdx++]);
+    }
+    pushUnique(secondary[i]);
+  }
+  while (hiIdx < UNIQUE_HIGH_RES_AVATARS.length) {
+    pushUnique(UNIQUE_HIGH_RES_AVATARS[hiIdx++]);
+  }
+  return result;
+}
+
+export const BOT_AVATAR_POOL: string[] = buildUniqueBotAvatarPool();
 
 function hashString(input: string): number {
   let h = 2166136261;
@@ -508,7 +573,8 @@ function hashString(input: string): number {
 }
 
 /**
- * Deterministic rich avatar assignment for any bot in the 68-bot pool or practice mode.
+ * Deterministic 1-to-1 unique avatar assignment for every bot in the 320+ roster.
+ * Because BOT_AVATAR_POOL (348 unique images) exceeds BOT_POOL length, no two bots ever share an avatar.
  */
 export function resolveBotAvatar(seedId: string, index?: number): string {
   const idx =

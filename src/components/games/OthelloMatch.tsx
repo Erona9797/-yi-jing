@@ -12,6 +12,8 @@ import {
 } from '../../utils/botBehavior';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
 import { soundEngine } from '../../utils/sound';
+import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
+import { evaluateOthelloLive } from '../../utils/liveEvaluation';
 import {
   applyOthelloMove,
   cloneOthelloBoard,
@@ -29,6 +31,7 @@ import {
   type OthelloSide,
 } from '../../games/othelloEngine';
 import {
+  ActionBeaconSvg,
   CaptureBurstSvg,
   FatalMoveWarningModal,
   getBoardFitClass,
@@ -122,15 +125,19 @@ export function OthelloMatch({
   } | null;
 
   const [playerGoesFirst, setPlayerGoesFirst] = useState<boolean>(
-    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? Math.random() < 0.5
+    () => snap?.playerGoesFirst ?? initialPlayerFirst ?? pickBalancedPlayerGoesFirst('othello')
   );
+  const playerSide: OthelloSide = playerGoesFirst ? 'black' : 'white';
+  const aiSide: OthelloSide = playerGoesFirst ? 'white' : 'black';
+  const playerColorLabel = playerSide === 'black' ? '黑' : '白';
+  const aiColorLabel = aiSide === 'black' ? '黑' : '白';
+
   const [board, setBoard] = useState<OthelloBoard>(
     () => snap?.board ?? createInitialOthelloBoard()
   );
-  const [turn, setTurn] = useState<OthelloSide>(
-    () => snap?.turn ?? (playerGoesFirst ? 'black' : 'white')
-  );
+  const [turn, setTurn] = useState<OthelloSide>(() => snap?.turn ?? 'black');
   const [lastMove, setLastMove] = useState<OthelloPos | null>(() => snap?.lastMove ?? null);
+  const [lastFlipped, setLastFlipped] = useState<OthelloPos[]>([]);
   const [flipVfx, setFlipVfx] = useState<{
     id: number;
     placed: OthelloPos;
@@ -148,8 +155,8 @@ export function OthelloMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-      : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+      ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
+      : `隨機抽籤：您執【白子・後手】，${oppName} 執黑先落子`
   );
   const [gameOver, setGameOver] = useState<{
     result: 'win' | 'loss' | 'draw';
@@ -167,8 +174,8 @@ export function OthelloMatch({
   const [undoCooldownUntilPly, setUndoCooldownUntilPly] = useState(0);
 
   const {
-    playerClock: blackClock,
-    opponentClock: whiteClock,
+    playerClock,
+    opponentClock,
     turnClock,
     timedOutSide,
     timeoutReason,
@@ -177,7 +184,7 @@ export function OthelloMatch({
     getClockSnapshot,
   } = useMatchClock({
     timeControl: settings.timeControl,
-    isPlayerTurn: turn === 'black',
+    isPlayerTurn: turn === playerSide,
     active: !gameOver,
     moves,
     sessionId: isPractice ? undefined : sessionId,
@@ -290,11 +297,11 @@ export function OthelloMatch({
       return;
     }
     if (timedOutSide === 'player') {
-      finishMatch('loss', '超時判負', '黑方思考時間已耗盡', moves);
+      finishMatch('loss', '超時判負', `${playerColorLabel}方思考時間已耗盡`, moves);
     } else {
       finishMatch('win', '對手超時獲勝', `${oppDisplayName} 思考時間已耗盡`, moves);
     }
-  }, [finishMatch, gameOver, moves, oppDisplayName, timedOutSide, timeoutReason]);
+  }, [finishMatch, gameOver, moves, oppDisplayName, playerColorLabel, timedOutSide, timeoutReason]);
 
   const commitTurn = useCallback(
     (
@@ -322,13 +329,14 @@ export function OthelloMatch({
         {
           ply: curMoves.length + 1,
           notation: `${sideLabel} ${formatOthelloCoord(r, c)} (翻${applied.flips.length})`,
-          actor: side === 'black' ? 'player' : 'opponent',
+          actor: side === playerSide ? 'player' : 'opponent',
         },
       ];
 
       setBoard(applied.board);
       setMoves(nextMoves);
       setLastMove({ r, c });
+      setLastFlipped(applied.flips);
       triggerFlipVfx({ r, c }, applied.flips, corner);
 
       if (corner) {
@@ -374,15 +382,23 @@ export function OthelloMatch({
 
       if (oppMoves.length === 0 && selfMoves.length === 0) {
         const counts = countOthelloDiscs(applied.board);
+        const playerCount = counts[playerSide];
+        const oppCount = counts[aiSide];
         const result =
-          counts.black > counts.white
+          playerCount > oppCount
             ? 'win'
-            : counts.black < counts.white
+            : playerCount < oppCount
             ? 'loss'
             : 'draw';
+        const title =
+          counts.black > counts.white
+            ? '終局結算：黑勝！'
+            : counts.white > counts.black
+            ? '終局結算：白勝！'
+            : '雙方弈和！';
         finishMatch(
           result,
-          result === 'win' ? '終局結算：黑勝！' : result === 'loss' ? '終局結算：白勝' : '雙方弈和！',
+          title,
           `黑子 ${counts.black} 枚 vs 白子 ${counts.white} 枚`,
           nextMoves
         );
@@ -391,9 +407,9 @@ export function OthelloMatch({
 
       if (oppMoves.length === 0) {
         setStatusBanner(
-          opp === 'white'
-            ? '對手無合法落點，自動跳過！輪到黑方繼續落子'
-            : '己方無合法落點，自動跳過！輪到白方落子'
+          opp === aiSide
+            ? `對手無合法落點，自動跳過！輪到${playerColorLabel}方繼續落子`
+            : `己方無合法落點，自動跳過！輪到${aiColorLabel}方落子`
         );
         setTurn(side);
         return;
@@ -403,7 +419,11 @@ export function OthelloMatch({
       setTurn(opp);
     },
     [
+      aiColorLabel,
+      aiSide,
       finishMatch,
+      playerColorLabel,
+      playerSide,
       settings.boardTheme,
       settings.soundEnabled,
       settings.soundStyle,
@@ -414,8 +434,8 @@ export function OthelloMatch({
     ]
   );
 
-  const clocksRef = useRef({ player: blackClock, opp: whiteClock });
-  clocksRef.current = { player: blackClock, opp: whiteClock };
+  const clocksRef = useRef({ player: playerClock, opp: opponentClock });
+  clocksRef.current = { player: playerClock, opp: opponentClock };
   const movesRef = useRef(moves);
   movesRef.current = moves;
 
@@ -430,17 +450,17 @@ export function OthelloMatch({
       finishMatch('win', '對手離線超時獲勝', `${oppDisplayName} 離開對局且逾時未歸，您獲勝！`, movesRef.current),
   });
 
-  // Opponent Turn (White)
+  // Opponent Turn
   useEffect(() => {
-    if (turn !== 'white' || gameOver) return;
-    const legalWhite = getLegalOthelloMoves(board, 'white');
+    if (turn !== aiSide || gameOver) return;
+    const legalAi = getLegalOthelloMoves(board, aiSide);
     const discCounts = countOthelloDiscs(board);
     const isCritical =
-      discCounts.empty <= 14 || legalWhite.some((m) => isOthelloCorner(m.r, m.c));
+      discCounts.empty <= 14 || legalAi.some((m) => isOthelloCorner(m.r, m.c));
     const plan = botPsych.planTurn({
       baseSkill: botSkill,
-      botAdvantage: evaluateOthelloBotAdvantage(board),
-      severelyLost: isOthelloBotSeverelyLost(board),
+      botAdvantage: evaluateOthelloBotAdvantage(board, aiSide),
+      severelyLost: isOthelloBotSeverelyLost(board, aiSide),
       plyCount: moves.length,
       isCritical,
       opponentClockSec: clocksRef.current.opp,
@@ -459,18 +479,19 @@ export function OthelloMatch({
       if (plan.proposeDraw) {
         botPsych.triggerProposeDraw();
       }
-      const mv = pickAiOthelloMove(board, plan.effectiveSkill);
+      const mv = pickAiOthelloMove(board, plan.effectiveSkill, aiSide);
       if (!mv) {
-        setTurn('black');
+        setTurn(playerSide);
         return;
       }
-      commitTurn('white', mv.r, mv.c, board, moves, false);
+      commitTurn(aiSide, mv.r, mv.c, board, moves, false);
     }, plan.delayMs);
 
     return () => {
       if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     };
   }, [
+    aiSide,
     board,
     botPsych.planTurn,
     botPsych.triggerProposeDraw,
@@ -481,26 +502,28 @@ export function OthelloMatch({
     gameOver,
     moves,
     oppDisplayName,
+    playerSide,
     turn,
   ]);
 
-  const legalBlackMoves = turn === 'black' && !gameOver ? getLegalOthelloMoves(board, 'black') : [];
+  const legalPlayerMoves =
+    turn === playerSide && !gameOver ? getLegalOthelloMoves(board, playerSide) : [];
   const counts = countOthelloDiscs(board);
   const totalDiscs = Math.max(1, counts.black + counts.white);
   const blackPct = Math.round((counts.black / totalDiscs) * 100);
 
   const handleCellClick = (r: number, c: number) => {
-    if (turn !== 'black' || gameOver) return;
-    const legal = legalBlackMoves.find((m) => m.r === r && m.c === c);
+    if (turn !== playerSide || gameOver) return;
+    const legal = legalPlayerMoves.find((m) => m.r === r && m.c === c);
     if (!legal) return;
 
-    // Detect if this move allows White to wipe out ALL Black discs next turn (instant defeat!)
-    const sim = applyOthelloMove(board, r, c, 'black');
+    // Detect if this move allows Opponent to wipe out ALL Player discs next turn (instant defeat!)
+    const sim = applyOthelloMove(board, r, c, playerSide);
     if (sim) {
-      const oppReplies = getLegalOthelloMoves(sim.board, 'white');
+      const oppReplies = getLegalOthelloMoves(sim.board, aiSide);
       const wipeoutNext = oppReplies.some((om) => {
-        const afterOpp = applyOthelloMove(sim.board, om.r, om.c, 'white');
-        return afterOpp ? countOthelloDiscs(afterOpp.board).black === 0 : false;
+        const afterOpp = applyOthelloMove(sim.board, om.r, om.c, aiSide);
+        return afterOpp ? countOthelloDiscs(afterOpp.board)[playerSide] === 0 : false;
       });
       if (wipeoutNext) {
         triggerShake();
@@ -513,18 +536,18 @@ export function OthelloMatch({
         });
         setFatalWarning({
           title: '勝負警報：落子於此將遭全滅！',
-          message: '如果落在此處，對手下一手將翻光您所有黑子直接獲勝，請重新移動！',
+          message: `如果落在此處，對手下一手將翻光您所有${playerColorLabel}子直接獲勝，請重新移動！`,
           detail: '系統已偵測到此步將直接決定勝負，建議另擇安全落點保住棋子。',
           onConfirmAnyway: () => {
             setFatalWarning(null);
-            commitTurn('black', r, c, board, moves, true);
+            commitTurn(playerSide, r, c, board, moves, true);
           },
         });
         return;
       }
     }
 
-    commitTurn('black', r, c, board, moves, true);
+    commitTurn(playerSide, r, c, board, moves, true);
   };
 
   const handleUndo = () => {
@@ -552,12 +575,13 @@ export function OthelloMatch({
       }, decision.thinkDelayMs);
       return;
     }
-    if (history.length === 0 || turn !== 'black') return;
+    if (history.length === 0 || turn !== playerSide) return;
     const prev = history[history.length - 1];
     setHistory((h) => h.slice(0, -1));
     setBoard(prev.board);
     setMoves(prev.moves);
     setLastMove(null);
+    setLastFlipped([]);
     setStatusBanner('已悔棋回到上一手');
   };
 
@@ -570,11 +594,12 @@ export function OthelloMatch({
     matchFinishedRef.current = false;
     if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    const nextFirst = Math.random() < 0.5;
+    const nextFirst = pickBalancedPlayerGoesFirst('othello', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     setBoard(createInitialOthelloBoard());
-    setTurn(nextFirst ? 'black' : 'white');
+    setTurn('black');
     setLastMove(null);
+    setLastFlipped([]);
     setFlipVfx(null);
     setSeal(null);
     setHistory([]);
@@ -583,8 +608,8 @@ export function OthelloMatch({
     setUndoCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您為【先手】，請先落子（單步限時 2 分鐘）'
-        : `隨機抽籤：${oppName} 為【先手】，請等待對手落子`
+        ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
+        : `隨機抽籤：您執【白子・後手】，${oppName} 執黑先落子`
     );
     resetClocks();
     botPsych.resetPsychology();
@@ -621,6 +646,11 @@ export function OthelloMatch({
     </section>
   );
 
+  const liveEvaluation = useMemo(
+    () => evaluateOthelloLive(board, playerSide),
+    [board, playerSide]
+  );
+
   return (
     <>
       <MatchLayout
@@ -634,32 +664,33 @@ export function OthelloMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
+        liveEvaluation={liveEvaluation}
         extraTray={scoreTray}
         opponentStrip={
           <PlayerStrip
-            nameLine={`${oppDisplayName}（執白 · ${counts.white} 枚${turn === 'white' ? ' · 思考中' : ''}）`}
+            nameLine={`${oppDisplayName}（執${aiColorLabel} · ${counts[aiSide]} 枚${turn === aiSide ? ' · 思考中' : ''}）`}
             subLine={`${oppSubLinePrefix} · ${playerGoesFirst ? '後手' : '先手'}`}
             avatarUrl={oppAvatar}
             avatarAlt={oppName}
-            clockText={formatClock(whiteClock)}
+            clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'white' && !gameOver}
+            isActiveTurn={turn === aiSide && !gameOver}
             badges={oppBadges}
           />
         }
         playerStrip={
           <PlayerStrip
-            nameLine={`${profile.name}（執黑 · ${counts.black} 枚${
-              turn === 'black' ? ' · 輪到己方' : ''
+            nameLine={`${profile.name}（執${playerColorLabel} · ${counts[playerSide]} 枚${
+              turn === playerSide ? ' · 輪到己方' : ''
             }）`}
             subLine={`${gameStats.rankTitle} · ${gameStats.elo} · ${playerGoesFirst ? '先手' : '後手'}`}
             avatarUrl={profile.avatarUrl}
             avatarAlt={profile.name}
-            clockText={formatClock(blackClock)}
+            clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
             turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'black' && !gameOver}
+            isActiveTurn={turn === playerSide && !gameOver}
           />
         }
         actions={[
@@ -668,7 +699,7 @@ export function OthelloMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length === 0 || turn !== 'black' || !!gameOver
+              ? history.length === 0 || turn !== playerSide || !!gameOver
               : moves.length === 0 || !!gameOver || undoPending,
             onClick: handleUndo,
           },
@@ -787,8 +818,7 @@ export function OthelloMatch({
               {board.map((row, r) =>
                 row.map((disc, c) => {
                   const { x, y } = getCenter(r, c);
-                  const legal = legalBlackMoves.find((m) => m.r === r && m.c === c);
-                  const isLast = lastMove?.r === r && lastMove?.c === c;
+                  const legal = legalPlayerMoves.find((m) => m.r === r && m.c === c);
 
                   return (
                     <g
@@ -815,16 +845,6 @@ export function OthelloMatch({
                             stroke={disc === 'black' ? '#C89B54' : '#B79C71'}
                             strokeWidth="1.2"
                           />
-                          {isLast && (
-                            <circle
-                              cx={x}
-                              cy={y}
-                              r="4"
-                              fill="#C4322B"
-                              stroke="#FCE2A6"
-                              strokeWidth="1.1"
-                            />
-                          )}
                         </g>
                       )}
 
@@ -857,6 +877,68 @@ export function OthelloMatch({
                   );
                 })
               )}
+
+              {/* Persistent Last-Move Beacon + Flipped-Disc Sweep Trajectory (vermilion for opponent, sapphire for player) */}
+              {lastMove &&
+                board[lastMove.r]?.[lastMove.c] &&
+                (() => {
+                  const isOppMove = board[lastMove.r]?.[lastMove.c] === aiSide;
+                  const placedPt = getCenter(lastMove.r, lastMove.c);
+                  const strokeCol = isOppMove ? '#FB923C' : '#38BDF8';
+                  const casingCol = isOppMove ? '#431407' : '#0B2545';
+                  return (
+                    <g
+                      key={`oth-last-trail-${lastMove.r}-${lastMove.c}-${moves.length}`}
+                      pointerEvents="none"
+                    >
+                      {lastFlipped.map((pt, idx) => {
+                        const fp = getCenter(pt.r, pt.c);
+                        return (
+                          <g key={`oth-fl-line-${idx}-${pt.r}-${pt.c}`}>
+                            <line
+                              x1={placedPt.x}
+                              y1={placedPt.y}
+                              x2={fp.x}
+                              y2={fp.y}
+                              stroke={casingCol}
+                              strokeWidth="4.2"
+                              strokeLinecap="round"
+                              opacity="0.38"
+                            />
+                            <line
+                              x1={placedPt.x}
+                              y1={placedPt.y}
+                              x2={fp.x}
+                              y2={fp.y}
+                              stroke={strokeCol}
+                              strokeWidth="2.1"
+                              strokeDasharray="5 3"
+                              strokeLinecap="round"
+                              opacity="0.88"
+                            />
+                            <circle
+                              cx={fp.x}
+                              cy={fp.y}
+                              r="14.8"
+                              fill="none"
+                              stroke={strokeCol}
+                              strokeWidth="1.9"
+                              strokeDasharray="4 2.5"
+                              opacity="0.9"
+                            />
+                          </g>
+                        );
+                      })}
+                      <ActionBeaconSvg
+                        x={placedPt.x}
+                        y={placedPt.y}
+                        radius={14.5}
+                        isOpponent={isOppMove}
+                        showCenterDot
+                      />
+                    </g>
+                  );
+                })()}
 
               {/* Flip & Corner VFX */}
               {flipVfx && (
@@ -905,6 +987,8 @@ export function OthelloMatch({
         subtitle={gameOver?.subtitle ?? ''}
         eloDelta={gameOver?.record.eloDelta ?? 0}
         postMatchElo={gameOver?.record.postMatchElo}
+        opponentEloDelta={gameOver?.record.opponentEloDelta}
+        opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
         gameType="othello"
         player={{
           name: profile.name,

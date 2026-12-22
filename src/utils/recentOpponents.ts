@@ -6,7 +6,7 @@ import type { GameType, MatchRecord } from '../types';
 import { computeMatchmakingEloBounds, resolveRankByElo } from './eloRanking';
 import { isPracticeBotIdentity } from './practiceBot';
 
-export const RECENT_OPPONENTS_LIMIT = 20;
+export const RECENT_OPPONENTS_LIMIT = 120;
 
 const RECENT_OPPONENTS_STORAGE_PREFIX = 'yijing_recent_opponents_v1';
 

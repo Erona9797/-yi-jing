@@ -232,57 +232,65 @@ function gatherGomokuCandidates(board: GomokuBoard): { candidates: GomokuPos[]; 
   return { candidates, stoneCount };
 }
 
-export function hasUrgentGomokuThreat(board: GomokuBoard): boolean {
+export function hasUrgentGomokuThreat(board: GomokuBoard, threatSide: GomokuSide = 'black'): boolean {
   const { candidates } = gatherGomokuCandidates(board);
   for (const pt of candidates) {
-    if (scoreGomokuPoint(board, pt.r, pt.c, 'black') >= 120_000) return true;
+    if (scoreGomokuPoint(board, pt.r, pt.c, threatSide) >= 120_000) return true;
   }
   return false;
 }
 
-export function evaluateGomokuBotAdvantage(board: GomokuBoard): number {
+export function evaluateGomokuBotAdvantage(board: GomokuBoard, aiSide: GomokuSide = 'white'): number {
+  const oppSide: GomokuSide = aiSide === 'black' ? 'white' : 'black';
   const { candidates } = gatherGomokuCandidates(board);
   if (candidates.length === 0) return 0;
-  let bestW = 0;
-  let bestB = 0;
-  let wThreats = 0;
-  let bThreats = 0;
+  let bestAi = 0;
+  let bestOpp = 0;
+  let aiThreats = 0;
+  let oppThreats = 0;
   for (const pt of candidates) {
-    const w = scoreGomokuPoint(board, pt.r, pt.c, 'white');
-    const b = scoreGomokuPoint(board, pt.r, pt.c, 'black');
-    if (w > bestW) bestW = w;
-    if (b > bestB) bestB = b;
-    if (w >= 120_000) wThreats++;
-    if (b >= 120_000) bThreats++;
+    const a = scoreGomokuPoint(board, pt.r, pt.c, aiSide);
+    const o = scoreGomokuPoint(board, pt.r, pt.c, oppSide);
+    if (a > bestAi) bestAi = a;
+    if (o > bestOpp) bestOpp = o;
+    if (a >= 120_000) aiThreats++;
+    if (o >= 120_000) oppThreats++;
   }
-  if (bestW >= 10_000_000 && bestB < 10_000_000) return 2.4;
-  if (bestB >= 10_000_000 && bestW < 10_000_000) return -2.2;
-  const threatScore = (wThreats - bThreats) * 0.85;
-  const peakDiff = Math.sign(bestW - bestB) * Math.min(1.2, Math.log10(1 + Math.abs(bestW - bestB) / 500) * 0.45);
+  if (bestAi >= 10_000_000 && bestOpp < 10_000_000) return 2.4;
+  if (bestOpp >= 10_000_000 && bestAi < 10_000_000) return -2.2;
+  const threatScore = (aiThreats - oppThreats) * 0.85;
+  const peakDiff =
+    Math.sign(bestAi - bestOpp) * Math.min(1.2, Math.log10(1 + Math.abs(bestAi - bestOpp) / 500) * 0.45);
   return Math.max(-3, Math.min(3, threatScore + peakDiff));
 }
 
-export function isGomokuBotSeverelyLost(board: GomokuBoard): boolean {
+export function isGomokuBotSeverelyLost(board: GomokuBoard, aiSide: GomokuSide = 'white'): boolean {
+  const oppSide: GomokuSide = aiSide === 'black' ? 'white' : 'black';
   const { candidates } = gatherGomokuCandidates(board);
   if (candidates.length === 0) return false;
-  let bestWhiteAttack = 0;
-  let unstoppableBlackThreats = 0;
+  let bestAiAttack = 0;
+  let unstoppableOppThreats = 0;
   for (const pt of candidates) {
-    const w = scoreGomokuPoint(board, pt.r, pt.c, 'white');
-    const b = scoreGomokuPoint(board, pt.r, pt.c, 'black');
-    if (w > bestWhiteAttack) bestWhiteAttack = w;
-    if (b >= 10_000_000) unstoppableBlackThreats++;
+    const a = scoreGomokuPoint(board, pt.r, pt.c, aiSide);
+    const o = scoreGomokuPoint(board, pt.r, pt.c, oppSide);
+    if (a > bestAiAttack) bestAiAttack = a;
+    if (o >= 10_000_000) unstoppableOppThreats++;
   }
-  // Player has two simultaneous winning 5-in-a-row spots (open 4 or double 4) and bot has no immediate win
-  return bestWhiteAttack < 10_000_000 && unstoppableBlackThreats >= 2;
+  // Opponent has two simultaneous winning 5-in-a-row spots (open 4 or double 4) and bot has no immediate win
+  return bestAiAttack < 10_000_000 && unstoppableOppThreats >= 2;
 }
 
-export function pickAiGomokuMove(board: GomokuBoard, skill?: BotSkillProfile): GomokuPos | null {
+export function pickAiGomokuMove(
+  board: GomokuBoard,
+  skill?: BotSkillProfile,
+  aiSide: GomokuSide = 'white'
+): GomokuPos | null {
+  const oppSide: GomokuSide = aiSide === 'black' ? 'white' : 'black';
   const { candidates, stoneCount } = gatherGomokuCandidates(board);
   if (stoneCount === 0) return { r: 7, c: 7 };
   if (candidates.length === 0) return null;
 
-  // Opening move 2 (White's very first move): vary across classical Renju openings — 斜指 (diagonal), 直指 (orthogonal), and occasional knight-jump
+  // Opening move 2 (second mover's first move): vary across classical Renju openings — 斜指, 直指, and occasional knight-jump
   if (stoneCount === 1) {
     let br = 7;
     let bc = 7;
@@ -334,7 +342,6 @@ export function pickAiGomokuMove(board: GomokuBoard, skill?: BotSkillProfile): G
         ? orthoSpots.slice(0, Math.min(4, orthoSpots.length))
         : knightSpots.slice(0, Math.min(4, knightSpots.length));
 
-    // Prefer spots near center when Black opened off-center, else pick freely among all 4 directions
     const bestDist = pool.length > 0 ? Math.abs(7 - pool[0].r) + Math.abs(7 - pool[0].c) : 0;
     const balancedPool = pool.filter(
       (p) => Math.abs(7 - p.r) + Math.abs(7 - p.c) <= bestDist + 1
@@ -344,12 +351,12 @@ export function pickAiGomokuMove(board: GomokuBoard, skill?: BotSkillProfile): G
     }
   }
 
-  // Score every candidate for both White attack and Black defense
+  // Score every candidate for both AI attack and opponent defense
   const scored = candidates.map((pt) => {
-    const attack = scoreGomokuPoint(board, pt.r, pt.c, 'white');
-    const defense = scoreGomokuPoint(board, pt.r, pt.c, 'black');
+    const attack = scoreGomokuPoint(board, pt.r, pt.c, aiSide);
+    const defense = scoreGomokuPoint(board, pt.r, pt.c, oppSide);
     const centerBias = (14 - (Math.abs(7 - pt.r) + Math.abs(7 - pt.c))) * 6;
-    return { pt, attack, defense, base: attack * 1.12 + defense * 1.05 + centerBias };
+    return { pt, attack, defense, base: attack * 1.14 + defense * 1.07 + centerBias };
   });
 
   // 1. Immediate Win (5-in-a-row)
@@ -364,11 +371,11 @@ export function pickAiGomokuMove(board: GomokuBoard, skill?: BotSkillProfile): G
 
   const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
 
-  // 3. Create unstoppable Live Four or Four-Three kill! (only 初窺/布網 occasionally miss non-trivial setups)
+  // 3. Create unstoppable Live Four or Four-Three kill! (tightened: only 初窺 occasionally misses)
   const lethalAttack = scored
     .filter((s) => s.attack >= 260_000)
     .sort((a, b) => b.attack - a.attack)[0];
-  const missAttackChance = band === 'chukui' ? 0.24 : band === 'buwang' ? 0.08 : 0;
+  const missAttackChance = band === 'chukui' ? 0.14 : band === 'buwang' ? 0.03 : 0;
   if (lethalAttack && (missAttackChance === 0 || Math.random() > missAttackChance)) {
     return lethalAttack.pt;
   }
@@ -377,52 +384,59 @@ export function pickAiGomokuMove(board: GomokuBoard, skill?: BotSkillProfile): G
   const mustBlockKill = scored
     .filter((s) => s.defense >= 160_000)
     .sort((a, b) => b.defense + b.attack * 0.4 - (a.defense + a.attack * 0.4))[0];
-  const missDefenseChance = band === 'chukui' ? 0.28 : band === 'buwang' ? 0.1 : 0;
+  const missDefenseChance = band === 'chukui' ? 0.18 : band === 'buwang' ? 0.04 : 0;
   if (mustBlockKill && (missDefenseChance === 0 || Math.random() > missDefenseChance)) {
     return mustBlockKill.pt;
   }
 
-  // 5. Rank-calibrated 2-Ply + 3-Ply VCF-lite Tactical Lookahead
+  // 5. Rank-calibrated 2-Ply + 3-Ply VCF-lite Tactical Lookahead (sharpened overall)
   scored.sort((a, b) => b.base - a.base);
   const topLimit =
     band === 'chukui'
-      ? 6
+      ? 7
       : band === 'buwang'
-      ? 8
+      ? 10
       : band === 'suoju'
-      ? 11
+      ? 13
       : band === 'pozhen'
-      ? 14
-      : band === 'duoshuai'
       ? 16
-      : band === 'guicai'
+      : band === 'duoshuai'
       ? 18
-      : 22;
+      : band === 'guicai'
+      ? 20
+      : 24;
   const replyPool =
-    band === 'pozhen' ? 18 : band === 'duoshuai' || band === 'guicai' ? 20 : band === 'zhonghu' || band === 'zhiqizhe' ? 24 : 14;
+    band === 'pozhen'
+      ? 20
+      : band === 'duoshuai' || band === 'guicai'
+      ? 22
+      : band === 'zhonghu' || band === 'zhiqizhe'
+      ? 26
+      : 16;
   const replyWeight =
     band === 'chukui'
-      ? 0
+      ? 0.12
       : band === 'buwang'
-      ? 0.25
+      ? 0.42
       : band === 'suoju'
-      ? 0.52
-      : band === 'pozhen'
       ? 0.62
+      : band === 'pozhen'
+      ? 0.72
       : band === 'duoshuai'
-      ? 0.68
-      : 0.74;
+      ? 0.78
+      : 0.84;
   const followWeight =
     band === 'chukui'
-      ? 0
+      ? 0.04
       : band === 'buwang'
-      ? 0.08
+      ? 0.12
       : band === 'suoju'
-      ? 0.14
+      ? 0.18
       : band === 'pozhen'
-      ? 0.2
-      : 0.25;
+      ? 0.24
+      : 0.3;
   const checkForcingCombo =
+    band === 'suoju' ||
     band === 'pozhen' ||
     band === 'duoshuai' ||
     band === 'guicai' ||
@@ -434,33 +448,32 @@ export function pickAiGomokuMove(board: GomokuBoard, skill?: BotSkillProfile): G
 
   for (const cand of top) {
     const sim = cloneGomokuBoard(board);
-    sim[cand.pt.r][cand.pt.c] = 'white';
+    sim[cand.pt.r][cand.pt.c] = aiSide;
 
-    let worstBlackReply = 0;
-    let bestWhiteFollowup = 0;
+    let worstOppReply = 0;
+    let bestAiFollowup = 0;
     let forcingComboBonus = 0;
 
     if (replyWeight > 0) {
       const checkSlice = scored.slice(0, Math.min(replyPool, scored.length));
-      // Check if White's move created a Rush Four (single forced winning point on next move)
-      const whiteWinPts: GomokuPos[] = [];
+      const aiWinPts: GomokuPos[] = [];
 
       for (const other of checkSlice) {
         if (other.pt.r === cand.pt.r && other.pt.c === cand.pt.c) continue;
-        const bAttack = scoreGomokuPoint(sim, other.pt.r, other.pt.c, 'black');
-        if (bAttack > worstBlackReply) worstBlackReply = bAttack;
-        const wFollow = scoreGomokuPoint(sim, other.pt.r, other.pt.c, 'white');
-        if (wFollow > bestWhiteFollowup) bestWhiteFollowup = wFollow;
-        if (wFollow >= 10_000_000) {
-          whiteWinPts.push(other.pt);
+        const oAttack = scoreGomokuPoint(sim, other.pt.r, other.pt.c, oppSide);
+        if (oAttack > worstOppReply) worstOppReply = oAttack;
+        const aFollow = scoreGomokuPoint(sim, other.pt.r, other.pt.c, aiSide);
+        if (aFollow > bestAiFollowup) bestAiFollowup = aFollow;
+        if (aFollow >= 10_000_000) {
+          aiWinPts.push(other.pt);
         }
       }
 
-      // 3-ply VCF-lite: if White created a Rush Four, Black MUST block at whiteWinPts[0];
-      // see if White then has a lethal follow-up (Live Four / Four-Three / Double-Three)!
-      if (checkForcingCombo && whiteWinPts.length === 1) {
-        const blockPt = whiteWinPts[0];
-        sim[blockPt.r][blockPt.c] = 'black';
+      // 3-ply VCF-lite: if AI created a Rush Four, opponent MUST block at aiWinPts[0];
+      // see if AI then has a lethal follow-up (Live Four / Four-Three / Double-Three)!
+      if (checkForcingCombo && aiWinPts.length === 1) {
+        const blockPt = aiWinPts[0];
+        sim[blockPt.r][blockPt.c] = oppSide;
         let bestAfterForcedBlock = 0;
         for (const other of checkSlice) {
           if (
@@ -469,30 +482,27 @@ export function pickAiGomokuMove(board: GomokuBoard, skill?: BotSkillProfile): G
           ) {
             continue;
           }
-          const wNext = scoreGomokuPoint(sim, other.pt.r, other.pt.c, 'white');
-          if (wNext > bestAfterForcedBlock) bestAfterForcedBlock = wNext;
+          const aNext = scoreGomokuPoint(sim, other.pt.r, other.pt.c, aiSide);
+          if (aNext > bestAfterForcedBlock) bestAfterForcedBlock = aNext;
         }
-        // Only if Black's forced block didn't itself win immediately
-        const blackCounter = scoreGomokuPoint(sim, blockPt.r, blockPt.c, 'black');
-        if (blackCounter < 10_000_000 && bestAfterForcedBlock >= 260_000) {
-          forcingComboBonus = 320_000;
-        } else if (blackCounter < 10_000_000 && bestAfterForcedBlock >= 160_000) {
-          forcingComboBonus = 110_000;
+        const oppCounter = scoreGomokuPoint(sim, blockPt.r, blockPt.c, oppSide);
+        if (oppCounter < 10_000_000 && bestAfterForcedBlock >= 260_000) {
+          forcingComboBonus = 360_000;
+        } else if (oppCounter < 10_000_000 && bestAfterForcedBlock >= 160_000) {
+          forcingComboBonus = 135_000;
         }
         sim[blockPt.r][blockPt.c] = null;
-      } else if (whiteWinPts.length >= 2) {
-        // Double-four / unstoppable open-four created!
-        forcingComboBonus = 900_000;
+      } else if (aiWinPts.length >= 2) {
+        forcingComboBonus = 950_000;
       }
     }
 
-    // Subtle early-game shape variety so non-forcing openings branch into diverse Renju patterns
-    const earlyVariety = stoneCount <= 9 ? (Math.random() - 0.5) * 420 : (Math.random() - 0.5) * 18;
+    const earlyVariety = stoneCount <= 7 ? (Math.random() - 0.5) * 320 : (Math.random() - 0.5) * 14;
     const totalScore =
       cand.base +
       forcingComboBonus +
-      bestWhiteFollowup * followWeight -
-      worstBlackReply * replyWeight +
+      bestAiFollowup * followWeight -
+      worstOppReply * replyWeight +
       earlyVariety;
 
     ranked.push({ move: cand.pt, score: totalScore });

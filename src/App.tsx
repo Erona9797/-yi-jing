@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowRight, Clock, Swords } from 'lucide-react';
-import defaultLogoImg from './assets/images/yijing_brand_logo.png';
 import type { ActiveMatchResumeInfo } from './components/ActiveMatchResumeCard';
 import { AppShell } from './components/AppShell';
 import { IncomingRematchBanner } from './components/IncomingRematchBanner';
@@ -100,6 +99,8 @@ import {
   setActiveMatchStorageUid,
   type PersistedClockSnapshot,
 } from './utils/activeMatchPersistence';
+import { pickBalancedPlayerGoesFirst } from './utils/turnRotation';
+import { resolveRankByElo } from './utils/eloRanking';
 import type {
   ActiveRoute,
   FeedbackItem,
@@ -259,6 +260,8 @@ export default function App() {
     markLessonCompleted,
     recordFinishedMatch,
     awardCultivationPoints,
+    newlyRegisteredUid,
+    clearNewlyRegisteredUid,
   } = useAppStore();
 
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(loadLocalSiteConfig);
@@ -278,6 +281,10 @@ export default function App() {
   const [onboardingGuideOpen, setOnboardingGuideOpen] = useState(false);
   const onboardingCheckedUidRef = useRef<string | null>(null);
   const [isPracticeMatch, setIsPracticeMatch] = useState(false);
+  const [practiceSession, setPracticeSession] = useState<{
+    key: string;
+    playerGoesFirst: boolean;
+  } | null>(null);
   const [matchmakingGame, setMatchmakingGame] = useState<GameType | null>(null);
   const [activeOnlineMatch, setActiveOnlineMatch] = useState<{
     sessionId: string;
@@ -536,22 +543,28 @@ export default function App() {
     }
   }, [route, isAdmin, user]);
 
-  // Show the New Player Onboarding Guide once automatically after registration or first login
+  // Show the New Player Onboarding Guide ONLY for brand-new signups on fresh devices
+  // that have never used/installed the app before. Returning users or existing accounts skip it.
   useEffect(() => {
     if (!authReady || !user || legalSlug) return;
+    if (newlyRegisteredUid !== user.uid) return;
     if (onboardingCheckedUidRef.current === user.uid) return;
     onboardingCheckedUidRef.current = user.uid;
     if (!hasSeenOnboardingGuide(user.uid) && !loadPersistedActiveMatch(user.uid)) {
       setOnboardingGuideOpen(true);
+    } else {
+      markOnboardingGuideSeen(user.uid);
+      clearNewlyRegisteredUid();
     }
-  }, [authReady, user, legalSlug]);
+  }, [authReady, user, legalSlug, newlyRegisteredUid, clearNewlyRegisteredUid]);
 
   const handleDismissOnboardingGuide = useCallback(() => {
     if (user?.uid) {
       markOnboardingGuideSeen(user.uid);
     }
+    clearNewlyRegisteredUid();
     setOnboardingGuideOpen(false);
-  }, [user?.uid]);
+  }, [user?.uid, clearNewlyRegisteredUid]);
 
   const localizedBrand = getLocalizedSiteBrand(t, siteConfig);
 
@@ -590,7 +603,7 @@ export default function App() {
       link.rel = 'icon';
       document.head.appendChild(link);
     }
-    link.href = siteConfig.logoUrl || defaultLogoImg;
+    link.href = siteConfig.logoUrl || '/pwa-192x192.png?v=3';
   }, [siteConfig.logoUrl]);
 
   const handleSaveSiteConfig = async (nextConfig: SiteConfig): Promise<boolean> => {
@@ -685,7 +698,9 @@ export default function App() {
       clearOutgoingRematch();
       silentlyDismissIncomingRematch(true);
       const now = Date.now();
-      const playerGoesFirst = Math.random() < 0.5;
+      const playerGoesFirst = pickBalancedPlayerGoesFirst(gameType, user?.uid, {
+        rematchFrom: activeOnlineMatch?.playerGoesFirst,
+      });
       const sessionId = `${gameType}_${opponent.id}_rematch_${now}`;
       const initialClock = createInitialClockSnapshot(
         settings.timeControl,
@@ -722,6 +737,7 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [
+      activeOnlineMatch?.playerGoesFirst,
       clearOutgoingRematch,
       settings.timeControl,
       silentlyDismissIncomingRematch,
@@ -735,7 +751,7 @@ export default function App() {
       silentlyDismissIncomingRematch(true);
       const targetGame = matchmakingGame ?? selectedGame;
       const now = Date.now();
-      const playerGoesFirst = Math.random() < 0.5;
+      const playerGoesFirst = pickBalancedPlayerGoesFirst(targetGame, user?.uid);
       const sessionId = `${targetGame}_${opponent.id}_${now}`;
       const initialClock = createInitialClockSnapshot(
         settings.timeControl,
@@ -936,6 +952,11 @@ export default function App() {
       setActiveOnlineMatch(null);
     }
     beginBotLearningMatch(gameType);
+    const nextFirst = pickBalancedPlayerGoesFirst(gameType, user?.uid);
+    setPracticeSession({
+      key: `practice_${gameType}_${Date.now()}`,
+      playerGoesFirst: nextFirst,
+    });
     setMatchmakingGame(null);
     setIsPracticeMatch(true);
     setSelectedGame(gameType);
@@ -1006,7 +1027,15 @@ export default function App() {
     clearPersistedActiveMatch(user?.uid);
     const saved = recordFinishedMatch({ ...payload, isPractice: false });
     const finishedAt = Date.now();
-    const finishedOpponent = activeOnlineMatch?.opponent ?? null;
+    const finishedOpponentRaw = activeOnlineMatch?.opponent ?? null;
+    const finishedOpponent =
+      finishedOpponentRaw && typeof saved.opponentPostMatchElo === 'number'
+        ? {
+            ...finishedOpponentRaw,
+            elo: saved.opponentPostMatchElo,
+            rankTitle: resolveRankByElo(saved.opponentPostMatchElo).title,
+          }
+        : finishedOpponentRaw;
     const finishedSessionId = activeOnlineMatch?.sessionId ?? `${payload.gameType}_${finishedAt}`;
     const finishedOpponentId = payload.opponentUid || finishedOpponent?.id;
     const lossAnalysis = learnFromFinishedMatch({
@@ -1034,6 +1063,7 @@ export default function App() {
         prev
           ? {
               ...prev,
+              opponent: finishedOpponent ?? prev.opponent,
               finished: true,
               finishedAt,
               lastResult: payload.result,
@@ -1777,10 +1807,11 @@ export default function App() {
       {isViewingPracticeMatch &&
         practiceRouteGame &&
         renderMatchComponent({
-          instanceKey: `practice_${practiceRouteGame}`,
+          instanceKey: practiceSession?.key ?? `practice_${practiceRouteGame}`,
           gameType: practiceRouteGame,
           opponent: null,
           isPractice: true,
+          initialPlayerFirst: practiceSession?.playerGoesFirst,
           recordHandler: practiceMatchRecordHandler,
         })}
 

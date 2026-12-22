@@ -218,35 +218,348 @@ function isOwnTrueEyeCandidate(board: GoBoard, r: number, c: number, side: GoSid
   return diags.length === 4 ? enemyDiags <= 1 : enemyDiags === 0;
 }
 
+/**
+ * Computes a properly damped spatial influence field (values in [-10, +10]) from `side`'s perspective.
+ * Stones in atari (1 liberty) radiate almost no influence so scatter-suicides never fool territory estimation.
+ */
+function computeInfluenceField(board: GoBoard, side: GoSide): Float32Array {
+  const total = GO_SIZE * GO_SIZE;
+  let field = new Float32Array(total);
+  const stoneStrength = new Float32Array(total);
+  const visited = new Uint8Array(total);
+  const libMark = new Int32Array(total);
+  let markId = 1;
+
+  for (let r = 0; r < GO_SIZE; r++) {
+    for (let c = 0; c < GO_SIZE; c++) {
+      const color = board[r][c];
+      if (!color) continue;
+      const startIdx = r * GO_SIZE + c;
+      if (visited[startIdx]) continue;
+      markId++;
+      const stack: number[] = [startIdx];
+      const members: number[] = [];
+      visited[startIdx] = 1;
+      let libs = 0;
+
+      while (stack.length > 0) {
+        const idx = stack.pop()!;
+        members.push(idx);
+        const cr = (idx / GO_SIZE) | 0;
+        const cc = idx % GO_SIZE;
+        if (cr > 0) {
+          const n = idx - GO_SIZE;
+          const nc = board[cr - 1][cc];
+          if (nc === null) {
+            if (libMark[n] !== markId) { libMark[n] = markId; libs++; }
+          } else if (nc === color && !visited[n]) { visited[n] = 1; stack.push(n); }
+        }
+        if (cr < GO_SIZE - 1) {
+          const n = idx + GO_SIZE;
+          const nc = board[cr + 1][cc];
+          if (nc === null) {
+            if (libMark[n] !== markId) { libMark[n] = markId; libs++; }
+          } else if (nc === color && !visited[n]) { visited[n] = 1; stack.push(n); }
+        }
+        if (cc > 0) {
+          const n = idx - 1;
+          const nc = board[cr][cc - 1];
+          if (nc === null) {
+            if (libMark[n] !== markId) { libMark[n] = markId; libs++; }
+          } else if (nc === color && !visited[n]) { visited[n] = 1; stack.push(n); }
+        }
+        if (cc < GO_SIZE - 1) {
+          const n = idx + 1;
+          const nc = board[cr][cc + 1];
+          if (nc === null) {
+            if (libMark[n] !== markId) { libMark[n] = markId; libs++; }
+          } else if (nc === color && !visited[n]) { visited[n] = 1; stack.push(n); }
+        }
+      }
+
+      const sign = color === side ? 1 : -1;
+      const base = libs === 1 ? 1.2 : libs === 2 ? 6.2 : 10.0;
+      const val = sign * base;
+      for (let i = 0; i < members.length; i++) {
+        stoneStrength[members[i]] = val;
+        field[members[i]] = val;
+      }
+    }
+  }
+
+  // 4 passes of strictly damped diffusion (sum of weights = 0.20 + 0.72 = 0.92 < 1.0)
+  let next = new Float32Array(total);
+  for (let pass = 0; pass < 4; pass++) {
+    for (let r = 0; r < GO_SIZE; r++) {
+      const rowOff = r * GO_SIZE;
+      for (let c = 0; c < GO_SIZE; c++) {
+        const idx = rowOff + c;
+        if (stoneStrength[idx] !== 0) {
+          next[idx] = stoneStrength[idx];
+          continue;
+        }
+        let nSum = 0;
+        let nCnt = 0;
+        if (r > 0) { nSum += field[idx - GO_SIZE]; nCnt++; }
+        if (r < GO_SIZE - 1) { nSum += field[idx + GO_SIZE]; nCnt++; }
+        if (c > 0) { nSum += field[idx - 1]; nCnt++; }
+        if (c < GO_SIZE - 1) { nSum += field[idx + 1]; nCnt++; }
+        next[idx] = field[idx] * 0.20 + (nSum / nCnt) * 0.72;
+      }
+    }
+    const tmp = field;
+    field = next;
+    next = tmp;
+  }
+
+  return field;
+}
+
+/**
+ * Fast global Go board evaluation from `side`'s perspective (in approximate Go points * 10):
+ * Combines real enclosed Chinese territory flood-fill, damped open-space influence,
+ * komi (6.5 to white), group liberty health, and 2-eye living stability.
+ */
+function evaluateGoBoardStatic(board: GoBoard, side: GoSide, moveCount: number): number {
+  const opp: GoSide = side === 'black' ? 'white' : 'black';
+  const total = GO_SIZE * GO_SIZE;
+  const inf = computeInfluenceField(board, side);
+
+  let stoneDiff = 0;
+  let realTerritoryDiff = 0;
+  let openInfluenceDiff = 0;
+
+  const emptyVisited = new Uint8Array(total);
+  const queue = new Int16Array(total);
+
+  for (let r = 0; r < GO_SIZE; r++) {
+    for (let c = 0; c < GO_SIZE; c++) {
+      const cell = board[r][c];
+      if (cell === side) {
+        stoneDiff += 1;
+        continue;
+      }
+      if (cell === opp) {
+        stoneDiff -= 1;
+        continue;
+      }
+      const startIdx = r * GO_SIZE + c;
+      if (emptyVisited[startIdx]) continue;
+
+      let head = 0;
+      let tail = 0;
+      queue[tail++] = startIdx;
+      emptyVisited[startIdx] = 1;
+      let touchesSide = false;
+      let touchesOpp = false;
+      let regionInfSum = 0;
+
+      while (head < tail) {
+        const idx = queue[head++];
+        const cr = (idx / GO_SIZE) | 0;
+        const cc = idx % GO_SIZE;
+        const v = inf[idx];
+        if (v > 0.45) regionInfSum += Math.min(1.0, (v - 0.35) / 5.2);
+        else if (v < -0.45) regionInfSum -= Math.min(1.0, (-v - 0.35) / 5.2);
+
+        if (cr > 0) {
+          const n = idx - GO_SIZE;
+          const nc = board[cr - 1][cc];
+          if (nc === null) {
+            if (!emptyVisited[n]) { emptyVisited[n] = 1; queue[tail++] = n; }
+          } else if (nc === side) touchesSide = true;
+          else touchesOpp = true;
+        }
+        if (cr < GO_SIZE - 1) {
+          const n = idx + GO_SIZE;
+          const nc = board[cr + 1][cc];
+          if (nc === null) {
+            if (!emptyVisited[n]) { emptyVisited[n] = 1; queue[tail++] = n; }
+          } else if (nc === side) touchesSide = true;
+          else touchesOpp = true;
+        }
+        if (cc > 0) {
+          const n = idx - 1;
+          const nc = board[cr][cc - 1];
+          if (nc === null) {
+            if (!emptyVisited[n]) { emptyVisited[n] = 1; queue[tail++] = n; }
+          } else if (nc === side) touchesSide = true;
+          else touchesOpp = true;
+        }
+        if (cc < GO_SIZE - 1) {
+          const n = idx + 1;
+          const nc = board[cr][cc + 1];
+          if (nc === null) {
+            if (!emptyVisited[n]) { emptyVisited[n] = 1; queue[tail++] = n; }
+          } else if (nc === side) touchesSide = true;
+          else touchesOpp = true;
+        }
+      }
+
+      const regionSize = tail;
+      if (touchesSide && !touchesOpp) {
+        realTerritoryDiff += regionSize;
+      } else if (touchesOpp && !touchesSide) {
+        realTerritoryDiff -= regionSize;
+      } else {
+        openInfluenceDiff += regionInfSum;
+      }
+    }
+  }
+
+  // Group health & tactical danger scan using zero-allocation flat Uint8Array
+  const visited = new Uint8Array(total);
+  const libMark = new Int32Array(total);
+  let markId = 1;
+  let groupScore = 0;
+
+  for (let r = 0; r < GO_SIZE; r++) {
+    for (let c = 0; c < GO_SIZE; c++) {
+      const color = board[r][c];
+      if (!color) continue;
+      const startIdx = r * GO_SIZE + c;
+      if (visited[startIdx]) continue;
+
+      markId++;
+      const stack: number[] = [startIdx];
+      visited[startIdx] = 1;
+      let stones = 0;
+      let libs = 0;
+      let trueEyes = 0;
+      let enemyContacts = 0;
+      const enemyColor: GoSide = color === 'black' ? 'white' : 'black';
+
+      while (stack.length > 0) {
+        const idx = stack.pop()!;
+        stones++;
+        const cr = (idx / GO_SIZE) | 0;
+        const cc = idx % GO_SIZE;
+
+        if (cr > 0) {
+          const nIdx = idx - GO_SIZE;
+          const nc = board[cr - 1][cc];
+          if (nc === null) {
+            if (libMark[nIdx] !== markId) {
+              libMark[nIdx] = markId;
+              libs++;
+              if (isOwnTrueEyeCandidate(board, cr - 1, cc, color)) trueEyes++;
+            }
+          } else if (nc === color && !visited[nIdx]) {
+            visited[nIdx] = 1;
+            stack.push(nIdx);
+          } else if (nc === enemyColor) {
+            enemyContacts++;
+          }
+        }
+        if (cr < GO_SIZE - 1) {
+          const nIdx = idx + GO_SIZE;
+          const nc = board[cr + 1][cc];
+          if (nc === null) {
+            if (libMark[nIdx] !== markId) {
+              libMark[nIdx] = markId;
+              libs++;
+              if (isOwnTrueEyeCandidate(board, cr + 1, cc, color)) trueEyes++;
+            }
+          } else if (nc === color && !visited[nIdx]) {
+            visited[nIdx] = 1;
+            stack.push(nIdx);
+          } else if (nc === enemyColor) {
+            enemyContacts++;
+          }
+        }
+        if (cc > 0) {
+          const nIdx = idx - 1;
+          const nc = board[cr][cc - 1];
+          if (nc === null) {
+            if (libMark[nIdx] !== markId) {
+              libMark[nIdx] = markId;
+              libs++;
+              if (isOwnTrueEyeCandidate(board, cr, cc - 1, color)) trueEyes++;
+            }
+          } else if (nc === color && !visited[nIdx]) {
+            visited[nIdx] = 1;
+            stack.push(nIdx);
+          } else if (nc === enemyColor) {
+            enemyContacts++;
+          }
+        }
+        if (cc < GO_SIZE - 1) {
+          const nIdx = idx + 1;
+          const nc = board[cr][cc + 1];
+          if (nc === null) {
+            if (libMark[nIdx] !== markId) {
+              libMark[nIdx] = markId;
+              libs++;
+              if (isOwnTrueEyeCandidate(board, cr, cc + 1, color)) trueEyes++;
+            }
+          } else if (nc === color && !visited[nIdx]) {
+            visited[nIdx] = 1;
+            stack.push(nIdx);
+          } else if (nc === enemyColor) {
+            enemyContacts++;
+          }
+        }
+      }
+
+      const sign = color === side ? 1 : -1;
+      if (libs === 1) {
+        groupScore -= sign * (1.9 + stones * 1.85);
+      } else if (libs === 2 && trueEyes < 2) {
+        const pressure = enemyContacts >= 2 ? 0.65 : 0.42;
+        groupScore -= sign * (0.6 + stones * pressure);
+      } else if (trueEyes >= 2) {
+        groupScore += sign * (1.8 + Math.min(stones, 8) * 0.18);
+      } else if (libs >= 4) {
+        groupScore += sign * (0.45 + Math.min(libs, 8) * 0.1);
+      }
+    }
+  }
+
+  const komiAdj = side === 'white' ? 6.5 : -6.5;
+  const openWeight = moveCount < 24 ? 0.52 : moveCount < 65 ? 0.46 : 0.32;
+  return (stoneDiff + realTerritoryDiff * 0.96 + openInfluenceDiff * openWeight + groupScore + komiAdj) * 10;
+}
+
 function evaluateGoHeuristicMove(
   board: GoBoard,
   r: number,
   c: number,
   side: GoSide,
   koForbiddenHash: string | null,
-  moveCount: number
-): { valid: boolean; score: number; nextBoard?: GoBoard } {
+  moveCount: number,
+  infField?: Float32Array
+): { valid: boolean; score: number; nextBoard?: GoBoard; capturedCount: number; isTactical: boolean } {
   const attempt = tryPlaceGoStone(board, r, c, side, koForbiddenHash);
-  if (!attempt.valid) return { valid: false, score: -Infinity };
+  if (!attempt.valid) {
+    return { valid: false, score: -Infinity, capturedCount: 0, isTactical: false };
+  }
 
   const opp: GoSide = side === 'black' ? 'white' : 'black';
-  let score = attempt.capturedCount * 95;
+  let score = attempt.capturedCount * 115;
+  let isTactical = attempt.capturedCount > 0;
 
-  // Avoid filling own true eye unless capturing
+  // Never fill own true eye unless capturing or saving a critical group
   if (attempt.capturedCount === 0 && isOwnTrueEyeCandidate(board, r, c, side)) {
-    score -= 140;
+    score -= 180;
+  }
+
+  // Playing inside opponent's already-formed true eye (pure throw-in with no capture)
+  if (attempt.capturedCount === 0 && isOwnTrueEyeCandidate(board, r, c, opp)) {
+    score -= 130;
   }
 
   const ownGrp = getGroupAndLiberties(attempt.board, r, c);
   if (ownGrp.liberties === 1 && attempt.capturedCount === 0) {
-    // Self-atari is almost always a blunder
-    score -= 75 + ownGrp.stones.length * 18;
+    // Self-atari is almost always a blunder (except rare throw-in/snapback)
+    score -= 95 + ownGrp.stones.length * 24;
   } else {
-    score += Math.min(ownGrp.liberties, 5) * 4.5;
+    score += Math.min(ownGrp.liberties, 5) * 5.2;
   }
 
   let enemyAdjCount = 0;
   let friendlyAdjCount = 0;
+  let rescuedWeakGroup = false;
+  let cutEnemyGroups = 0;
   const seenEnemyGroups = new Set<string>();
   const seenFriendlyGroups = new Set<string>();
 
@@ -256,52 +569,60 @@ function evaluateGoHeuristicMove(
       enemyAdjCount++;
       const bBefore = getGroupAndLiberties(board, n.r, n.c);
       const bAfter = getGroupAndLiberties(attempt.board, n.r, n.c);
-      const gKey = bBefore.stones
-        .map((s) => `${s.r},${s.c}`)
-        .sort()
-        .join('|');
+      const gKey = `${bBefore.stones[0].r},${bBefore.stones[0].c},${bBefore.stones.length}`;
       if (!seenEnemyGroups.has(gKey)) {
         seenEnemyGroups.add(gKey);
         if (bAfter.liberties === 1) {
           // Strong atari bonus scaled by threatened stone count
-          score += 36 + bAfter.stones.length * 16;
+          score += 44 + bAfter.stones.length * 20;
+          isTactical = true;
         } else if (bAfter.liberties === 2 && bBefore.liberties === 3) {
-          score += 14 + bAfter.stones.length * 4;
+          score += 18 + bAfter.stones.length * 5.5;
+          isTactical = true;
+        } else if (bAfter.liberties === 3 && bBefore.liberties === 4) {
+          score += 7 + Math.min(bAfter.stones.length, 4) * 2;
         }
       }
-      score += 4;
+      score += 4.5;
     } else if (cell === side) {
       friendlyAdjCount++;
       const wBefore = getGroupAndLiberties(board, n.r, n.c);
-      const gKey = wBefore.stones
-        .map((s) => `${s.r},${s.c}`)
-        .sort()
-        .join('|');
+      const gKey = `${wBefore.stones[0].r},${wBefore.stones[0].c},${wBefore.stones.length}`;
       if (!seenFriendlyGroups.has(gKey)) {
         seenFriendlyGroups.add(gKey);
         if (wBefore.liberties === 1) {
-          // Rescue own group in atari ONLY if escaping genuinely gains liberties!
-          if (ownGrp.liberties >= 2) {
-            score += 65 + wBefore.stones.length * 28;
+          isTactical = true;
+          // Rescue own group in atari ONLY if escaping genuinely gains liberties or captures!
+          if (ownGrp.liberties >= 2 || attempt.capturedCount > 0) {
+            score += 78 + wBefore.stones.length * 34;
+            rescuedWeakGroup = true;
           } else {
-            score -= 25; // Don't throw good stones after dead ladder
+            score -= 35; // Don't extend a dead ladder into 1 liberty
           }
         } else if (wBefore.liberties === 2 && ownGrp.liberties >= 3) {
-          score += 16 + wBefore.stones.length * 5;
+          score += 22 + wBefore.stones.length * 7;
+          rescuedWeakGroup = true;
+          isTactical = true;
+        } else if (wBefore.liberties === 3 && ownGrp.liberties >= 4 && enemyAdjCount > 0) {
+          score += 10;
         }
       }
     }
   }
 
-  // Cutting opponent or connecting two separate own groups is high value
+  // Connecting two separate own groups is huge (especially when one was weak!)
   if (seenFriendlyGroups.size >= 2 && ownGrp.liberties >= 2) {
-    score += 24;
+    score += rescuedWeakGroup ? 42 : 28;
+    isTactical = true;
   }
+  // Splitting/cutting two enemy groups when our stone stays healthy (>=2 liberties)
   if (seenEnemyGroups.size >= 2 && ownGrp.liberties >= 2) {
-    score += 22;
+    cutEnemyGroups = seenEnemyGroups.size;
+    score += 32 + (ownGrp.liberties >= 3 ? 12 : 0);
+    isTactical = true;
   }
 
-  // Diagonal shape / tiger's mouth / knight's move awareness
+  // Diagonal shape: tiger's mouth, knight's move, hane, and cutting-point defense
   const diags = [
     { r: r - 1, c: c - 1 },
     { r: r - 1, c: c + 1 },
@@ -314,33 +635,67 @@ function evaluateGoHeuristicMove(
     if (board[d.r][d.c] === side) diagOwn++;
     else if (board[d.r][d.c] === opp) diagOpp++;
   }
-  if (friendlyAdjCount === 0 && diagOwn >= 1 && enemyAdjCount === 0) score += 7;
-  if (diagOpp >= 1 && enemyAdjCount >= 1) score += 5;
+  // Defending a classic cross-cut / bamboo / tiger's mouth
+  if (diagOwn >= 2 && enemyAdjCount >= 1 && ownGrp.liberties >= 2) {
+    score += 18;
+  }
+  // Hane at the head of opponent's stone(s) while supported diagonally
+  if (enemyAdjCount === 1 && diagOwn >= 1 && ownGrp.liberties >= 2) {
+    score += 13;
+  }
+  // Clean diagonal / keima extension in open space
+  if (friendlyAdjCount === 0 && diagOwn >= 1 && enemyAdjCount === 0) {
+    score += 9;
+  }
+  if (diagOpp >= 1 && enemyAdjCount >= 1 && cutEnemyGroups === 0) {
+    score += 6;
+  }
 
-  // Line preference (3rd & 4th lines are golden for territory & influence)
+  // Influence & Territory Boundary Awareness:
+  // Strongly reward contested boundary points, blocking enemy expansion, and invading opponent moyo;
+  // Strongly penalize wasting moves deep inside already-settled territory!
+  if (infField) {
+    const infVal = infField[r * GO_SIZE + c];
+    const absInf = Math.abs(infVal);
+    if (absInf <= 2.4 && (enemyAdjCount > 0 || diagOpp > 0 || friendlyAdjCount > 0 || diagOwn > 0)) {
+      score += 15;
+    } else if (infVal < -1.8 && infVal > -4.6 && ownGrp.liberties >= 3 && moveCount >= 10 && moveCount <= 75) {
+      score += 11;
+    } else if (infVal > 4.8 && enemyAdjCount === 0 && !rescuedWeakGroup && attempt.capturedCount === 0) {
+      score -= 48;
+    } else if (infVal < -5.2 && attempt.capturedCount === 0 && !isTactical) {
+      score -= 38;
+    }
+  }
+
+  // Line preference (3rd & 4th lines are golden for opening/midgame territory & influence; 2nd line useful in yose)
   const edgeDist = Math.min(r, c, GO_SIZE - 1 - r, GO_SIZE - 1 - c);
   if (moveCount < 28) {
-    if (edgeDist === 2 || edgeDist === 3) score += 12;
-    else if (edgeDist === 1) score -= 6;
-    else if (edgeDist === 0) score -= 24;
+    if (edgeDist === 2 || edgeDist === 3) score += 14;
+    else if (edgeDist === 1) score -= 9;
+    else if (edgeDist === 0) score -= 30;
+  } else if (moveCount < 70) {
+    if (edgeDist === 2 || edgeDist === 3) score += 7;
+    else if (edgeDist === 1) score += enemyAdjCount > 0 ? 5 : -3;
+    else if (edgeDist === 0) score -= enemyAdjCount > 0 ? 4 : 18;
   } else {
-    if (edgeDist === 2 || edgeDist === 3) score += 6;
-    else if (edgeDist === 0) score -= 10;
+    // Endgame yose: border crawls on 1st/2nd line next to enemy are legitimate points
+    if (edgeDist === 0 && enemyAdjCount === 0 && attempt.capturedCount === 0) score -= 14;
   }
 
-  // Avoid creating empty triangle clumps unless fighting
-  if (friendlyAdjCount >= 3 && enemyAdjCount === 0 && attempt.capturedCount === 0) {
-    score -= 16;
+  // Avoid creating heavy empty-triangle clumps unless fighting
+  if (friendlyAdjCount >= 3 && enemyAdjCount === 0 && attempt.capturedCount === 0 && !rescuedWeakGroup) {
+    score -= 22;
   }
 
-  return { valid: true, score, nextBoard: attempt.board };
+  return { valid: true, score, nextBoard: attempt.board, capturedCount: attempt.capturedCount, isTactical };
 }
 
-export function isGoWhiteInAtari(board: GoBoard): boolean {
+export function isGoSideInAtari(board: GoBoard, side: GoSide): boolean {
   const seen = new Set<string>();
   for (let r = 0; r < GO_SIZE; r++) {
     for (let c = 0; c < GO_SIZE; c++) {
-      if (board[r][c] !== 'white') continue;
+      if (board[r][c] !== side) continue;
       const key = `${r},${c}`;
       if (seen.has(key)) continue;
       const g = getGroupAndLiberties(board, r, c);
@@ -351,32 +706,79 @@ export function isGoWhiteInAtari(board: GoBoard): boolean {
   return false;
 }
 
-export function evaluateGoBotAdvantage(board: GoBoard): number {
-  const sc = computeGoScore(board);
-  return Math.max(-3, Math.min(3, (sc.whiteTotal - sc.blackTotal) / 14));
+export function isGoWhiteInAtari(board: GoBoard): boolean {
+  return isGoSideInAtari(board, 'white');
 }
 
-export function isGoBotSeverelyLost(board: GoBoard, moveCount: number): boolean {
+export function evaluateGoBotAdvantage(board: GoBoard, aiSide: GoSide = 'white'): number {
+  const sc = computeGoScore(board);
+  const diff = aiSide === 'white' ? sc.whiteTotal - sc.blackTotal : sc.blackTotal - sc.whiteTotal;
+  return Math.max(-3, Math.min(3, diff / 14));
+}
+
+export function isGoBotSeverelyLost(board: GoBoard, moveCount: number, aiSide: GoSide = 'white'): boolean {
   if (moveCount < 58) return false;
   const sc = computeGoScore(board);
-  return sc.blackTotal - sc.whiteTotal >= 28;
+  const deficit = aiSide === 'white' ? sc.blackTotal - sc.whiteTotal : sc.whiteTotal - sc.blackTotal;
+  return deficit >= 28;
+}
+
+/**
+ * Generates top candidate moves for `side` on `board`, used inside 2-ply / 3-ply minimax reading.
+ */
+function gatherTopGoReplies(
+  board: GoBoard,
+  side: GoSide,
+  koForbiddenHash: string | null,
+  moveCount: number,
+  limit: number,
+  focusPos?: GoPos
+): { pos: GoPos; score: number; nextBoard: GoBoard; capturedCount: number; isTactical: boolean }[] {
+  const infField = computeInfluenceField(board, side);
+  const list: { pos: GoPos; score: number; nextBoard: GoBoard; capturedCount: number; isTactical: boolean }[] = [];
+  for (let r = 0; r < GO_SIZE; r++) {
+    for (let c = 0; c < GO_SIZE; c++) {
+      if (board[r][c] !== null) continue;
+      const ev = evaluateGoHeuristicMove(board, r, c, side, koForbiddenHash, moveCount, infField);
+      if (!ev.valid || !ev.nextBoard) continue;
+      let sc = ev.score;
+      // Local tenuki-resistance: prioritize local fighting responses near the last move
+      if (focusPos && Math.abs(r - focusPos.r) <= 2 && Math.abs(c - focusPos.c) <= 2) {
+        sc += 14;
+      }
+      list.push({
+        pos: { r, c },
+        score: sc,
+        nextBoard: ev.nextBoard,
+        capturedCount: ev.capturedCount,
+        isTactical: ev.isTactical,
+      });
+    }
+  }
+  list.sort((a, b) => b.score - a.score);
+  return list.slice(0, limit);
 }
 
 export function pickAiGoMove(
   board: GoBoard,
   koForbiddenHash: string | null,
   moveCount: number,
-  skill?: BotSkillProfile
+  skill?: BotSkillProfile,
+  aiSide: GoSide = 'white'
 ): GoPos | null {
-  // 1. Authentic multi-style Fuseki opening: vary across 星位(4-4), 小目(3-4/4-3), 三三(3-3), 高目(4-5), 掛角 & 天元
-  if (moveCount < 8 && (!skill || skill.useOpeningBook || Math.random() < 0.65)) {
+  const oppSide: GoSide = aiSide === 'black' ? 'white' : 'black';
+  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
+
+  // 1. Authentic multi-style Fuseki opening for BOTH Black (first mover) and White (second mover)
+  // Skip fuseki if either side already has an urgent atari fight on the board!
+  const urgentFight = isGoSideInAtari(board, aiSide) || isGoSideInAtari(board, oppSide);
+  if (!urgentFight && moveCount < 8 && (!skill || skill.useOpeningBook || Math.random() < 0.72)) {
     const cornerBoxes: {
       options: GoPos[];
       checkR: [number, number];
       checkC: [number, number];
     }[] = [
       {
-        // Top-left corner: 4-4 (星), 3-4 / 4-3 (小目), 3-3 (三三), 4-5 (高目)
         options: [
           { r: 3, c: 3 },
           { r: 2, c: 3 },
@@ -388,7 +790,6 @@ export function pickAiGoMove(
         checkC: [0, 5],
       },
       {
-        // Top-right corner
         options: [
           { r: 3, c: 9 },
           { r: 2, c: 9 },
@@ -400,7 +801,6 @@ export function pickAiGoMove(
         checkC: [7, 12],
       },
       {
-        // Bottom-left corner
         options: [
           { r: 9, c: 3 },
           { r: 10, c: 3 },
@@ -412,7 +812,6 @@ export function pickAiGoMove(
         checkC: [0, 5],
       },
       {
-        // Bottom-right corner
         options: [
           { r: 9, c: 9 },
           { r: 10, c: 9 },
@@ -433,26 +832,27 @@ export function pickAiGoMove(
       return true;
     });
     if (emptyCorners.length > 0) {
-      // Occasional Tengen (天元) central influence opening on move 4-6 (12% chance)
+      // Occasional Tengen (天元) central influence opening on move 4-5 (10% chance)
       if (
-        moveCount >= 2 &&
+        moveCount >= 3 &&
         moveCount <= 5 &&
         board[6][6] === null &&
-        Math.random() < 0.12 &&
-        tryPlaceGoStone(board, 6, 6, 'white', koForbiddenHash).valid
+        Math.random() < 0.1 &&
+        tryPlaceGoStone(board, 6, 6, aiSide, koForbiddenHash).valid
       ) {
         return { r: 6, c: 6 };
       }
       const chosenCorner = emptyCorners[Math.floor(Math.random() * emptyCorners.length)];
-      // Weighted corner style: 40% Star, 35% Komoku, 15% San-San, 10% Takamoku
+      // Weighted corner style: 42% Star(4-4), 38% Komoku(3-4/4-3), 12% San-San(3-3), 8% Takamoku
       const rStyle = Math.random();
-      const idx = rStyle < 0.4 ? 0 : rStyle < 0.58 ? 1 : rStyle < 0.75 ? 2 : rStyle < 0.9 ? 3 : 4;
+      const idx = rStyle < 0.42 ? 0 : rStyle < 0.61 ? 1 : rStyle < 0.8 ? 2 : rStyle < 0.92 ? 3 : 4;
       const pt = chosenCorner.options[idx];
-      if (tryPlaceGoStone(board, pt.r, pt.c, 'white', koForbiddenHash).valid) {
+      if (tryPlaceGoStone(board, pt.r, pt.c, aiSide, koForbiddenHash).valid) {
         return pt;
       }
     }
 
+    // Corner approaches (掛角) & enclosures (締角) on moves 4-7
     const approachSpots: GoPos[] = [
       { r: 2, c: 5 },
       { r: 3, c: 5 },
@@ -476,21 +876,40 @@ export function pickAiGoMove(
       { r: 10, c: 6 },
     ].filter((p) => {
       if (board[p.r][p.c] !== null) return false;
-      return tryPlaceGoStone(board, p.r, p.c, 'white', koForbiddenHash).valid;
+      return tryPlaceGoStone(board, p.r, p.c, aiSide, koForbiddenHash).valid;
     });
     if (approachSpots.length > 0 && moveCount < 7) {
+      // For 破陣+, pick the approach/enclosure with the highest positional heuristic instead of purely random
+      if (band !== 'chukui' && band !== 'buwang') {
+        const inf = computeInfluenceField(board, aiSide);
+        const scoredApps = approachSpots
+          .map((p) => ({
+            p,
+            sc: evaluateGoHeuristicMove(board, p.r, p.c, aiSide, koForbiddenHash, moveCount, inf).score,
+          }))
+          .sort((a, b) => b.sc - a.sc);
+        const topApps = scoredApps.slice(0, Math.min(3, scoredApps.length));
+        return topApps[Math.floor(Math.random() * topApps.length)].p;
+      }
       return approachSpots[Math.floor(Math.random() * approachSpots.length)];
     }
   }
 
-  // 2. Score all legal moves
-  const scored: { pos: GoPos; score: number; nextBoard: GoBoard }[] = [];
+  // 2. Score all legal moves with influence-aware tactical heuristic
+  const infField = computeInfluenceField(board, aiSide);
+  const scored: { pos: GoPos; score: number; nextBoard: GoBoard; capturedCount: number; isTactical: boolean }[] = [];
   for (let r = 0; r < GO_SIZE; r++) {
     for (let c = 0; c < GO_SIZE; c++) {
       if (board[r][c] !== null) continue;
-      const ev = evaluateGoHeuristicMove(board, r, c, 'white', koForbiddenHash, moveCount);
+      const ev = evaluateGoHeuristicMove(board, r, c, aiSide, koForbiddenHash, moveCount, infField);
       if (ev.valid && ev.nextBoard) {
-        scored.push({ pos: { r, c }, score: ev.score, nextBoard: ev.nextBoard });
+        scored.push({
+          pos: { r, c },
+          score: ev.score,
+          nextBoard: ev.nextBoard,
+          capturedCount: ev.capturedCount,
+          isTactical: ev.isTactical,
+        });
       }
     }
   }
@@ -498,84 +917,175 @@ export function pickAiGoMove(
   if (scored.length === 0) return null;
   scored.sort((a, b) => b.score - a.score);
 
-  if (moveCount > 85 && scored[0].score < -5) {
+  // Smart endgame pass discipline: pass only when no positive-value move remains
+  if (moveCount > 75 && scored[0].score < -12) {
     return null;
   }
 
-  // 3. 2-ply tactical verification scaled across all 8 rank bands
-  const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
-  const topLimit =
+  // 3. Multi-tier Search Depth & Tactical Reading across all 8 rank bands
+  // Strictly even-ply comparisons (0-ply heuristic -> 1-ply+capture -> 2-ply minimax -> wider 2-ply + even 4-ply fight verification)
+  const cfg =
     band === 'chukui'
-      ? 5
+      ? { topLimit: 7, mode: 'shallow' as const, replyLimit: 0, tac4Limit: 0, budgetMs: 40, noise: 12, staticW: 0.12 }
       : band === 'buwang'
-      ? 7
+      ? { topLimit: 9, mode: 'shallow' as const, replyLimit: 0, tac4Limit: 0, budgetMs: 55, noise: 6.5, staticW: 0.25 }
       : band === 'suoju'
-      ? 10
+      ? { topLimit: 11, mode: 'capture_only' as const, replyLimit: 0, tac4Limit: 0, budgetMs: 75, noise: 3.5, staticW: 0.42 }
       : band === 'pozhen'
-      ? 13
+      ? { topLimit: 10, mode: 'minimax2' as const, replyLimit: 5, tac4Limit: 0, budgetMs: 125, noise: 1.4, staticW: 1.0 }
       : band === 'duoshuai'
-      ? 16
+      ? { topLimit: 14, mode: 'minimax4_tac' as const, replyLimit: 7, tac4Limit: 2, budgetMs: 170, noise: 0.4, staticW: 1.0 }
       : band === 'guicai'
-      ? 18
-      : 22;
-  const checkCapturesProb = band === 'chukui' ? 0.35 : band === 'buwang' ? 0.78 : 1.0;
-  const checkCounterTactics =
-    band === 'pozhen' ||
-    band === 'duoshuai' ||
-    band === 'guicai' ||
-    band === 'zhonghu' ||
-    band === 'zhiqizhe';
-  const counterWeight =
-    band === 'pozhen' ? 0.28 : band === 'duoshuai' ? 0.36 : band === 'guicai' ? 0.42 : 0.48;
+      ? { topLimit: 17, mode: 'minimax4_tac' as const, replyLimit: 8, tac4Limit: 3, budgetMs: 205, noise: 0.15, staticW: 1.0 }
+      : band === 'zhonghu'
+      ? { topLimit: 20, mode: 'minimax4_tac' as const, replyLimit: 9, tac4Limit: 3, budgetMs: 235, noise: 0, staticW: 1.0 }
+      : { topLimit: 24, mode: 'minimax4_tac' as const, replyLimit: 11, tac4Limit: 4, budgetMs: 270, noise: 0, staticW: 1.0 };
 
-  const topCandidates = scored.slice(0, Math.min(topLimit, scored.length));
+  const startTime = Date.now();
+  const deadline = startTime + cfg.budgetMs;
+  const baselineStatic = evaluateGoBoardStatic(board, aiSide, moveCount);
+  const topCandidates = scored.slice(0, Math.min(cfg.topLimit, scored.length));
   const ranked: { move: GoPos; score: number }[] = [];
 
-  for (const cand of topCandidates) {
-    let worstBlackCapture = 0;
-    let worstBlackLocalCounter = 0;
-
-    if (checkCapturesProb >= 1 || Math.random() < checkCapturesProb) {
-      for (let r = 0; r < GO_SIZE; r++) {
-        for (let c = 0; c < GO_SIZE; c++) {
-          if (cand.nextBoard[r][c] !== null) continue;
-          const touchesWhite = neighbors(r, c).some((n) => cand.nextBoard[n.r][n.c] === 'white');
-          if (!touchesWhite) continue;
-          const bAttempt = tryPlaceGoStone(cand.nextBoard, r, c, 'black', null);
-          if (!bAttempt.valid) continue;
-          if (bAttempt.capturedCount > worstBlackCapture) {
-            worstBlackCapture = bAttempt.capturedCount;
-          }
-          // For 破陣+, check Black's immediate counter-atari / local punishment near our candidate move
-          if (
-            checkCounterTactics &&
-            Math.abs(r - cand.pos.r) <= 2 &&
-            Math.abs(c - cand.pos.c) <= 2
-          ) {
-            const playedGrp = getGroupAndLiberties(bAttempt.board, cand.pos.r, cand.pos.c);
-            let localThreat = bAttempt.capturedCount * 90;
-            if (playedGrp.stones.length > 0 && playedGrp.liberties === 1) {
-              localThreat += 35 + playedGrp.stones.length * 22;
-            }
-            if (localThreat > worstBlackLocalCounter) {
-              worstBlackLocalCounter = localThreat;
+  if (cfg.mode === 'shallow' || cfg.mode === 'capture_only') {
+    const checkCapturesProb = band === 'chukui' ? 0.35 : band === 'buwang' ? 0.72 : 0.96;
+    for (const cand of topCandidates) {
+      let worstOppCapture = 0;
+      if (checkCapturesProb >= 1 || Math.random() < checkCapturesProb) {
+        for (let r = 0; r < GO_SIZE; r++) {
+          for (let c = 0; c < GO_SIZE; c++) {
+            if (cand.nextBoard[r][c] !== null) continue;
+            const touchesAi = neighbors(r, c).some((n) => cand.nextBoard[n.r][n.c] === aiSide);
+            if (!touchesAi) continue;
+            const oAttempt = tryPlaceGoStone(cand.nextBoard, r, c, oppSide, null);
+            if (oAttempt.valid && oAttempt.capturedCount > worstOppCapture) {
+              worstOppCapture = oAttempt.capturedCount;
             }
           }
         }
       }
+      const staticGain = (evaluateGoBoardStatic(cand.nextBoard, aiSide, moveCount + 1) - baselineStatic) * cfg.staticW;
+      const finalScore =
+        cand.score * 0.75 +
+        staticGain * 0.85 -
+        worstOppCapture * 95 +
+        (Math.random() - 0.5) * cfg.noise;
+      ranked.push({ move: cand.pos, score: finalScore });
     }
+  } else {
+    // 破陣 / 奪帥 / 鬼才 / 塚虎 / 執棋者:
+    // TRUE 2-ply Minimax (all evaluations strictly compared at EVEN ply — never polluted by 1-ply fallbacks!)
+    // For 奪帥+, when opponent's reply captures, run EVEN 4-ply tactical verification.
+    let bestAlpha = -Infinity;
 
-    const noise = band === 'chukui' ? 5 : band === 'buwang' ? 2.5 : 1.2;
-    const finalScore =
-      cand.score -
-      worstBlackCapture * 88 -
-      worstBlackLocalCounter * counterWeight +
-      (Math.random() - 0.5) * noise;
-    ranked.push({ move: cand.pos, score: finalScore });
+    for (let i = 0; i < topCandidates.length; i++) {
+      const cand = topCandidates[i];
+      if (i > 0 && Date.now() >= deadline) {
+        // Stop cleanly — never mix unsearched 1-ply scores into 2-ply minimax rankings!
+        break;
+      }
+
+      const nextKo = cand.capturedCount === 1 ? hashGoBoard(board) : null;
+      const oppReplies = gatherTopGoReplies(
+        cand.nextBoard,
+        oppSide,
+        nextKo,
+        moveCount + 1,
+        cfg.replyLimit,
+        cand.pos
+      );
+
+      let worstEval = Infinity;
+      let timedOutMidReply = false;
+
+      if (oppReplies.length === 0) {
+        worstEval = evaluateGoBoardStatic(cand.nextBoard, aiSide, moveCount + 1) - baselineStatic;
+      } else {
+        for (let j = 0; j < oppReplies.length; j++) {
+          const oReply = oppReplies[j];
+          if (i > 0 && Date.now() >= deadline) {
+            timedOutMidReply = true;
+            break;
+          }
+
+          let evalAfterReply =
+            evaluateGoBoardStatic(oReply.nextBoard, aiSide, moveCount + 2) - baselineStatic;
+
+          // EVEN 4-ply tactical extension (奪帥+ only) strictly on immediate capture sequences
+          if (
+            cfg.tac4Limit > 0 &&
+            oReply.capturedCount > 0 &&
+            Date.now() < deadline - 18
+          ) {
+            const ko3 = oReply.capturedCount === 1 ? hashGoBoard(cand.nextBoard) : null;
+            const myThirds = gatherTopGoReplies(
+              oReply.nextBoard,
+              aiSide,
+              ko3,
+              moveCount + 2,
+              cfg.tac4Limit,
+              oReply.pos
+            );
+            if (myThirds.length > 0) {
+              let bestEven4 = evalAfterReply;
+              for (const m3 of myThirds) {
+                if (Date.now() >= deadline - 8) break;
+                const ko4 = m3.capturedCount === 1 ? hashGoBoard(oReply.nextBoard) : null;
+                const oppFourths = gatherTopGoReplies(
+                  m3.nextBoard,
+                  oppSide,
+                  ko4,
+                  moveCount + 3,
+                  2,
+                  m3.pos
+                );
+                let worstAfter4 = Infinity;
+                if (oppFourths.length === 0) {
+                  worstAfter4 = evaluateGoBoardStatic(m3.nextBoard, aiSide, moveCount + 3) - baselineStatic;
+                } else {
+                  for (const o4 of oppFourths) {
+                    const ev4 = evaluateGoBoardStatic(o4.nextBoard, aiSide, moveCount + 4) - baselineStatic;
+                    if (ev4 < worstAfter4) worstAfter4 = ev4;
+                  }
+                }
+                if (worstAfter4 > bestEven4) bestEven4 = worstAfter4;
+              }
+              evalAfterReply = bestEven4;
+            }
+          }
+
+          if (evalAfterReply < worstEval) {
+            worstEval = evalAfterReply;
+          }
+          const upperBound = worstEval * 1.85 + cand.score * 0.22 + 6;
+          if (upperBound < bestAlpha) {
+            break;
+          }
+        }
+      }
+
+      if (timedOutMidReply) {
+        // Discard incomplete candidate so unrefuted moves never beat fully-verified ones
+        break;
+      }
+
+      const finalScore =
+        worstEval * 1.85 +
+        cand.score * 0.22 +
+        (cfg.noise > 0 ? (Math.random() - 0.5) * cfg.noise : 0);
+      if (finalScore > bestAlpha) bestAlpha = finalScore;
+      ranked.push({ move: cand.pos, score: finalScore });
+    }
   }
 
   ranked.sort((a, b) => b.score - a.score);
-  return pickMoveWithSkill(ranked, skill, 35) ?? topCandidates[0].pos;
+
+  if (moveCount > 82 && ranked[0].score < -24) {
+    return null;
+  }
+
+  const unitScale = band === 'chukui' || band === 'buwang' ? 18 : band === 'suoju' ? 22 : 14;
+  return pickMoveWithSkill(ranked, skill, unitScale) ?? topCandidates[0].pos;
 }
 
 export function formatGoCoord(r: number, c: number): string {

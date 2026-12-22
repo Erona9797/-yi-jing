@@ -11,8 +11,10 @@ import {
   pickContextualBotQuickReply,
 } from '../utils/botBehavior';
 import { soundEngine } from '../utils/sound';
-import { MIN_ELO_FLOOR } from '../utils/eloRanking';
+import { MIN_ELO_FLOOR, resolveRankByElo } from '../utils/eloRanking';
+import type { LiveEvaluationResult } from '../utils/liveEvaluation';
 import { useRematchState } from '../utils/rematchManager';
+import { LiveAdvantageBar } from './LiveAdvantageBar';
 import { MiniTierMedal } from './MedalArt';
 import { ResilientImage } from './ResilientImage';
 
@@ -290,6 +292,10 @@ interface MatchResultModalProps {
   eloDelta: number;
   /** Exact settled post-match Elo snapshot (falls back to already-updated player.elo). */
   postMatchElo?: number;
+  /** Exact settled symmetric opponent Elo delta (e.g. -30 when player wins +30; defaults to -eloDelta). */
+  opponentEloDelta?: number;
+  /** Exact settled post-match opponent Elo snapshot (falls back to opponent.elo). */
+  opponentPostMatchElo?: number;
   gameType?: GameType;
   player?: MatchResultPlayerInfo;
   opponent?: MatchResultOpponentInfo;
@@ -308,6 +314,8 @@ export function MatchResultModal({
   subtitle,
   eloDelta,
   postMatchElo,
+  opponentEloDelta,
+  opponentPostMatchElo,
   gameType,
   player,
   opponent,
@@ -335,6 +343,14 @@ export function MatchResultModal({
   // player.elo is already updated by recordFinishedMatch before this modal opens; never add eloDelta twice.
   const newElo = Math.max(MIN_ELO_FLOOR, Math.round(postMatchElo ?? player?.elo ?? 600));
   const oldElo = Math.max(MIN_ELO_FLOOR, Math.round(newElo - eloDelta));
+  const oppDelta = typeof opponentEloDelta === 'number' ? opponentEloDelta : -eloDelta;
+  const rawOppElo = opponentPostMatchElo ?? opponent?.elo;
+  const oppNewElo =
+    opponent && typeof rawOppElo === 'number' && Number.isFinite(rawOppElo)
+      ? Math.max(MIN_ELO_FLOOR, Math.round(rawOppElo))
+      : null;
+  const oppOldElo =
+    oppNewElo !== null ? Math.max(MIN_ELO_FLOOR, Math.round(oppNewElo - oppDelta)) : null;
 
   useEffect(() => {
     setLocalRequested(friendRequested);
@@ -410,7 +426,44 @@ export function MatchResultModal({
   const animatedDeltaPct = targetDeltaPct * animProgress;
   const displayedElo =
     eloDelta === 0 ? newElo : Math.round(oldElo + (newElo - oldElo) * animProgress);
+  const displayedOppElo =
+    oppNewElo === null || oppOldElo === null
+      ? null
+      : oppDelta === 0
+      ? oppNewElo
+      : Math.round(oppOldElo + (oppNewElo - oppOldElo) * animProgress);
   const isAnimatingScore = eloDelta !== 0 && animProgress > 0 && animProgress < 1;
+
+  // Opponent rating bar geometry (mirroring player's gold + green/red animated bar)
+  let oppTierMin = oppNewElo !== null ? Math.floor(oppNewElo / 100) * 100 : 500;
+  let oppTierMax = oppTierMin + 99;
+  if (ladder && oppNewElo !== null) {
+    const curOppTier = [...ladder].reverse().find((tier) => oppNewElo >= tier.minElo) ?? ladder[0];
+    const nextOppTier = ladder.find((tier) => tier.minElo > oppNewElo);
+    oppTierMin = curOppTier.minElo;
+    oppTierMax = nextOppTier ? nextOppTier.minElo - 1 : Math.max(curOppTier.minElo + 99, oppNewElo);
+  }
+  const oppTierSpan = Math.max(1, oppTierMax - oppTierMin);
+  const toOppTierPct = (score: number) =>
+    Math.max(0, Math.min(100, ((score - oppTierMin) / oppTierSpan) * 100));
+  const oppOldPct = oppOldElo !== null ? toOppTierPct(oppOldElo) : 0;
+  const oppNewPct = oppNewElo !== null ? toOppTierPct(oppNewElo) : 0;
+  const oppTargetGoldPct = oppDelta > 0 ? oppOldPct : oppNewPct;
+  const oppRawDeltaPct =
+    oppDelta > 0
+      ? Math.max(0, oppNewPct - oppOldPct)
+      : oppDelta < 0
+      ? Math.max(0, oppOldPct - oppNewPct)
+      : 0;
+  const oppTargetDeltaPct =
+    oppRawDeltaPct > 0
+      ? Math.min(100 - oppTargetGoldPct, Math.max(2, oppRawDeltaPct))
+      : 0;
+  const oppAnimatedGoldPct =
+    oppDelta < 0
+      ? oppTargetGoldPct + oppTargetDeltaPct * (1 - animProgress)
+      : oppTargetGoldPct;
+  const oppAnimatedDeltaPct = oppTargetDeltaPct * animProgress;
 
   const playerOutcomeLabel =
     result === 'win'
@@ -446,6 +499,13 @@ export function MatchResultModal({
       : t('match.quoteDraw');
 
   const signedDelta = eloDelta > 0 ? `+${eloDelta}` : String(eloDelta);
+  const oppSignedDelta = oppDelta > 0 ? `+${oppDelta}` : String(oppDelta);
+  const resolvedOppRankLabel =
+    opponent && oppNewElo !== null
+      ? getLocalizedRankTitle(t, resolveRankByElo(oppNewElo).title, oppNewElo)
+      : opponent?.rank
+      ? getLocalizedRankTitle(t, opponent.rank, opponent.elo)
+      : '';
 
   const handleClickAddFriend = () => {
     if (localRequested) return;
@@ -555,6 +615,14 @@ export function MatchResultModal({
               <span className="font-label text-[13px] text-ink-2 truncate max-w-full">
                 {player?.rank ? getLocalizedRankTitle(t, player.rank, newElo) : ''}
               </span>
+              {eloDelta !== 0 && (
+                <span className="inline-flex items-center gap-1 font-mono text-[12px] font-bold tabular-nums">
+                  <span className="text-ink">{displayedElo}</span>
+                  <span className={eloDelta > 0 ? 'text-success' : 'text-danger'}>
+                    ({signedDelta})
+                  </span>
+                </span>
+              )}
             </div>
 
             {/* Center VS */}
@@ -584,8 +652,16 @@ export function MatchResultModal({
                 {opponent?.name || t('common.opponent')}
               </span>
               <span className="font-label text-[13px] text-ink-2 truncate max-w-full">
-                {opponent?.rank ? getLocalizedRankTitle(t, opponent.rank, opponent.elo) : ''}
+                {resolvedOppRankLabel}
               </span>
+              {displayedOppElo !== null && oppDelta !== 0 && (
+                <span className="inline-flex items-center gap-1 font-mono text-[12px] font-bold tabular-nums">
+                  <span className="text-ink">{displayedOppElo}</span>
+                  <span className={oppDelta > 0 ? 'text-success' : 'text-danger'}>
+                    ({oppSignedDelta})
+                  </span>
+                </span>
+              )}
             </div>
           </div>
 
@@ -674,6 +750,53 @@ export function MatchResultModal({
               <span>{tierMin}</span>
               <span>{tierMax}</span>
             </div>
+
+            {/* Symmetric Opponent Rating Change Bar */}
+            {opponent && displayedOppElo !== null && oppDelta !== 0 && (
+              <div className="mt-2 pt-2.5 border-t border-line/60 flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-body text-[12.5px] text-ink-2 truncate max-w-[140px]">
+                      {opponent.name}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-surface border border-line/80 font-headline text-[13px] font-bold text-ink tabular-nums">
+                      {displayedOppElo}
+                    </span>
+                  </div>
+                  <span
+                    className={`font-headline text-[13.5px] font-bold tabular-nums transition-transform duration-300 ${
+                      isAnimatingScore ? 'scale-110' : 'scale-100'
+                    } ${oppDelta > 0 ? 'text-success' : 'text-danger'}`}
+                  >
+                    {oppSignedDelta}
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-surface-2 overflow-hidden border border-line/50 flex items-stretch">
+                  {oppAnimatedGoldPct > 0 && (
+                    <div
+                      className={`h-full bg-gradient-to-r from-[#C89340] via-[#E8C472] to-[#B57E28] ${
+                        oppAnimatedDeltaPct > 0.05 ? 'rounded-l-full' : 'rounded-full'
+                      }`}
+                      style={{ width: `${oppAnimatedGoldPct}%` }}
+                    />
+                  )}
+                  {oppAnimatedDeltaPct > 0.05 && (
+                    <div
+                      className={`h-full ${
+                        oppDelta > 0
+                          ? 'bg-gradient-to-r from-[#22C55E] to-[#16A34A]'
+                          : 'bg-gradient-to-r from-[#EF4444] to-[#DC2626]'
+                      } ${
+                        oppAnimatedGoldPct > 0
+                          ? 'rounded-r-full border-l border-white/75'
+                          : 'rounded-full'
+                      }`}
+                      style={{ width: `${oppAnimatedDeltaPct}%` }}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Action Cluster: Two Imperial Gold Buttons + Centered Outlined Review Button */}
@@ -769,6 +892,7 @@ interface MatchLayoutProps {
   actions: WalnutActionItem[];
   statusBanner?: string | null;
   moveLog?: string[];
+  liveEvaluation?: LiveEvaluationResult | null;
   enableQuickChat?: boolean;
   incomingDrawOffer?: IncomingDrawOfferProps | null;
   externalOpponentBubble?: string | null;
@@ -787,6 +911,7 @@ export function MatchLayout({
   actions,
   statusBanner,
   moveLog,
+  liveEvaluation = null,
   enableQuickChat = true,
   incomingDrawOffer = null,
   externalOpponentBubble = null,
@@ -982,6 +1107,11 @@ export function MatchLayout({
 
         {/* Dominant Board Column */}
         <div className="md:col-span-7 lg:col-span-8 flex flex-col items-center gap-1.5 sm:gap-2">
+          {liveEvaluation && (
+            <div className="w-full max-w-[540px]">
+              <LiveAdvantageBar evaluation={liveEvaluation} />
+            </div>
+          )}
           {board}
 
           {/* Unified Compact Bottom Bar: Status / Draw Offer + Prominent Three-Dot Match Menu */}

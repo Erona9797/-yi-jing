@@ -233,9 +233,10 @@ function othelloAlphaBeta(
   side: OthelloSide,
   alpha: number,
   beta: number,
-  passedLast: boolean
+  passedLast: boolean,
+  deadline: number
 ): number {
-  if (depth === 0) {
+  if (depth === 0 || Date.now() >= deadline) {
     return evaluateOthelloBoard(board);
   }
 
@@ -246,7 +247,7 @@ function othelloAlphaBeta(
     if (passedLast) {
       return evaluateOthelloBoard(board);
     }
-    return othelloAlphaBeta(board, depth - 1, opp, alpha, beta, true);
+    return othelloAlphaBeta(board, depth - 1, opp, alpha, beta, true, deadline);
   }
 
   // Order corners first for sharp alpha-beta cutoffs
@@ -257,10 +258,10 @@ function othelloAlphaBeta(
     for (const mv of moves) {
       const res = applyOthelloMove(board, mv.r, mv.c, 'white');
       if (!res) continue;
-      const val = othelloAlphaBeta(res.board, depth - 1, 'black', alpha, beta, false);
+      const val = othelloAlphaBeta(res.board, depth - 1, 'black', alpha, beta, false, deadline);
       if (val > best) best = val;
       if (best > alpha) alpha = best;
-      if (alpha >= beta) break;
+      if (alpha >= beta || Date.now() >= deadline) break;
     }
     return best;
   } else {
@@ -268,17 +269,18 @@ function othelloAlphaBeta(
     for (const mv of moves) {
       const res = applyOthelloMove(board, mv.r, mv.c, 'black');
       if (!res) continue;
-      const val = othelloAlphaBeta(res.board, depth - 1, 'white', alpha, beta, false);
+      const val = othelloAlphaBeta(res.board, depth - 1, 'white', alpha, beta, false, deadline);
       if (val < best) best = val;
       if (best < beta) beta = best;
-      if (alpha >= beta) break;
+      if (alpha >= beta || Date.now() >= deadline) break;
     }
     return best;
   }
 }
 
-export function evaluateOthelloBotAdvantage(board: OthelloBoard): number {
+export function evaluateOthelloBotAdvantage(board: OthelloBoard, aiSide: OthelloSide = 'white'): number {
   const { black, white, empty } = countOthelloDiscs(board);
+  const oppSide: OthelloSide = aiSide === 'white' ? 'black' : 'white';
   const corners = [
     board[0][0],
     board[0][7],
@@ -287,32 +289,36 @@ export function evaluateOthelloBotAdvantage(board: OthelloBoard): number {
   ];
   let cornerDiff = 0;
   for (const c of corners) {
-    if (c === 'white') cornerDiff += 1;
-    else if (c === 'black') cornerDiff -= 1;
+    if (c === aiSide) cornerDiff += 1;
+    else if (c === oppSide) cornerDiff -= 1;
   }
+  const discDiff = aiSide === 'white' ? white - black : black - white;
   const discWeight = empty <= 16 ? 0.12 : 0.05;
-  const raw = (white - black) * discWeight + cornerDiff * 0.65;
+  const raw = discDiff * discWeight + cornerDiff * 0.65;
   return Math.max(-3, Math.min(3, raw));
 }
 
-export function isOthelloBotSeverelyLost(board: OthelloBoard): boolean {
+export function isOthelloBotSeverelyLost(board: OthelloBoard, aiSide: OthelloSide = 'white'): boolean {
   const { black, white, empty } = countOthelloDiscs(board);
-  const moves = getLegalOthelloMoves(board, 'white');
-  return empty <= 10 && black - white >= 26 && moves.length <= 2;
+  const moves = getLegalOthelloMoves(board, aiSide);
+  const deficit = aiSide === 'white' ? black - white : white - black;
+  return empty <= 10 && deficit >= 26 && moves.length <= 2;
 }
 
 export function pickAiOthelloMove(
   board: OthelloBoard,
-  skill?: BotSkillProfile
+  skill?: BotSkillProfile,
+  aiSide: OthelloSide = 'white'
 ): OthelloMoveOption | null {
-  const moves = getLegalOthelloMoves(board, 'white');
+  const oppSide: OthelloSide = aiSide === 'white' ? 'black' : 'white';
+  const moves = getLegalOthelloMoves(board, aiSide);
   if (moves.length === 0) return null;
   if (moves.length === 1) return moves[0];
 
   const { empty } = countOthelloDiscs(board);
   const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
 
-  // Classical Othello opening variety on the first 2 White turns (Diagonal / Perpendicular / Parallel openings)
+  // Classical Othello opening variety on the first 2 turns (Diagonal / Perpendicular / Parallel openings)
   if (empty >= 57 && moves.length >= 2 && (!skill || skill.useOpeningBook || Math.random() < 0.7)) {
     const safeOpenings = moves.filter((m) => POS_WEIGHTS[m.r][m.c] >= -4);
     if (safeOpenings.length >= 2) {
@@ -322,43 +328,53 @@ export function pickAiOthelloMove(
 
   const searchDepth =
     band === 'chukui'
-      ? 1
-      : band === 'buwang'
       ? 2
+      : band === 'buwang'
+      ? 3
       : band === 'suoju'
-      ? empty <= 10
-        ? 4
-        : 3
-      : band === 'pozhen'
       ? empty <= 10
         ? 5
         : 4
-      : band === 'duoshuai'
+      : band === 'pozhen'
       ? empty <= 11
         ? 6
-        : 4
-      : band === 'guicai'
+        : 5
+      : band === 'duoshuai'
       ? empty <= 12
-        ? 6
-        : 4
-      : band === 'zhonghu'
-      ? empty <= 10
         ? 7
         : 5
-      : empty <= 11
-      ? 8
-      : 5;
+      : band === 'guicai'
+      ? empty <= 12
+        ? 8
+        : 5
+      : band === 'zhonghu'
+      ? empty <= 12
+        ? 9
+        : 6
+      : empty <= 12
+      ? 10
+      : 6;
 
+  const deadline = Date.now() + (band === 'chukui' || band === 'buwang' ? 90 : 210);
   moves.sort((a, b) => POS_WEIGHTS[b.r][b.c] - POS_WEIGHTS[a.r][a.c]);
 
   const ranked: { move: OthelloMoveOption; score: number }[] = [];
+  const sign = aiSide === 'white' ? 1 : -1;
 
   for (const mv of moves) {
-    const res = applyOthelloMove(board, mv.r, mv.c, 'white');
+    const res = applyOthelloMove(board, mv.r, mv.c, aiSide);
     if (!res) continue;
-    const raw = othelloAlphaBeta(res.board, searchDepth, 'black', -Infinity, Infinity, false);
-    // Gentle non-endgame tie-breaker so equally sound strategic branches vary across games
-    const variety = empty > 14 && Math.abs(raw) < 5000 ? (Math.random() - 0.5) * 7 : 0;
+    const rawWhitePerspective = othelloAlphaBeta(
+      res.board,
+      searchDepth,
+      oppSide,
+      -Infinity,
+      Infinity,
+      false,
+      deadline
+    );
+    const raw = rawWhitePerspective * sign;
+    const variety = empty > 14 && Math.abs(raw) < 5000 ? (Math.random() - 0.5) * 5 : 0;
     ranked.push({ move: mv, score: raw + variety });
   }
 
