@@ -585,10 +585,6 @@ export function evaluateDarkChessLive(
 ): LiveEvaluationResult {
   let remainingPieces = 0;
   let hiddenCount = 0;
-  const revealedBySide: Record<DcSide, Record<DcType, number>> = {
-    red: { king: 0, advisor: 0, elephant: 0, rook: 0, horse: 0, cannon: 0, pawn: 0 },
-    black: { king: 0, advisor: 0, elephant: 0, rook: 0, horse: 0, cannon: 0, pawn: 0 },
-  };
   const aliveBySide: Record<DcSide, Record<DcType, number>> = {
     red: { king: 0, advisor: 0, elephant: 0, rook: 0, horse: 0, cannon: 0, pawn: 0 },
     black: { king: 0, advisor: 0, elephant: 0, rook: 0, horse: 0, cannon: 0, pawn: 0 },
@@ -602,8 +598,6 @@ export function evaluateDarkChessLive(
       aliveBySide[p.side][p.type]++;
       if (!p.revealed) {
         hiddenCount++;
-      } else {
-        revealedBySide[p.side][p.type]++;
       }
     }
   }
@@ -649,18 +643,18 @@ export function evaluateDarkChessLive(
     }
   };
 
-  const sumRevealed = (side: DcSide): number => {
+  const sumAlive = (side: DcSide): number => {
     let total = 0;
     (['king', 'advisor', 'elephant', 'rook', 'horse', 'cannon', 'pawn'] as DcType[]).forEach(
       (t) => {
-        total += revealedBySide[side][t] * unitValForSide(side, t);
+        total += aliveBySide[side][t] * unitValForSide(side, t);
       }
     );
     return total;
   };
 
-  const playerScore = round1(sumRevealed(playerSide));
-  const opponentScore = round1(sumRevealed(oppSide));
+  const playerScore = round1(sumAlive(playerSide));
+  const opponentScore = round1(sumAlive(oppSide));
   const advantage = round1(playerScore - opponentScore);
 
   const playerKingVal = unitValForSide(playerSide, 'king');
@@ -669,42 +663,42 @@ export function evaluateDarkChessLive(
   const breakdown: PieceValueBreakdownItem[] = [
     {
       key: 'king',
-      label: '帥／將（明子）',
+      label: '帥／將（存活）',
       unitValue: playerKingVal,
-      playerCount: revealedBySide[playerSide].king,
-      opponentCount: revealedBySide[oppSide].king,
+      playerCount: aliveBySide[playerSide].king,
+      opponentCount: aliveBySide[oppSide].king,
       note: aliveBySide[oppSide].pawn === 0 ? '無敵兵威脅升至 8.0' : '敵兵尚存須防反殺',
     },
     {
       key: 'advEle',
-      label: '仕／相（明子）',
+      label: '仕／相（存活）',
       unitValue: 5.5,
-      playerCount: revealedBySide[playerSide].advisor + revealedBySide[playerSide].elephant,
-      opponentCount: revealedBySide[oppSide].advisor + revealedBySide[oppSide].elephant,
+      playerCount: aliveBySide[playerSide].advisor + aliveBySide[playerSide].elephant,
+      opponentCount: aliveBySide[oppSide].advisor + aliveBySide[oppSide].elephant,
       note: '仕 6.0 · 相 5.0',
     },
     {
       key: 'cannon',
-      label: '炮／砲（明子）',
+      label: '炮／砲（存活）',
       unitValue: cannonVal,
-      playerCount: revealedBySide[playerSide].cannon,
-      opponentCount: revealedBySide[oppSide].cannon,
+      playerCount: aliveBySide[playerSide].cannon,
+      opponentCount: aliveBySide[oppSide].cannon,
       note: remainingPieces >= 20 ? '棋子多砲架足' : '殘局缺砲架降值',
     },
     {
       key: 'rookHorse',
-      label: '俥／傌（明子）',
+      label: '俥／傌（存活）',
       unitValue: 3.5,
-      playerCount: revealedBySide[playerSide].rook + revealedBySide[playerSide].horse,
-      opponentCount: revealedBySide[oppSide].rook + revealedBySide[oppSide].horse,
+      playerCount: aliveBySide[playerSide].rook + aliveBySide[playerSide].horse,
+      opponentCount: aliveBySide[oppSide].rook + aliveBySide[oppSide].horse,
       note: '俥 4.0 · 傌 3.0',
     },
     {
       key: 'pawn',
-      label: '兵／卒（明子）',
+      label: '兵／卒（存活）',
       unitValue: playerPawnVal,
-      playerCount: revealedBySide[playerSide].pawn,
-      opponentCount: revealedBySide[oppSide].pawn,
+      playerCount: aliveBySide[playerSide].pawn,
+      opponentCount: aliveBySide[oppSide].pawn,
       note: aliveBySide[oppSide].king > 0 ? '敵帥仍在，兵值 2.8' : '敵帥已亡，兵降為 1.2',
     },
   ];
@@ -718,7 +712,7 @@ export function evaluateDarkChessLive(
     verdictLabel: resolveVerdict(advantage, 1.5, 5.0, 10.0),
     phaseLabel: `${phaseLabel} · 尚餘 ${hiddenCount} 暗子`,
     breakdown,
-    dynamicHighlight: `暗棋僅計已翻明子：目前炮值 ${cannonVal.toFixed(1)} 分；${
+    dynamicHighlight: `依雙方尚未被吃掉的剩餘子力動態計分：目前炮值 ${cannonVal.toFixed(1)} 分；${
       aliveBySide[oppSide].king > 0 ? '敵方主帥仍在，兵卒身價 2.8 分' : '敵方主帥已除，兵卒降至 1.2 分'
     }`,
   };

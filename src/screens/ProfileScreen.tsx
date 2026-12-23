@@ -55,9 +55,14 @@ export function ProfileScreen({
       'xiangqi'
     ) ?? 'xiangqi';
   const [recordFilter, setRecordFilter] = useState<'all' | GameType>('all');
+  const [visibleRecordsCount, setVisibleRecordsCount] = useState(10);
   const [badgeGameScope, setBadgeGameScope] = useState<GameType>(mostPlayedGame);
   const [badgeCategory, setBadgeCategory] = useState<'all' | BadgeCategory>('all');
   const [, setTimeTick] = useState(0);
+
+  useEffect(() => {
+    setVisibleRecordsCount(10);
+  }, [recordFilter]);
 
   useEffect(() => {
     const id = window.setInterval(() => setTimeTick((n) => n + 1), 30_000);
@@ -436,8 +441,9 @@ export function ProfileScreen({
             {t('profile.noRecords')}
           </div>
         ) : (
-          <ul className="imperial-card rounded-2xl divide-y divide-line/80 overflow-hidden">
-            {filteredRecords.slice(0, 6).map((rec) => {
+          <div className="imperial-card rounded-2xl overflow-hidden">
+            <ul className="divide-y divide-line/80">
+              {filteredRecords.slice(0, visibleRecordsCount).map((rec) => {
               const resLabel =
                 rec.result === 'win'
                   ? t('common.win')
@@ -505,7 +511,17 @@ export function ProfileScreen({
                 </li>
               );
             })}
-          </ul>
+            </ul>
+            {filteredRecords.length > visibleRecordsCount && (
+              <button
+                type="button"
+                onClick={() => setVisibleRecordsCount((c) => c + 10)}
+                className="w-full py-3 border-t border-line/80 text-center font-label text-label-md text-primary hover:bg-primary-soft/35 transition-colors cursor-pointer"
+              >
+                {t('common.showMore', { defaultValue: '顯示更多...' })}
+              </button>
+            )}
+          </div>
         )}
       </section>
 

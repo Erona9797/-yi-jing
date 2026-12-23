@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ResilientImage } from '../components/ResilientImage';
+import { GAME_META, GAME_ORDER } from '../data/initialData';
 import { GENDER_OPTIONS, NATIONALITY_CODES } from '../data/profileOptions';
 import { applyAppLanguage, SUPPORTED_LANGUAGES } from '../i18n';
 import {
   getLocalizedPreferredGame,
   getLocalizedProfileHonorTitle,
-  getLocalizedSupportedGamesList,
 } from '../i18n/gameTerms';
 import { submitUserFeedback, subscribeMyFeedback } from '../services/feedbackService';
 import {
@@ -359,13 +359,20 @@ export function SettingsScreen({
             </div>
           )}
 
-          <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-            <span className="font-body text-body-md text-ink-2 shrink-0">
+          <div className="px-4 py-3.5 flex flex-col gap-2.5">
+            <span className="font-body text-body-md text-ink-2">
               {t('profile.supportedHalls')}
             </span>
-            <span className="font-label text-label-md sm:text-label-lg text-ink text-right">
-              {getLocalizedSupportedGamesList(t)}
-            </span>
+            <div className="grid grid-cols-4 gap-1.5">
+              {GAME_ORDER.map((g) => (
+                <span
+                  key={g}
+                  className="rounded-lg bg-surface-2/65 border border-line/65 px-1.5 py-1.5 text-center font-label text-[12px] sm:text-label-md text-ink truncate"
+                >
+                  {t(`games.${g}.shortName`, { defaultValue: GAME_META[g].shortName })}
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="px-4 py-3.5 flex items-center justify-between gap-3">

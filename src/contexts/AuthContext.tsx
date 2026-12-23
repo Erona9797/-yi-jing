@@ -14,16 +14,17 @@ import {
   updateProfile as updateFirebaseProfile,
   type User,
 } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDoc, getDocs, writeBatch } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { auth, db, googleProvider } from '../firebase';
 import { t } from '../i18n';
+import { purgeAllUserCloudData } from '../services/accountPurgeService';
 import { isAdminEmail } from '../services/siteConfigService';
 import {
   checkNicknameAvailability,
   claimUniqueNickname,
   normalizeNickname,
-  releaseNicknameByName,
 } from '../services/usernameService';
+import { resetBotLearningState } from '../utils/botSelfLearning';
 import type { RegistrationProfileInput } from '../types';
 
 export interface DeleteAccountResult {
@@ -99,71 +100,36 @@ function translateFirebaseAuthError(err: unknown): string {
   }
 }
 
-async function purgeUserCloudData(uid: string): Promise<void> {
-  // 0. Capture current nickname before deleting profile docs so /usernames reservation can be freed
-  let currentName: string | undefined;
-  try {
-    const pubSnap = await getDoc(doc(db, 'publicProfiles', uid));
-    if (pubSnap.exists()) {
-      currentName = String((pubSnap.data() as { name?: string })?.name || '').trim() || undefined;
-    }
-    if (!currentName) {
-      const userSnap = await getDoc(doc(db, 'users', uid));
-      if (userSnap.exists()) {
-        const prof = (userSnap.data() as { profile?: { name?: string } })?.profile;
-        currentName = String(prof?.name || '').trim() || undefined;
-      }
-    }
-  } catch {
-    // Ignore if profile docs don't exist yet
-  }
-
-  // 1. Delete user's match records subcollection in safe batches
-  try {
-    const recordsSnap = await getDocs(collection(db, 'users', uid, 'records'));
-    if (!recordsSnap.empty) {
-      let batch = writeBatch(db);
-      let count = 0;
-      for (const recDoc of recordsSnap.docs) {
-        batch.delete(recDoc.ref);
-        count++;
-        if (count >= 400) {
-          await batch.commit();
-          batch = writeBatch(db);
-          count = 0;
-        }
-      }
-      if (count > 0) {
-        await batch.commit();
-      }
-    }
-  } catch {
-    // Ignore if records subcollection is empty or not initialized
-  }
-
-  // 2. Delete bot memory, user profile, leaderboard, public profile, and username reservation docs
-  const docRefs = [
-    doc(db, 'users', uid, 'botMemory', 'state'),
-    doc(db, 'users', uid),
-    doc(db, 'leaderboard', uid),
-    doc(db, 'publicProfiles', uid),
-  ];
-  await Promise.allSettled([
-    ...docRefs.map((ref) => deleteDoc(ref)),
-    releaseNicknameByName(currentName),
-  ]);
-}
-
 function clearLocalUserCaches(uid: string): void {
+  resetBotLearningState();
   if (typeof window === 'undefined') return;
+  const knownKeys = [
+    'qiyuan_app_state_v2',
+    `qiyuan_app_state_v2_${uid}`,
+    `yijing_recent_opponents_v1_${uid}`,
+    'yijing_recent_opponents_v1',
+    'yijing_bot_friend_requests_v1',
+    'yijing_bot_self_learning_v1',
+    `yijing_active_match_v1_${uid}`,
+    `yijing_onboarding_seen_v1_${uid}`,
+  ];
   try {
-    window.localStorage.removeItem('qiyuan_app_state_v2');
-    window.localStorage.removeItem(`qiyuan_app_state_v2_${uid}`);
-    window.localStorage.removeItem(`yijing_recent_opponents_v1_${uid}`);
-    window.localStorage.removeItem('yijing_recent_opponents_v1');
-    window.localStorage.removeItem('yijing_bot_friend_requests_v1');
-    window.localStorage.removeItem(`yijing_active_match_v1_${uid}`);
-    window.localStorage.removeItem(`yijing_onboarding_seen_v1_${uid}`);
+    for (const k of knownKeys) {
+      window.localStorage.removeItem(k);
+    }
+    // Sweep any residual per-user keys in localStorage and sessionStorage
+    for (let i = window.localStorage.length - 1; i >= 0; i--) {
+      const key = window.localStorage.key(i);
+      if (key && (key.includes(uid) || key.startsWith('qiyuan_') || key.startsWith('yijing_active_match_'))) {
+        window.localStorage.removeItem(key);
+      }
+    }
+    for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+      const key = window.sessionStorage.key(i);
+      if (key && (key.includes(uid) || key.startsWith('qiyuan_') || key.startsWith('yijing_'))) {
+        window.sessionStorage.removeItem(key);
+      }
+    }
   } catch {
     // Ignore storage access errors
   }
@@ -404,15 +370,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const usesGoogle = providerIds.includes('google.com');
     const usesPassword = providerIds.includes('password');
 
+    const lastSignInMs = currentUser.metadata?.lastSignInTime
+      ? Date.parse(currentUser.metadata.lastSignInTime)
+      : 0;
+    const isSessionStale = !Number.isFinite(lastSignInMs) || Date.now() - lastSignInMs > 4 * 60 * 1000;
+
     try {
-      // Optional upfront reauthentication if user supplied password
+      // Ensure recent authentication BEFORE purging Firestore so Auth & Firestore deletion stay atomic
       if (passwordForReauth && usesPassword && currentUser.email) {
         const cred = EmailAuthProvider.credential(currentUser.email, passwordForReauth);
         await reauthenticateWithCredential(currentUser, cred);
+      } else if (isSessionStale && usesPassword && !usesGoogle) {
+        const msg = '基於帳號安全，刪除帳號前請重新驗證身分後再試一次。';
+        setAuthError(msg);
+        return {
+          ok: false,
+          requiresRecentLogin: true,
+          error: msg,
+        };
+      } else if (isSessionStale && usesGoogle) {
+        await reauthenticateWithPopup(currentUser, googleProvider);
       }
 
-      // First purge cloud Firestore documents while user is still authenticated
-      await purgeUserCloudData(uid);
+      // Completely erase EVERY cloud Firestore trace while user is still authenticated
+      await purgeAllUserCloudData(uid, [currentUser.displayName]);
 
       // Delete Firebase Auth user record
       try {
@@ -432,6 +413,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       clearLocalUserCaches(uid);
       pendingRegistrationRef.current = null;
+      pendingNewAccountUidRef.current = null;
       return { ok: true };
     } catch (err) {
       const code =

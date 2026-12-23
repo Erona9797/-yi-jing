@@ -112,6 +112,7 @@ export function SocialScreen({
   const [sending, setSending] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
+  const [visibleRecentOpponentsCount, setVisibleRecentOpponentsCount] = useState(10);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -234,7 +235,7 @@ export function SocialScreen({
         date: r.date,
         createdAt: r.createdAt,
       });
-      if (out.length >= 12) break;
+      if (out.length >= 20) break;
     }
     return out;
   }, [records, profileCache]);
@@ -1045,8 +1046,9 @@ export function SocialScreen({
                 {t('social.noRecentOpponents')}
               </div>
             ) : (
-              <ul className="imperial-card rounded-2xl divide-y divide-line/80 overflow-hidden">
-                {recentOpponents.map((opp) => (
+              <div className="imperial-card rounded-2xl overflow-hidden">
+                <ul className="divide-y divide-line/80">
+                  {recentOpponents.slice(0, visibleRecentOpponentsCount).map((opp) => (
                   <li
                     key={opp.key}
                     className="px-4 py-3 flex items-center justify-between gap-3"
@@ -1083,7 +1085,17 @@ export function SocialScreen({
                     </button>
                   </li>
                 ))}
-              </ul>
+                </ul>
+                {recentOpponents.length > visibleRecentOpponentsCount && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleRecentOpponentsCount((c) => c + 10)}
+                    className="w-full py-3 border-t border-line/80 text-center font-label text-label-md text-primary hover:bg-primary-soft/35 transition-colors cursor-pointer"
+                  >
+                    {t('common.showMore', { defaultValue: '顯示更多...' })}
+                  </button>
+                )}
+              </div>
             )}
           </section>
         </div>

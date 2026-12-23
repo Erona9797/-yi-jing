@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GAME_META, GAME_ORDER, GAME_RANK_LADDERS, NOVICE_STARTING_ELO } from '../data/initialData';
 import type { BadgeCategory, GameProfileStats, GameType, MatchRecord, RankBadge } from '../types';
@@ -105,6 +105,11 @@ export function GameProfileScreen({
 }: GameProfileScreenProps) {
   const { t, i18n } = useTranslation();
   const [badgeCategory, setBadgeCategory] = useState<'all' | BadgeCategory>('all');
+  const [visibleRecordsCount, setVisibleRecordsCount] = useState(10);
+
+  useEffect(() => {
+    setVisibleRecordsCount(10);
+  }, [gameType]);
   const meta = GAME_META[gameType];
   const gameName = t(`games.${gameType}.name`, { defaultValue: meta.name });
   const gameShortName = t(`games.${gameType}.shortName`, { defaultValue: meta.shortName });
@@ -227,21 +232,17 @@ export function GameProfileScreen({
                 </span>
               )}
               <span className="font-label text-[11px] sm:text-label-md text-[#E6D5B8] tabular-nums">
-                {t('gameProfile.eloPeak', { elo: stats.elo, peak: stats.peakElo })}
+                {t('gameProfile.currentElo', { defaultValue: '目前積分 {{elo}}', elo: stats.elo })}
               </span>
             </div>
           </div>
 
           <div className="rounded-xl bg-white/6 border border-[#E9C479]/25 px-3 py-2 text-right shrink-0">
             <span className="font-label text-[11px] text-[#E2C896] block">
-              {t('gameProfile.weeklyElo')}
+              {t('gameProfile.latestEloLabel', { defaultValue: '最新積分' })}
             </span>
-            <span
-              className={`font-headline text-headline-sm sm:text-headline-md tabular-nums ${
-                stats.weeklyEloDelta >= 0 ? 'text-[#A6F0BE]' : 'text-[#FFB3AC]'
-              }`}
-            >
-              {stats.weeklyEloDelta >= 0 ? `+${stats.weeklyEloDelta}` : stats.weeklyEloDelta}
+            <span className="font-headline text-headline-sm sm:text-headline-md tabular-nums text-[#FCE2A6]">
+              {stats.elo}
             </span>
           </div>
         </div>
@@ -278,9 +279,6 @@ export function GameProfileScreen({
           </span>
           <span className="font-headline text-headline-md text-ink tabular-nums">
             {stats.totalGames}
-          </span>
-          <span className="font-label text-[11px] text-ink-2 tabular-nums">
-            {t('gameProfile.weeklyGames', { count: stats.weeklyGamesDelta })}
           </span>
         </div>
         <div className="rounded-xl bg-surface-2/45 px-3 py-2.5 flex flex-col items-center text-center gap-0.5">
@@ -521,8 +519,9 @@ export function GameProfileScreen({
             {t('gameProfile.emptyRecords', { name: gameShortName })}
           </div>
         ) : (
-          <ul className="imperial-card rounded-2xl divide-y divide-line/80 overflow-hidden">
-            {gameRecords.map((rec) => {
+          <div className="imperial-card rounded-2xl overflow-hidden">
+            <ul className="divide-y divide-line/80">
+              {gameRecords.slice(0, visibleRecordsCount).map((rec) => {
               const resLabel =
                 rec.result === 'win'
                   ? t('common.win')
@@ -590,7 +589,17 @@ export function GameProfileScreen({
                 </li>
               );
             })}
-          </ul>
+            </ul>
+            {gameRecords.length > visibleRecordsCount && (
+              <button
+                type="button"
+                onClick={() => setVisibleRecordsCount((c) => c + 10)}
+                className="w-full py-3 border-t border-line/80 text-center font-label text-label-md text-primary hover:bg-primary-soft/35 transition-colors cursor-pointer"
+              >
+                {t('common.showMore', { defaultValue: '顯示更多...' })}
+              </button>
+            )}
+          </div>
         )}
       </section>
     </div>

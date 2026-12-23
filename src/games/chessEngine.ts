@@ -964,7 +964,7 @@ export function isChessBotSeverelyLost(state: ChessState, aiColor: ChessColor = 
     }
   }
   const sign = aiColor === 'b' ? 1 : -1;
-  return evaluateChessBoard(state.board) * sign <= -950;
+  return evaluateChessBoard(state.board) * sign <= -1450;
 }
 
 function getChessSearchConfig(

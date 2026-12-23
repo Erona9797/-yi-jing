@@ -302,7 +302,7 @@ export function isOthelloBotSeverelyLost(board: OthelloBoard, aiSide: OthelloSid
   const { black, white, empty } = countOthelloDiscs(board);
   const moves = getLegalOthelloMoves(board, aiSide);
   const deficit = aiSide === 'white' ? black - white : white - black;
-  return empty <= 10 && deficit >= 26 && moves.length <= 2;
+  return empty <= 6 && deficit >= 34 && moves.length <= 1;
 }
 
 export function pickAiOthelloMove(

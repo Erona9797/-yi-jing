@@ -8,6 +8,7 @@ import {
   type PersistedClockSnapshot,
 } from '../../utils/activeMatchPersistence';
 import {
+  evaluateBotDrawOffer,
   evaluateBotUndoRequest,
 } from '../../utils/botBehavior';
 import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
@@ -203,8 +204,11 @@ export function ShogiMatch({
   const vfxTimerRef = useRef<number | null>(null);
   const shakeTimerRef = useRef<number | null>(null);
   const undoTimerRef = useRef<number | null>(null);
+  const drawTimerRef = useRef<number | null>(null);
   const [undoPending, setUndoPending] = useState(false);
   const [undoCooldownUntilPly, setUndoCooldownUntilPly] = useState(0);
+  const [drawPending, setDrawPending] = useState(false);
+  const [drawCooldownUntilPly, setDrawCooldownUntilPly] = useState(0);
   const wood = getBoardWoodColors(settings.boardTheme);
 
   const {
@@ -254,6 +258,7 @@ export function ShogiMatch({
       if (vfxTimerRef.current) window.clearTimeout(vfxTimerRef.current);
       if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
       if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+      if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
     };
   }, []);
 
@@ -715,6 +720,43 @@ export function ShogiMatch({
     setStatusBanner('已悔棋回到上一手');
   };
 
+  const handleOfferDraw = () => {
+    if (gameOver || drawPending) return;
+    if (moves.length < 10) {
+      setStatusBanner(`${oppName} 婉拒提和：開局階段請先展開攻防`);
+      return;
+    }
+    if (moves.length < drawCooldownUntilPly) {
+      setStatusBanner('對方剛婉拒和棋，請再行數步後再提和');
+      return;
+    }
+
+    const botAdvantage = evaluateShogiBotAdvantage(board, hands, aiSide);
+    const decision = evaluateBotDrawOffer({
+      botAdvantage,
+      plyCount: moves.length,
+      botElo: oppElo,
+      isPractice,
+      opponentName: oppName,
+    });
+
+    setDrawPending(true);
+    setStatusBanner(`已向 ${oppName} 提出和棋請求，等待對方考慮…`);
+    const snapshotMoves = [...moves];
+
+    if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
+    drawTimerRef.current = window.setTimeout(() => {
+      drawTimerRef.current = null;
+      setDrawPending(false);
+      if (decision.accept) {
+        finishMatch('draw', '雙方協議和局', `${oppName} 考慮後同意和棋，握手言和`, snapshotMoves);
+      } else {
+        setDrawCooldownUntilPly(snapshotMoves.length + 6);
+        setStatusBanner(decision.declineReason);
+      }
+    }, decision.thinkDelayMs);
+  };
+
   const handleResign = () => {
     if (gameOver) return;
     finishMatch('loss', '己方投了認輸', '已結束本局日本將棋對戰', moves);
@@ -724,6 +766,7 @@ export function ShogiMatch({
     matchFinishedRef.current = false;
     if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
     const nextFirst = pickBalancedPlayerGoesFirst('shogi', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     setBoard(createInitialShogiBoard());
@@ -740,6 +783,8 @@ export function ShogiMatch({
     setMoves([]);
     setUndoPending(false);
     setUndoCooldownUntilPly(0);
+    setDrawPending(false);
+    setDrawCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
         ? '隨機抽籤：您執【先手 ▲】，請先落子（單步限時 2 分鐘）'
@@ -883,10 +928,11 @@ export function ShogiMatch({
             onClick: handleUndo,
           },
           {
-            label: '重新開局',
-            icon: 'refresh',
+            label: drawPending ? '提和中…' : '提和',
+            icon: 'handshake',
             variant: 'neutral',
-            onClick: handleReset,
+            disabled: !!gameOver || drawPending,
+            onClick: handleOfferDraw,
           },
           {
             label: '投了',

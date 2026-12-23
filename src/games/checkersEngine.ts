@@ -359,7 +359,7 @@ export function isCheckersBotSeverelyLost(
       }
     }
   }
-  return aiCount <= 2 && oppPower - aiPower >= 5;
+  return aiCount <= 1 && oppPower - aiPower >= 7;
 }
 
 export function pickAiCheckersMove(

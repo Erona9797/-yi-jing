@@ -8,9 +8,9 @@ import {
   type PersistedClockSnapshot,
 } from '../../utils/activeMatchPersistence';
 import type { GameProfileStats, MatchRecord, ReviewMove, UserProfile, UserSettings } from '../../types';
+import { evaluateBotDrawOffer } from '../../utils/botBehavior';
 import { soundEngine } from '../../utils/sound';
 import { pickBalancedPlayerGoesFirst } from '../../utils/turnRotation';
-import { evaluateGoLive } from '../../utils/liveEvaluation';
 import {
   computeGoScore,
   createInitialGoBoard,
@@ -197,6 +197,9 @@ export function GoMatch({
   const sealTimerRef = useRef<number | null>(null);
   const vfxTimerRef = useRef<number | null>(null);
   const shakeTimerRef = useRef<number | null>(null);
+  const drawTimerRef = useRef<number | null>(null);
+  const [drawPending, setDrawPending] = useState(false);
+  const [drawCooldownUntilPly, setDrawCooldownUntilPly] = useState(0);
   const wood = getBoardWoodColors(settings.boardTheme);
 
   const {
@@ -260,6 +263,7 @@ export function GoMatch({
       if (sealTimerRef.current) window.clearTimeout(sealTimerRef.current);
       if (vfxTimerRef.current) window.clearTimeout(vfxTimerRef.current);
       if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+      if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
     };
   }, []);
 
@@ -381,7 +385,14 @@ export function GoMatch({
         botPsych.triggerProposeDraw();
       }
 
-      const aiMove = pickAiGoMove(board, koForbiddenHash, moves.length, plan.effectiveSkill, aiSide);
+      const aiMove = pickAiGoMove(
+        board,
+        koForbiddenHash,
+        moves.length,
+        plan.effectiveSkill,
+        aiSide,
+        consecutivePasses > 0
+      );
       if (!aiMove) {
         const nextPasses = consecutivePasses + 1;
         const nextMoves: ReviewMove[] = [
@@ -656,6 +667,43 @@ export function GoMatch({
     });
   };
 
+  const handleOfferDraw = () => {
+    if (gameOver || drawPending) return;
+    if (moves.length < 10) {
+      setStatusBanner(`${oppName} 婉拒提和：開局尚未展開，請繼續對弈`);
+      return;
+    }
+    if (moves.length < drawCooldownUntilPly) {
+      setStatusBanner('對方剛婉拒和棋，請再行數步後再提和');
+      return;
+    }
+
+    const botAdvantage = evaluateGoBotAdvantage(board, aiSide);
+    const decision = evaluateBotDrawOffer({
+      botAdvantage,
+      plyCount: moves.length,
+      botElo: oppElo,
+      isPractice,
+      opponentName: oppName,
+    });
+
+    setDrawPending(true);
+    setStatusBanner(`已向 ${oppName} 提出和棋請求，等待對方考慮…`);
+    const snapshotMoves = [...moves];
+
+    if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
+    drawTimerRef.current = window.setTimeout(() => {
+      drawTimerRef.current = null;
+      setDrawPending(false);
+      if (decision.accept) {
+        finishMatch('draw', '雙方協議和局', `${oppName} 考慮後同意和棋，握手言和`, snapshotMoves);
+      } else {
+        setDrawCooldownUntilPly(snapshotMoves.length + 6);
+        setStatusBanner(decision.declineReason);
+      }
+    }, decision.thinkDelayMs);
+  };
+
   const handleResign = () => {
     if (gameOver) return;
     finishMatch('loss', '己方投子認輸', '已結束本局十三路圍棋對弈', moves);
@@ -664,6 +712,7 @@ export function GoMatch({
   const handleReset = () => {
     matchFinishedRef.current = false;
     if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
+    if (drawTimerRef.current) window.clearTimeout(drawTimerRef.current);
     const nextFirst = pickBalancedPlayerGoesFirst('go', undefined, { rematchFrom: playerGoesFirst });
     setPlayerGoesFirst(nextFirst);
     const initial = createInitialGoBoard();
@@ -679,6 +728,8 @@ export function GoMatch({
     setBurstVfx(null);
     setSeal(null);
     setMoves([]);
+    setDrawPending(false);
+    setDrawCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
         ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
@@ -719,11 +770,6 @@ export function GoMatch({
     }
   }
 
-  const liveEvaluation = useMemo(
-    () => evaluateGoLive(board, playerSide),
-    [board, playerSide]
-  );
-
   return (
     <>
       <MatchLayout
@@ -737,7 +783,6 @@ export function GoMatch({
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
-        liveEvaluation={liveEvaluation}
         opponentStrip={
           <PlayerStrip
             nameLine={`${oppDisplayName}（執${aiColorLabel} · 提子 ${oppCaptures}${
@@ -781,6 +826,13 @@ export function GoMatch({
             variant: 'neutral',
             disabled: !!gameOver,
             onClick: handleEstimateScore,
+          },
+          {
+            label: drawPending ? '提和中…' : '提和',
+            icon: 'handshake',
+            variant: 'neutral',
+            disabled: !!gameOver || drawPending,
+            onClick: handleOfferDraw,
           },
           {
             label: '認輸',

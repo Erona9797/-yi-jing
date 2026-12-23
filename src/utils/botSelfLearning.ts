@@ -992,9 +992,9 @@ export function learnFromFinishedMatch(opts: {
   return lossAnalysis;
 }
 
-const CLOUD_MAX_EXPERIENCE = 300;
-const CLOUD_MAX_RIVALRIES = 50;
-const CLOUD_MAX_OPENING_HABITS = 40;
+const CLOUD_MAX_EXPERIENCE = 60;
+const CLOUD_MAX_RIVALRIES = 20;
+const CLOUD_MAX_OPENING_HABITS = 20;
 
 export interface CloudBotLearningSnapshot {
   version: 1;
@@ -1007,6 +1007,21 @@ export interface CloudBotLearningSnapshot {
 
 export function getBotLearningMatchCount(): number {
   return loadState().playerProfile.totalMatches;
+}
+
+/**
+ * Completely wipes in-memory and localStorage bot self-learning state (used on account deletion).
+ */
+export function resetBotLearningState(): void {
+  cachedState = null;
+  activeTrace = null;
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
 }
 
 /**

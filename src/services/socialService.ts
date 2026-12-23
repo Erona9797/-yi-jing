@@ -56,9 +56,13 @@ export function isPermissionDeniedError(error: unknown): boolean {
 }
 
 function safeSnippet(profile: { name: string; avatarUrl?: string; rankTitle?: string }): ProfileSnippet {
+  const rawAvatar = typeof profile.avatarUrl === 'string' ? profile.avatarUrl.trim() : '';
+  // Never duplicate base64 data: avatars into social docs; UI resolves the latest avatar live from /publicProfiles/{uid}.
+  const compactAvatar =
+    rawAvatar && !rawAvatar.startsWith('data:') && rawAvatar.length <= 256 ? rawAvatar : '';
   return {
     name: (profile.name || '新進棋手').trim().slice(0, 40),
-    avatarUrl: profile.avatarUrl && profile.avatarUrl.length <= 350_000 ? profile.avatarUrl : '',
+    avatarUrl: compactAvatar,
     rankTitle: (profile.rankTitle || '布網一段').trim().slice(0, 40),
   };
 }
@@ -552,16 +556,16 @@ export async function acceptFriendRequestAction(
     const otherUid = request.fromUid === myUid ? request.toUid : request.fromUid;
     const otherSnap: ProfileSnippet =
       request.fromUid === myUid
-        ? {
-            name: request.toName.slice(0, 40),
-            avatarUrl: request.toAvatar || '',
-            rankTitle: request.toRank || '布網一段',
-          }
-        : {
-            name: request.fromName.slice(0, 40),
-            avatarUrl: request.fromAvatar || '',
-            rankTitle: request.fromRank || '布網一段',
-          };
+        ? safeSnippet({
+            name: request.toName,
+            avatarUrl: request.toAvatar,
+            rankTitle: request.toRank,
+          })
+        : safeSnippet({
+            name: request.fromName,
+            avatarUrl: request.fromAvatar,
+            rankTitle: request.fromRank,
+          });
 
     const friendshipPayload: FriendshipItem = {
       id: pairId,

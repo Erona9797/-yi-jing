@@ -528,10 +528,29 @@ function evaluateGoHeuristicMove(
   koForbiddenHash: string | null,
   moveCount: number,
   infField?: Float32Array
-): { valid: boolean; score: number; nextBoard?: GoBoard; capturedCount: number; isTactical: boolean } {
+): {
+  valid: boolean;
+  score: number;
+  nextBoard?: GoBoard;
+  capturedCount: number;
+  isTactical: boolean;
+  isOwnEyeFill: boolean;
+  isOppEyeFill: boolean;
+  isSelfAtari: boolean;
+  isContestedOrOpen: boolean;
+} {
   const attempt = tryPlaceGoStone(board, r, c, side, koForbiddenHash);
   if (!attempt.valid) {
-    return { valid: false, score: -Infinity, capturedCount: 0, isTactical: false };
+    return {
+      valid: false,
+      score: -Infinity,
+      capturedCount: 0,
+      isTactical: false,
+      isOwnEyeFill: false,
+      isOppEyeFill: false,
+      isSelfAtari: false,
+      isContestedOrOpen: false,
+    };
   }
 
   const opp: GoSide = side === 'black' ? 'white' : 'black';
@@ -539,17 +558,20 @@ function evaluateGoHeuristicMove(
   let isTactical = attempt.capturedCount > 0;
 
   // Never fill own true eye unless capturing or saving a critical group
-  if (attempt.capturedCount === 0 && isOwnTrueEyeCandidate(board, r, c, side)) {
+  const isOwnEyeFill = attempt.capturedCount === 0 && isOwnTrueEyeCandidate(board, r, c, side);
+  if (isOwnEyeFill) {
     score -= 180;
   }
 
   // Playing inside opponent's already-formed true eye (pure throw-in with no capture)
-  if (attempt.capturedCount === 0 && isOwnTrueEyeCandidate(board, r, c, opp)) {
+  const isOppEyeFill = attempt.capturedCount === 0 && isOwnTrueEyeCandidate(board, r, c, opp);
+  if (isOppEyeFill) {
     score -= 130;
   }
 
   const ownGrp = getGroupAndLiberties(attempt.board, r, c);
-  if (ownGrp.liberties === 1 && attempt.capturedCount === 0) {
+  const isSelfAtari = ownGrp.liberties === 1 && attempt.capturedCount === 0;
+  if (isSelfAtari) {
     // Self-atari is almost always a blunder (except rare throw-in/snapback)
     score -= 95 + ownGrp.stones.length * 24;
   } else {
@@ -688,7 +710,25 @@ function evaluateGoHeuristicMove(
     score -= 22;
   }
 
-  return { valid: true, score, nextBoard: attempt.board, capturedCount: attempt.capturedCount, isTactical };
+  const infValHere = infField ? infField[r * GO_SIZE + c] : 0;
+  const isContestedOrOpen =
+    attempt.capturedCount > 0 ||
+    isTactical ||
+    enemyAdjCount > 0 ||
+    diagOpp > 0 ||
+    Math.abs(infValHere) <= 3.8;
+
+  return {
+    valid: true,
+    score,
+    nextBoard: attempt.board,
+    capturedCount: attempt.capturedCount,
+    isTactical,
+    isOwnEyeFill,
+    isOppEyeFill,
+    isSelfAtari,
+    isContestedOrOpen,
+  };
 }
 
 export function isGoSideInAtari(board: GoBoard, side: GoSide): boolean {
@@ -717,10 +757,11 @@ export function evaluateGoBotAdvantage(board: GoBoard, aiSide: GoSide = 'white')
 }
 
 export function isGoBotSeverelyLost(board: GoBoard, moveCount: number, aiSide: GoSide = 'white'): boolean {
-  if (moveCount < 58) return false;
+  // Never resign prematurely in middlegame; only when borders are largely settled and deficit is truly insurmountable
+  if (moveCount < 96) return false;
   const sc = computeGoScore(board);
   const deficit = aiSide === 'white' ? sc.blackTotal - sc.whiteTotal : sc.whiteTotal - sc.blackTotal;
-  return deficit >= 28;
+  return deficit >= 52;
 }
 
 /**
@@ -764,7 +805,8 @@ export function pickAiGoMove(
   koForbiddenHash: string | null,
   moveCount: number,
   skill?: BotSkillProfile,
-  aiSide: GoSide = 'white'
+  aiSide: GoSide = 'white',
+  opponentJustPassed = false
 ): GoPos | null {
   const oppSide: GoSide = aiSide === 'black' ? 'white' : 'black';
   const band: BotRankBand = skill?.rankBand ?? resolveRankBandByElo(skill?.elo ?? 1500);
@@ -897,7 +939,17 @@ export function pickAiGoMove(
 
   // 2. Score all legal moves with influence-aware tactical heuristic
   const infField = computeInfluenceField(board, aiSide);
-  const scored: { pos: GoPos; score: number; nextBoard: GoBoard; capturedCount: number; isTactical: boolean }[] = [];
+  const scored: {
+    pos: GoPos;
+    score: number;
+    nextBoard: GoBoard;
+    capturedCount: number;
+    isTactical: boolean;
+    isOwnEyeFill: boolean;
+    isOppEyeFill: boolean;
+    isSelfAtari: boolean;
+    isContestedOrOpen: boolean;
+  }[] = [];
   for (let r = 0; r < GO_SIZE; r++) {
     for (let c = 0; c < GO_SIZE; c++) {
       if (board[r][c] !== null) continue;
@@ -909,6 +961,10 @@ export function pickAiGoMove(
           nextBoard: ev.nextBoard,
           capturedCount: ev.capturedCount,
           isTactical: ev.isTactical,
+          isOwnEyeFill: ev.isOwnEyeFill,
+          isOppEyeFill: ev.isOppEyeFill,
+          isSelfAtari: ev.isSelfAtari,
+          isContestedOrOpen: ev.isContestedOrOpen,
         });
       }
     }
@@ -917,10 +973,42 @@ export function pickAiGoMove(
   if (scored.length === 0) return null;
   scored.sort((a, b) => b.score - a.score);
 
-  // Smart endgame pass discipline: pass only when no positive-value move remains
-  if (moveCount > 75 && scored[0].score < -12) {
+  // Filter out self-destructive moves (filling own true eyes, self-atari with no capture, pure throw-in into opp eye)
+  const safeMoves = scored.filter((m) => !m.isOwnEyeFill && !m.isSelfAtari && !m.isOppEyeFill);
+  if (safeMoves.length === 0) {
+    // Only own true eyes / suicide points remain on the entire board — passing is the only sound Go move
     return null;
   }
+
+  // Fierce competitive pass discipline:
+  // 1) NEVER pass while the opponent is still playing stones if ANY contested/open or useful move exists!
+  // 2) If the opponent just passed:
+  //    - If bot is already ahead AND no tactical/positive-gain move remains (late enough), accept the pass to claim the win.
+  //    - If bot is behind or tied, keep contesting/invading as long as any meaningful safe move exists!
+  const currentGoScore = computeGoScore(board);
+  const aiLead =
+    aiSide === 'white'
+      ? currentGoScore.whiteTotal - currentGoScore.blackTotal
+      : currentGoScore.blackTotal - currentGoScore.whiteTotal;
+  const meaningfulSafeMoves = safeMoves.filter(
+    (m) => m.capturedCount > 0 || m.isTactical || m.isContestedOrOpen || m.score > 2
+  );
+
+  if (opponentJustPassed) {
+    if (aiLead > 0.5 && moveCount >= 55 && safeMoves[0].capturedCount === 0 && !safeMoves[0].isTactical && safeMoves[0].score < 8) {
+      return null;
+    }
+    if (meaningfulSafeMoves.length === 0 && moveCount >= 90 && safeMoves[0].score < -18) {
+      return null;
+    }
+  } else {
+    // Opponent did NOT pass (actively playing!): NEVER pass early or while any contested/open move remains
+    if (meaningfulSafeMoves.length === 0 && moveCount >= 115 && safeMoves[0].score < -24) {
+      return null;
+    }
+  }
+
+  const candidatePool = meaningfulSafeMoves.length > 0 ? meaningfulSafeMoves : safeMoves;
 
   // 3. Multi-tier Search Depth & Tactical Reading across all 8 rank bands
   // Strictly even-ply comparisons (0-ply heuristic -> 1-ply+capture -> 2-ply minimax -> wider 2-ply + even 4-ply fight verification)
@@ -944,7 +1032,7 @@ export function pickAiGoMove(
   const startTime = Date.now();
   const deadline = startTime + cfg.budgetMs;
   const baselineStatic = evaluateGoBoardStatic(board, aiSide, moveCount);
-  const topCandidates = scored.slice(0, Math.min(cfg.topLimit, scored.length));
+  const topCandidates = candidatePool.slice(0, Math.min(cfg.topLimit, candidatePool.length));
   const ranked: { move: GoPos; score: number }[] = [];
 
   if (cfg.mode === 'shallow' || cfg.mode === 'capture_only') {
@@ -1080,10 +1168,7 @@ export function pickAiGoMove(
 
   ranked.sort((a, b) => b.score - a.score);
 
-  if (moveCount > 82 && ranked[0].score < -24) {
-    return null;
-  }
-
+  // Never pass due to negative minimax worstEval — negative worstEval means opponent has a threat we MUST answer!
   const unitScale = band === 'chukui' || band === 'buwang' ? 18 : band === 'suoju' ? 22 : 14;
   return pickMoveWithSkill(ranked, skill, unitScale) ?? topCandidates[0].pos;
 }

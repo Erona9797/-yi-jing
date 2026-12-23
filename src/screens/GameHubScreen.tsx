@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActiveMatchResumeCard,
@@ -259,6 +259,11 @@ export function GameHubScreen({
 }: GameHubScreenProps) {
   const { t, i18n } = useTranslation();
   const [tcOpen, setTcOpen] = useState(false);
+  const [visibleRecordsCount, setVisibleRecordsCount] = useState(10);
+
+  useEffect(() => {
+    setVisibleRecordsCount(10);
+  }, [gameType]);
 
   const activeTimeControl = getTimeControlPreset(timeControl);
   const meta = GAME_META[gameType];
@@ -692,8 +697,9 @@ export function GameHubScreen({
             {t('gameHub.emptyRecords', { name: gameShort })}
           </div>
         ) : (
-          <ul className="imperial-card rounded-2xl divide-y divide-line/80 overflow-hidden">
-            {gameRecords.slice(0, 5).map((rec) => {
+          <div className="imperial-card rounded-2xl overflow-hidden">
+            <ul className="divide-y divide-line/80">
+              {gameRecords.slice(0, visibleRecordsCount).map((rec) => {
               const resLabel =
                 rec.result === 'win'
                   ? t('common.win')
@@ -749,7 +755,17 @@ export function GameHubScreen({
                 </li>
               );
             })}
-          </ul>
+            </ul>
+            {gameRecords.length > visibleRecordsCount && (
+              <button
+                type="button"
+                onClick={() => setVisibleRecordsCount((c) => c + 10)}
+                className="w-full py-3 border-t border-line/80 text-center font-label text-label-md text-primary hover:bg-primary-soft/35 transition-colors cursor-pointer"
+              >
+                {t('common.showMore', { defaultValue: '顯示更多...' })}
+              </button>
+            )}
+          </div>
         )}
       </section>
     </div>

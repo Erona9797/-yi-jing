@@ -8,6 +8,7 @@ import {
   query,
   setDoc,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import type {
@@ -20,6 +21,7 @@ import type {
   UserSettings,
 } from '../types';
 import type { CloudBotLearningSnapshot } from '../utils/botSelfLearning';
+import { MAX_RECORDS_PER_GAME, pruneRecordsPerGame } from '../utils/recordRetention';
 import { normalizeNickname, normalizeNicknameLower } from './usernameService';
 
 export interface CloudUserPayload {
@@ -38,6 +40,9 @@ export interface LoadedCloudState {
   records: MatchRecord[];
 }
 
+const MAX_CLOUD_AVATAR_CHARS = 48_000;
+const MAX_CLOUD_ACTIVITIES = 10;
+
 function stripUndefined<T>(value: T): T {
   if (Array.isArray(value)) {
     return value.map((item) => stripUndefined(item)) as unknown as T;
@@ -54,17 +59,20 @@ function stripUndefined<T>(value: T): T {
   return value;
 }
 
-function sanitizeProfile(profile: UserProfile): UserProfile {
+/**
+ * Keeps ONLY the latest user identity (name, avatar) and latest summary score/totals.
+ * Strips historical score deltas (`weeklyEloDelta`, `weeklyGamesDelta`) so Firestore
+ * stores strictly the latest state per user.
+ */
+function sanitizeProfileForCloud(profile: UserProfile) {
   const validGenders = ['male', 'female', 'other', 'prefer_not_to_say'];
+  const rawAvatar = typeof profile.avatarUrl === 'string' ? profile.avatarUrl.trim() : '';
   return stripUndefined({
-    ...profile,
     name: normalizeNickname(profile.name || '新進棋手') || '新進棋手',
     rankTitle: (profile.rankTitle || '布網一段').trim().slice(0, 40),
     preferredGame: (profile.preferredGame || '').trim().slice(0, 40),
-    avatarUrl:
-      profile.avatarUrl && profile.avatarUrl.length <= 350_000
-        ? profile.avatarUrl
-        : '',
+    avatarUrl: rawAvatar && rawAvatar.length <= MAX_CLOUD_AVATAR_CHARS ? rawAvatar : '',
+    registeredDate: profile.registeredDate ? profile.registeredDate.trim().slice(0, 20) : undefined,
     birthday: profile.birthday ? profile.birthday.trim().slice(0, 20) : undefined,
     gender:
       profile.gender && validGenders.includes(profile.gender) ? profile.gender : undefined,
@@ -77,19 +85,65 @@ function sanitizeProfile(profile: UserProfile): UserProfile {
   });
 }
 
-function sanitizeSettingsForCloud(settings: UserSettings): UserSettings {
-  const safeLogo =
-    settings.customLogoUrl && settings.customLogoUrl.length <= 280_000
-      ? settings.customLogoUrl
-      : undefined;
+/**
+ * Keeps ONLY latest numeric stats per gameType.
+ * Omits static UI metadata (`name`, `shortName`, `subtitle`, `imageUrl`) and historical
+ * score fields (`peakElo`, `weeklyEloDelta`, `weeklyGamesDelta`).
+ */
+function sanitizeGameStatsForCloud(gameStats: Record<GameType, GameProfileStats>) {
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const [gKey, st] of Object.entries(gameStats || {})) {
+    if (!st) continue;
+    const numericElo = Number(st.elo);
+    out[gKey] = stripUndefined({
+      gameType: st.gameType || gKey,
+      elo: Number.isFinite(numericElo) ? Math.max(0, Math.min(4000, numericElo)) : 600,
+      rankTitle: (st.rankTitle || '布網一段').trim().slice(0, 40),
+      totalGames: Math.max(0, Number(st.totalGames) || 0),
+      wins: Math.max(0, Number(st.wins) || 0),
+      losses: Math.max(0, Number(st.losses) || 0),
+      draws: Math.max(0, Number(st.draws) || 0),
+      winRate: Math.max(0, Math.min(100, Number(st.winRate) || 0)),
+      currentStreak: Math.max(0, Number(st.currentStreak) || 0),
+      bestStreak: Math.max(0, Number(st.bestStreak) || 0),
+      cultivationUnlocked: Boolean(st.cultivationUnlocked),
+    });
+  }
+  return out;
+}
+
+/**
+ * Omits `customLogoUrl` from per-user cloud storage (global branding lives in `/siteConfig/global`,
+ * while user-uploaded preview overrides stay local-only to avoid duplicating 200+ KB per user).
+ */
+function sanitizeSettingsForCloud(settings: UserSettings) {
+  const { customLogoUrl: _omitLocalLogo, ...rest } = settings;
   return stripUndefined({
-    ...settings,
+    ...rest,
     cloudSynced: true,
-    customLogoUrl: safeLogo,
   });
 }
 
+/**
+ * Never stores base64 `data:` avatars or historical Elo snapshots inside match records:
+ * bots resolve portraits locally from the bot pool and human opponents resolve their latest
+ * avatar & name from `/publicProfiles/{opponentUid}`.
+ */
 function sanitizeRecord(uid: string, record: MatchRecord) {
+  const rawOppAvatar = typeof record.opponentAvatar === 'string' ? record.opponentAvatar.trim() : '';
+  const compactOppAvatar =
+    rawOppAvatar && !rawOppAvatar.startsWith('data:') && rawOppAvatar.length <= 256
+      ? rawOppAvatar
+      : '';
+
+  const compactMoves = Array.isArray(record.moves)
+    ? record.moves.slice(0, 400).map((m, idx) => ({
+        ply: Number.isFinite(Number(m.ply)) ? Number(m.ply) : idx + 1,
+        notation: String(m.notation || '').slice(0, 40),
+        actor: m.actor === 'opponent' ? 'opponent' : 'player',
+      }))
+    : [];
+
   return stripUndefined({
     id: record.id.slice(0, 128),
     uid,
@@ -99,10 +153,7 @@ function sanitizeRecord(uid: string, record: MatchRecord) {
     opponentUid: record.opponentUid ? record.opponentUid.slice(0, 128) : undefined,
     opponentName: (record.opponentName || '對手').slice(0, 64),
     opponentRank: (record.opponentRank || '').slice(0, 64),
-    opponentAvatar:
-      record.opponentAvatar && record.opponentAvatar.length <= 350_000
-        ? record.opponentAvatar
-        : '',
+    opponentAvatar: compactOppAvatar,
     date: (record.date || '').slice(0, 32),
     duration: (record.duration || '').slice(0, 32),
     result: record.result,
@@ -110,9 +161,42 @@ function sanitizeRecord(uid: string, record: MatchRecord) {
     totalMoves: Math.max(0, Math.min(1000, Number(record.totalMoves) || 0)),
     playerSideLabel: (record.playerSideLabel || '').slice(0, 80),
     bookmarked: Boolean(record.bookmarked),
-    moves: Array.isArray(record.moves) ? record.moves.slice(0, 400) : [],
+    moves: compactMoves,
     createdAt: record.createdAt || new Date().toISOString(),
   });
+}
+
+/**
+ * Batch-deletes older evicted match records from `/users/{uid}/records` so Firestore
+ * strictly retains at most 20 records per gameType per user.
+ */
+export async function deleteMatchRecordsFromCloud(
+  uid: string,
+  recordIds: readonly string[]
+): Promise<void> {
+  if (!uid || recordIds.length === 0) return;
+  const uniqueIds = Array.from(new Set(recordIds.filter((id) => Boolean(id && id.trim()))));
+  if (uniqueIds.length === 0) return;
+
+  try {
+    let batch = writeBatch(db);
+    let count = 0;
+    for (const recordId of uniqueIds) {
+      batch.delete(doc(db, 'users', uid, 'records', recordId));
+      count++;
+      if (count >= 400) {
+        await batch.commit();
+        batch = writeBatch(db);
+        count = 0;
+      }
+    }
+    if (count > 0) {
+      await batch.commit();
+    }
+  } catch (error) {
+    // Non-fatal cleanup error (will be retried on next save/load)
+    console.warn('deleteMatchRecordsFromCloud skipped:', error);
+  }
 }
 
 export async function loadUserCloudState(uid: string): Promise<LoadedCloudState> {
@@ -134,10 +218,10 @@ export async function loadUserCloudState(uid: string): Promise<LoadedCloudState>
     const q = query(
       collection(db, 'users', uid, 'records'),
       orderBy('createdAt', 'desc'),
-      limit(50)
+      limit(320)
     );
     const snap = await getDocs(q);
-    records = snap.docs.map((d) => {
+    const rawRecords: MatchRecord[] = snap.docs.map((d) => {
       const data = d.data() as Record<string, unknown>;
       return {
         id: String(data.id || d.id),
@@ -159,6 +243,13 @@ export async function loadUserCloudState(uid: string): Promise<LoadedCloudState>
         createdAt: typeof data.createdAt === 'string' ? data.createdAt : undefined,
       };
     });
+
+    // Strictly enforce at most 20 records per gameType and automatically purge overflow from Firestore
+    const { kept, evictedIds } = pruneRecordsPerGame(rawRecords, MAX_RECORDS_PER_GAME);
+    records = kept;
+    if (evictedIds.length > 0) {
+      void deleteMatchRecordsFromCloud(uid, evictedIds);
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, recordsPath);
   }
@@ -167,30 +258,31 @@ export async function loadUserCloudState(uid: string): Promise<LoadedCloudState>
 }
 
 /**
- * Serializes only active/progressed badges so Firestore userDoc.badges stays
- * strictly within the live rules cap (`<= 64`) while preserving every progressed
- * badge across all 8 games (overflowing beyond 63 into a single compact bucket).
+ * Serializes ONLY compact progress fields for active/progressed badges so Firestore
+ * `users/{uid}.badges` stays tiny and strictly within the live rules cap (`<= 64`).
+ * Static badge titles/subtitles/thresholds are rebuilt locally from `BADGE_INSTANCE_TEMPLATES`.
  */
 function serializeBadgesForCloud(badges: RankBadge[]): unknown[] {
-  const active = badges.filter(
-    (b) => b.unlocked || b.everUnlocked || b.progressValue > 0 || b.tier !== 'locked'
-  );
+  const active = badges
+    .filter((b) => b.unlocked || b.everUnlocked || b.progressValue > 0 || b.tier !== 'locked')
+    .map((b) =>
+      stripUndefined({
+        id: b.id,
+        gameType: b.gameType,
+        tier: b.tier,
+        progressValue: b.progressValue,
+        unlocked: Boolean(b.unlocked),
+        unlockedDate: b.unlockedDate,
+        everUnlocked: Boolean(b.everUnlocked),
+        highestTier: b.highestTier,
+        lostDate: b.lostDate,
+      })
+    );
   if (active.length <= 64) {
     return active;
   }
   const head = active.slice(0, 63);
-  const overflow = active.slice(63).map((b) =>
-    stripUndefined({
-      id: b.id,
-      gameType: b.gameType,
-      tier: b.tier,
-      progressValue: b.progressValue,
-      unlockedDate: b.unlockedDate,
-      everUnlocked: b.everUnlocked,
-      highestTier: b.highestTier,
-      lostDate: b.lostDate,
-    })
-  );
+  const overflow = active.slice(63);
   return [...head, { id: '__overflow_badges_v1__', items: overflow }];
 }
 
@@ -206,23 +298,25 @@ export async function saveUserAccountToCloud(
   }
 ): Promise<string> {
   const now = new Date().toISOString();
-  const safeProfile = sanitizeProfile(payload.profile);
+  const safeProfile = sanitizeProfileForCloud(payload.profile);
+  const safeGameStats = sanitizeGameStatsForCloud(payload.gameStats);
   const safeSettings = sanitizeSettingsForCloud(payload.settings);
 
   const userDoc = stripUndefined({
     uid,
     profile: safeProfile,
-    gameStats: payload.gameStats,
+    gameStats: safeGameStats,
     settings: safeSettings,
     badges: serializeBadgesForCloud(payload.badges),
-    activities: payload.activities.slice(0, 20),
+    activities: payload.activities.slice(0, MAX_CLOUD_ACTIVITIES),
     completedLessons: payload.completedLessons.slice(0, 200),
     updatedAt: now,
   });
 
+  // Full overwrite (no merge) cleanly removes any legacy historical fields or old avatars
   const userPath = `users/${uid}`;
   try {
-    await setDoc(doc(db, 'users', uid), userDoc, { merge: true });
+    await setDoc(doc(db, 'users', uid), userDoc);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, userPath);
   }
@@ -241,12 +335,12 @@ export async function saveUserAccountToCloud(
   });
 
   try {
-    await setDoc(doc(db, 'leaderboard', uid), leaderboardDoc, { merge: true });
+    await setDoc(doc(db, 'leaderboard', uid), leaderboardDoc);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, leaderboardPath);
   }
 
-  // Sync PII-free public player directory (excludes email, birthday, gender)
+  // Sync PII-free public player directory (latest score, latest name, latest avatar only)
   const badgesList = Array.isArray(payload.badges) ? payload.badges : [];
   const unlockedBadges = Math.min(64, badgesList.filter((b) => b.unlocked).length);
   const goldBadges = Math.min(64, badgesList.filter((b) => b.tier === 'gold').length);
@@ -299,7 +393,7 @@ export async function saveUserAccountToCloud(
   });
 
   try {
-    await setDoc(doc(db, 'publicProfiles', uid), publicProfileDoc, { merge: true });
+    await setDoc(doc(db, 'publicProfiles', uid), publicProfileDoc);
   } catch (error) {
     // Do not fail core account save if user has not yet published updated publicProfiles rules
     console.warn('publicProfiles sync skipped:', error);
@@ -308,13 +402,21 @@ export async function saveUserAccountToCloud(
   return now;
 }
 
-export async function saveMatchRecordToCloud(uid: string, record: MatchRecord): Promise<void> {
+export async function saveMatchRecordToCloud(
+  uid: string,
+  record: MatchRecord,
+  evictedRecordIds?: readonly string[]
+): Promise<void> {
   const path = `users/${uid}/records/${record.id}`;
   const docData = sanitizeRecord(uid, record);
   try {
-    await setDoc(doc(db, 'users', uid, 'records', record.id), docData, { merge: true });
+    await setDoc(doc(db, 'users', uid, 'records', record.id), docData);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+
+  if (evictedRecordIds && evictedRecordIds.length > 0) {
+    await deleteMatchRecordsFromCloud(uid, evictedRecordIds);
   }
 }
 

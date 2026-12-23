@@ -91,7 +91,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         blunderRate: 0.14 + t * 0.08, // 0.14 .. 0.22
         maxBlunderUnits: 2.8,
         useOpeningBook: Math.random() < 0.25,
-        resignMinPly: 24,
+        resignMinPly: 40,
       };
     }
     case 'buwang': {
@@ -104,7 +104,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         blunderRate: 0.065 + t * 0.055, // 0.065 .. 0.12
         maxBlunderUnits: 1.45,
         useOpeningBook: Math.random() < 0.65,
-        resignMinPly: 26,
+        resignMinPly: 44,
       };
     }
     case 'suoju': {
@@ -117,7 +117,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         blunderRate: 0.025 + t * 0.03, // 0.025 .. 0.055
         maxBlunderUnits: 0.78,
         useOpeningBook: Math.random() < 0.88,
-        resignMinPly: 28,
+        resignMinPly: 48,
       };
     }
     case 'pozhen': {
@@ -130,7 +130,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         blunderRate: 0.008 + t * 0.015, // 0.008 .. 0.023 (sharp, disciplined tactical play)
         maxBlunderUnits: 0.38,
         useOpeningBook: true,
-        resignMinPly: 30,
+        resignMinPly: 52,
       };
     }
     case 'duoshuai': {
@@ -143,7 +143,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         blunderRate: 0.003 + t * 0.006, // 0.003 .. 0.009
         maxBlunderUnits: 0.2,
         useOpeningBook: true,
-        resignMinPly: 32,
+        resignMinPly: 56,
       };
     }
     case 'guicai': {
@@ -156,7 +156,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         blunderRate: 0.001 + t * 0.002, // 0.001 .. 0.003
         maxBlunderUnits: 0.12,
         useOpeningBook: true,
-        resignMinPly: 34,
+        resignMinPly: 60,
       };
     }
     case 'zhonghu': {
@@ -168,7 +168,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         blunderRate: 0,
         maxBlunderUnits: 0.06,
         useOpeningBook: true,
-        resignMinPly: 36,
+        resignMinPly: 64,
       };
     }
     case 'zhiqizhe':
@@ -181,7 +181,7 @@ export function resolveBotSkillProfile(botElo?: number): BotSkillProfile {
         blunderRate: 0,
         maxBlunderUnits: 0.03,
         useOpeningBook: true,
-        resignMinPly: 38,
+        resignMinPly: 68,
       };
   }
 }
@@ -500,15 +500,23 @@ export function planBotTurnPsychology(opts: {
     else runtime.evenDrawOffersSent += 1;
   };
 
-  // 1. WINNING COMPOSURE (勝不驕): Always play cleanly and respectfully to convert an advantage;
-  // never deliberately toy with or mock a losing opponent.
-  if (botAdvantage >= 1.25 && plyCount >= 14) {
+  // 1. FIERCE WIN-DRIVEN FOCUS:
+  // Every opponent genuinely wants to win — never toys/放水 when ahead, and never tilts into throwaway blunders when behind!
+  if (botAdvantage >= 1.0 && plyCount >= 12) {
+    // Pressing a clear advantage cleanly and decisively to convert the win
     effectiveSkill = {
       ...effectiveSkill,
-      blunderRate: Math.min(effectiveSkill.blunderRate, 0.015),
+      blunderRate: Math.min(effectiveSkill.blunderRate, 0.006),
       toyingMode: false,
     };
-  } else if (botAdvantage >= 0.55) {
+  } else if (botAdvantage >= 0.35) {
+    effectiveSkill = {
+      ...effectiveSkill,
+      blunderRate: effectiveSkill.blunderRate * 0.38,
+      toyingMode: false,
+    };
+  } else if (botAdvantage <= -0.5) {
+    // Fighting spirit when behind: lock in harder to find tactical counterplay instead of collapsing
     effectiveSkill = {
       ...effectiveSkill,
       blunderRate: effectiveSkill.blunderRate * 0.55,
@@ -516,154 +524,75 @@ export function planBotTurnPsychology(opts: {
     };
   }
 
-  // 2. RARE IMPULSIVE TILT (only on the ~2–5% impulsive individuals, never honorable majority)
+  // 2. Keep rare impulsive tempo burst ONLY on pacing (never degrade move quality!)
   if (!isHonorable && runtime.tiltTurnsLeft > 0) {
     runtime.tiltTurnsLeft -= 1;
-    delayMs = 820 + Math.floor(Math.random() * 1100);
-    effectiveSkill = {
-      ...effectiveSkill,
-      blunderRate: Math.min(0.28, effectiveSkill.blunderRate + 0.08),
-      toyingMode: false,
-    };
+    delayMs = Math.max(900, Math.round(delayMs * 0.82));
   }
 
-  // 3. LOSING BEHAVIOR & DRAW OFFERS:
-  // - Honorable majority (~88%): NEVER stall, NEVER rage-quit, NEVER beg for draws when losing.
-  //   Only offer draws in genuinely balanced endgames, and either fight cleanly or resign with grace.
-  // - Rare flawed individuals (~12%): only occasionally exhibit losing draw offer / brief stall / disconnect.
-  const isLosingBadly = severelyLost || botAdvantage <= -1.45;
+  // 3. SCRAPPY COUNTERPLAY & STRICT ENDGAME DRAW OFFERS:
   const isBehind = botAdvantage <= -0.75;
 
   if (arch === 'gambler_hustler' && isBehind) {
-    // Scrappy time-pressure counterplay (still plays legally & sharply without stalling/disconnecting)
     const playerLowTime = (opts.playerClockSec ?? 600) <= 120;
     delayMs = playerLowTime
       ? 680 + Math.floor(Math.random() * 820)
       : 820 + Math.floor(Math.random() * 1000);
     effectiveSkill = {
       ...effectiveSkill,
-      blunderRate: Math.min(effectiveSkill.blunderRate, 0.03),
+      blunderRate: Math.min(effectiveSkill.blunderRate, 0.02),
+      toyingMode: false,
     };
-    if (
-      canOfferDrawInState('losing') &&
-      isLosingBadly &&
-      Math.random() < 0.22 * drawOfferDampener
-    ) {
-      recordDrawOfferSent('losing');
-    }
     return {
       action: 'move',
       delayMs,
       effectiveSkill,
-      proposeDraw,
+      proposeDraw: false,
       spontaneousBubble: null,
     };
   }
 
-  // Courteous even-position endgame draw offers (honorable majority + pragmatic players)
+  // Only offer a draw in truly deadlocked late endgames — never give up winning or playable fights!
   if (drawPositionState === 'even' && canOfferDrawInState('even')) {
-    const evenTaper = Math.max(0.45, 1 - runtime.evenDrawOffersSent * 0.15);
+    const evenTaper = Math.max(0.4, 1 - runtime.evenDrawOffersSent * 0.2);
     const wantsEvenDraw =
-      (arch === 'pragmatic_draw' &&
-        plyCount >= 28 &&
-        Math.abs(botAdvantage) <= 0.3 &&
-        Math.random() < 0.3 * drawOfferDampener * evenTaper) ||
-      ((arch === 'gentleman_scholar' || arch === 'stoic_master') &&
-        plyCount >= 38 &&
-        Math.abs(botAdvantage) <= 0.22 &&
-        Math.random() < 0.24 * drawOfferDampener * evenTaper);
+      plyCount >= 56 &&
+      Math.abs(botAdvantage) <= 0.14 &&
+      (arch === 'pragmatic_draw' || arch === 'gentleman_scholar' || arch === 'stoic_master') &&
+      Math.random() < 0.14 * drawOfferDampener * evenTaper;
     if (wantsEvenDraw) {
       recordDrawOfferSent('even');
     }
-  } else if (
-    // Rare losing draw offer: strictly limited to 'pragmatic_draw' (~5% of players), low chance, max 1 per game
-    arch === 'pragmatic_draw' &&
-    drawPositionState === 'losing' &&
-    canOfferDrawInState('losing') &&
-    botAdvantage <= -0.65 &&
-    botAdvantage >= -1.35 &&
-    Math.random() < 0.24 * drawOfferDampener
-  ) {
-    recordDrawOfferSent('losing');
   }
 
-  // 4. SEVERELY LOST END-OF-GAME BEHAVIOR:
-  // - Honorable majority (~88%): Dignified resignation or clean fight to checkmate (敗不餒).
-  // - Rare flawed individuals (~4% combined): occasional stall or disconnect, never guaranteed.
-  if (isLosingBadly && plyCount >= Math.max(18, baseSkill.resignMinPly - 2)) {
-    if (arch === 'sore_loser_stall') {
-      const oppClock = opts.opponentClockSec ?? 120;
-      if (Math.random() < 0.24) {
-        const disconnectWait = oppClock <= 28 ? Math.max(8, oppClock) : 16 + Math.floor(Math.random() * 8);
-        return {
-          action: 'rage_quit_disconnect',
-          delayMs: 2400 + Math.floor(Math.random() * 2000),
-          effectiveSkill,
-          proposeDraw: false,
-          spontaneousBubble: null,
-          rageQuitCountdownSec: disconnectWait,
-        };
-      }
-      if (runtime.stallsUsed < 1 && Math.random() < 0.38) {
-        runtime.stallsUsed += 1;
-        delayMs = 7500 + Math.floor(Math.random() * 4500); // 1 brief reluctant pause, never drags forever
-        return {
-          action: 'move',
-          delayMs,
-          effectiveSkill,
-          proposeDraw: false,
-          spontaneousBubble: null,
-        };
-      }
-      if (severelyLost && plyCount >= baseSkill.resignMinPly && Math.random() < 0.45) {
-        return {
-          action: 'resign',
-          delayMs: 2200 + Math.floor(Math.random() * 2400),
-          effectiveSkill,
-          proposeDraw: false,
-          spontaneousBubble: null,
-        };
-      }
+  // 4. ABSOLUTELY DECIDED END-OF-GAME RESIGNATION ONLY:
+  // Every bot fights with full resolve until the match is genuinely, mathematically beyond comeback
+  // (requires engine `severelyLost === true` AND deep enough move count AND crushing deficit).
+  if (severelyLost && plyCount >= baseSkill.resignMinPly && botAdvantage <= -1.9) {
+    if (arch === 'sore_loser_stall' && runtime.stallsUsed < 1 && Math.random() < 0.2) {
+      runtime.stallsUsed += 1;
+      delayMs = 6200 + Math.floor(Math.random() * 3500);
+      return {
+        action: 'move',
+        delayMs,
+        effectiveSkill,
+        proposeDraw: false,
+        spontaneousBubble: null,
+      };
     }
 
-    if (arch === 'tilted_fighter') {
-      const roll = Math.random();
-      if (roll < 0.14) {
-        const oppClock = opts.opponentClockSec ?? 120;
-        return {
-          action: 'rage_quit_disconnect',
-          delayMs: 1800 + Math.floor(Math.random() * 1400),
-          effectiveSkill,
-          proposeDraw: false,
-          spontaneousBubble: null,
-          rageQuitCountdownSec: oppClock <= 26 ? Math.max(8, oppClock) : 15 + Math.floor(Math.random() * 7),
-        };
-      }
-      if (roll < 0.56) {
-        return {
-          action: 'resign',
-          delayMs: 1400 + Math.floor(Math.random() * 1600),
-          effectiveSkill,
-          proposeDraw: false,
-          spontaneousBubble: null,
-        };
-      }
-    }
-
-    // Honorable majority (gentleman_scholar, stoic_master, spirited_duelist) & pragmatic_draw:
-    // Graceful resignation when hopelessly lost (~40%–48% per lost turn) or fight cleanly to the end.
     const resignChance =
       arch === 'gentleman_scholar'
-        ? 0.46
+        ? 0.22
         : arch === 'stoic_master'
-        ? 0.44
+        ? 0.2
         : arch === 'pragmatic_draw'
-        ? 0.38
-        : 0.28; // spirited_duelist fights on a bit longer with honor
-    if (severelyLost && plyCount >= baseSkill.resignMinPly && Math.random() < resignChance) {
+        ? 0.18
+        : 0.14;
+    if (Math.random() < resignChance) {
       return {
         action: 'resign',
-        delayMs: 2400 + Math.floor(Math.random() * 2800),
+        delayMs: 2400 + Math.floor(Math.random() * 2600),
         effectiveSkill,
         proposeDraw: false,
         spontaneousBubble: null,
@@ -709,7 +638,8 @@ export function evaluateBotDrawOffer(opts: {
     ? 1400 + Math.floor(Math.random() * 1400)
     : 2300 + Math.floor(Math.random() * 3300);
 
-  if (opts.botAdvantage >= 0.45) {
+  // Fierce competitors NEVER accept a draw when holding even a slight advantage
+  if (opts.botAdvantage >= 0.05) {
     const phrases = [
       `${oppLabel} 思考後拒絕和棋：對方目前佔優，選擇繼續進攻`,
       `${oppLabel} 婉拒了你的和棋請求，盤面仍大有可為`,
@@ -722,52 +652,42 @@ export function evaluateBotDrawOffer(opts: {
     };
   }
 
-  if (opts.botAdvantage >= 0.2) {
-    const acceptChance = elo >= 1700 ? 0 : 0.06;
-    if (Math.random() >= acceptChance) {
-      return {
-        accept: false,
-        thinkDelayMs,
-        declineReason: `${oppLabel} 評估局勢後拒絕和棋，傾向繼續對弈`,
-      };
-    }
-  }
-
   if (
-    (opts.plyCount < 16 || (opts.hiddenPieces !== undefined && opts.hiddenPieces >= 10)) &&
-    opts.botAdvantage > -1.2
+    (opts.plyCount < 28 || (opts.hiddenPieces !== undefined && opts.hiddenPieces >= 8)) &&
+    opts.botAdvantage > -1.4
   ) {
     return {
       accept: false,
       thinkDelayMs,
       declineReason:
-        opts.hiddenPieces !== undefined && opts.hiddenPieces >= 10
+        opts.hiddenPieces !== undefined && opts.hiddenPieces >= 8
           ? `${oppLabel} 婉拒提和：盤面尚有大量暗棋未翻，言和過早`
-          : `${oppLabel} 婉拒提和：雙方剛進入中局，請繼續較量`,
+          : `${oppLabel} 婉拒提和：勝負未分，請繼續較量`,
     };
   }
 
-  if (opts.botAdvantage <= -1.0) {
+  if (opts.botAdvantage <= -1.35) {
     return {
-      accept: Math.random() < 0.92,
+      accept: Math.random() < 0.78,
       thinkDelayMs,
       declineReason: `${oppLabel} 拒絕了和棋請求，想再拚一下翻盤機會`,
     };
   }
 
-  if (opts.botAdvantage < -0.35) {
+  if (opts.botAdvantage < -0.45) {
     return {
-      accept: Math.random() < 0.76,
+      accept: Math.random() < 0.38,
       thinkDelayMs,
-      declineReason: `${oppLabel} 思考後婉拒提和，決定繼續周旋`,
+      declineReason: `${oppLabel} 思考後婉拒提和，決定繼續周旋爭勝`,
     };
   }
 
-  const acceptProb = opts.plyCount >= 40 ? 0.7 : opts.plyCount >= 26 ? 0.44 : 0.2;
+  const acceptProb = opts.plyCount >= 56 ? 0.32 : opts.plyCount >= 40 ? 0.14 : 0.05;
+  void elo;
   return {
     accept: Math.random() < acceptProb,
     thinkDelayMs,
-    declineReason: `${oppLabel} 婉拒提和：局勢仍具變化，想繼續下完這盤`,
+    declineReason: `${oppLabel} 婉拒提和：局勢仍具變化，全力爭勝`,
   };
 }
 

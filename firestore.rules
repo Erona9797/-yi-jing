@@ -465,7 +465,7 @@ service cloud.firestore {
 
     // Owner-private player account and stats
     match /users/{userId} {
-      allow get: if isValidId(userId) && isOwner(userId);
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if false;
       allow create, update: if isValidId(userId)
         && isOwner(userId)
@@ -518,10 +518,9 @@ service cloud.firestore {
     // Directed friend requests: strictly scoped to sender & recipient, enforces target's allowFriendRequests privacy
     match /friendRequests/{requestId} {
       allow get: if isValidId(requestId)
-        && isSignedIn()
-        && request.auth.uid in resource.data.participants;
-      allow list: if isSignedIn()
-        && request.auth.uid in resource.data.participants;
+        && (isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants));
+      allow list: if isAdmin()
+        || (isSignedIn() && request.auth.uid in resource.data.participants);
       allow create: if isValidId(requestId)
         && isSignedIn()
         && isValidFriendRequest(request.resource.data, requestId)
@@ -555,17 +554,15 @@ service cloud.firestore {
           )
         );
       allow delete: if isValidId(requestId)
-        && isSignedIn()
-        && request.auth.uid in resource.data.participants;
+        && (isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants));
     }
 
     // Confirmed mutual friendships: requires an incoming friend request being accepted, strictly scoped to both participants
     match /friendships/{friendshipId} {
       allow get: if isValidId(friendshipId)
-        && isSignedIn()
-        && request.auth.uid in resource.data.participants;
-      allow list: if isSignedIn()
-        && request.auth.uid in resource.data.participants;
+        && (isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants));
+      allow list: if isAdmin()
+        || (isSignedIn() && request.auth.uid in resource.data.participants);
       allow create: if isValidId(friendshipId)
         && isSignedIn()
         && isValidFriendship(request.resource.data, friendshipId)
@@ -580,17 +577,15 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['profiles', 'updatedAt']);
       allow delete: if isValidId(friendshipId)
-        && isSignedIn()
-        && request.auth.uid in resource.data.participants;
+        && (isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants));
     }
 
     // 1-on-1 real-time direct chat threads
     match /chats/{chatId} {
       allow get: if isValidId(chatId)
-        && isSignedIn()
-        && request.auth.uid in resource.data.participants;
-      allow list: if isSignedIn()
-        && request.auth.uid in resource.data.participants;
+        && (isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants));
+      allow list: if isAdmin()
+        || (isSignedIn() && request.auth.uid in resource.data.participants);
       allow create: if isValidId(chatId)
         && isSignedIn()
         && isValidChatThread(request.resource.data, chatId)
@@ -613,14 +608,20 @@ service cloud.firestore {
             && canMessageTarget(otherParticipant(resource.data.participants), chatId)
           )
         );
-      allow delete: if false;
+      allow delete: if isValidId(chatId)
+        && (isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants));
 
       // Messages subcollection gated by parent chat membership & recipient privacy
       match /messages/{messageId} {
         allow get, list: if isValidId(chatId)
-          && isSignedIn()
-          && exists(/databases/$(database)/documents/chats/$(chatId))
-          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+          && (
+            isAdmin()
+            || (
+              isSignedIn()
+              && exists(/databases/$(database)/documents/chats/$(chatId))
+              && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+            )
+          );
         allow create: if isValidId(chatId)
           && isValidId(messageId)
           && isSignedIn()
@@ -632,7 +633,17 @@ service cloud.firestore {
             otherParticipant(getAfter(/databases/$(database)/documents/chats/$(chatId)).data.participants),
             chatId
           );
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if isValidId(chatId)
+          && isValidId(messageId)
+          && (
+            isAdmin()
+            || (
+              isSignedIn()
+              && exists(/databases/$(database)/documents/chats/$(chatId))
+              && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+            )
+          );
       }
     }
 
@@ -663,15 +674,23 @@ service cloud.firestore {
           'repliedAt',
           'updatedAt'
         ]);
-      allow delete: if isValidId(feedbackId) && isAdmin();
+      allow delete: if isValidId(feedbackId)
+        && (isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid));
     }
 
     // Public live matches for Spectator Lobby: authenticated users can read public playing rooms; participants manage their own room
     match /liveMatches/{matchId} {
       allow get, list: if isValidId(matchId)
-        && isSignedIn()
-        && resource.data.isPublic == true
-        && resource.data.status == 'playing';
+        && (
+          isAdmin()
+          || (
+            isSignedIn()
+            && (
+              (resource.data.isPublic == true && resource.data.status == 'playing')
+              || request.auth.uid in resource.data.participants
+            )
+          )
+        );
       allow create: if isValidId(matchId)
         && isSignedIn()
         && request.resource.data.keys().hasAll(['gameType', 'status', 'isPublic', 'participants', 'bottomPlayer', 'topPlayer', 'updatedAt'])
@@ -688,8 +707,14 @@ service cloud.firestore {
         && request.resource.data.gameType == resource.data.gameType
         && request.resource.data.status in ['playing', 'finished'];
       allow delete: if isValidId(matchId)
-        && isSignedIn()
-        && request.auth.uid in resource.data.participants;
+        && (isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participants));
+    }
+
+    // Transient human matchmaking queue (owner or admin can delete on cancel or account deletion)
+    match /matchmakingQueue/{userId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isValidId(userId) && isOwner(userId);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
     }
 
     // Globally unique nickname reservation index (doc ID is SHA-256 hex of normalized lowercase nickname; contains zero PII)

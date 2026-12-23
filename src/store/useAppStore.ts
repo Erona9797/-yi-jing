@@ -27,7 +27,10 @@ import {
   getMajorGroupIndexByElo,
   syncStatDrivenBadges,
 } from '../utils/badgeSystem';
+import { updateProfile as updateFirebaseAuthProfile } from 'firebase/auth';
+import { auth } from '../firebase';
 import {
+  deleteMatchRecordsFromCloud,
   loadBotLearningFromCloud,
   loadUserCloudState,
   saveBotLearningToCloud,
@@ -39,6 +42,7 @@ import {
   claimUniqueNickname,
   ensureUniqueNicknameForUser,
 } from '../services/usernameService';
+import { MAX_RECORDS_PER_GAME, pruneRecordsPerGame } from '../utils/recordRetention';
 import {
   exportCompactBotLearningSnapshot,
   getBotLearningMatchCount,
@@ -166,40 +170,18 @@ function resolveOpponentAvatar(name: string, savedUrl?: string, uid?: string): s
   return IMAGES.avatar_lin;
 }
 
-function getRecordSortKey(r: MatchRecord): number {
-  if (r.createdAt) {
-    const parsed = Date.parse(r.createdAt);
-    if (Number.isFinite(parsed)) return parsed;
-  }
-  const idMatch = r.id.match(/^rec-(\d{10,})$/);
-  if (idMatch) return Number(idMatch[1]);
-  if (r.date) {
-    const parsed = Date.parse(r.date);
-    if (Number.isFinite(parsed)) return parsed;
-  }
-  return 0;
-}
-
 function mergeMatchRecords(primary: MatchRecord[], secondary: MatchRecord[]): MatchRecord[] {
-  const map = new Map<string, MatchRecord>();
-  const add = (rec: MatchRecord) => {
+  const combined: MatchRecord[] = [];
+  const collect = (rec: MatchRecord) => {
     if (!rec || !rec.id || isLegacyDemoRecord(rec)) return;
-    const normalized: MatchRecord = {
+    combined.push({
       ...rec,
       opponentAvatar: resolveOpponentAvatar(rec.opponentName, rec.opponentAvatar, rec.opponentUid),
-    };
-    const existing = map.get(rec.id);
-    if (!existing) {
-      map.set(rec.id, normalized);
-    } else if (!existing.createdAt && normalized.createdAt) {
-      map.set(rec.id, { ...existing, createdAt: normalized.createdAt });
-    }
+    });
   };
-  for (const r of primary) add(r);
-  for (const r of secondary) add(r);
-  return Array.from(map.values())
-    .sort((a, b) => getRecordSortKey(b) - getRecordSortKey(a))
-    .slice(0, 60);
+  for (const r of primary) collect(r);
+  for (const r of secondary) collect(r);
+  return pruneRecordsPerGame(combined, MAX_RECORDS_PER_GAME).kept;
 }
 
 function resolveAccountDisplayName(
@@ -222,6 +204,9 @@ function mergeGameStats(
     const merged = { ...INITIAL_GAME_STATS[gameType], ...(saved?.[gameType] ?? {}) };
     return {
       ...merged,
+      peakElo: merged.elo,
+      weeklyEloDelta: 0,
+      weeklyGamesDelta: 0,
       imageUrl: INITIAL_GAME_STATS[gameType].imageUrl,
       rankTitle: resolveRankByElo(merged.elo).title,
       cultivationUnlocked: resolveCultivationUnlocked(merged.elo, merged.cultivationUnlocked),
@@ -597,11 +582,17 @@ export function useAppStore() {
 
           if (localIsNewer && cached) {
             const mergedRecords = mergeMatchRecords(cached.records, cleanedCloudRecords);
+            const keptIds = new Set(mergedRecords.map((r) => r.id));
+            const evictedCloudIds = cleanedCloudRecords
+              .filter((r) => !keptIds.has(r.id))
+              .map((r) => r.id);
             const nextLocalState: StoredState = {
               ...cached,
               profile: {
                 ...cached.profile,
                 name: effectiveName,
+                weeklyEloDelta: 0,
+                weeklyGamesDelta: 0,
               },
               settings: {
                 ...mergedSettings,
@@ -613,19 +604,30 @@ export function useAppStore() {
             };
             setState(nextLocalState);
             void persistAccount(uid, nextLocalState);
-            for (const rec of unsyncedLocalRecords.slice(0, 10)) {
+            for (const rec of unsyncedLocalRecords.filter((r) => keptIds.has(r.id)).slice(0, 10)) {
               void saveMatchRecordToCloud(uid, rec).catch(() => {});
+            }
+            if (evictedCloudIds.length > 0) {
+              void deleteMatchRecordsFromCloud(uid, evictedCloudIds);
             }
             void claimUniqueNickname(uid, nextLocalState.profile.name);
           } else {
             const mergedRecords = mergeMatchRecords(cleanedCloudRecords, unsyncedLocalRecords);
+            const keptIds = new Set(mergedRecords.map((r) => r.id));
+            const evictedCloudIds = cleanedCloudRecords
+              .filter((r) => !keptIds.has(r.id))
+              .map((r) => r.id);
             setState({
-              profile: cloudProfile,
+              profile: {
+                ...cloudProfile,
+                weeklyEloDelta: 0,
+                weeklyGamesDelta: 0,
+              },
               gameStats: mergedCloudGameStats,
               settings: mergedSettings,
               badges: mergeBadges(account.badges, mergedCloudGameStats),
               badgeTrackers: cached?.badgeTrackers ?? { ...DEFAULT_BADGE_TRACKERS },
-              activities: Array.isArray(account.activities) ? account.activities : [],
+              activities: Array.isArray(account.activities) ? account.activities.slice(0, 10) : [],
               notifications: [],
               completedLessons: Array.isArray(account.completedLessons)
                 ? account.completedLessons
@@ -633,8 +635,11 @@ export function useAppStore() {
               records: mergedRecords,
               localUpdatedAt: account.updatedAt ?? new Date().toISOString(),
             });
-            for (const rec of unsyncedLocalRecords.slice(0, 10)) {
+            for (const rec of unsyncedLocalRecords.filter((r) => keptIds.has(r.id)).slice(0, 10)) {
               void saveMatchRecordToCloud(uid, rec).catch(() => {});
+            }
+            if (evictedCloudIds.length > 0) {
+              void deleteMatchRecordsFromCloud(uid, evictedCloudIds);
             }
             setLastSyncedAt(account.updatedAt ?? new Date().toISOString());
             setCloudSyncStatus('synced');
@@ -752,6 +757,11 @@ export function useAppStore() {
 
   const updateProfile = useCallback(
     (patch: Partial<UserProfile>) => {
+      if (typeof patch.name === 'string' && patch.name.trim() && auth.currentUser) {
+        void updateFirebaseAuthProfile(auth.currentUser, {
+          displayName: patch.name.trim().slice(0, 40),
+        }).catch(() => {});
+      }
       setState((prev) => {
         const next: StoredState = {
           ...prev,
@@ -976,6 +986,10 @@ export function useAppStore() {
       };
 
       setState((prev) => {
+        const { kept: prunedRecords, evictedIds } = pruneRecordsPerGame(
+          [newRecord, ...prev.records],
+          MAX_RECORDS_PER_GAME
+        );
         let nextState: StoredState;
 
         if (payload.isPractice) {
@@ -989,7 +1003,7 @@ export function useAppStore() {
           };
           nextState = {
             ...prev,
-            records: [newRecord, ...prev.records],
+            records: prunedRecords,
             activities: [newActivity, ...prev.activities.slice(0, 7)],
             localUpdatedAt: nowIso,
           };
@@ -1001,7 +1015,6 @@ export function useAppStore() {
           const nextGameDraws = curGame.draws + (payload.result === 'draw' ? 1 : 0);
           const nextGameWinRate = Math.round((nextGameWins / nextGameTotal) * 100);
           const nextGameElo = Math.max(MIN_ELO_FLOOR, curGame.elo + eloDelta);
-          const nextGamePeak = Math.max(curGame.peakElo, nextGameElo);
           const nextStreak = payload.result === 'win' ? curGame.currentStreak + 1 : 0;
           const nextBestStreak = Math.max(curGame.bestStreak, nextStreak);
           const nextRank = resolveRankForGame(payload.gameType, nextGameElo).title;
@@ -1009,15 +1022,15 @@ export function useAppStore() {
           const updatedGame: GameProfileStats = {
             ...curGame,
             elo: nextGameElo,
-            peakElo: nextGamePeak,
+            peakElo: nextGameElo,
             rankTitle: nextRank,
             totalGames: nextGameTotal,
             wins: nextGameWins,
             losses: nextGameLosses,
             draws: nextGameDraws,
             winRate: nextGameWinRate,
-            weeklyEloDelta: curGame.weeklyEloDelta + eloDelta,
-            weeklyGamesDelta: curGame.weeklyGamesDelta + 1,
+            weeklyEloDelta: 0,
+            weeklyGamesDelta: 0,
             currentStreak: nextStreak,
             bestStreak: nextBestStreak,
             cultivationUnlocked: resolveCultivationUnlocked(nextGameElo, curGame.cultivationUnlocked),
@@ -1394,10 +1407,10 @@ export function useAppStore() {
               totalGames: sumTotal,
               wins: sumWins,
               winRate: overallWinRate,
-              weeklyEloDelta: prev.profile.weeklyEloDelta + eloDelta,
-              weeklyGamesDelta: prev.profile.weeklyGamesDelta + 1,
+              weeklyEloDelta: 0,
+              weeklyGamesDelta: 0,
             },
-            records: [newRecord, ...prev.records],
+            records: prunedRecords,
             activities: [newActivity, ...prev.activities.slice(0, 7)],
             notifications:
               extraNotifications.length > 0
@@ -1410,7 +1423,7 @@ export function useAppStore() {
         const uid = uidRef.current;
         if (uid) {
           void persistAccount(uid, nextState);
-          void saveMatchRecordToCloud(uid, newRecord).catch((err) => {
+          void saveMatchRecordToCloud(uid, newRecord, evictedIds).catch((err) => {
             setCloudSyncStatus('error');
             setCloudSyncError(formatFriendlySyncError(err));
           });
@@ -1480,9 +1493,9 @@ export function useAppStore() {
         const updatedGame: GameProfileStats = {
           ...liveGame,
           elo: liveRec.nextElo,
-          peakElo: Math.max(liveGame.peakElo, liveRec.nextElo),
+          peakElo: liveRec.nextElo,
           rankTitle: nextRank,
-          weeklyEloDelta: liveGame.weeklyEloDelta + liveRec.gained,
+          weeklyEloDelta: 0,
           cultivationUnlocked: resolveCultivationUnlocked(
             liveRec.nextElo,
             liveGame.cultivationUnlocked
@@ -1509,7 +1522,7 @@ export function useAppStore() {
             ...prev.profile,
             elo: highestElo,
             rankTitle: resolveRankByElo(highestElo).title,
-            weeklyEloDelta: prev.profile.weeklyEloDelta + liveRec.gained,
+            weeklyEloDelta: 0,
           },
           activities: [newActivity, ...prev.activities.slice(0, 7)],
           localUpdatedAt: nowIso,

@@ -893,7 +893,7 @@ export function isXiangqiBotSeverelyLost(board: XqBoard, aiSide: XqSide = 'black
   }
   const sign = aiSide === 'black' ? 1 : -1;
   const score = evaluateBoard(board) * sign;
-  return score <= -1150;
+  return score <= -1750;
 }
 
 function getXiangqiSearchConfig(

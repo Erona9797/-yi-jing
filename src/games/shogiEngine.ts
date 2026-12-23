@@ -762,7 +762,7 @@ export function isShogiBotSeverelyLost(
     }
   }
   const sign = aiSide === 'gote' ? 1 : -1;
-  return evaluateShogiPosition(board, hands) * sign <= -1450;
+  return evaluateShogiPosition(board, hands) * sign <= -2200;
 }
 
 function getShogiSearchConfig(band: BotRankBand): {

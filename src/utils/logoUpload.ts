@@ -86,10 +86,10 @@ export async function processLogoFile(file: File): Promise<string> {
   return canvas.toDataURL('image/jpeg', 0.9);
 }
 
-const AVATAR_DIMENSION = 192;
-const AVATAR_FALLBACK_DIMENSION = 144;
-const AVATAR_TARGET_CHARS = 36_000; // ~27 KB binary, ~36 KB base64 data URL
-const AVATAR_HARD_CHARS = 48_000;
+const AVATAR_DIMENSION = 128;
+const AVATAR_FALLBACK_DIMENSION = 96;
+const AVATAR_TARGET_CHARS = 16_000; // ~12 KB binary, ~16 KB base64 data URL
+const AVATAR_HARD_CHARS = 24_000; // ~18 KB binary hard cap
 
 function encodeAvatarCanvas(canvas: HTMLCanvasElement): string {
   // Prefer WebP when supported by the browser (typically 25-40% smaller than JPEG)
