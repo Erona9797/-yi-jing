@@ -191,10 +191,18 @@ interface PlayerStripProps {
   avatarUrl: string;
   avatarAlt: string;
   clockText: string;
+  totalClockUrgent?: boolean;
   turnClockText?: string;
   turnClockUrgent?: boolean;
   isActiveTurn: boolean;
   badges?: BotEquippedBadge[];
+}
+
+function parseClockSeconds(clockText?: string): number | null {
+  if (!clockText) return null;
+  const match = /^(\d+):(\d{2})$/.exec(clockText.trim());
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
 }
 
 export function PlayerStrip({
@@ -203,6 +211,7 @@ export function PlayerStrip({
   avatarUrl,
   avatarAlt,
   clockText,
+  totalClockUrgent,
   turnClockText,
   turnClockUrgent = false,
   isActiveTurn,
@@ -222,10 +231,30 @@ export function PlayerStrip({
         : 0
       : 0;
 
+  const totalClockSec = parseClockSeconds(clockText);
+  const turnClockSec = parseClockSeconds(turnClockText);
+  const isTotalLow =
+    isActiveTurn && (totalClockUrgent ?? (totalClockSec !== null && totalClockSec <= 120));
+  const isTurnLow =
+    isActiveTurn && (turnClockUrgent || (turnClockSec !== null && turnClockSec <= 30));
+  const isTimeCritical = isTotalLow || isTurnLow;
+  const isFinalCountdown =
+    isTimeCritical &&
+    ((turnClockSec !== null && turnClockSec <= 10) ||
+      (totalClockSec !== null && totalClockSec <= 30));
+  const stripUrgentClass = isFinalCountdown
+    ? 'animate-strip-urgent-ring-fast'
+    : 'animate-strip-urgent-ring';
+  const clockUrgentClass = isFinalCountdown
+    ? 'animate-clock-urgent-ring-fast'
+    : 'animate-clock-urgent-ring';
+
   return (
     <section
       className={`relative rounded-2xl px-3 py-1 sm:px-3.5 sm:py-1.5 flex items-center justify-between gap-2 border-2 transition-all duration-150 ${
-        isActiveTurn
+        isTimeCritical
+          ? `border-[#DC2626] bg-gradient-to-r from-[#FFFDF9] via-[#FDF5E3] to-[#F5E5C3]/75 ${stripUrgentClass}`
+          : isActiveTurn
           ? 'border-[#C89643] shadow-[0_6px_18px_rgba(110,74,24,0.16)] bg-gradient-to-r from-[#FFFDF9] via-[#FDF5E3] to-[#F5E5C3]/75'
           : 'imperial-card border-line'
       }`}
@@ -273,18 +302,22 @@ export function PlayerStrip({
       </div>
       <div className="flex flex-col items-end gap-0.5 shrink-0">
         <span
-          className={`px-3 py-1 rounded-full font-label text-label-md sm:text-label-lg tabular-nums ${
-            isActiveTurn
-              ? 'btn-imperial-walnut border border-[#E5BF73]/60'
-              : 'bg-surface-2 text-ink'
+          className={`px-3 py-1 rounded-full font-label text-label-md sm:text-label-lg tabular-nums border ${
+            isTotalLow
+              ? `btn-imperial-walnut border-[#DC2626] ${clockUrgentClass}`
+              : isActiveTurn
+              ? 'btn-imperial-walnut border-[#E5BF73]/60'
+              : 'bg-surface-2 border-transparent text-ink'
           }`}
         >
           {clockText}
         </span>
         {isActiveTurn && turnClockText && (
           <span
-            className={`font-label text-[10px] sm:text-[11px] tabular-nums pr-1 ${
-              turnClockUrgent ? 'text-danger font-bold animate-pulse' : 'text-ink-2'
+            className={`font-label text-[10px] sm:text-[11px] tabular-nums px-2 py-0.5 rounded-full border transition-all ${
+              isTurnLow
+                ? `bg-surface/95 text-ink font-semibold border-[#DC2626] ${clockUrgentClass}`
+                : 'border-transparent text-ink-2 pr-1'
             }`}
           >
             {t('match.turnClockPrefix', { clock: turnClockText })}
@@ -856,6 +889,7 @@ export function MatchLayout({
   const [menuOpen, setMenuOpen] = useState(false);
   const [evalModalOpen, setEvalModalOpen] = useState(false);
   const [pendingDangerAction, setPendingDangerAction] = useState<WalnutActionItem | null>(null);
+  const [pendingAbortConfirm, setPendingAbortConfirm] = useState(false);
   const [playerBubble, setPlayerBubble] = useState<string | null>(null);
   const [opponentBubble, setOpponentBubble] = useState<string | null>(null);
   const playerBubbleTimerRef = useRef<number | null>(null);
@@ -999,7 +1033,7 @@ export function MatchLayout({
     settings.volume,
   ]);
 
-  // Auto-dismiss pending resign confirmation if the match ends in the meantime, or on Escape
+  // Auto-dismiss pending resign/abort confirmation if the match ends or abort locks, or on Escape
   useEffect(() => {
     if (isMatchEnded && pendingDangerAction) {
       setPendingDangerAction(null);
@@ -1007,13 +1041,22 @@ export function MatchLayout({
   }, [isMatchEnded, pendingDangerAction]);
 
   useEffect(() => {
-    if (!pendingDangerAction) return;
+    if ((!canAbort || isMatchEnded) && pendingAbortConfirm) {
+      setPendingAbortConfirm(false);
+    }
+  }, [canAbort, isMatchEnded, pendingAbortConfirm]);
+
+  useEffect(() => {
+    if (!pendingDangerAction && !pendingAbortConfirm) return;
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') setPendingDangerAction(null);
+      if (ev.key === 'Escape') {
+        setPendingDangerAction(null);
+        setPendingAbortConfirm(false);
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [pendingDangerAction]);
+  }, [pendingDangerAction, pendingAbortConfirm]);
 
   return (
     <div className="min-h-[100dvh] flex flex-col">
@@ -1124,14 +1167,14 @@ export function MatchLayout({
                     aria-label={t('match.menuAria')}
                     className="absolute right-0 bottom-[calc(100%+8px)] z-40 w-56 imperial-card rounded-2xl p-1.5 shadow-2xl border-2 border-[#C89B4C]/85 flex flex-col gap-0.5"
                   >
-                    {/* Abort Match (allowed when 0 or 1 move has been played, no Elo penalty, no opponent approval) */}
+                    {/* Abort Match (allowed when 0 or 1 move has been played, requires double-confirmation to prevent misclick) */}
                     <button
                       type="button"
                       role="menuitem"
                       disabled={!canAbort}
                       onClick={() => {
                         setMenuOpen(false);
-                        abortHandler();
+                        setPendingAbortConfirm(true);
                       }}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-left hover:bg-primary-soft/75 disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
                     >
@@ -1330,6 +1373,62 @@ export function MatchLayout({
                 className="min-h-[44px] px-4 rounded-xl bg-gradient-to-b from-[#C6423C] to-[#942925] text-white font-title text-[14.5px] font-bold hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-md"
               >
                 {t('match.resignConfirmBtn')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Anti-Misclick Abort Match Double-Confirmation Modal */}
+      {pendingAbortConfirm && (
+        <div
+          className="fixed inset-0 z-50 bg-[#1B1108]/60 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="abort-confirm-title"
+          aria-describedby="abort-confirm-desc"
+          onClick={() => setPendingAbortConfirm(false)}
+        >
+          <div
+            className="w-full max-w-[360px] my-auto imperial-card rounded-3xl border-2 border-[#C89B4C] p-6 pb-7 shadow-2xl text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FBF2DC] border border-[#D4A857] text-[#8A5D19] flex items-center justify-center mb-3.5">
+              <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
+                exit_to_app
+              </span>
+            </div>
+            <h3
+              id="abort-confirm-title"
+              className="font-serif text-[20px] font-bold text-ink"
+            >
+              {t('match.abortConfirmTitle', { defaultValue: '確定要棄局嗎？' })}
+            </h3>
+            <p
+              id="abort-confirm-desc"
+              className="mt-2 font-body text-[14px] text-ink-2 leading-relaxed"
+            >
+              {t('match.abortConfirmBody', {
+                defaultValue: '棄局後將結束本局並返回大廳，不計勝負與積分，確定要離開嗎？',
+              })}
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingAbortConfirm(false)}
+                className="min-h-[44px] px-4 rounded-xl bg-surface border border-line text-ink font-title text-[14.5px] font-bold hover:bg-surface-2 active:scale-[0.98] transition-all cursor-pointer"
+              >
+                {t('match.abortCancel', { defaultValue: '繼續對局' })}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingAbortConfirm(false);
+                  abortHandler();
+                }}
+                className="min-h-[44px] px-4 rounded-xl btn-imperial-walnut font-title text-[14.5px] font-bold hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-md"
+              >
+                {t('match.abortConfirmBtn', { defaultValue: '確定棄局' })}
               </button>
             </div>
           </div>

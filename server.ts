@@ -5,12 +5,22 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response } from 'express';
-import nodemailer from 'nodemailer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT || 3000);
+function getCliFlagValue(flag: string): string | undefined {
+  const idx = process.argv.indexOf(flag);
+  if (idx !== -1 && idx + 1 < process.argv.length) {
+    return process.argv[idx + 1];
+  }
+  const eqPrefix = `${flag}=`;
+  const eqArg = process.argv.find((arg) => arg.startsWith(eqPrefix));
+  return eqArg ? eqArg.slice(eqPrefix.length) : undefined;
+}
+
+const PORT = Number(getCliFlagValue('--port') || process.env.PORT || 3000);
+const HOST = getCliFlagValue('--host') || '0.0.0.0';
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 // Locked server-side recipient & Firebase project ID (cannot be overridden by client requests)
@@ -299,6 +309,7 @@ async function dispatchFeedbackEmail(
   const smtpFrom =
     stripControlAndNewlines(process.env.SMTP_FROM, 160) || `弈境反饋系統 <${smtpUser}>`;
 
+  const { default: nodemailer } = await import('nodemailer');
   const transporter = nodemailer.createTransport({
     host: smtpHost,
     port: smtpPort,
@@ -473,17 +484,33 @@ async function startServer() {
     }
   });
 
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.status(200).json({ ok: true });
+  });
+
   if (!IS_PROD) {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        hmr: false,
-        watch: null,
-      },
-      appType: 'spa',
+    // Kick off Vite initialization in parallel so port 3000 binds immediately on cold starts
+    const viteReadyPromise = (async () => {
+      const { createServer: createViteServer } = await import('vite');
+      return createViteServer({
+        server: {
+          middlewareMode: true,
+          hmr: false,
+          watch: null,
+        },
+        appType: 'spa',
+      });
+    })();
+
+    viteReadyPromise.catch((err) => {
+      console.error('Vite middleware initialization failed:', err);
     });
-    app.use(vite.middlewares);
+
+    app.use((req, res, next) => {
+      viteReadyPromise
+        .then((vite) => vite.middlewares(req, res, next))
+        .catch((err) => next(err));
+    });
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir, { index: false }));
@@ -502,9 +529,12 @@ async function startServer() {
     });
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server listening on http://0.0.0.0:${PORT} (${IS_PROD ? 'production' : 'dev'})`);
+  httpServer.listen(PORT, HOST, () => {
+    console.log(`Server listening on http://${HOST}:${PORT} (${IS_PROD ? 'production' : 'dev'})`);
   });
 }
 
-void startServer();
+startServer().catch((err) => {
+  console.error('Fatal server startup error:', err);
+  process.exit(1);
+});

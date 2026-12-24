@@ -831,10 +831,13 @@ export function useAppStore() {
   }, []);
 
   const markAllNotificationsRead = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      notifications: prev.notifications.map((n) => ({ ...n, read: true })),
-    }));
+    setState((prev) => {
+      if (prev.notifications.every((n) => n.read)) return prev;
+      return {
+        ...prev,
+        notifications: prev.notifications.map((n) => (n.read ? n : { ...n, read: true })),
+      };
+    });
   }, []);
 
   const markLessonCompleted = useCallback(

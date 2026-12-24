@@ -2059,23 +2059,12 @@ export function InitialBoardExplorer({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Compact Header Card */}
-      <section className="rounded-card bg-surface border border-line px-5 py-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-headline text-title-lg text-ink">{guide.boardTitle}</h3>
-          <p className="font-body text-body-md text-ink-2 mt-0.5">{guide.firstMoveNote}</p>
-        </div>
-        <span className="font-label text-caption text-ink-2">
-          左側棋盤可隨時自由試走 · 右側教導語自由翻閱不互相鎖定
-        </span>
-      </section>
-
       {/* DECOUPLED TWO-COLUMN WORKSPACE:
           LEFT  = Completely Free Interactive Sandbox Board (never locked by right panel)
           RIGHT = Independent Reading Guide (never resets or dims the left sandbox) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* LEFT: INDEPENDENT INTERACTIVE BOARD STAGE */}
-        <div className="lg:col-span-7 rounded-card bg-surface border border-line p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="lg:col-span-7 rounded-2xl imperial-card p-3.5 sm:p-5 flex flex-col gap-3">
           {/* Board Mode Controls + Reset (fixed min-height prevents vertical jump) */}
           <div className="flex flex-wrap items-center justify-between gap-2 min-h-[42px]">
             <div className="inline-flex flex-wrap p-1 rounded-xl bg-surface-2 border border-line gap-1">
@@ -2387,12 +2376,12 @@ export function InitialBoardExplorer({
         </div>
 
         {/* RIGHT: INDEPENDENT TEACHING GUIDE PANEL (NEVER LOCKS OR RESETS LEFT SANDBOX) */}
-        <aside className="lg:col-span-5 rounded-card bg-surface border border-line p-5 flex flex-col gap-4">
+        <aside className="lg:col-span-5 rounded-2xl imperial-card p-4 sm:p-5 flex flex-col gap-4">
           {/* Right-Panel Own Selector Strip */}
-          <div className="pb-3 border-b border-line flex flex-col gap-2.5">
+          <div className="pb-3 border-b border-line/80 flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-label-md text-ink">教導語與棋子規則</span>
-              <span className="font-label text-caption text-ink-2">自由翻閱・不鎖定棋盤</span>
+              <span className="font-headline text-title-md text-ink">棋子與規則圖鑑</span>
+              <span className="font-label text-[11px] text-ink-2 truncate">{guide.firstMoveNote}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="教導語目錄">
@@ -2531,35 +2520,35 @@ export function InitialBoardExplorer({
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3">
-                <div className="rounded-xl bg-surface-2/60 border border-line p-3.5">
-                  <div className="font-label text-label-md text-primary">1. 怎麼走？</div>
-                  <p className="font-body text-body-md text-ink mt-1 leading-relaxed">
+              <dl className="divide-y divide-line/70">
+                <div className="py-2.5 first:pt-0">
+                  <dt className="font-label text-caption text-primary">1. 怎麼走</dt>
+                  <dd className="font-body text-body-md text-ink mt-0.5 leading-relaxed">
                     {activeGuidePiece.moveRule}
-                  </p>
+                  </dd>
                 </div>
 
-                <div className="rounded-xl bg-surface-2/60 border border-line p-3.5">
-                  <div className="font-label text-label-md text-primary">2. 怎麼吃子／得分？</div>
-                  <p className="font-body text-body-md text-ink mt-1 leading-relaxed">
+                <div className="py-2.5">
+                  <dt className="font-label text-caption text-primary">2. 怎麼吃子／得分</dt>
+                  <dd className="font-body text-body-md text-ink mt-0.5 leading-relaxed">
                     {activeGuidePiece.captureRule}
-                  </p>
+                  </dd>
                 </div>
 
-                <div className="rounded-xl bg-surface-2/60 border border-line p-3.5">
-                  <div className="font-label text-label-md text-primary">3. 開局站哪裡？</div>
-                  <p className="font-body text-body-md text-ink mt-1 leading-relaxed">
+                <div className="py-2.5">
+                  <dt className="font-label text-caption text-primary">3. 開局位置</dt>
+                  <dd className="font-body text-body-md text-ink mt-0.5 leading-relaxed">
                     {activeGuidePiece.initialStatusText}
-                  </p>
+                  </dd>
                 </div>
 
-                <div className="rounded-xl bg-surface-2/60 border border-line p-3.5">
-                  <div className="font-label text-label-md text-primary">4. 新手必記重點</div>
-                  <p className="font-body text-body-md text-ink mt-1 leading-relaxed">
+                <div className="py-2.5 last:pb-0">
+                  <dt className="font-label text-caption text-[#8F5B14]">4. 新手重點</dt>
+                  <dd className="font-body text-body-md text-ink mt-0.5 leading-relaxed">
                     {activeGuidePiece.specialNote}
-                  </p>
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
               {/* Optional on-demand shortcut to show this piece's open-board diagram on the left */}
               <div className="flex flex-wrap items-center gap-2 pt-1">

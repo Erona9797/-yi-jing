@@ -1,6 +1,6 @@
 // Procedural multi-genre illustrated SVG avatar generators for 《弈境》.
-// Produces 310+ visually distinct, zero-repeat avatars across 8 rich styles:
-// Landscapes, Anime Portraits, Cute Pets, Architecture & Skylines,
+// Produces 628 visually distinct, zero-repeat avatars across 8 rich styles:
+// Landscapes, Anime Portraits, Cute Pets, World Architecture & Skylines,
 // Flowers & Botanicals, Cosmic Space, Cozy Lifestyle, and Classical Art.
 
 function svgUri(svg: string): string {
@@ -8,9 +8,9 @@ function svgUri(svg: string): string {
 }
 
 /* ============================================================================
- * 1. LANDSCAPES (52 unique scenic avatars)
+ * 1. LANDSCAPES (92 unique scenic avatars)
  * ============================================================================ */
-type LandscapeType = 'alpine' | 'coast' | 'aurora' | 'blossomHill' | 'desert' | 'inkPeak';
+type LandscapeType = 'alpine' | 'coast' | 'aurora' | 'blossomHill' | 'desert' | 'inkPeak' | 'waterfall' | 'canyonSunset';
 
 interface LandscapeSpec {
   type: LandscapeType;
@@ -87,6 +87,49 @@ const LANDSCAPE_SPECS: LandscapeSpec[] = [
   { type: 'inkPeak', skyTop: '#242F3D', skyMid: '#3E5166', skyBot: '#6B8299', celestial: '#F5E6B8', celestialX: 88, celestialY: 28, farColor: '#4B6075', midColor: '#2B3B4D', nearColor: '#141D29', waterColor: '#8CA3BA', accent: '#F5E6B8', isNight: true },
   { type: 'inkPeak', skyTop: '#F2EEF5', skyMid: '#DFD6E8', skyBot: '#C4B5D4', celestial: '#B83D5E', celestialX: 36, celestialY: 32, farColor: '#8C81A3', midColor: '#564B6E', nearColor: '#29223B', waterColor: '#F2EDF7', accent: '#B83D5E' },
   { type: 'inkPeak', skyTop: '#F5EFE6', skyMid: '#E8D6BE', skyBot: '#D4B690', celestial: '#C94A29', celestialX: 68, celestialY: 32, farColor: '#9C8A78', midColor: '#665445', nearColor: '#33271E', waterColor: '#F5EEE4', accent: '#C94A29' },
+  // Waterfall valleys (12)
+  { type: 'waterfall', skyTop: '#246B7A', skyMid: '#6EC2C9', skyBot: '#DDF7F5', celestial: '#FFFBE0', celestialX: 88, celestialY: 26, farColor: '#3D7A63', midColor: '#295E4B', nearColor: '#173B30', waterColor: '#99E8F2', accent: '#E8FCFF' },
+  { type: 'waterfall', skyTop: '#1A3459', skyMid: '#4C7FB0', skyBot: '#C4E4F7', celestial: '#FFF7D6', celestialX: 34, celestialY: 28, farColor: '#486E5C', midColor: '#2D4F44', nearColor: '#1A332C', waterColor: '#8AD9F5', accent: '#FFFFFF' },
+  { type: 'waterfall', skyTop: '#3B2854', skyMid: '#B86278', skyBot: '#FAD0A2', celestial: '#FFEBB5', celestialX: 76, celestialY: 32, farColor: '#5B4666', midColor: '#3E2E4D', nearColor: '#241A33', waterColor: '#D6B8FA', accent: '#FFF2FA' },
+  { type: 'waterfall', skyTop: '#0E1C36', skyMid: '#1F3F6B', skyBot: '#5A89B8', celestial: '#FFF5CC', celestialX: 94, celestialY: 26, farColor: '#224052', midColor: '#152B3B', nearColor: '#0C1A26', waterColor: '#7BD8F2', accent: '#E0FAFF', isNight: true },
+  { type: 'waterfall', skyTop: '#4A7542', skyMid: '#8EC47E', skyBot: '#E8F7D4', celestial: '#FFF9CC', celestialX: 28, celestialY: 28, farColor: '#4E8254', midColor: '#31613C', nearColor: '#1B3D24', waterColor: '#A8F0EA', accent: '#F2FFFD' },
+  { type: 'waterfall', skyTop: '#5E3852', skyMid: '#D97B73', skyBot: '#FDE0B6', celestial: '#FFF5C4', celestialX: 62, celestialY: 30, farColor: '#6E4C4B', midColor: '#4A3134', nearColor: '#2B1B20', waterColor: '#FFC9B8', accent: '#FFF5EE' },
+  { type: 'waterfall', skyTop: '#1F576E', skyMid: '#55A8BA', skyBot: '#CBEFF0', celestial: '#FFF9D9', celestialX: 46, celestialY: 26, farColor: '#3A7368', midColor: '#25544E', nearColor: '#143332', waterColor: '#8AE8E2', accent: '#F0FFFF' },
+  { type: 'waterfall', skyTop: '#2D3A6E', skyMid: '#7282C2', skyBot: '#D9DDF7', celestial: '#FFF6D1', celestialX: 90, celestialY: 30, farColor: '#4E5B85', midColor: '#333D61', nearColor: '#1C223D', waterColor: '#A8C8FF', accent: '#F2F7FF' },
+  { type: 'waterfall', skyTop: '#193D38', skyMid: '#3C8577', skyBot: '#B8EBDC', celestial: '#FFFBE6', celestialX: 38, celestialY: 24, farColor: '#2D6659', midColor: '#1D473F', nearColor: '#102B27', waterColor: '#78F0DC', accent: '#EAFFFB' },
+  { type: 'waterfall', skyTop: '#3A2338', skyMid: '#944D6B', skyBot: '#F2B5A7', celestial: '#FFE9B8', celestialX: 82, celestialY: 34, farColor: '#613E52', midColor: '#42283B', nearColor: '#261524', waterColor: '#F5C4D4', accent: '#FFF5F8' },
+  { type: 'waterfall', skyTop: '#14263B', skyMid: '#2E5B7D', skyBot: '#8AC2D9', celestial: '#F2FAFF', celestialX: 26, celestialY: 26, farColor: '#2C4E5E', midColor: '#1B3645', nearColor: '#0E202B', waterColor: '#94E0F5', accent: '#F0FCFF', isNight: true },
+  { type: 'waterfall', skyTop: '#546E3A', skyMid: '#9EB86B', skyBot: '#F0F5C9', celestial: '#FFF8C4', celestialX: 72, celestialY: 28, farColor: '#5B7842', midColor: '#3D572B', nearColor: '#233617', waterColor: '#B5F0E3', accent: '#F7FFFC' },
+  // Red-rock canyons & golden mesas (12)
+  { type: 'canyonSunset', skyTop: '#242254', skyMid: '#C95247', skyBot: '#FAD07A', celestial: '#FFF2B8', celestialX: 64, celestialY: 42, farColor: '#B84A39', midColor: '#8C3227', nearColor: '#571C17', waterColor: '#3B668C', accent: '#FFE29E' },
+  { type: 'canyonSunset', skyTop: '#1A3E6B', skyMid: '#599AD4', skyBot: '#F5D6A3', celestial: '#FFF7CC', celestialX: 90, celestialY: 28, farColor: '#CC6842', midColor: '#A3482B', nearColor: '#6B2B19', waterColor: '#2E78A6', accent: '#FFF0C2' },
+  { type: 'canyonSunset', skyTop: '#3E1C47', skyMid: '#B8456A', skyBot: '#F7A972', celestial: '#FFE6A3', celestialX: 34, celestialY: 36, farColor: '#A63D52', midColor: '#7A273D', nearColor: '#4A1426', waterColor: '#4F356E', accent: '#FFD49E' },
+  { type: 'canyonSunset', skyTop: '#121936', skyMid: '#2F3D73', skyBot: '#8C6E94', celestial: '#FFF4C9', celestialX: 84, celestialY: 28, farColor: '#6B4961', midColor: '#4A2F47', nearColor: '#29182B', waterColor: '#263866', accent: '#FFEBC2', isNight: true },
+  { type: 'canyonSunset', skyTop: '#2F5266', skyMid: '#7FA3AD', skyBot: '#F5CFA0', celestial: '#FFF6CF', celestialX: 50, celestialY: 34, farColor: '#C4774B', midColor: '#995432', nearColor: '#63321C', waterColor: '#3C7585', accent: '#FFEBB8' },
+  { type: 'canyonSunset', skyTop: '#4A222E', skyMid: '#C95E45', skyBot: '#FCE28F', celestial: '#FFF5BF', celestialX: 74, celestialY: 40, farColor: '#B34D34', midColor: '#853121', nearColor: '#521B12', waterColor: '#455A7A', accent: '#FFE699' },
+  { type: 'canyonSunset', skyTop: '#223859', skyMid: '#5982B3', skyBot: '#E8C39E', celestial: '#FFF6D4', celestialX: 28, celestialY: 30, farColor: '#B86E4B', midColor: '#8C4C31', nearColor: '#592E1C', waterColor: '#2C638C', accent: '#FFF0C4' },
+  { type: 'canyonSunset', skyTop: '#301E4A', skyMid: '#8C4B78', skyBot: '#F2B88C', celestial: '#FFEBAD', celestialX: 60, celestialY: 38, farColor: '#9E4C5C', midColor: '#733142', nearColor: '#451A28', waterColor: '#42366E', accent: '#FFDC9E' },
+  { type: 'canyonSunset', skyTop: '#1B4A4F', skyMid: '#579E99', skyBot: '#F2DFB0', celestial: '#FFF9D6', celestialX: 88, celestialY: 28, farColor: '#CC7D4B', midColor: '#A15B32', nearColor: '#69371B', waterColor: '#287A7D', accent: '#FFF2C2' },
+  { type: 'canyonSunset', skyTop: '#29172E', skyMid: '#7D3549', skyBot: '#EB9665', celestial: '#FFE69E', celestialX: 40, celestialY: 36, farColor: '#9C423B', midColor: '#702A28', nearColor: '#421617', waterColor: '#3D2E54', accent: '#FFD694' },
+  { type: 'canyonSunset', skyTop: '#14243B', skyMid: '#365A85', skyBot: '#B89B96', celestial: '#FFF3C4', celestialX: 92, celestialY: 26, farColor: '#7A565E', midColor: '#573945', nearColor: '#331E2B', waterColor: '#244A73', accent: '#FFEDC4', isNight: true },
+  { type: 'canyonSunset', skyTop: '#4A3163', skyMid: '#BF696B', skyBot: '#FCE09B', celestial: '#FFF5BD', celestialX: 54, celestialY: 40, farColor: '#B85A42', midColor: '#8C3D2B', nearColor: '#572217', waterColor: '#4A5D85', accent: '#FFE8A3' },
+  // Additional global scenic palettes (16: alpine/coast/aurora/blossom/ink)
+  { type: 'alpine', skyTop: '#142E4F', skyMid: '#4A8EC2', skyBot: '#E8F6FF', celestial: '#FFF8D6', celestialX: 60, celestialY: 26, farColor: '#5A84A8', midColor: '#365C7D', nearColor: '#1B364F', waterColor: '#2D6B99', accent: '#FFFFFF' },
+  { type: 'alpine', skyTop: '#3B1E4A', skyMid: '#B5536E', skyBot: '#FFD0A6', celestial: '#FFF0BA', celestialX: 44, celestialY: 38, farColor: '#6E3E5B', midColor: '#4D2642', nearColor: '#2B1329', waterColor: '#4A2B52', accent: '#FFF0E6' },
+  { type: 'alpine', skyTop: '#1B3D32', skyMid: '#52997E', skyBot: '#D8F2E2', celestial: '#FFFCE3', celestialX: 84, celestialY: 28, farColor: '#497A6B', midColor: '#2B574B', nearColor: '#15332C', waterColor: '#296E62', accent: '#F2FFF9' },
+  { type: 'alpine', skyTop: '#0B142B', skyMid: '#1C305E', skyBot: '#5773A8', celestial: '#F5F9FF', celestialX: 30, celestialY: 26, farColor: '#2D4373', midColor: '#1A2A4F', nearColor: '#0E1730', waterColor: '#1B325E', accent: '#E6F2FF', isNight: true },
+  { type: 'coast', skyTop: '#244A85', skyMid: '#68B2E3', skyBot: '#FFF0C2', celestial: '#FFF7C9', celestialX: 42, celestialY: 46, farColor: '#256B9C', midColor: '#1B507A', nearColor: '#24453B', waterColor: '#2E82B5', accent: '#FFF2B8' },
+  { type: 'coast', skyTop: '#361F4D', skyMid: '#9E4B7D', skyBot: '#FFB899', celestial: '#FFEBA8', celestialX: 80, celestialY: 50, farColor: '#4A2E66', midColor: '#331E4A', nearColor: '#1E102E', waterColor: '#5C3875', accent: '#FFDBA6' },
+  { type: 'coast', skyTop: '#144D5E', skyMid: '#42A8B3', skyBot: '#DCF7F2', celestial: '#FFFBE0', celestialX: 70, celestialY: 30, farColor: '#1F7B87', midColor: '#155C69', nearColor: '#364F3B', waterColor: '#2995A1', accent: '#F5FFFF' },
+  { type: 'aurora', skyTop: '#091426', skyMid: '#14334F', skyBot: '#245870', celestial: '#47FFB8', celestialX: 38, celestialY: 24, farColor: '#1B3D54', midColor: '#11293B', nearColor: '#091824', waterColor: '#14364A', accent: '#6BA6FF', isNight: true },
+  { type: 'aurora', skyTop: '#150B2B', skyMid: '#311B5C', skyBot: '#522C80', celestial: '#B87BFF', celestialX: 80, celestialY: 26, farColor: '#33205C', midColor: '#20133D', nearColor: '#120A24', waterColor: '#291A4F', accent: '#5CF2D6', isNight: true },
+  { type: 'aurora', skyTop: '#081C1C', skyMid: '#13423D', skyBot: '#246B5E', celestial: '#8AFF80', celestialX: 50, celestialY: 22, farColor: '#184740', midColor: '#0F2E2A', nearColor: '#081C19', waterColor: '#143D38', accent: '#42E8FF', isNight: true },
+  { type: 'blossomHill', skyTop: '#4A7BC2', skyMid: '#9CC7F5', skyBot: '#FFF0F5', celestial: '#FFF9D1', celestialX: 40, celestialY: 28, farColor: '#7DA870', midColor: '#5B8C4F', nearColor: '#3B6933', waterColor: '#FF85B3', accent: '#FFD6E6' },
+  { type: 'blossomHill', skyTop: '#5E3B59', skyMid: '#C97A7E', skyBot: '#FCE2C2', celestial: '#FFF2BD', celestialX: 74, celestialY: 32, farColor: '#9C5E44', midColor: '#78402C', nearColor: '#4F2518', waterColor: '#F26444', accent: '#FFC46B' },
+  { type: 'blossomHill', skyTop: '#22596E', skyMid: '#6CB8BA', skyBot: '#E8F7E6', celestial: '#FFFCE3', celestialX: 54, celestialY: 26, farColor: '#669E73', midColor: '#447D54', nearColor: '#285938', waterColor: '#FF9EB8', accent: '#FFE0EA' },
+  { type: 'desert', skyTop: '#242954', skyMid: '#9E4B59', skyBot: '#F7C47E', celestial: '#FFF0B5', celestialX: 46, celestialY: 38, farColor: '#BD6E48', midColor: '#964E31', nearColor: '#662F1B', waterColor: '#3B180E', accent: '#FFE3A3' },
+  { type: 'inkPeak', skyTop: '#F0F5F2', skyMid: '#D4E6DF', skyBot: '#B0CFC4', celestial: '#C94238', celestialX: 78, celestialY: 30, farColor: '#75998F', midColor: '#3E665E', nearColor: '#1A3632', waterColor: '#EDF5F2', accent: '#C94238' },
+  { type: 'inkPeak', skyTop: '#1F2536', skyMid: '#374461', skyBot: '#6C7D9E', celestial: '#FFE6A8', celestialX: 42, celestialY: 28, farColor: '#485978', midColor: '#2A364F', nearColor: '#141B2B', waterColor: '#8B9CB8', accent: '#FFE6A8', isNight: true },
 ];
 
 function buildLandscapeAvatar(spec: LandscapeSpec, idx: number): string {
@@ -172,6 +215,35 @@ function buildLandscapeAvatar(spec: LandscapeSpec, idx: number): string {
     </svg>`);
   }
 
+  if (spec.type === 'waterfall') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${spec.skyTop}"/><stop offset="56%" stop-color="${spec.skyMid}"/><stop offset="100%" stop-color="${spec.skyBot}"/></linearGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/>${stars}
+      <circle cx="${spec.celestialX}" cy="${spec.celestialY}" r="13" fill="${spec.celestial}" opacity="0.9"/>
+      <path d="M0 54h46l6 44H0zM82 50h46v48H76z" fill="${spec.farColor}"/>
+      <rect x="48" y="54" width="32" height="52" fill="${spec.waterColor}"/>
+      <path d="M54 54v50M64 54v52M73 54v48" stroke="${spec.accent}" stroke-width="2.5" opacity="0.8"/>
+      <path d="M0 72q22-10 44 4v52H0zM84 68q22-10 44 4v56H84z" fill="${spec.midColor}"/>
+      <rect y="98" width="128" height="30" fill="${spec.nearColor}"/>
+      <ellipse cx="64" cy="104" rx="28" ry="8" fill="${spec.waterColor}" opacity="0.85"/>
+      <ellipse cx="64" cy="102" rx="18" ry="4.5" fill="${spec.accent}" opacity="0.85"/>
+    </svg>`);
+  }
+
+  if (spec.type === 'canyonSunset') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${spec.skyTop}"/><stop offset="52%" stop-color="${spec.skyMid}"/><stop offset="100%" stop-color="${spec.skyBot}"/></linearGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/>${stars}
+      <circle cx="${spec.celestialX}" cy="${spec.celestialY}" r="15" fill="${spec.celestial}" opacity="0.92"/>
+      <polygon points="0,78 14,56 42,56 54,78 74,78 86,52 114,52 128,78 128,96 0,96" fill="${spec.farColor}"/>
+      <polygon points="0,90 22,70 46,70 58,92 0,98" fill="${spec.midColor}"/>
+      <polygon points="72,94 86,68 112,68 128,88 128,98 72,98" fill="${spec.midColor}"/>
+      <rect y="92" width="128" height="36" fill="${spec.nearColor}"/>
+      <path d="M56 92c8 10 4 22-8 36h32c-10-14-12-26-4-36z" fill="${spec.waterColor}"/>
+      <path d="M62 96q3 8-2 16" fill="none" stroke="${spec.accent}" stroke-width="2" opacity="0.7"/>
+    </svg>`);
+  }
+
   // inkPeak
   return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
     <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${spec.skyTop}"/><stop offset="55%" stop-color="${spec.skyMid}"/><stop offset="100%" stop-color="${spec.skyBot}"/></linearGradient></defs>
@@ -187,11 +259,11 @@ function buildLandscapeAvatar(spec: LandscapeSpec, idx: number): string {
 }
 
 /* ============================================================================
- * 2. ANIME CHARACTER PORTRAITS (60 unique stylized anime avatars)
+ * 2. ANIME CHARACTER PORTRAITS (130 unique stylized anime avatars)
  * ============================================================================ */
-type HairStyle = 'twintails' | 'longWavy' | 'spiky' | 'bob' | 'ponytail' | 'wolfCut';
+type HairStyle = 'twintails' | 'longWavy' | 'spiky' | 'bob' | 'ponytail' | 'wolfCut' | 'braid' | 'curlyShort';
 type OutfitStyle = 'blazer' | 'kimono' | 'hoodie' | 'cloak' | 'scarf';
-type AnimeAccessory = 'none' | 'catEars' | 'foxEars' | 'glasses' | 'ribbon' | 'headphones';
+type AnimeAccessory = 'none' | 'catEars' | 'foxEars' | 'glasses' | 'ribbon' | 'headphones' | 'beretHat' | 'starPin';
 
 interface AnimePalette {
   bg1: string;
@@ -218,18 +290,31 @@ const ANIME_PALETTES: AnimePalette[] = [
   { bg1: '#FADCD9', bg2: '#D4A5C7', hair: '#8F3E52', hairHi: '#BF6278', eye: '#C94462', skin: '#FFEAE0', outfit: '#472231', accent: '#F7C873', fx: 'petals' },
   { bg1: '#1F2933', bg2: '#486075', hair: '#242930', hairHi: '#48525E', eye: '#E09F3E', skin: '#F7D9C1', outfit: '#2A343E', accent: '#E09F3E', fx: 'bokeh' },
   { bg1: '#CDEEFF', bg2: '#85B8F2', hair: '#F2D379', hairHi: '#FFF0B8', eye: '#3B7DD8', skin: '#FFF0E3', outfit: '#274978', accent: '#FF758F', fx: 'stars' },
+  // 12 additional rich anime palettes for global variety
+  { bg1: '#1C1433', bg2: '#4F2C7A', hair: '#C7B8FF', hairHi: '#EFE8FF', eye: '#A855F7', skin: '#FFF0E8', outfit: '#2D1D4D', accent: '#F5C451', fx: 'moon' },
+  { bg1: '#D6FAF0', bg2: '#7CD4C8', hair: '#1E4A4A', hairHi: '#3A7D7D', eye: '#18A89B', skin: '#FFE6D4', outfit: '#1F3B3D', accent: '#FF8A65', fx: 'bokeh' },
+  { bg1: '#FFE2D6', bg2: '#F5A69E', hair: '#A63A32', hairHi: '#D96459', eye: '#E08E2B', skin: '#FFE8D9', outfit: '#542024', accent: '#FFE082', fx: 'petals' },
+  { bg1: '#142642', bg2: '#3B6DA6', hair: '#EBF2FA', hairHi: '#FFFFFF', eye: '#E85D75', skin: '#FCE5D8', outfit: '#1A2E4D', accent: '#64D2FF', fx: 'stars' },
+  { bg1: '#F7EBD2', bg2: '#D6B882', hair: '#4A3326', hairHi: '#785642', eye: '#3D8268', skin: '#F7D7BE', outfit: '#33473C', accent: '#D9534F', fx: 'bokeh' },
+  { bg1: '#2B1B2E', bg2: '#7D3554', hair: '#2B2029', hairHi: '#594154', eye: '#F26B8A', skin: '#FFE8DD', outfit: '#3B1F2E', accent: '#F7C95C', fx: 'moon' },
+  { bg1: '#DCF2FF', bg2: '#94C2F5', hair: '#2A4E7A', hairHi: '#4E7DB8', eye: '#2C8CE8', skin: '#FFF0E3', outfit: '#1F3859', accent: '#FFB74D', fx: 'petals' },
+  { bg1: '#222E26', bg2: '#466E56', hair: '#E3C37D', hairHi: '#FFF0BD', eye: '#42B874', skin: '#FCE4D0', outfit: '#1D3628', accent: '#F29F4B', fx: 'stars' },
+  { bg1: '#F5E0FA', bg2: '#C79EE6', hair: '#4B2E66', hairHi: '#78509E', eye: '#D957A8', skin: '#FFF0E8', outfit: '#2E1E42', accent: '#7AE8FF', fx: 'stars' },
+  { bg1: '#1A242E', bg2: '#3B5266', hair: '#C96A42', hairHi: '#F0946C', eye: '#38B2AC', skin: '#F7D8C1', outfit: '#263340', accent: '#F5C451', fx: 'bokeh' },
+  { bg1: '#FFF2DC', bg2: '#F2B885', hair: '#3B2838', hairHi: '#6B4A66', eye: '#C94B6E', skin: '#F5D2B8', outfit: '#6E2B3E', accent: '#FFE082', fx: 'petals' },
+  { bg1: '#131D30', bg2: '#29486E', hair: '#7CE0D3', hairHi: '#B8FFF5', eye: '#F5A623', skin: '#FCE7DB', outfit: '#1B2B42', accent: '#FF7896', fx: 'moon' },
 ];
 
-const HAIR_STYLES: HairStyle[] = ['twintails', 'longWavy', 'spiky', 'bob', 'ponytail', 'wolfCut'];
+const HAIR_STYLES: HairStyle[] = ['twintails', 'longWavy', 'spiky', 'bob', 'ponytail', 'wolfCut', 'braid', 'curlyShort'];
 const OUTFIT_STYLES: OutfitStyle[] = ['blazer', 'kimono', 'hoodie', 'cloak', 'scarf'];
-const ACCESSORIES: AnimeAccessory[] = ['none', 'catEars', 'foxEars', 'glasses', 'ribbon', 'headphones'];
+const ACCESSORIES: AnimeAccessory[] = ['none', 'catEars', 'foxEars', 'glasses', 'ribbon', 'headphones', 'beretHat', 'starPin'];
 
 function buildAnimeAvatar(idx: number): string {
   const g = `an${idx}`;
   const pal = ANIME_PALETTES[idx % ANIME_PALETTES.length];
-  const hairStyle = HAIR_STYLES[Math.floor(idx / 10) % HAIR_STYLES.length];
-  const outfit = OUTFIT_STYLES[(idx * 2 + Math.floor(idx / 6)) % OUTFIT_STYLES.length];
-  const acc = ACCESSORIES[(idx + Math.floor(idx / 12) * 2) % ACCESSORIES.length];
+  const hairStyle = HAIR_STYLES[(Math.floor(idx / 8) + idx * 3) % HAIR_STYLES.length];
+  const outfit = OUTFIT_STYLES[(idx + Math.floor(idx / 11) * 2) % OUTFIT_STYLES.length];
+  const acc = ACCESSORIES[(Math.floor(idx / 6) + idx * 5) % ACCESSORIES.length];
 
   const fxSvg =
     pal.fx === 'moon'
@@ -251,6 +336,10 @@ function buildAnimeAvatar(idx: number): string {
       ? `<path d="M28 58c0-24 15-38 36-38s36 14 36 38c0 16-6 28-14 35H42c-8-7-14-19-14-35z" fill="${pal.hair}"/>`
       : hairStyle === 'spiky'
       ? `<path d="M26 56l-6-10 10-6-2-14 14-2 10-10 12 6 12-6 10 10 14 2-2 14 10 6-6 10-6 32H32z" fill="${pal.hair}"/>`
+      : hairStyle === 'braid'
+      ? `<path d="M26 58c0-25 16-39 38-39s38 14 38 39l-8 34H34z" fill="${pal.hair}"/><circle cx="34" cy="90" r="8" fill="${pal.hairHi}"/><circle cx="32" cy="103" r="7" fill="${pal.hair}"/><circle cx="33" cy="115" r="5.5" fill="${pal.hairHi}"/><circle cx="33" cy="121" r="3" fill="${pal.accent}"/>`
+      : hairStyle === 'curlyShort'
+      ? `<circle cx="32" cy="48" r="14" fill="${pal.hair}"/><circle cx="96" cy="48" r="14" fill="${pal.hair}"/><circle cx="42" cy="30" r="16" fill="${pal.hair}"/><circle cx="86" cy="30" r="16" fill="${pal.hair}"/><circle cx="64" cy="26" r="18" fill="${pal.hairHi}"/><rect x="30" y="48" width="68" height="36" rx="16" fill="${pal.hair}"/>`
       : `<path d="M26 56c0-24 15-38 38-38s38 14 38 38c0 18-4 34-10 44H36c-6-10-10-26-10-44z" fill="${pal.hair}"/>`;
 
   const accBack =
@@ -267,6 +356,10 @@ function buildAnimeAvatar(idx: number): string {
       ? `<polygon points="86,34 98,28 96,42" fill="${pal.accent}"/><polygon points="86,34 76,28 78,40" fill="${pal.accent}"/><circle cx="86" cy="35" r="3.2" fill="#FFF"/>`
       : acc === 'headphones'
       ? `<path d="M32 62c0-22 14-36 32-36s32 14 32 36" fill="none" stroke="#222A38" stroke-width="4"/><rect x="27" y="54" width="9" height="20" rx="4" fill="${pal.accent}"/><rect x="92" y="54" width="9" height="20" rx="4" fill="${pal.accent}"/>`
+      : acc === 'beretHat'
+      ? `<ellipse cx="66" cy="28" rx="30" ry="11" transform="rotate(8 66 28)" fill="${pal.accent}"/><circle cx="70" cy="17" r="3.2" fill="${pal.accent}"/>`
+      : acc === 'starPin'
+      ? `<path d="M44 40l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="${pal.accent}" stroke="#FFF" stroke-width="0.8"/>`
       : '';
 
   const outfitSvg =
@@ -300,9 +393,9 @@ function buildAnimeAvatar(idx: number): string {
 }
 
 /* ============================================================================
- * 3. CUTE PETS & ANIMALS (44 unique pet/animal avatars)
+ * 3. CUTE PETS & ANIMALS (80 unique pet/animal avatars)
  * ============================================================================ */
-type PetSpecies = 'cat' | 'shiba' | 'bunny' | 'panda' | 'fox' | 'owl' | 'bear' | 'penguin';
+type PetSpecies = 'cat' | 'shiba' | 'bunny' | 'panda' | 'fox' | 'owl' | 'bear' | 'penguin' | 'koala' | 'hamster';
 
 interface PetSpec {
   species: PetSpecies;
@@ -360,6 +453,45 @@ const PET_SPECS: PetSpec[] = [
   { species: 'penguin', bg: '#FCE8EE', halo: '#F5CCDA', fur: '#4C566A', fur2: '#FFFDF8', inner: '#F59B42', acc: 'beret', accColor: '#C94B6E' },
   { species: 'penguin', bg: '#DDF2EC', halo: '#BCE3D8', fur: '#243647', fur2: '#FFFFFF', inner: '#F7A83B', acc: 'glasses', accColor: '#E5B852' },
   { species: 'penguin', bg: '#FFF2D9', halo: '#FFE0AD', fur: '#364A5E', fur2: '#FFFFFF', inner: '#E88B2E', acc: 'flower', accColor: '#FF85A1' },
+  // Koalas (8)
+  { species: 'koala', bg: '#E3F5EA', halo: '#C2E6D0', fur: '#8E99A6', fur2: '#F2F5F8', inner: '#DCE2E8', acc: 'scarf', accColor: '#3A8C6E' },
+  { species: 'koala', bg: '#FCEAE6', halo: '#F5CFC7', fur: '#9AA3B0', fur2: '#FFF8F5', inner: '#E6DCE0', acc: 'flower', accColor: '#FF789C' },
+  { species: 'koala', bg: '#E3EEFA', halo: '#C4DCF5', fur: '#7B8796', fur2: '#EEF3F8', inner: '#CFD8E3', acc: 'glasses', accColor: '#D4A03E' },
+  { species: 'koala', bg: '#FFF3D9', halo: '#FFE0A8', fur: '#949CA6', fur2: '#FFFDF7', inner: '#E3DED6', acc: 'beret', accColor: '#C94B4B' },
+  { species: 'koala', bg: '#EDE4FA', halo: '#D7C6F2', fur: '#838C9E', fur2: '#F5F2FA', inner: '#DCD6E8', acc: 'bowtie', accColor: '#6C5CE7' },
+  { species: 'koala', bg: '#DCF2EE', halo: '#B8E3DC', fur: '#6F7B8A', fur2: '#EFF7F5', inner: '#C9D9D6', acc: 'none', accColor: '#2E7D6B' },
+  { species: 'koala', bg: '#F7EEDB', halo: '#E8D8B7', fur: '#8A8C94', fur2: '#FAF6EE', inner: '#DBD6CC', acc: 'scarf', accColor: '#D96B38' },
+  { species: 'koala', bg: '#FCE8F2', halo: '#F5CCE0', fur: '#9EA6B5', fur2: '#FFF7FA', inner: '#E8D8E2', acc: 'beret', accColor: '#4A6FA8' },
+  // Hamsters (8)
+  { species: 'hamster', bg: '#FFF2D6', halo: '#FFE0A6', fur: '#E8A864', fur2: '#FFF8ED', inner: '#FFB8C2', acc: 'scarf', accColor: '#D94B4B' },
+  { species: 'hamster', bg: '#E6F5EC', halo: '#C4E6D2', fur: '#D99252', fur2: '#FFF7EB', inner: '#FFAEC0', acc: 'flower', accColor: '#F5B841' },
+  { species: 'hamster', bg: '#E8EEFA', halo: '#CCD9F5', fur: '#B5B8C4', fur2: '#F5F7FA', inner: '#FFB2C8', acc: 'bowtie', accColor: '#3A7AC2' },
+  { species: 'hamster', bg: '#FCEAEF', halo: '#F7CEE0', fur: '#F2C694', fur2: '#FFFDF8', inner: '#FFA8BA', acc: 'beret', accColor: '#C94B6E' },
+  { species: 'hamster', bg: '#F0E6FA', halo: '#DBC8F2', fur: '#C48454', fur2: '#FAF2E8', inner: '#F5AEB8', acc: 'glasses', accColor: '#3B4D6B' },
+  { species: 'hamster', bg: '#E3F2F0', halo: '#C2E3DF', fur: '#E0B482', fur2: '#FFF9F0', inner: '#FFB5C0', acc: 'none', accColor: '#3A8C78' },
+  { species: 'hamster', bg: '#F7ECDE', halo: '#E8D5BA', fur: '#9E7354', fur2: '#F5E8D8', inner: '#F2A8B2', acc: 'scarf', accColor: '#3E7A56' },
+  { species: 'hamster', bg: '#E6F0FC', halo: '#C7DCF7', fur: '#EBB978', fur2: '#FFFBF2', inner: '#FFAEBE', acc: 'flower', accColor: '#FF7096' },
+  // Extra vibrant cat, shiba, panda, fox, owl, bear, bunny, penguin variations (20)
+  { species: 'cat', bg: '#FCE6DC', halo: '#F7C9B7', fur: '#4D3B36', fur2: '#F5E8DC', inner: '#FFAEC0', acc: 'bowtie', accColor: '#2E8B7A' },
+  { species: 'cat', bg: '#DDF2F5', halo: '#BAE3EA', fur: '#E6A85C', fur2: '#FFFBF2', inner: '#FFB5BE', acc: 'beret', accColor: '#2E4C78' },
+  { species: 'cat', bg: '#F2F5DC', halo: '#DDE6B3', fur: '#687487', fur2: '#F0F4FA', inner: '#FFAEC4', acc: 'flower', accColor: '#E86A4A' },
+  { species: 'shiba', bg: '#DCF0FA', halo: '#B8DEF2', fur: '#D97B38', fur2: '#FFF8F0', inner: '#F5B5A6', acc: 'scarf', accColor: '#C93848' },
+  { species: 'shiba', bg: '#F7E8F5', halo: '#E8CCE6', fur: '#2B2B33', fur2: '#F2CFA3', inner: '#E0A899', acc: 'glasses', accColor: '#E5B24C' },
+  { species: 'shiba', bg: '#E3F5E6', halo: '#C2E6C8', fur: '#E8B87D', fur2: '#FFFDF7', inner: '#F5B8B0', acc: 'bowtie', accColor: '#3B6EA8' },
+  { species: 'bunny', bg: '#DCF2F5', halo: '#B8E3EA', fur: '#F7E6D5', fur2: '#FFFDF9', inner: '#FFAEC4', acc: 'scarf', accColor: '#4A7AC2' },
+  { species: 'bunny', bg: '#F5F0DC', halo: '#E3D9B3', fur: '#948B82', fur2: '#F2ECE6', inner: '#F5B5C2', acc: 'flower', accColor: '#E87A9A' },
+  { species: 'bunny', bg: '#FCE8E8', halo: '#F5C9C9', fur: '#FFF9F2', fur2: '#F2E6DA', inner: '#FF9EB8', acc: 'glasses', accColor: '#3A7D7B' },
+  { species: 'panda', bg: '#E6E4FA', halo: '#CCC8F5', fur: '#FFFFFF', fur2: '#1F2937', inner: '#FFAEC4', acc: 'beret', accColor: '#C93B4B' },
+  { species: 'panda', bg: '#FFF0D6', halo: '#FFDAA6', fur: '#CC5E2B', fur2: '#4A2214', inner: '#FFF2E3', acc: 'scarf', accColor: '#2E6B8A' },
+  { species: 'fox', bg: '#FFF4DC', halo: '#FFE3B0', fur: '#D95B2B', fur2: '#FFF9F0', inner: '#2E1F1A', acc: 'bowtie', accColor: '#2E7D63' },
+  { species: 'fox', bg: '#E3E8FA', halo: '#C4CFF5', fur: '#8E99AD', fur2: '#FFFFFF', inner: '#3A4252', acc: 'flower', accColor: '#FF85A1' },
+  { species: 'fox', bg: '#FCE8EE', halo: '#F5C9D8', fur: '#E8884A', fur2: '#FFFDF8', inner: '#3D261C', acc: 'glasses', accColor: '#C9963B' },
+  { species: 'owl', bg: '#1A2E38', halo: '#2C4E5E', fur: '#7A5942', fur2: '#F0DEC6', inner: '#FFD166', acc: 'scarf', accColor: '#D94B4B' },
+  { species: 'owl', bg: '#E8E3FA', halo: '#CFC6F2', fur: '#667085', fur2: '#F2F4F8', inner: '#F5A623', acc: 'flower', accColor: '#FF75A0' },
+  { species: 'bear', bg: '#DCEEF5', halo: '#B8DCEB', fur: '#8C5E3C', fur2: '#E8CAA8', inner: '#5E3B22', acc: 'bowtie', accColor: '#C94242' },
+  { species: 'bear', bg: '#F7E8F0', halo: '#E8C9DB', fur: '#F5F7FA', fur2: '#E3EAF2', inner: '#B8C4D4', acc: 'beret', accColor: '#3A6FA8' },
+  { species: 'penguin', bg: '#E6F5E8', halo: '#C4E6C9', fur: '#1E3347', fur2: '#FFFFFF', inner: '#F59E2D', acc: 'scarf', accColor: '#E09F3E' },
+  { species: 'penguin', bg: '#F0E6FA', halo: '#D9C7F2', fur: '#33425E', fur2: '#FFFDF8', inner: '#F28B38', acc: 'bowtie', accColor: '#D94B6E' },
 ];
 
 function buildCutePetAvatar(spec: PetSpec): string {
@@ -421,6 +553,36 @@ function buildCutePetAvatar(spec: PetSpec): string {
     </svg>`);
   }
 
+  if (spec.species === 'koala') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect width="128" height="128" fill="${spec.bg}"/><circle cx="64" cy="68" r="52" fill="${spec.halo}"/>
+      <circle cx="28" cy="54" r="18" fill="${spec.fur}" stroke="#444C59" stroke-width="2"/><circle cx="100" cy="54" r="18" fill="${spec.fur}" stroke="#444C59" stroke-width="2"/>
+      <circle cx="30" cy="55" r="10" fill="${spec.fur2}"/><circle cx="98" cy="55" r="10" fill="${spec.fur2}"/>
+      <ellipse cx="64" cy="70" rx="34" ry="31" fill="${spec.fur}" stroke="#444C59" stroke-width="2"/>
+      <ellipse cx="64" cy="72" rx="8" ry="12" fill="#2A2E38"/>
+      <circle cx="48" cy="65" r="4" fill="#1F232B"/><circle cx="80" cy="65" r="4" fill="#1F232B"/>
+      <circle cx="46.8" cy="63.5" r="1.4" fill="#FFF"/><circle cx="78.8" cy="63.5" r="1.4" fill="#FFF"/>
+      <ellipse cx="40" cy="75" rx="5" ry="2.8" fill="#FFA8BA" opacity="0.58"/><ellipse cx="88" cy="75" rx="5" ry="2.8" fill="#FFA8BA" opacity="0.58"/>
+      ${accSvg}
+    </svg>`);
+  }
+
+  if (spec.species === 'hamster') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect width="128" height="128" fill="${spec.bg}"/><circle cx="64" cy="68" r="52" fill="${spec.halo}"/>
+      <circle cx="38" cy="40" r="11" fill="${spec.fur}" stroke="#593B28" stroke-width="2"/><circle cx="90" cy="40" r="11" fill="${spec.fur}" stroke="#593B28" stroke-width="2"/>
+      <circle cx="38" cy="40" r="6" fill="${spec.inner}"/><circle cx="90" cy="40" r="6" fill="${spec.inner}"/>
+      <ellipse cx="64" cy="72" rx="38" ry="32" fill="${spec.fur}" stroke="#593B28" stroke-width="2"/>
+      <ellipse cx="44" cy="79" rx="15" ry="13" fill="${spec.fur2}"/><ellipse cx="84" cy="79" rx="15" ry="13" fill="${spec.fur2}"/><ellipse cx="64" cy="82" rx="18" ry="12" fill="${spec.fur2}"/>
+      <circle cx="51" cy="64" r="4.2" fill="#261A14"/><circle cx="77" cy="64" r="4.2" fill="#261A14"/>
+      <circle cx="49.8" cy="62.5" r="1.5" fill="#FFF"/><circle cx="75.8" cy="62.5" r="1.5" fill="#FFF"/>
+      <polygon points="64,71 60,75 68,75" fill="#FF8FA3"/>
+      <path d="M58 79q3 3 6 0q3 3 6 0" fill="none" stroke="#593B28" stroke-width="1.8" stroke-linecap="round"/>
+      <ellipse cx="38" cy="76" rx="5.5" ry="3.2" fill="#FFA6B8" opacity="0.65"/><ellipse cx="90" cy="76" rx="5.5" ry="3.2" fill="#FFA6B8" opacity="0.65"/>
+      ${accSvg}
+    </svg>`);
+  }
+
   if (spec.species === 'bear' || spec.species === 'panda') {
     const patches =
       spec.species === 'panda'
@@ -456,9 +618,9 @@ function buildCutePetAvatar(spec: PetSpec): string {
 }
 
 /* ============================================================================
- * 4. ARCHITECTURE & CITY SKYLINES (36 unique avatars)
+ * 4. ARCHITECTURE & WORLD LANDMARKS (72 unique avatars)
  * ============================================================================ */
-type ArchType = 'torii' | 'pagoda' | 'castle' | 'tower' | 'santorini' | 'skyline';
+type ArchType = 'torii' | 'pagoda' | 'castle' | 'tower' | 'santorini' | 'skyline' | 'bridge' | 'pyramid' | 'temple';
 
 const ARCH_PALETTES: [string, string, string, string, string][] = [
   ['#25356B', '#DF7561', '#FBD897', '#C93028', '#224563'],
@@ -467,9 +629,11 @@ const ARCH_PALETTES: [string, string, string, string, string][] = [
   ['#3B2654', '#A84E78', '#F7B48E', '#F7D272', '#2B1D42'],
   ['#1A4B5C', '#4D949E', '#D1EFEA', '#D95D48', '#1B5A6E'],
   ['#21253B', '#4B527A', '#A894B5', '#FFE08A', '#1B2038'],
+  ['#18362E', '#4C8C73', '#DCEFE2', '#E06D3B', '#1C3F38'],
+  ['#471F36', '#C95D63', '#FDE0A6', '#F2C14E', '#2E1629'],
 ];
 
-const ARCH_TYPES: ArchType[] = ['torii', 'pagoda', 'castle', 'tower', 'santorini', 'skyline'];
+const ARCH_TYPES: ArchType[] = ['torii', 'pagoda', 'castle', 'tower', 'santorini', 'skyline', 'bridge', 'pyramid', 'temple'];
 
 function buildArchitectureAvatar(idx: number): string {
   const g = `ar${idx}`;
@@ -534,6 +698,39 @@ function buildArchitectureAvatar(idx: number): string {
       <circle cx="26" cy="96" r="7" fill="#E03E8C"/><circle cx="102" cy="94" r="8" fill="#E03E8C"/>
     </svg>`);
   }
+  if (type === 'bridge') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s1}"/><stop offset="56%" stop-color="${s2}"/><stop offset="100%" stop-color="${s3}"/></linearGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/><circle cx="${moonX}" cy="34" r="14" fill="#FFF3CC" opacity="0.88"/>
+      <rect y="94" width="128" height="34" fill="${base}"/>
+      <rect x="30" y="34" width="7" height="62" fill="${accent}"/><rect x="91" y="34" width="7" height="62" fill="${accent}"/>
+      <path d="M0 78Q16 58 33 38Q64 78 94 38Q112 58 128 78" fill="none" stroke="${accent}" stroke-width="3.2"/>
+      <rect y="78" width="128" height="6" fill="#242026"/>
+      <line x1="48" y1="58" x2="48" y2="78" stroke="${accent}" stroke-width="1.4"/><line x1="64" y1="64" x2="64" y2="78" stroke="${accent}" stroke-width="1.4"/><line x1="80" y1="58" x2="80" y2="78" stroke="${accent}" stroke-width="1.4"/>
+      <ellipse cx="${moonX}" cy="108" rx="18" ry="2.5" fill="#FFF3CC" opacity="0.5"/>
+    </svg>`);
+  }
+  if (type === 'pyramid') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s1}"/><stop offset="56%" stop-color="${s2}"/><stop offset="100%" stop-color="${s3}"/></linearGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/><circle cx="${moonX}" cy="30" r="15" fill="#FFF2B8" opacity="0.9"/>
+      <polygon points="10,96 46,44 82,96" fill="${accent}" opacity="0.9"/>
+      <polygon points="46,44 82,96 62,96" fill="#7D4A28" opacity="0.55"/>
+      <polygon points="56,96 86,54 118,96" fill="#E6B87A"/>
+      <polygon points="86,54 118,96 100,96" fill="#996438" opacity="0.6"/>
+      <path d="M0 94q42-8 84 4t44-4v34H0z" fill="${base}"/>
+    </svg>`);
+  }
+  if (type === 'temple') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s1}"/><stop offset="56%" stop-color="${s2}"/><stop offset="100%" stop-color="${s3}"/></linearGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/><circle cx="${moonX}" cy="28" r="13" fill="#FFF3CC" opacity="0.88"/>
+      <path d="M16 56q48-28 96 0z" fill="#D9A84E"/><path d="M22 56q42-6 84 0l-6 8H28z" fill="#2B2220"/>
+      <rect x="28" y="64" width="72" height="34" fill="${accent}"/>
+      <g fill="#F7E6C4"><rect x="36" y="66" width="6" height="30"/><rect x="52" y="66" width="6" height="30"/><rect x="70" y="66" width="6" height="30"/><rect x="86" y="66" width="6" height="30"/></g>
+      <rect x="18" y="96" width="92" height="8" fill="#EAE2D3"/><rect y="104" width="128" height="24" fill="${base}"/>
+    </svg>`);
+  }
   // skyline
   return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
     <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s1}"/><stop offset="60%" stop-color="${s2}"/><stop offset="100%" stop-color="${s3}"/></linearGradient></defs>
@@ -546,9 +743,9 @@ function buildArchitectureAvatar(idx: number): string {
 }
 
 /* ============================================================================
- * 5. FLOWERS & BOTANICALS (32 unique avatars)
+ * 5. FLOWERS & BOTANICALS (64 unique avatars)
  * ============================================================================ */
-type FlowerType = 'lotus' | 'rose' | 'sunflower' | 'sakuraBranch' | 'plumSnow' | 'hydrangea';
+type FlowerType = 'lotus' | 'rose' | 'sunflower' | 'sakuraBranch' | 'plumSnow' | 'hydrangea' | 'tulip' | 'mapleLeaf';
 
 const FLOWER_SCHEMES: [FlowerType, string, string, string, string, string][] = [
   ['lotus', '#163B35', '#296357', '#F28AB2', '#FFD6E6', '#F7CB52'],
@@ -583,6 +780,41 @@ const FLOWER_SCHEMES: [FlowerType, string, string, string, string, string][] = [
   ['hydrangea', '#DDF2EE', '#BBE3DC', '#45A8A8', '#8FE0E0', '#367554'],
   ['hydrangea', '#233152', '#3E578A', '#73A6FF', '#B8D4FF', '#3B7D60'],
   ['hydrangea', '#F5EFE2', '#E3D7C3', '#7A8AD9', '#B8C4FF', '#487A56'],
+  // Tulips (10)
+  ['tulip', '#DCEFFA', '#B8DEF7', '#E64B66', '#FF8AA0', '#387A54'],
+  ['tulip', '#FFF4D9', '#FFE0A6', '#F29F3D', '#FFD478', '#3B7A4E'],
+  ['tulip', '#EFE3FA', '#D8C2F5', '#9957D9', '#CFA6FF', '#3A7A5E'],
+  ['tulip', '#E0F5EA', '#BCE6D2', '#FF7896', '#FFC4D4', '#2F6E4B'],
+  ['tulip', '#FCEAE3', '#F5CEC2', '#D93B4E', '#FF8A9A', '#427A54'],
+  ['tulip', '#243054', '#465B8C', '#FF9EC2', '#FFE0EC', '#428A6B'],
+  ['tulip', '#F5F0DC', '#E6DCBA', '#E86838', '#FFAE7A', '#3D7A52'],
+  ['tulip', '#E3ECFA', '#C4D7F5', '#F7D259', '#FFF2A6', '#3A7D5B'],
+  ['tulip', '#FADEE8', '#F2BDD2', '#C94277', '#FF8FB8', '#387552'],
+  ['tulip', '#1F3B42', '#3B6E75', '#F7A868', '#FFE0B5', '#4EA37A'],
+  // Maple Leaves (10)
+  ['mapleLeaf', '#243054', '#4B5E8C', '#D93B2E', '#F57A42', '#FFE082'],
+  ['mapleLeaf', '#FAF0DC', '#E8D2A6', '#C9342B', '#EB6B38', '#8C2318'],
+  ['mapleLeaf', '#2E233B', '#6E466E', '#E85B48', '#FFA866', '#FFF0B8'],
+  ['mapleLeaf', '#DCEEF5', '#B5D9EB', '#D13B32', '#F2854B', '#7D201A'],
+  ['mapleLeaf', '#1F3630', '#3C6B5E', '#E66838', '#F7B84B', '#FFF0C2'],
+  ['mapleLeaf', '#FCE8D9', '#F5C4A6', '#BA2B2B', '#E85D4A', '#6E1818'],
+  ['mapleLeaf', '#262B40', '#545E85', '#F28538', '#FFD166', '#FFF3C4'],
+  ['mapleLeaf', '#EDF5E1', '#D4E6B8', '#D94B38', '#F5944B', '#7A2618'],
+  ['mapleLeaf', '#3B1F2B', '#823D54', '#F07548', '#FFBE6B', '#FFEBB8'],
+  ['mapleLeaf', '#F2ECE2', '#DDD0BE', '#B82E38', '#E66A5C', '#5E181D'],
+  // Extra lotus, rose, sunflower, sakura, plum, hydrangea variations (12)
+  ['lotus', '#1B364A', '#386B8C', '#FFB3CF', '#FFE6F0', '#FFE066'],
+  ['lotus', '#293824', '#4F6E42', '#FF9E8A', '#FFDCC9', '#FFD859'],
+  ['rose', '#1B2438', '#384B70', '#E04868', '#FF8AA6', '#FFD6E0'],
+  ['rose', '#2E241C', '#634D38', '#E8A838', '#FFD678', '#FFF3C4'],
+  ['sunflower', '#1E3654', '#4A7EB3', '#F5A623', '#FFE066', '#4A2612'],
+  ['sunflower', '#593A6E', '#D98A9E', '#F2982E', '#FFD866', '#542B14'],
+  ['sakuraBranch', '#1E2A4A', '#4A639E', '#FFA8C8', '#FFE6F0', '#3D2624'],
+  ['sakuraBranch', '#3A6B78', '#99D4D9', '#FFB5D2', '#FFF2F7', '#4D322B'],
+  ['plumSnow', '#1A2B38', '#3B5C73', '#E84359', '#FFA3B0', '#FFFFFF'],
+  ['plumSnow', '#2B1F30', '#61426B', '#F7D6E0', '#FFFFFF', '#FFE082'],
+  ['hydrangea', '#E6F5FA', '#C4E4F2', '#4298D9', '#8FD0FF', '#2E7858'],
+  ['hydrangea', '#F5E8FA', '#DFC4F2', '#A85CD9', '#DB9EFF', '#3A785A'],
 ];
 
 function buildBotanicalAvatar(idx: number): string {
@@ -632,6 +864,26 @@ function buildBotanicalAvatar(idx: number): string {
       ${type === 'plumSnow' ? `<circle cx="24" cy="24" r="2.8" fill="${core}"/><circle cx="104" cy="84" r="3" fill="${core}"/><circle cx="32" cy="108" r="2.4" fill="${core}"/>` : ''}
     </svg>`);
   }
+  if (type === 'tulip') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/>
+      <line x1="64" y1="74" x2="64" y2="120" stroke="${core}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M64 112C44 106 34 88 38 72c14 6 24 20 26 40zM64 112C84 106 94 88 90 72c-14 6-24 20-26 40z" fill="${core}"/>
+      <path d="M40 52c0-18 10-28 24-28s24 10 24 28c0 16-10 26-24 26S40 68 40 52z" fill="${p1}"/>
+      <path d="M44 48c6-16 14-24 20-26 6 2 14 10 20 26-6 18-14 26-20 28-6-2-14-10-20-28z" fill="${p2}"/>
+      <path d="M52 54c4-14 8-22 12-26 4 4 8 12 12 26-4 14-8 20-12 22-4-2-8-8-12-22z" fill="${p1}" opacity="0.88"/>
+    </svg>`);
+  }
+  if (type === 'mapleLeaf') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><radialGradient id="${g}" cx="50%" cy="48%" r="68%"><stop offset="0%" stop-color="${bg2}"/><stop offset="100%" stop-color="${bg1}"/></radialGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/>
+      <path d="M64 18l9 22 16-8-6 20 22-2-14 18 10 10-22 4 4 12-16-8-2 22h-6l-2-22-16 8 4-12-22-4 10-10-14-18 22 2-6-20 16 8z" fill="${p1}"/>
+      <path d="M64 26l6 18 12-5-4 16 14-1-10 14 6 7-16 3 2 8-10-5-10 5 2-8-16-3 6-7-10-14 14 1-4-16 12 5z" fill="${p2}" opacity="0.72"/>
+      <path d="M64 34v54M64 56l-18-12M64 56l18-12M64 70l-20-4M64 70l20-4" stroke="${core}" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
+    </svg>`);
+  }
   // hydrangea
   return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
     <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
@@ -644,9 +896,9 @@ function buildBotanicalAvatar(idx: number): string {
 }
 
 /* ============================================================================
- * 6. COSMIC SPACE & FANTASY SKIES (32 unique avatars)
+ * 6. COSMIC SPACE & FANTASY SKIES (70 unique avatars)
  * ============================================================================ */
-type CosmicType = 'ringedPlanet' | 'crescentNebula' | 'meteorRain' | 'eclipse' | 'floatingIsle';
+type CosmicType = 'ringedPlanet' | 'crescentNebula' | 'meteorRain' | 'eclipse' | 'floatingIsle' | 'galaxySpiral' | 'auroraPlanet';
 
 const COSMIC_PALETTES: [string, string, string, string, string][] = [
   ['#090D24', '#1E2C5E', '#F2B866', '#69C9FF', '#E57CFF'],
@@ -656,9 +908,12 @@ const COSMIC_PALETTES: [string, string, string, string, string][] = [
   ['#0C142B', '#283F73', '#A8C7FF', '#FFE69E', '#FF80B5'],
   ['#101F1F', '#224D4A', '#7BFFB5', '#FFE28A', '#5CC8FF'],
   ['#1A122E', '#472E70', '#E09EFF', '#80E8FF', '#FFD478'],
+  ['#0D1B2A', '#264653', '#E9C46A', '#2A9D8F', '#F4A261'],
+  ['#1C0F26', '#4A2040', '#FF758F', '#A0C4FF', '#CAFFBF'],
+  ['#0A1128', '#1C315E', '#64DFDF', '#FFD166', '#FF99C8'],
 ];
 
-const COSMIC_TYPES: CosmicType[] = ['ringedPlanet', 'crescentNebula', 'meteorRain', 'eclipse', 'floatingIsle'];
+const COSMIC_TYPES: CosmicType[] = ['ringedPlanet', 'crescentNebula', 'meteorRain', 'eclipse', 'floatingIsle', 'galaxySpiral', 'auroraPlanet'];
 
 function buildCosmicAvatar(idx: number): string {
   const g = `cs${idx}`;
@@ -707,6 +962,25 @@ function buildCosmicAvatar(idx: number): string {
       <circle cx="82" cy="50" r="4" fill="#FFF" opacity="0.95"/>
     </svg>`);
   }
+  if (type === 'galaxySpiral') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><radialGradient id="${g}" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="${c1}"/><stop offset="42%" stop-color="${b2}"/><stop offset="100%" stop-color="${b1}"/></radialGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/>${starField}
+      <ellipse cx="64" cy="64" rx="48" ry="18" transform="rotate(${tilt} 64 64)" fill="none" stroke="${c3}" stroke-width="6" opacity="0.5"/>
+      <ellipse cx="64" cy="64" rx="34" ry="12" transform="rotate(${tilt + 12} 64 64)" fill="none" stroke="${c2}" stroke-width="4" opacity="0.65"/>
+      <circle cx="64" cy="64" r="12" fill="#FFF8E6" opacity="0.92"/><circle cx="64" cy="64" r="20" fill="${c1}" opacity="0.35"/>
+    </svg>`);
+  }
+  if (type === 'auroraPlanet') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${b1}"/><stop offset="100%" stop-color="${b2}"/></linearGradient></defs>
+      <rect width="128" height="128" fill="url(#${g})"/>${starField}
+      <circle cx="84" cy="40" r="20" fill="${c1}" opacity="0.9"/><circle cx="34" cy="36" r="8" fill="${c2}" opacity="0.8"/>
+      <path d="M0 90q64-32 128 0v38H0z" fill="${b1}"/>
+      <path d="M0 90q64-32 128 0" fill="none" stroke="${c3}" stroke-width="4" opacity="0.85"/>
+      <path d="M12 84q52-24 104 0" fill="none" stroke="${c2}" stroke-width="2" opacity="0.65"/>
+    </svg>`);
+  }
   // floatingIsle
   return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
     <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${b1}"/><stop offset="100%" stop-color="${b2}"/></linearGradient></defs>
@@ -720,9 +994,9 @@ function buildCosmicAvatar(idx: number): string {
 }
 
 /* ============================================================================
- * 7. COZY LIFESTYLE, TEA, COFFEE & HOBBIES (28 unique avatars)
+ * 7. COZY LIFESTYLE, TEA, COFFEE & HOBBIES (60 unique avatars)
  * ============================================================================ */
-type LifestyleType = 'latte' | 'teapot' | 'vinyl' | 'camera' | 'lantern';
+type LifestyleType = 'latte' | 'teapot' | 'vinyl' | 'camera' | 'lantern' | 'bookshelf' | 'compass';
 
 const LIFESTYLE_PALETTES: [string, string, string, string][] = [
   ['#F7EBD9', '#7B4F32', '#D99B58', '#C94B38'],
@@ -733,9 +1007,10 @@ const LIFESTYLE_PALETTES: [string, string, string, string][] = [
   ['#E3EDF7', '#2E4C6E', '#6DA3D6', '#F29F4B'],
   ['#EDE4FA', '#4C3670', '#A388D9', '#FF85A2'],
   ['#FFF4DC', '#8C5E2A', '#E6B566', '#3A8C78'],
+  ['#1A2E35', '#2F5C66', '#78C7B8', '#F29F4B'],
 ];
 
-const LIFESTYLE_TYPES: LifestyleType[] = ['latte', 'teapot', 'vinyl', 'camera', 'lantern'];
+const LIFESTYLE_TYPES: LifestyleType[] = ['latte', 'teapot', 'vinyl', 'camera', 'lantern', 'bookshelf', 'compass'];
 
 function buildLifestyleAvatar(idx: number): string {
   const g = `lf${idx}`;
@@ -785,6 +1060,28 @@ function buildLifestyleAvatar(idx: number): string {
       <circle cx="92" cy="51" r="4.5" fill="${pop}"/>
     </svg>`);
   }
+  if (type === 'bookshelf') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect width="128" height="128" fill="${bg}"/>
+      <rect x="20" y="92" width="88" height="8" rx="3" fill="${main}"/>
+      <rect x="26" y="40" width="16" height="52" rx="2" fill="${pop}"/>
+      <rect x="44" y="48" width="14" height="44" rx="2" fill="${accent}"/>
+      <rect x="60" y="34" width="16" height="58" rx="2" fill="${main}"/>
+      <rect x="78" y="52" width="14" height="40" rx="2" transform="rotate(-8 85 72)" fill="${pop}"/>
+      <line x1="30" y1="52" x2="38" y2="52" stroke="#FFF" stroke-width="2" opacity="0.7"/>
+      <line x1="64" y1="46" x2="72" y2="46" stroke="${accent}" stroke-width="2"/>
+    </svg>`);
+  }
+  if (type === 'compass') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect width="128" height="128" fill="${bg}"/>
+      <circle cx="64" cy="64" r="42" fill="${main}" stroke="${accent}" stroke-width="4"/>
+      <circle cx="64" cy="64" r="34" fill="#FAF6EE"/>
+      <polygon points="64,34 72,64 64,60 56,64" fill="${pop}"/>
+      <polygon points="64,94 72,64 64,68 56,64" fill="${main}"/>
+      <circle cx="64" cy="64" r="5" fill="${accent}"/>
+    </svg>`);
+  }
   // lantern
   return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
     <defs><radialGradient id="${g}" cx="50%" cy="52%" r="60%"><stop offset="0%" stop-color="${accent}"/><stop offset="100%" stop-color="${bg}"/></radialGradient></defs>
@@ -798,9 +1095,9 @@ function buildLifestyleAvatar(idx: number): string {
 }
 
 /* ============================================================================
- * 8. CLASSICAL EAST ASIAN ART & CHESS MOTIFS (26 unique avatars)
+ * 8. CLASSICAL EAST ASIAN ART & CHESS MOTIFS (60 unique avatars)
  * ============================================================================ */
-type ClassicArtType = 'wave' | 'koi' | 'bambooMoon' | 'fan' | 'craneSun';
+type ClassicArtType = 'wave' | 'koi' | 'bambooMoon' | 'fan' | 'craneSun' | 'chessCrown' | 'dragonCloud';
 
 const CLASSIC_PALETTES: [string, string, string, string][] = [
   ['#F5EDE0', '#1E466E', '#C93B2E', '#E5B858'],
@@ -811,9 +1108,10 @@ const CLASSIC_PALETTES: [string, string, string, string][] = [
   ['#16262E', '#2E6B6B', '#F29F58', '#FAF3E3'],
   ['#F2EBF5', '#4D3B6E', '#C94868', '#E8B85A'],
   ['#24211A', '#5E4B2E', '#E0623B', '#F2D685'],
+  ['#1D2238', '#3E4F85', '#E8B858', '#F2E8D5'],
 ];
 
-const CLASSIC_TYPES: ClassicArtType[] = ['wave', 'koi', 'bambooMoon', 'fan', 'craneSun'];
+const CLASSIC_TYPES: ClassicArtType[] = ['wave', 'koi', 'bambooMoon', 'fan', 'craneSun', 'chessCrown', 'dragonCloud'];
 
 function buildClassicalArtAvatar(idx: number): string {
   const g = `cl${idx}`;
@@ -863,6 +1161,24 @@ function buildClassicalArtAvatar(idx: number): string {
       <line x1="64" y1="104" x2="98" y2="52" stroke="${p1}" stroke-width="1.5" opacity="0.5"/>
     </svg>`);
   }
+  if (type === 'chessCrown') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect width="128" height="128" fill="${bg}"/>
+      <circle cx="64" cy="64" r="44" fill="${p1}" opacity="0.16"/>
+      <polygon points="30,86 24,46 46,62 64,34 82,62 104,46 98,86" fill="${p2}"/>
+      <rect x="28" y="86" width="72" height="12" rx="4" fill="${p1}"/>
+      <circle cx="64" cy="30" r="5" fill="${p3}"/><circle cx="24" cy="43" r="4" fill="${p3}"/><circle cx="104" cy="43" r="4" fill="${p3}"/>
+    </svg>`);
+  }
+  if (type === 'dragonCloud') {
+    return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect width="128" height="128" fill="${bg}"/>
+      <circle cx="64" cy="64" r="36" fill="${p2}" opacity="0.88"/>
+      <path d="M18 76c14-14 34-14 48 0s34 14 44-4" fill="none" stroke="${p3}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M22 54c16-12 36-8 50 4s26 8 36-4" fill="none" stroke="${p1}" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+      <circle cx="44" cy="42" r="5" fill="#FFFDF8" opacity="0.85"/><circle cx="88" cy="86" r="4" fill="#FFFDF8" opacity="0.8"/>
+    </svg>`);
+  }
   // craneSun
   return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
     <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="${p3}"/></linearGradient></defs>
@@ -874,18 +1190,18 @@ function buildClassicalArtAvatar(idx: number): string {
 }
 
 /**
- * Generates 310 completely distinct, zero-repeat SVG art avatars across 8 styles,
+ * Generates 628 completely distinct, zero-repeat SVG art avatars across 8 styles,
  * interleaved evenly across styles so consecutive bots always look completely different.
  */
 export function buildProceduralAvatarGallery(): string[] {
-  const landscapes = LANDSCAPE_SPECS.map((s, i) => buildLandscapeAvatar(s, i)); // 52
-  const anime = Array.from({ length: 60 }, (_, i) => buildAnimeAvatar(i)); // 60
-  const pets = PET_SPECS.map((s) => buildCutePetAvatar(s)); // 44
-  const arch = Array.from({ length: 36 }, (_, i) => buildArchitectureAvatar(i)); // 36
-  const botanical = Array.from({ length: 32 }, (_, i) => buildBotanicalAvatar(i)); // 32
-  const cosmic = Array.from({ length: 32 }, (_, i) => buildCosmicAvatar(i)); // 32
-  const lifestyle = Array.from({ length: 28 }, (_, i) => buildLifestyleAvatar(i)); // 28
-  const classical = Array.from({ length: 26 }, (_, i) => buildClassicalArtAvatar(i)); // 26
+  const landscapes = LANDSCAPE_SPECS.map((s, i) => buildLandscapeAvatar(s, i)); // 92
+  const anime = Array.from({ length: 130 }, (_, i) => buildAnimeAvatar(i)); // 130
+  const pets = PET_SPECS.map((s) => buildCutePetAvatar(s)); // 80
+  const arch = Array.from({ length: 72 }, (_, i) => buildArchitectureAvatar(i)); // 72
+  const botanical = Array.from({ length: 64 }, (_, i) => buildBotanicalAvatar(i)); // 64
+  const cosmic = Array.from({ length: 70 }, (_, i) => buildCosmicAvatar(i)); // 70
+  const lifestyle = Array.from({ length: 60 }, (_, i) => buildLifestyleAvatar(i)); // 60
+  const classical = Array.from({ length: 60 }, (_, i) => buildClassicalArtAvatar(i)); // 60
 
   const buckets = [anime, landscapes, pets, arch, botanical, cosmic, lifestyle, classical];
   const interleaved: string[] = [];

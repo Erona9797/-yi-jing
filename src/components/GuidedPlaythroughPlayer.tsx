@@ -283,6 +283,7 @@ export function GuidedPlaythroughPlayer({
   >([]);
   const [winLine, setWinLine] = useState<{ r: number; c: number }[] | undefined>(undefined);
   const [seal, setSeal] = useState<BattleSeal | null>(null);
+  const [showBriefing, setShowBriefing] = useState(false);
 
   const timersRef = useRef<number[]>([]);
 
@@ -937,67 +938,64 @@ export function GuidedPlaythroughPlayer({
   const progressPct = Math.round((completedTurnsCount / totalTurns) * 100);
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* 1. ORIENTATION HEADER */}
-      <section className="rounded-card bg-surface border border-line p-4 sm:p-5 flex flex-col gap-3.5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="font-label text-caption text-primary">
-              引導實戰 · 標準開局對局演練
-            </div>
-            <h3 className="font-headline text-headline-md text-ink mt-0.5">
+    <div className="flex flex-col gap-3.5">
+      {/* 1. COMPACT ORIENTATION BAR (Collapsible on mobile so the board stays immediately visible) */}
+      <section className="rounded-2xl imperial-card px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <h3 className="font-headline text-title-md sm:text-title-lg text-ink leading-snug truncate">
               {playthrough.lessonTitle}
             </h3>
-            <p className="font-body text-body-md text-ink-2 mt-1">
+            <p className="font-body text-caption sm:text-body-sm text-ink-2 mt-0.5 line-clamp-1">
               {playthrough.lessonSubtitle}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => resetPlaythrough(playthrough)}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-2 border border-line text-ink hover:bg-primary-soft/60 font-label text-label-md inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span className="material-symbols-outlined text-[18px]">restart_alt</span>
-            <span>重新開始</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowBriefing((v) => !v)}
+              aria-expanded={showBriefing}
+              className="md:hidden min-h-[38px] px-2.5 py-1.5 rounded-xl bg-surface-2 border border-line text-ink font-label text-[12px] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            >
+              <span className="material-symbols-outlined text-[16px] text-primary">
+                {showBriefing ? 'expand_less' : 'info'}
+              </span>
+              <span>{showBriefing ? '收起說明' : '局前說明'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => resetPlaythrough(playthrough)}
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-surface-2 border border-line text-ink hover:bg-primary-soft/60 font-label text-[12px] sm:text-label-md inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            >
+              <span className="material-symbols-outlined text-[17px]">restart_alt</span>
+              <span>重來</span>
+            </button>
+          </div>
         </div>
 
-        {/* 3 plain-language orientation cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-          <div className="rounded-xl bg-surface-2/70 border border-line p-3 flex items-start gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[18px]">person</span>
-            </span>
-            <div className="min-w-0">
-              <div className="font-label text-caption text-primary">① 我是誰</div>
-              <p className="font-body text-body-md text-ink mt-0.5 leading-snug">
-                {playthrough.orientation.whoAmI}
-              </p>
-            </div>
+        {/* Clean 3-column inline orientation strip (always open on md+, toggleable on mobile) */}
+        <div
+          className={`${
+            showBriefing ? 'grid' : 'hidden md:grid'
+          } grid-cols-1 md:grid-cols-3 gap-2.5 pt-2.5 border-t border-line/70`}
+        >
+          <div className="flex items-start gap-2 min-w-0">
+            <span className="font-label text-[11px] text-primary shrink-0 mt-0.5">① 我是誰</span>
+            <p className="font-body text-body-sm text-ink leading-snug">
+              {playthrough.orientation.whoAmI}
+            </p>
           </div>
-          <div className="rounded-xl bg-surface-2/70 border border-line p-3 flex items-start gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[18px]">sync_alt</span>
-            </span>
-            <div className="min-w-0">
-              <div className="font-label text-caption text-primary">② 怎麼輪流</div>
-              <p className="font-body text-body-md text-ink mt-0.5 leading-snug">
-                {playthrough.orientation.howTurnsWork}
-              </p>
-            </div>
+          <div className="flex items-start gap-2 min-w-0">
+            <span className="font-label text-[11px] text-primary shrink-0 mt-0.5">② 輪流方式</span>
+            <p className="font-body text-body-sm text-ink leading-snug">
+              {playthrough.orientation.howTurnsWork}
+            </p>
           </div>
-          <div className="rounded-xl bg-[#FBF3E0] border border-[#DFC081] p-3 flex items-start gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-[#8F5B14] text-[#FFF9EC] flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined material-symbols-filled text-[18px]">
-                emoji_events
-              </span>
-            </span>
-            <div className="min-w-0">
-              <div className="font-label text-caption text-[#7E4C0E]">③ 怎樣算贏</div>
-              <p className="font-body text-body-md text-[#472905] mt-0.5 leading-snug">
-                {playthrough.orientation.howToWin}
-              </p>
-            </div>
+          <div className="flex items-start gap-2 min-w-0">
+            <span className="font-label text-[11px] text-[#8F5B14] shrink-0 mt-0.5">③ 獲勝條件</span>
+            <p className="font-body text-body-sm text-ink leading-snug">
+              {playthrough.orientation.howToWin}
+            </p>
           </div>
         </div>
       </section>
@@ -1005,7 +1003,7 @@ export function GuidedPlaythroughPlayer({
       {/* 2. INTERACTIVE LIVE BOARD + TEACHER COACHING JOURNEY */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left/Center: Live Interactive Full-Size Board */}
-        <div className="lg:col-span-7 rounded-card bg-surface border border-line p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="lg:col-span-7 rounded-2xl imperial-card p-3.5 sm:p-5 flex flex-col gap-3">
           {/* Status bar above board (fixed min-height so button visibility never shifts board) */}
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-line min-h-[44px]">
             <div className="flex items-center gap-2 min-w-0">

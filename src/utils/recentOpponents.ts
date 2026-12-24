@@ -6,7 +6,7 @@ import type { GameType, MatchRecord } from '../types';
 import { computeMatchmakingEloBounds, resolveRankByElo } from './eloRanking';
 import { isPracticeBotIdentity } from './practiceBot';
 
-export const RECENT_OPPONENTS_LIMIT = 120;
+export const RECENT_OPPONENTS_LIMIT = 200;
 
 const RECENT_OPPONENTS_STORAGE_PREFIX = 'yijing_recent_opponents_v1';
 
@@ -211,23 +211,15 @@ export function filterEligibleHumanCandidates<T extends HumanQueueCandidate>(
     .sort((a, b) => Math.abs(a.elo - preferredTarget) - Math.abs(b.elo - preferredTarget));
 }
 
-const COUNTRY_FLAG_FALLBACK: Record<string, string> = {
-  TW: '🇹🇼',
-  JP: '🇯🇵',
-  KR: '🇰🇷',
-  US: '🇺🇸',
-  GB: '🇬🇧',
-  DE: '🇩🇪',
-  FR: '🇫🇷',
-  RU: '🇷🇺',
-  VN: '🇻🇳',
-  SG: '🇸🇬',
-  HK: '🇭🇰',
-  CA: '🇨🇦',
-  MY: '🇲🇾',
-  AU: '🇦🇺',
-  ES: '🇪🇸',
-};
+function countryCodeToFlagEmoji(code?: string): string {
+  if (!code) return '🌐';
+  const upper = code.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(upper)) return '🌐';
+  return String.fromCodePoint(
+    0x1f1e6 + upper.charCodeAt(0) - 65,
+    0x1f1e6 + upper.charCodeAt(1) - 65
+  );
+}
 
 /**
  * Searches the online human matchmaking queue (if active) while strictly skipping
@@ -290,7 +282,7 @@ export async function findEligibleHumanOpponent(options: {
       id: chosen.userId,
       nickname: chosen.nickname,
       countryCode,
-      flag: chosen.flag ?? COUNTRY_FLAG_FALLBACK[countryCode.toUpperCase()] ?? '🌐',
+      flag: chosen.flag ?? countryCodeToFlagEmoji(countryCode),
       elo: chosen.elo,
       rankTitle: chosen.rankTitle || resolvedRank.title,
       badges: [],

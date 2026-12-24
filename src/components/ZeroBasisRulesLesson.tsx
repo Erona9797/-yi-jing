@@ -1505,7 +1505,7 @@ export function ZeroBasisRulesLesson({
   const chapter1Scenes = useMemo(() => {
     const intro: StoryScene = {
       id: `${gameType}-intro`,
-      chapterTag: '第 1 章 · 開場速覽',
+      chapterTag: '基本玩法 · 開場速覽',
       title: `一分鐘認識「${guide.gameName}」`,
       body: guide.oneSentencePitch,
       quickFacts: {
@@ -1571,44 +1571,41 @@ export function ZeroBasisRulesLesson({
   }
 
   // =========================================================================
-  // APPENDIX: PLAIN-LANGUAGE GLOSSARY
+  // GLOSSARY: PLAIN-LANGUAGE TERMS
   // =========================================================================
   return (
-    <div className="flex flex-col gap-4 animate-academy-next">
-      <section className="rounded-2xl imperial-card p-4 sm:p-6 flex flex-col gap-4">
-        <div className="pb-3 border-b border-line/80">
-          <span className="font-label text-caption text-[#8F5B14]">附錄 · 常見棋類術語白話解說</span>
-          <h4 className="font-headline text-headline-md text-ink mt-0.5">
-            {guide.gameName}・術語辭典（共 {guide.glossary.length} 詞）
-          </h4>
-          <p className="font-body text-body-md text-ink-2 mt-1 leading-relaxed">
-            對局或複盤時看到不熟的名詞，隨時回來翻查這張對照表：
-          </p>
-        </div>
+    <section className="rounded-2xl imperial-card p-4 sm:p-6 flex flex-col gap-4 animate-academy-next">
+      <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-line/80">
+        <h3 className="font-headline text-headline-sm sm:text-headline-md text-ink">
+          {guide.gameName}・術語辭典
+        </h3>
+        <span className="font-label text-caption text-ink-2 tabular-nums shrink-0">
+          共 {guide.glossary.length} 詞
+        </span>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {guide.glossary.map((entry) => (
-            <div
-              key={entry.term}
-              className="rounded-xl bg-background/80 border border-line p-4 flex flex-col gap-1.5"
-            >
-              <div className="flex items-center gap-2">
-                <span className="font-headline text-title-md text-primary">{entry.term}</span>
-                {entry.aka && (
-                  <span className="font-label text-caption text-ink-2">· {entry.aka}</span>
-                )}
-              </div>
-              <p className="font-body text-body-md text-ink leading-relaxed mt-0.5">
-                {entry.plainMeaning}
-              </p>
-              <p className="font-body text-body-sm text-ink-2 leading-relaxed">
-                <span className="font-label text-primary mr-1">實戰畫面：</span>
-                {entry.example}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
+      <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+        {guide.glossary.map((entry) => (
+          <div
+            key={entry.term}
+            className="pb-4 border-b border-line/65 last:border-b-0 flex flex-col gap-1"
+          >
+            <dt className="flex items-baseline gap-2">
+              <span className="font-headline text-title-md text-primary">{entry.term}</span>
+              {entry.aka && (
+                <span className="font-label text-caption text-ink-2">· {entry.aka}</span>
+              )}
+            </dt>
+            <dd className="font-body text-body-md text-ink leading-relaxed">
+              {entry.plainMeaning}
+            </dd>
+            <dd className="font-body text-body-sm text-ink-2 leading-relaxed mt-0.5">
+              <span className="font-label text-primary mr-1">實戰：</span>
+              {entry.example}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

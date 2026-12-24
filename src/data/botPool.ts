@@ -8,6 +8,7 @@ import { resolveBotAvatar } from '../utils/botAvatars';
 import { RECENT_OPPONENTS_LIMIT } from '../utils/recentOpponents';
 import { GAME_ORDER } from './initialData';
 import { EXTRA_BOT_SEEDS } from './extraBotSeeds';
+import { WORLD_BOT_SEEDS } from './worldBotSeeds';
 import type { BadgeTier, GameType, PublicGameRankSummary, PublicPlayerProfile } from '../types';
 
 export interface BotEquippedBadge {
@@ -1949,7 +1950,7 @@ function saveBotRatingOverrides(overrides: Record<string, BotPersistentRatingSta
 
 const INITIAL_BOT_OVERRIDES = loadBotRatingOverrides();
 
-const ALL_BOT_SEEDS: RawBotSeed[] = [...RAW_BOT_SEEDS, ...EXTRA_BOT_SEEDS];
+const ALL_BOT_SEEDS: RawBotSeed[] = [...RAW_BOT_SEEDS, ...EXTRA_BOT_SEEDS, ...WORLD_BOT_SEEDS];
 
 export const BOT_POOL: BotPoolProfile[] = ALL_BOT_SEEDS.map((seed, idx) => {
   const saved = INITIAL_BOT_OVERRIDES[seed.id];
@@ -2050,8 +2051,8 @@ export function applyBotMatchEloDelta(
  * - Consecutive losses > 3: [playerElo - 500, playerElo + 200] (biased toward lower-Elo relief)
  * - Consecutive wins > 3: [playerElo - 200, playerElo + 500] (biased toward higher-Elo challengers)
  *
- * With 320 unique bots and 348 unique zero-repeat avatars, players can play 120+ matches
- * without encountering a single repeated opponent or repeated avatar.
+ * With 580 unique worldwide bots across 52 countries/regions and 666 unique zero-repeat avatars,
+ * players can play 200+ matches without encountering a single repeated opponent or repeated avatar.
  */
 export function selectClosestBotOpponent(
   playerElo: number,

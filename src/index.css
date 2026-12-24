@@ -739,6 +739,55 @@ button, a {
   animation: tutorial-glow-pulse 1.4s ease-in-out infinite;
 }
 
+/* ===== Urgent Low-Clock Red Perimeter Ring Flash ===== */
+@keyframes clock-urgent-ring-flash {
+  0%, 100% {
+    border-color: #DC2626;
+    box-shadow:
+      0 0 0 2px rgba(239, 68, 68, 0.95),
+      0 0 14px 3px rgba(220, 38, 38, 0.72);
+  }
+  50% {
+    border-color: rgba(239, 68, 68, 0.28);
+    box-shadow:
+      0 0 0 0px rgba(239, 68, 68, 0),
+      0 0 2px 0px rgba(220, 38, 38, 0.12);
+  }
+}
+
+@keyframes strip-urgent-ring-flash {
+  0%, 100% {
+    border-color: #DC2626;
+    box-shadow:
+      0 0 0 2.5px rgba(239, 68, 68, 0.92),
+      0 0 18px 4px rgba(220, 38, 38, 0.55),
+      inset 0 0 0 1px rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    border-color: rgba(220, 38, 38, 0.3);
+    box-shadow:
+      0 0 0 0px rgba(239, 68, 68, 0),
+      0 4px 12px rgba(185, 28, 28, 0.14),
+      inset 0 0 0 0px rgba(239, 68, 68, 0);
+  }
+}
+
+.animate-clock-urgent-ring {
+  animation: clock-urgent-ring-flash 0.72s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-clock-urgent-ring-fast {
+  animation: clock-urgent-ring-flash 0.48s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-strip-urgent-ring {
+  animation: strip-urgent-ring-flash 0.72s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-strip-urgent-ring-fast {
+  animation: strip-urgent-ring-flash 0.48s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

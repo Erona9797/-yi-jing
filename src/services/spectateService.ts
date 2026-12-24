@@ -74,24 +74,6 @@ const EXHIBITION_TABLE_TITLES: Record<GameType, string[]> = {
   checkers: ['連跳突襲台', '王冠加冕席', '斜線對決桌'],
 };
 
-const COUNTRY_FLAG_MAP: Record<string, string> = {
-  TW: '🇹🇼',
-  JP: '🇯🇵',
-  KR: '🇰🇷',
-  US: '🇺🇸',
-  GB: '🇬🇧',
-  DE: '🇩🇪',
-  FR: '🇫🇷',
-  RU: '🇷🇺',
-  VN: '🇻🇳',
-  SG: '🇸🇬',
-  HK: '🇭🇰',
-  CA: '🇨🇦',
-  MY: '🇲🇾',
-  AU: '🇦🇺',
-  ES: '🇪🇸',
-};
-
 function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -108,7 +90,11 @@ function shuffled<T>(items: readonly T[]): T[] {
 function countryCodeToFlag(code?: string): string {
   if (!code) return '🌐';
   const upper = code.trim().toUpperCase();
-  return COUNTRY_FLAG_MAP[upper] ?? '🌐';
+  if (!/^[A-Z]{2}$/.test(upper)) return '🌐';
+  return String.fromCodePoint(
+    0x1f1e6 + upper.charCodeAt(0) - 65,
+    0x1f1e6 + upper.charCodeAt(1) - 65
+  );
 }
 
 function botToSeatPlayer(bot: BotPoolProfile, sideLabel: string): SpectateSeatPlayer {

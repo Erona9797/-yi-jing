@@ -101,6 +101,7 @@ import {
 } from './utils/activeMatchPersistence';
 import { pickBalancedPlayerGoesFirst } from './utils/turnRotation';
 import { resolveRankByElo } from './utils/eloRanking';
+import { isBrowserOnline } from './utils/networkStatus';
 import type {
   ActiveRoute,
   FeedbackItem,
@@ -633,6 +634,17 @@ export default function App() {
   const unreadCount = notifications.filter((n) => !n.read).length;
   const adminOpenFeedbackCount = adminFeedbackItems.filter((item) => item.status === 'open').length;
 
+  const handleOpenNotifications = useCallback(() => {
+    setNotificationsOpen(true);
+    markAllNotificationsRead();
+  }, [markAllNotificationsRead]);
+
+  useEffect(() => {
+    if (notificationsOpen && unreadCount > 0) {
+      markAllNotificationsRead();
+    }
+  }, [notificationsOpen, unreadCount, markAllNotificationsRead]);
+
   const navigate = (next: ActiveRoute) => {
     if (next === 'admin' && !isAdmin) return;
     silentlyDismissIncomingRematch();
@@ -804,6 +816,13 @@ export default function App() {
         handleStartMatch(gameType);
         return;
       }
+      if (!isBrowserOnline()) {
+        showSocialToast(
+          'error',
+          t('matchmaking.offlineHeading', { defaultValue: '目前為離線狀態，無法進行配對' })
+        );
+        return;
+      }
       if (activeOnlineMatch && !activeOnlineMatch.finished) {
         setUnfinishedMatchModalOpen(true);
         return;
@@ -874,6 +893,15 @@ export default function App() {
           return;
         }
 
+        if (!isBrowserOnline()) {
+          clearOutgoingRematch();
+          showSocialToast(
+            'error',
+            t('matchmaking.offlineHeading', { defaultValue: '目前為離線狀態，無法進行配對' })
+          );
+          return;
+        }
+
         if (decision.outcome === 'accept') {
           startRematchWithOpponent(gameType, opponent);
         } else {
@@ -904,6 +932,14 @@ export default function App() {
 
   const handleAcceptIncomingRematch = useCallback(
     (req: IncomingRematchRequest) => {
+      if (!isBrowserOnline()) {
+        silentlyDismissIncomingRematch(true);
+        showSocialToast(
+          'error',
+          t('matchmaking.offlineHeading', { defaultValue: '目前為離線狀態，無法進行配對' })
+        );
+        return;
+      }
       if (activeOnlineMatch && !activeOnlineMatch.finished) {
         silentlyDismissIncomingRematch(true);
         return;
@@ -917,7 +953,14 @@ export default function App() {
       }
       startRematchWithOpponent(req.gameType, req.opponent);
     },
-    [activeOnlineMatch, silentlyDismissIncomingRematch, startRematchWithOpponent, user?.uid]
+    [
+      activeOnlineMatch,
+      showSocialToast,
+      silentlyDismissIncomingRematch,
+      startRematchWithOpponent,
+      t,
+      user?.uid,
+    ]
   );
 
   const handleDeclineIncomingRematch = useCallback(
@@ -1096,6 +1139,7 @@ export default function App() {
         incomingRematchScheduleRef.current = window.setTimeout(() => {
           incomingRematchScheduleRef.current = null;
           const live = rematchLiveRef.current;
+          if (!isBrowserOnline()) return;
           if (live.outgoingRematch !== null) return;
           if (!canReceiveRematchRequest(live)) return;
 
@@ -1632,7 +1676,7 @@ export default function App() {
         siteConfig={siteConfig}
         isAdmin={isAdmin}
         adminBadgeCount={adminOpenFeedbackCount}
-        onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenNotifications={handleOpenNotifications}
         onNavigate={navigate}
       />
     ) : route === 'game-hub' ? (
@@ -1640,7 +1684,7 @@ export default function App() {
         gameType={selectedGame}
         unreadCount={unreadCount}
         onBack={() => navigate('lobby')}
-        onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenNotifications={handleOpenNotifications}
         onOpenSettings={() => navigate('settings')}
       />
     ) : route === 'spectate' ? (
@@ -1672,7 +1716,7 @@ export default function App() {
         isAdmin={isAdmin}
         adminBadgeCount={adminOpenFeedbackCount}
         onOpenAdmin={() => navigate('admin')}
-        onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenNotifications={handleOpenNotifications}
         onNavigateSettings={() => navigate('settings')}
       />
     ) : route === 'social' ? (
@@ -1684,7 +1728,7 @@ export default function App() {
         isAdmin={isAdmin}
         adminBadgeCount={adminOpenFeedbackCount}
         onOpenAdmin={() => navigate('admin')}
-        onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenNotifications={handleOpenNotifications}
         onNavigateSettings={() => navigate('settings')}
       />
     ) : route === 'profile' ? (
@@ -1696,7 +1740,7 @@ export default function App() {
         isAdmin={isAdmin}
         adminBadgeCount={adminOpenFeedbackCount}
         onOpenAdmin={() => navigate('admin')}
-        onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenNotifications={handleOpenNotifications}
         onNavigateSettings={() => navigate('settings')}
       />
     ) : route === 'settings' ? (
@@ -1709,7 +1753,7 @@ export default function App() {
         isAdmin={isAdmin}
         adminBadgeCount={adminOpenFeedbackCount}
         onOpenAdmin={() => navigate('admin')}
-        onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenNotifications={handleOpenNotifications}
         onNavigateSettings={() => navigate('settings')}
       />
     ) : route === 'admin' && isAdmin ? (
@@ -1718,7 +1762,7 @@ export default function App() {
         subtitle={localizedBrand.siteName}
         iconId="admin"
         unreadCount={unreadCount}
-        onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenNotifications={handleOpenNotifications}
         onNavigateSettings={() => navigate('settings')}
       />
     ) : (

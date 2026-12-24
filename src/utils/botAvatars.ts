@@ -507,7 +507,7 @@ export const PRESET_AVATAR_GALLERY: PresetAvatarItem[] = [
 // Build a strictly 100% unique, zero-duplicate avatar pool of 348 distinct avatars:
 // - 20 high-resolution generated JPG portraits/landscapes/anime/pets (each used AT MOST ONCE!)
 // - 18 hand-crafted illustrated SVG avatars (each used AT MOST ONCE!)
-// - 310 diverse multi-genre procedural SVG artworks (landscapes, anime, pets, architecture, flowers, space, lifestyle, classical ink)
+// - 628 diverse multi-genre procedural SVG artworks (landscapes, anime, pets, world landmarks, flowers, space, lifestyle, classical ink)
 const UNIQUE_HIGH_RES_AVATARS: string[] = [
   GENERATED_BOT_AVATARS.animeStrategist,
   GENERATED_BOT_AVATARS.scenicAurora,
@@ -532,8 +532,8 @@ const UNIQUE_HIGH_RES_AVATARS: string[] = [
 ];
 
 function buildUniqueBotAvatarPool(): string[] {
-  const procedural = buildProceduralAvatarGallery(); // 310 unique
-  const secondary = [...ILLUSTRATED_AVATARS, ...procedural]; // 328 unique
+  const procedural = buildProceduralAvatarGallery(); // 628 unique
+  const secondary = [...ILLUSTRATED_AVATARS, ...procedural]; // 646 unique
   const result: string[] = [];
   const seen = new Set<string>();
 
@@ -544,7 +544,7 @@ function buildUniqueBotAvatarPool(): string[] {
     }
   };
 
-  // Evenly spread the 20 high-res JPG avatars across the entire 348-avatar pool
+  // Evenly spread the 20 high-res JPG avatars across the entire 666-avatar pool
   // so players at every Elo tier encounter photorealistic & high-res anime portraits alongside rich art,
   // with ZERO duplicated avatars anywhere in the bot roster.
   const stride = Math.max(1, Math.floor(secondary.length / UNIQUE_HIGH_RES_AVATARS.length));
@@ -573,8 +573,8 @@ function hashString(input: string): number {
 }
 
 /**
- * Deterministic 1-to-1 unique avatar assignment for every bot in the 320+ roster.
- * Because BOT_AVATAR_POOL (348 unique images) exceeds BOT_POOL length, no two bots ever share an avatar.
+ * Deterministic 1-to-1 unique avatar assignment for every bot in the 580+ global roster.
+ * Because BOT_AVATAR_POOL (666 unique images) exceeds BOT_POOL length, no two bots ever share an avatar.
  */
 export function resolveBotAvatar(seedId: string, index?: number): string {
   const idx =
