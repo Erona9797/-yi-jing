@@ -1,7 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowRight, Clock, Swords } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import type { ActiveMatchResumeInfo } from './components/ActiveMatchResumeCard';
+import {
+  BACKDROP_MOTION,
+  CENTER_CARD_MOTION,
+  TOAST_BOTTOM_MOTION,
+} from './components/AnimatedOverlay';
 import { AppShell } from './components/AppShell';
 import { IncomingRematchBanner } from './components/IncomingRematchBanner';
 import { MatchmakingModal } from './components/MatchmakingModal';
@@ -102,6 +108,12 @@ import {
 import { pickBalancedPlayerGoesFirst } from './utils/turnRotation';
 import { resolveRankByElo } from './utils/eloRanking';
 import { isBrowserOnline } from './utils/networkStatus';
+import {
+  ensureHistoryGuard,
+  initHistoryGuard,
+  popTopBackHandler,
+  useBackHandler,
+} from './utils/mobileBackNav';
 import type {
   ActiveRoute,
   FeedbackItem,
@@ -237,6 +249,28 @@ const ROUTE_LABEL_MAP: Record<ActiveRoute, string> = {
   'match-othello': '黑白棋對戰',
   'match-gomoku': '五子棋對戰',
 };
+
+interface NavHistorySnapshot {
+  route: ActiveRoute;
+  selectedGame: GameType;
+  academyGame: GameType;
+  returnRoute: ActiveRoute;
+  selectedRecordId: string;
+  socialTab: SocialTab;
+}
+
+const MAX_NAV_HISTORY = 40;
+const EXIT_DOUBLE_BACK_MS = 2200;
+
+function isSameNavSnapshot(a: NavHistorySnapshot, b: NavHistorySnapshot): boolean {
+  return (
+    a.route === b.route &&
+    a.selectedGame === b.selectedGame &&
+    a.academyGame === b.academyGame &&
+    a.selectedRecordId === b.selectedRecordId &&
+    a.socialTab === b.socialTab
+  );
+}
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -395,30 +429,67 @@ export default function App() {
     }, 3200);
   }, []);
 
-  useEffect(() => {
-    const handlePopState = () => {
-      setLegalSlug(resolveLegalSlugFromPath(window.location.pathname));
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-    };
+  const navHistoryRef = useRef<NavHistorySnapshot[]>([]);
+  const lastRootBackAtRef = useRef<number>(0);
+  const exitingAppRef = useRef<boolean>(false);
+  const legalSlugRef = useRef<LegalPageSlug | null>(legalSlug);
+  legalSlugRef.current = legalSlug;
+
+  // Register app-level overlays & sub-views into the mobile Back LIFO stack
+  useBackHandler(unfinishedMatchModalOpen, () => setUnfinishedMatchModalOpen(false));
+  useBackHandler(route === 'social' && activeChatTarget !== null, () => setActiveChatTarget(null));
+
+  const getCurrentNavSnapshot = useCallback(
+    (): NavHistorySnapshot => ({
+      route,
+      selectedGame,
+      academyGame,
+      returnRoute,
+      selectedRecordId,
+      socialTab,
+    }),
+    [route, selectedGame, academyGame, returnRoute, selectedRecordId, socialTab]
+  );
+
+  const pushNavSnapshot = useCallback((snap: NavHistorySnapshot) => {
+    if (snap.route.startsWith('match-')) return;
+    const stack = navHistoryRef.current;
+    const top = stack[stack.length - 1];
+    if (top && isSameNavSnapshot(top, snap)) return;
+    stack.push(snap);
+    if (stack.length > MAX_NAV_HISTORY) {
+      stack.shift();
+    }
+    ensureHistoryGuard();
   }, []);
+
+  // Arm browser history guard once on mount & whenever signed-in user enters the app
+  useEffect(() => {
+    if (!legalSlug) {
+      initHistoryGuard();
+    }
+  }, [legalSlug, user?.uid]);
 
   const openLegalPage = useCallback((slug: LegalPageSlug) => {
     const targetPath = `/${slug}`;
     if (window.location.pathname !== targetPath) {
-      window.history.pushState({ legalSlug: slug }, '', targetPath);
+      window.history.pushState({ __yijingNav: 'legal', legalSlug: slug }, '', targetPath);
     }
     setLegalSlug(slug);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const closeLegalPage = useCallback(() => {
+    const st = window.history.state as { __yijingNav?: string } | null;
+    if (st?.__yijingNav === 'legal') {
+      window.history.back();
+      return;
+    }
     if (window.location.pathname !== '/') {
-      window.history.pushState(null, '', '/');
+      window.history.replaceState({ __yijingNav: 'guard' }, '', '/');
     }
     setLegalSlug(null);
+    ensureHistoryGuard();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
@@ -527,6 +598,7 @@ export default function App() {
   // Guard admin route if user is not admin, and reset route when signed out
   useEffect(() => {
     if (!user) {
+      navHistoryRef.current = [];
       setRoute('lobby');
       setNotificationsOpen(false);
       setOnboardingGuideOpen(false);
@@ -645,27 +717,78 @@ export default function App() {
     }
   }, [notificationsOpen, unreadCount, markAllNotificationsRead]);
 
-  const navigate = (next: ActiveRoute) => {
+  const navigate = (next: ActiveRoute, options?: { recordHistory?: boolean }) => {
     if (next === 'admin' && !isAdmin) return;
     silentlyDismissIncomingRematch();
     if (activeOnlineMatch?.finished && next !== GAME_META[activeOnlineMatch.gameType].matchRoute) {
       clearOutgoingRematch();
     }
+    const shouldRecord = options?.recordHistory !== false;
+    if (shouldRecord && next !== route) {
+      pushNavSnapshot(getCurrentNavSnapshot());
+    } else {
+      ensureHistoryGuard();
+    }
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const handleOpenGameHub = (gameType: GameType) => {
+  /**
+   * Used by in-app top-left Back buttons so stepping back pops history cleanly
+   * instead of creating ping-pong loops with the mobile Back gesture.
+   */
+  const navigateBackTo = (fallbackRoute: ActiveRoute) => {
     silentlyDismissIncomingRematch();
+    const stack = navHistoryRef.current;
+    const top = stack[stack.length - 1];
+    if (top && top.route === fallbackRoute && (top.route !== 'admin' || isAdmin)) {
+      stack.pop();
+      setSelectedGame(top.selectedGame);
+      setAcademyGame(top.academyGame);
+      setReturnRoute(top.returnRoute);
+      setSelectedRecordId(top.selectedRecordId);
+      setSocialTab(top.socialTab);
+      setRoute(top.route);
+      ensureHistoryGuard();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    // If the fallback route exists earlier in history, unwind back to it
+    for (let i = stack.length - 1; i >= 0; i--) {
+      if (stack[i].route === fallbackRoute) {
+        const target = stack[i];
+        stack.length = i;
+        setSelectedGame(target.selectedGame);
+        setAcademyGame(target.academyGame);
+        setReturnRoute(target.returnRoute);
+        setSelectedRecordId(target.selectedRecordId);
+        setSocialTab(target.socialTab);
+        setRoute(target.route);
+        ensureHistoryGuard();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+    }
+    navigate(fallbackRoute, { recordHistory: false });
+  };
+
+  const handleOpenGameHub = (gameType: GameType, options?: { recordHistory?: boolean }) => {
+    silentlyDismissIncomingRematch();
+    if (options?.recordHistory !== false && (route !== 'game-hub' || selectedGame !== gameType)) {
+      pushNavSnapshot(getCurrentNavSnapshot());
+    }
     setSelectedGame(gameType);
-    navigate('game-hub');
+    navigate('game-hub', { recordHistory: false });
   };
 
   const handleOpenGameProfile = (gameType: GameType, from: ActiveRoute) => {
     silentlyDismissIncomingRematch();
+    if (route !== 'game-profile' || selectedGame !== gameType) {
+      pushNavSnapshot(getCurrentNavSnapshot());
+    }
     setSelectedGame(gameType);
     setReturnRoute(from);
-    navigate('game-profile');
+    navigate('game-profile', { recordHistory: false });
   };
 
   const handleStartMatch = (gameType: GameType) => {
@@ -746,6 +869,7 @@ export default function App() {
       setIsPracticeMatch(false);
       setSelectedGame(gameType);
       setRoute(GAME_META[gameType].matchRoute);
+      ensureHistoryGuard();
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [
@@ -797,6 +921,7 @@ export default function App() {
       setIsPracticeMatch(false);
       setSelectedGame(targetGame);
       setRoute(GAME_META[targetGame].matchRoute);
+      ensureHistoryGuard();
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [
@@ -1014,6 +1139,7 @@ export default function App() {
     setIsPracticeMatch(false);
     setSelectedGame(activeOnlineMatch.gameType);
     setRoute(GAME_META[activeOnlineMatch.gameType].matchRoute);
+    ensureHistoryGuard();
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
@@ -1036,7 +1162,7 @@ export default function App() {
     if (isPracticeMatch) {
       setIsPracticeMatch(false);
       setAcademyGame(gameType);
-      navigate('academy');
+      navigateBackTo('academy');
       return;
     }
     if (activeOnlineMatch?.finished) {
@@ -1044,7 +1170,8 @@ export default function App() {
     } else if (activeOnlineMatch && !activeOnlineMatch.finished) {
       showSocialToast('error', t('match.tempLeaveToast'));
     }
-    handleOpenGameHub(gameType);
+    setSelectedGame(gameType);
+    navigateBackTo('game-hub');
   };
 
   // Voluntary abort (allowed when 0 or 1 ply has been played): terminates the match immediately with 0 Elo penalty and no opponent confirmation.
@@ -1057,13 +1184,14 @@ export default function App() {
       setIsPracticeMatch(false);
       setAcademyGame(gameType);
       showSocialToast('success', t('match.abortPracticeToast'));
-      navigate('academy');
+      navigateBackTo('academy');
       return;
     }
     clearPersistedActiveMatch(user?.uid);
     setActiveOnlineMatch(null);
     showSocialToast('success', t('match.abortRankedToast'));
-    handleOpenGameHub(gameType);
+    setSelectedGame(gameType);
+    navigateBackTo('game-hub');
   };
 
   const onlineMatchRecordHandler: typeof recordFinishedMatch = (payload) => {
@@ -1295,13 +1423,18 @@ export default function App() {
   const handleStartChatWithPlayer = useCallback(
     (player: PublicPlayerProfile) => {
       setModalPlayerState((prev) => ({ ...prev, open: false }));
+      if (route !== 'social') {
+        pushNavSnapshot(getCurrentNavSnapshot());
+      } else {
+        ensureHistoryGuard();
+      }
       setActiveChatTarget(player);
       setSocialTab('chats');
       setRoute('social');
       window.scrollTo({ top: 0, behavior: 'auto' });
       void social.refreshPlayerProfile(player.uid);
     },
-    [social]
+    [getCurrentNavSnapshot, pushNavSnapshot, route, social]
   );
 
   const handleAddFriend = useCallback(
@@ -1427,6 +1560,154 @@ export default function App() {
     boardTheme: settings.boardTheme || siteConfig.defaultBoardTheme,
   };
 
+  // Keep fresh references for the global mobile/browser Back (popstate) handler
+  const backRuntimeRef = useRef({
+    user,
+    isAdmin,
+    route,
+    selectedGame,
+    academyGame,
+    returnRoute,
+    selectedRecordId,
+    socialTab,
+    isPracticeMatch,
+    activeOnlineMatch,
+    handleMatchBack,
+    silentlyDismissIncomingRematch,
+    clearOutgoingRematch,
+    showSocialToast,
+    t,
+  });
+  backRuntimeRef.current = {
+    user,
+    isAdmin,
+    route,
+    selectedGame,
+    academyGame,
+    returnRoute,
+    selectedRecordId,
+    socialTab,
+    isPracticeMatch,
+    activeOnlineMatch,
+    handleMatchBack,
+    silentlyDismissIncomingRematch,
+    clearOutgoingRematch,
+    showSocialToast,
+    t,
+  };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      if (exitingAppRef.current) return;
+
+      // 1. Sync legal page URL transitions (/privacy, /terms, /delete-account <-> /)
+      const nextLegal = resolveLegalSlugFromPath(window.location.pathname);
+      if (legalSlugRef.current !== nextLegal) {
+        setLegalSlug(nextLegal);
+        if (!nextLegal) {
+          ensureHistoryGuard();
+        }
+        return;
+      }
+
+      // 2. Dismiss topmost open modal, sheet, popover, chat conversation, or spectate room
+      if (popTopBackHandler()) {
+        ensureHistoryGuard();
+        return;
+      }
+
+      const live = backRuntimeRef.current;
+
+      // 3. On the logged-out Welcome screen, allow normal browser back exit
+      if (!live.user) return;
+
+      // 4. If currently inside an active/practice match, step back cleanly to Hub / Academy
+      const viewingOnline =
+        !live.isPracticeMatch &&
+        live.activeOnlineMatch !== null &&
+        live.route === GAME_META[live.activeOnlineMatch.gameType].matchRoute;
+      const viewingPractice = live.isPracticeMatch && live.route.startsWith('match-');
+      if (viewingOnline && live.activeOnlineMatch) {
+        ensureHistoryGuard();
+        live.handleMatchBack(live.activeOnlineMatch.gameType);
+        return;
+      }
+      if (viewingPractice) {
+        ensureHistoryGuard();
+        const practiceGame =
+          (Object.keys(GAME_META) as GameType[]).find(
+            (g) => GAME_META[g].matchRoute === live.route
+          ) ?? live.selectedGame;
+        live.handleMatchBack(practiceGame);
+        return;
+      }
+
+      // 5. Pop previous in-app screen from our navigation stack
+      const currentSnap: NavHistorySnapshot = {
+        route: live.route,
+        selectedGame: live.selectedGame,
+        academyGame: live.academyGame,
+        returnRoute: live.returnRoute,
+        selectedRecordId: live.selectedRecordId,
+        socialTab: live.socialTab,
+      };
+      const stack = navHistoryRef.current;
+      while (stack.length > 0) {
+        const prev = stack.pop()!;
+        if (prev.route === 'admin' && !live.isAdmin) continue;
+        if (isSameNavSnapshot(prev, currentSnap)) continue;
+        ensureHistoryGuard();
+        live.silentlyDismissIncomingRematch();
+        if (
+          live.activeOnlineMatch?.finished &&
+          prev.route !== GAME_META[live.activeOnlineMatch.gameType].matchRoute
+        ) {
+          live.clearOutgoingRematch();
+        }
+        setSelectedGame(prev.selectedGame);
+        setAcademyGame(prev.academyGame);
+        setReturnRoute(prev.returnRoute);
+        setSelectedRecordId(prev.selectedRecordId);
+        setSocialTab(prev.socialTab);
+        setRoute(prev.route);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      // 6. If stack is empty but not yet at Lobby, return to Lobby first
+      if (live.route !== 'lobby') {
+        ensureHistoryGuard();
+        live.silentlyDismissIncomingRematch();
+        setRoute('lobby');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      // 7. At root Lobby: press Back twice within 2.2s to leave the website cleanly
+      const now = Date.now();
+      if (now - lastRootBackAtRef.current < EXIT_DOUBLE_BACK_MS) {
+        exitingAppRef.current = true;
+        window.history.back();
+        window.setTimeout(() => {
+          exitingAppRef.current = false;
+        }, 600);
+        return;
+      }
+
+      lastRootBackAtRef.current = now;
+      ensureHistoryGuard();
+      live.showSocialToast(
+        'success',
+        live.t('nav.pressBackAgainToExit', { defaultValue: '再按一次返回鍵即可離開' })
+      );
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
   // Public static routes (/privacy, /terms, /delete-account) must remain accessible without login
   if (legalSlug) {
     return (
@@ -1485,81 +1766,100 @@ export default function App() {
         onCancel={() => setMatchmakingGame(null)}
         onMatched={handleMatchmakingMatched}
       />
-      {socialToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full shadow-xl border text-label-md font-semibold max-w-[92vw] text-center pointer-events-none"
-          style={{
-            background:
-              socialToast.tone === 'success'
-                ? 'linear-gradient(135deg, #24190E 0%, #3A2715 100%)'
-                : 'linear-gradient(135deg, #6B1F1B 0%, #4A1411 100%)',
-            color: socialToast.tone === 'success' ? '#F8E3B5' : '#FFE4E2',
-            borderColor:
-              socialToast.tone === 'success'
-                ? 'rgba(216,170,84,0.55)'
-                : 'rgba(244,142,138,0.5)',
-          }}
-        >
-          {socialToast.text}
-        </div>
-      )}
-      {unfinishedMatchModalOpen && activeOnlineMatch && !activeOnlineMatch.finished && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-sm rounded-2xl bg-[#FBF4E6] border border-[#D4A758]/60 shadow-2xl p-6 space-y-4 text-[#231507]">
-            <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-xl bg-amber-900/10 border border-amber-700/30 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-amber-800" />
+      <AnimatePresence>
+        {socialToast && (
+          <motion.div
+            key={`${socialToast.tone}-${socialToast.text}`}
+            initial={TOAST_BOTTOM_MOTION.initial}
+            animate={TOAST_BOTTOM_MOTION.animate}
+            exit={TOAST_BOTTOM_MOTION.exit}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full shadow-xl border text-label-md font-semibold max-w-[92vw] text-center pointer-events-none"
+            style={{
+              background:
+                socialToast.tone === 'success'
+                  ? 'linear-gradient(135deg, #24190E 0%, #3A2715 100%)'
+                  : 'linear-gradient(135deg, #6B1F1B 0%, #4A1411 100%)',
+              color: socialToast.tone === 'success' ? '#F8E3B5' : '#FFE4E2',
+              borderColor:
+                socialToast.tone === 'success'
+                  ? 'rgba(216,170,84,0.55)'
+                  : 'rgba(244,142,138,0.5)',
+            }}
+          >
+            {socialToast.text}
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {unfinishedMatchModalOpen && activeOnlineMatch && !activeOnlineMatch.finished && (
+          <motion.div
+            key="unfinished-match-backdrop"
+            initial={BACKDROP_MOTION.initial}
+            animate={BACKDROP_MOTION.animate}
+            exit={BACKDROP_MOTION.exit}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+            onClick={() => setUnfinishedMatchModalOpen(false)}
+          >
+            <motion.div
+              initial={CENTER_CARD_MOTION.initial}
+              animate={CENTER_CARD_MOTION.animate}
+              exit={CENTER_CARD_MOTION.exit}
+              className="w-full max-w-sm rounded-2xl bg-[#FBF4E6] border border-[#D4A758]/60 shadow-2xl p-6 space-y-4 text-[#231507]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-xl bg-amber-900/10 border border-amber-700/30 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-amber-800" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-serif text-[18px] font-bold tracking-wide text-[#231507]">
+                    {t('unfinishedMatch.title')}
+                  </h2>
+                  <p className="text-[13px] text-[#5B4429] mt-1 leading-relaxed">
+                    {t('unfinishedMatch.desc')}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h2 className="font-serif text-[18px] font-bold tracking-wide text-[#231507]">
-                  {t('unfinishedMatch.title')}
-                </h2>
-                <p className="text-[13px] text-[#5B4429] mt-1 leading-relaxed">
-                  {t('unfinishedMatch.desc')}
-                </p>
-              </div>
-            </div>
 
-            <div className="rounded-xl bg-[#F1E4C9]/80 border border-[#D4A758]/40 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px]">
-              <div className="flex items-center gap-2 min-w-0">
-                <Swords className="w-4 h-4 text-[#8A5A1A] shrink-0" />
-                <span className="font-semibold text-[#2B1B0C] truncate">
-                  {t(`games.${activeOnlineMatch.gameType}.name`)} vs{' '}
-                  {activeOnlineMatch.opponent.nickname}
+              <div className="rounded-xl bg-[#F1E4C9]/80 border border-[#D4A758]/40 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Swords className="w-4 h-4 text-[#8A5A1A] shrink-0" />
+                  <span className="font-semibold text-[#2B1B0C] truncate">
+                    {t(`games.${activeOnlineMatch.gameType}.name`)} vs{' '}
+                    {activeOnlineMatch.opponent.nickname}
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold text-amber-800 shrink-0 flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  {t('unfinishedMatch.clocking')}
                 </span>
               </div>
-              <span className="text-[11px] font-semibold text-amber-800 shrink-0 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
-                {t('unfinishedMatch.clocking')}
-              </span>
-            </div>
 
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setUnfinishedMatchModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-[#CBB48C] bg-white/70 text-[13px] font-semibold text-[#4B3720] hover:bg-white transition cursor-pointer"
-              >
-                {t('unfinishedMatch.close')}
-              </button>
-              <button
-                type="button"
-                onClick={handleResumeActiveMatch}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-b from-[#3A2715] to-[#211409] border border-[#D4A34C]/70 text-[#FCE6B3] text-[13px] font-semibold shadow-sm hover:brightness-110 transition cursor-pointer"
-              >
-                <span>{t('unfinishedMatch.resume')}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setUnfinishedMatchModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#CBB48C] bg-white/70 text-[13px] font-semibold text-[#4B3720] hover:bg-white transition cursor-pointer"
+                >
+                  {t('unfinishedMatch.close')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResumeActiveMatch}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-b from-[#3A2715] to-[#211409] border border-[#D4A34C]/70 text-[#FCE6B3] text-[13px] font-semibold shadow-sm hover:brightness-110 transition cursor-pointer"
+                >
+                  <span>{t('unfinishedMatch.resume')}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 
@@ -1683,7 +1983,7 @@ export default function App() {
       <GameHubHeader
         gameType={selectedGame}
         unreadCount={unreadCount}
-        onBack={() => navigate('lobby')}
+        onBack={() => navigateBackTo('lobby')}
         onOpenNotifications={handleOpenNotifications}
         onOpenSettings={() => navigate('settings')}
       />
@@ -1691,20 +1991,20 @@ export default function App() {
       <SpectateHeader
         gameType={selectedGame}
         soundEnabled={settings.soundEnabled}
-        onBack={() => navigate('game-hub')}
+        onBack={() => navigateBackTo('game-hub')}
         onToggleSound={toggleSound}
       />
     ) : route === 'cultivation' ? (
       <CultivationPavilionHeader
         gameType={selectedGame}
         currentElo={gameStats[selectedGame].elo}
-        onBack={() => navigate('game-hub')}
+        onBack={() => navigateBackTo('game-hub')}
         onOpenSettings={() => navigate('settings')}
       />
     ) : route === 'game-profile' ? (
       <GameProfileHeader
         gameType={selectedGame}
-        onBack={() => navigate(returnRoute)}
+        onBack={() => navigateBackTo(returnRoute)}
         onStartMatch={() => handleStartMatch(selectedGame)}
       />
     ) : route === 'academy' ? (
@@ -1767,7 +2067,7 @@ export default function App() {
       />
     ) : (
       <GameReviewHeader
-        onBack={() => navigate(returnRoute)}
+        onBack={() => navigateBackTo(returnRoute)}
         bookmarked={activeRecord?.bookmarked ?? false}
         onToggleBookmark={
           activeRecord
@@ -1829,6 +2129,7 @@ export default function App() {
       : null;
 
   return (
+    <MotionConfig reducedMotion="user">
     <RematchContext.Provider value={{ outgoingRematch }}>
       {/* Persistent online match: stays mounted while player navigates away so clocks keep ticking */}
       {activeOnlineMatch && (
@@ -1916,7 +2217,7 @@ export default function App() {
             soundVolume={effectiveSettings.volume}
             soundStyle={effectiveSettings.soundStyle}
             onAwardPoints={() => awardCultivationPoints(selectedGame, isAdmin)}
-            onBackToGameHub={() => navigate('game-hub')}
+            onBackToGameHub={() => navigateBackTo('game-hub')}
             isAdmin={isAdmin}
           />
         )}
@@ -1935,7 +2236,12 @@ export default function App() {
             records={records}
             playerAvatar={profile.avatarUrl}
             playerName={profile.name}
-            onSwitchGame={(next) => setSelectedGame(next)}
+            onSwitchGame={(next) => {
+              if (next !== selectedGame) {
+                pushNavSnapshot(getCurrentNavSnapshot());
+                setSelectedGame(next);
+              }
+            }}
             onStartMatch={() => handleStartMatch(selectedGame)}
             onOpenReview={(rec) => handleOpenReview(rec, 'game-profile')}
             onInspectOpponent={handleInspectOpponentFromHistory}
@@ -2070,28 +2376,34 @@ export default function App() {
         }}
       />
 
-      {activeOnlineMatch && !activeOnlineMatch.finished && (
-        <button
-          type="button"
-          onClick={handleResumeActiveMatch}
-          className="fixed bottom-20 lg:bottom-6 right-4 z-40 flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-gradient-to-r from-[#2B1D10] via-[#1E130A] to-[#2B1D10] border border-[#D7A64E]/80 text-[#FCE4A6] shadow-[0_10px_28px_rgba(20,11,3,0.45)] hover:brightness-110 active:scale-95 transition cursor-pointer"
-        >
-          <span className="relative flex h-2.5 w-2.5 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
-          </span>
-          <span className="text-[12px] sm:text-[13px] font-semibold tracking-wide whitespace-nowrap">
-            {t('match.activeBannerPrefix', {
-              name: t(`games.${activeOnlineMatch.gameType}.name`),
-            })}{' '}
-            {activeOnlineMatch.opponent.nickname}
-          </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D7A64E]/20 border border-[#D7A64E]/45 text-[#FCE4A6]">
-            {t('match.returnToBoard')}
-            <ArrowRight className="w-3 h-3" />
-          </span>
-        </button>
-      )}
+      <AnimatePresence>
+        {activeOnlineMatch && !activeOnlineMatch.finished && (
+          <motion.button
+            key={activeOnlineMatch.sessionId}
+            initial={TOAST_BOTTOM_MOTION.initial}
+            animate={TOAST_BOTTOM_MOTION.animate}
+            exit={TOAST_BOTTOM_MOTION.exit}
+            type="button"
+            onClick={handleResumeActiveMatch}
+            className="fixed bottom-20 lg:bottom-6 right-4 z-40 flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-gradient-to-r from-[#2B1D10] via-[#1E130A] to-[#2B1D10] border border-[#D7A64E]/80 text-[#FCE4A6] shadow-[0_10px_28px_rgba(20,11,3,0.45)] hover:brightness-110 active:scale-95 transition cursor-pointer"
+          >
+            <span className="relative flex h-2.5 w-2.5 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
+            </span>
+            <span className="text-[12px] sm:text-[13px] font-semibold tracking-wide whitespace-nowrap">
+              {t('match.activeBannerPrefix', {
+                name: t(`games.${activeOnlineMatch.gameType}.name`),
+              })}{' '}
+              {activeOnlineMatch.opponent.nickname}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D7A64E]/20 border border-[#D7A64E]/45 text-[#FCE4A6]">
+              {t('match.returnToBoard')}
+              <ArrowRight className="w-3 h-3" />
+            </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
         </>
       )}
 
@@ -2110,5 +2422,6 @@ export default function App() {
       />
       <OfflineIndicator />
     </RematchContext.Provider>
+    </MotionConfig>
   );
 }

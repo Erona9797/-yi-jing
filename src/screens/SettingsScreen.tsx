@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'motion/react';
+import { BACKDROP_MOTION, SHEET_CARD_MOTION } from '../components/AnimatedOverlay';
 import { ResilientImage } from '../components/ResilientImage';
 import { GAME_META, GAME_ORDER } from '../data/initialData';
 import { GENDER_OPTIONS, NATIONALITY_CODES } from '../data/profileOptions';
@@ -26,6 +28,7 @@ import type {
   UserSettings,
 } from '../types';
 import { processAvatarFile } from '../utils/logoUpload';
+import { useBackHandler } from '../utils/mobileBackNav';
 import { PRESET_AVATAR_GALLERY } from '../utils/botAvatars';
 import { PWAInstallCard } from '../components/PWAInstallButton';
 import { normalizeSoundStyle, soundEngine } from '../utils/sound';
@@ -74,6 +77,9 @@ export function SettingsScreen({
   const { t } = useTranslation();
   const [picker, setPicker] = useState<'language' | 'sound' | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+
+  useBackHandler(editOpen, () => setEditOpen(false));
+  useBackHandler(picker !== null, () => setPicker(null));
 
   const [editName, setEditName] = useState(profile.name);
   const [editRank, setEditRank] = useState(profile.rankTitle);
@@ -1130,19 +1136,27 @@ export function SettingsScreen({
       </section>
 
       {/* Edit Profile Bottom-Sheet / Modal */}
-      {editOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#140D07]/60 backdrop-blur-xs p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="edit-profile-title"
-          onClick={() => setEditOpen(false)}
-        >
-          <form
-            onSubmit={handleSaveProfile}
-            className="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-6 pt-6 pb-[max(2.25rem,calc(env(safe-area-inset-bottom)+1.5rem))] shadow-2xl flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overscroll-contain"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {editOpen && (
+          <motion.div
+            key="edit-profile-backdrop"
+            initial={BACKDROP_MOTION.initial}
+            animate={BACKDROP_MOTION.animate}
+            exit={BACKDROP_MOTION.exit}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#140D07]/60 backdrop-blur-xs p-0 sm:p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-profile-title"
+            onClick={() => setEditOpen(false)}
           >
+            <motion.form
+              initial={SHEET_CARD_MOTION.initial}
+              animate={SHEET_CARD_MOTION.animate}
+              exit={SHEET_CARD_MOTION.exit}
+              onSubmit={handleSaveProfile}
+              className="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-6 pt-6 pb-[max(2.25rem,calc(env(safe-area-inset-bottom)+1.5rem))] shadow-2xl flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overscroll-contain"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-2" />
             <div className="flex items-center justify-between">
               <h2 id="edit-profile-title" className="font-headline text-headline-md text-ink">
@@ -1430,22 +1444,31 @@ export function SettingsScreen({
               </button>
             </div>
             <div aria-hidden="true" className="h-2 shrink-0" />
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Language & 6-Style Piece Sound Bottom-Sheet Modal */}
-      {picker && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#140D07]/60 backdrop-blur-xs p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setPicker(null)}
-        >
-          <div
-            className="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-5 pt-5 sm:px-6 sm:pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 shadow-2xl flex flex-col gap-4 max-h-[85dvh] overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {picker && (
+          <motion.div
+            key="settings-picker-backdrop"
+            initial={BACKDROP_MOTION.initial}
+            animate={BACKDROP_MOTION.animate}
+            exit={BACKDROP_MOTION.exit}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#140D07]/60 backdrop-blur-xs p-0 sm:p-4"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setPicker(null)}
           >
+            <motion.div
+              initial={SHEET_CARD_MOTION.initial}
+              animate={SHEET_CARD_MOTION.animate}
+              exit={SHEET_CARD_MOTION.exit}
+              className="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-5 pt-5 sm:px-6 sm:pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 shadow-2xl flex flex-col gap-4 max-h-[85dvh] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-1.5" />
             <div className="flex items-center justify-between shrink-0">
               <h2 className="font-headline text-headline-sm text-ink">
@@ -1575,9 +1598,10 @@ export function SettingsScreen({
                 <div aria-hidden="true" className="h-3 shrink-0" />
               </div>
             )}
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

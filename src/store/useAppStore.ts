@@ -13,6 +13,7 @@ import {
   computeCultivationRecovery,
   isCultivationAccessible,
   MIN_ELO_FLOOR,
+  NOVICE_PROTECTION_GAMES,
   resolveCultivationUnlocked,
   resolveRankByElo,
 } from '../utils/eloRanking';
@@ -55,7 +56,11 @@ import {
   resolveDefaultLanguageByNationality,
 } from '../i18n';
 import { DEFAULT_PRACTICE_BOT_AVATAR, isPracticeBotIdentity } from '../utils/practiceBot';
-import { applyBotMatchEloDelta, findBotProfileByIdOrName } from '../data/botPool';
+import {
+  applyBotMatchEloDelta,
+  findBotProfileByIdOrName,
+  getBotGameTotalGames,
+} from '../data/botPool';
 import { markOnboardingGuideSeen } from '../components/NewPlayerGuideModal';
 import type {
   ActivityItem,
@@ -866,6 +871,7 @@ export function useAppStore() {
       opponentName: string;
       opponentRank: string;
       opponentElo?: number;
+      opponentTotalGames?: number;
       opponentAvatar: string;
       result: 'win' | 'loss' | 'draw';
       totalMoves: number;
@@ -880,14 +886,33 @@ export function useAppStore() {
       isPractice?: boolean;
     }): MatchRecord => {
       const currentGameSnapshot = stateRef.current.gameStats[payload.gameType];
-      const eloDelta = payload.isPractice
-        ? 0
+      const opponentPreMatchElo = Math.max(
+        MIN_ELO_FLOOR,
+        Math.round(payload.opponentElo ?? currentGameSnapshot.elo)
+      );
+      const matchedBot = !payload.isPractice
+        ? findBotProfileByIdOrName(payload.opponentUid, payload.opponentName)
+        : null;
+      const opponentGameTotalGames =
+        typeof payload.opponentTotalGames === 'number' &&
+        Number.isFinite(payload.opponentTotalGames) &&
+        payload.opponentTotalGames >= 0
+          ? Math.round(payload.opponentTotalGames)
+          : matchedBot
+          ? getBotGameTotalGames(matchedBot, payload.gameType)
+          : NOVICE_PROTECTION_GAMES;
+
+      const playerCalc = payload.isPractice
+        ? null
         : calculateEloDelta({
             playerElo: currentGameSnapshot.elo,
-            opponentElo: payload.opponentElo ?? currentGameSnapshot.elo,
+            opponentElo: opponentPreMatchElo,
             result: payload.result,
             totalGames: currentGameSnapshot.totalGames,
-          }).delta;
+            opponentTotalGames: opponentGameTotalGames,
+          });
+      const eloDelta = playerCalc ? playerCalc.delta : 0;
+
       const gameTitles: Record<GameType, string> = {
         xiangqi: payload.isPractice ? '象棋學堂練習賽' : '象棋積分對局',
         'dark-chess': payload.isPractice ? '暗棋學堂練習賽' : '暗棋翻牌對局',
@@ -924,13 +949,18 @@ export function useAppStore() {
       const postMatchElo = payload.isPractice
         ? currentGameSnapshot.elo
         : Math.max(MIN_ELO_FLOOR, currentGameSnapshot.elo + eloDelta);
-      const opponentPreMatchElo = Math.max(
-        MIN_ELO_FLOOR,
-        Math.round(payload.opponentElo ?? currentGameSnapshot.elo)
-      );
-      const rawOpponentEloDelta = payload.isPractice ? 0 : -eloDelta;
       const opponentResult: 'win' | 'loss' | 'draw' =
         payload.result === 'win' ? 'loss' : payload.result === 'loss' ? 'win' : 'draw';
+      const opponentCalc = payload.isPractice
+        ? null
+        : calculateEloDelta({
+            playerElo: opponentPreMatchElo,
+            opponentElo: currentGameSnapshot.elo,
+            result: opponentResult,
+            totalGames: opponentGameTotalGames,
+            opponentTotalGames: currentGameSnapshot.totalGames,
+          });
+      const rawOpponentEloDelta = opponentCalc ? opponentCalc.delta : 0;
       let opponentPostMatchElo = Math.max(
         MIN_ELO_FLOOR,
         Math.round(opponentPreMatchElo + rawOpponentEloDelta)
@@ -939,22 +969,32 @@ export function useAppStore() {
         ? 0
         : opponentPostMatchElo - opponentPreMatchElo;
 
-      if (!payload.isPractice) {
-        const matchedBot = findBotProfileByIdOrName(payload.opponentUid, payload.opponentName);
-        if (matchedBot) {
-          const applied = applyBotMatchEloDelta(
-            matchedBot.id,
-            payload.gameType,
-            rawOpponentEloDelta,
-            opponentResult,
-            opponentPreMatchElo
-          );
-          if (applied) {
-            opponentPostMatchElo = applied.postMatchElo;
-            opponentEloDelta = applied.appliedDelta;
-          }
+      if (!payload.isPractice && matchedBot) {
+        const applied = applyBotMatchEloDelta(
+          matchedBot.id,
+          payload.gameType,
+          rawOpponentEloDelta,
+          opponentResult,
+          opponentPreMatchElo
+        );
+        if (applied) {
+          opponentPostMatchElo = applied.postMatchElo;
+          opponentEloDelta = applied.appliedDelta;
         }
       }
+
+      const noviceProtection =
+        playerCalc && (playerCalc.isPlayerNovice || playerCalc.isOpponentNovice)
+          ? {
+              playerGameNumber: playerCalc.isPlayerNovice
+                ? currentGameSnapshot.totalGames + 1
+                : undefined,
+              isPlayerNovice: playerCalc.isPlayerNovice,
+              isOpponentNovice: playerCalc.isOpponentNovice,
+              noviceSelfProtected: playerCalc.noviceSelfProtected,
+              noviceOpponentCapped: playerCalc.noviceOpponentCapped,
+            }
+          : undefined;
 
       const exactOpponentAvatar = resolveOpponentAvatar(
         payload.opponentName,
@@ -986,6 +1026,7 @@ export function useAppStore() {
         opponentEloDelta,
         opponentPreMatchElo,
         opponentPostMatchElo,
+        noviceProtection,
       };
 
       setState((prev) => {

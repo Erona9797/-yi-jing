@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
+import { AnimatedModal } from './AnimatedOverlay';
 import { getLocalizedBadge, getLocalizedBadgeTierLabel } from '../i18n/gameTerms';
 import type { MedalVisualTier, RankBadge } from '../types';
 import {
@@ -19,6 +21,8 @@ export const MEDAL_TIER_STYLES: Record<
     alcoveBg: string;
     tierText: string;
     spotlight: string;
+    burstRing: string;
+    moteColor: string;
   }
 > = {
   locked: {
@@ -27,36 +31,58 @@ export const MEDAL_TIER_STYLES: Record<
     alcoveBg: 'bg-gradient-to-b from-[#EDE4D5] to-[#DFD3C0] border-[#D3C4AD]',
     tierText: 'text-ink-2',
     spotlight: 'radial-gradient(circle at 50% 45%, rgba(154,147,137,0.22), transparent 68%)',
+    burstRing: 'rgba(154,147,137,0.35)',
+    moteColor: 'rgba(200,192,182,0.5)',
   },
   lost: {
     cardBorder: 'border-[#B85454]/80 bg-gradient-to-br from-[#FCF5F4] via-[#FAF1EE] to-[#F3E4E1]',
     accentBar: 'from-transparent via-[#B83E3E] to-transparent',
     alcoveBg: 'bg-gradient-to-b from-[#2E1015] via-[#1F0A0E] to-[#120407] border-[#B85252]/70',
     tierText: 'text-[#A63631]',
-    spotlight: 'radial-gradient(circle at 50% 45%, rgba(196,74,74,0.34), transparent 68%)',
+    spotlight: 'radial-gradient(circle at 50% 45%, rgba(196,74,74,0.36), transparent 68%)',
+    burstRing: 'rgba(208,82,82,0.55)',
+    moteColor: 'rgba(232,126,118,0.65)',
   },
   bronze: {
     cardBorder: 'border-[#C99664]',
     accentBar: 'from-transparent via-[#C98E55] to-transparent',
-    alcoveBg: 'bg-gradient-to-b from-[#2A190E] via-[#21130A] to-[#160C05] border-[#B47740]/60',
+    alcoveBg: 'bg-gradient-to-b from-[#2E1B0F] via-[#21130A] to-[#140A04] border-[#C28147]/70',
     tierText: 'text-[#844B1A]',
-    spotlight: 'radial-gradient(circle at 50% 45%, rgba(215,143,80,0.32), transparent 68%)',
+    spotlight:
+      'radial-gradient(circle at 50% 46%, rgba(226,154,84,0.38), rgba(140,78,28,0.12) 45%, transparent 72%)',
+    burstRing: 'rgba(232,164,96,0.72)',
+    moteColor: 'rgba(248,202,148,0.75)',
   },
   silver: {
-    cardBorder: 'border-[#96A6BA]',
-    accentBar: 'from-transparent via-[#95A4B8] to-transparent',
-    alcoveBg: 'bg-gradient-to-b from-[#1A2638] via-[#131C2B] to-[#0B111C] border-[#9EB0C6]/65',
-    tierText: 'text-[#394A60]',
-    spotlight: 'radial-gradient(circle at 50% 45%, rgba(190,210,235,0.34), transparent 68%)',
+    cardBorder: 'border-[#8FA5C2] shadow-[0_8px_24px_rgba(32,58,96,0.12)]',
+    accentBar: 'from-transparent via-[#96B4D8] to-transparent',
+    alcoveBg: 'bg-gradient-to-b from-[#172844] via-[#101C32] to-[#080F1D] border-[#9BB6D9]/75',
+    tierText: 'text-[#2F4A70]',
+    spotlight:
+      'radial-gradient(circle at 50% 46%, rgba(154,202,255,0.44), rgba(52,102,186,0.18) 46%, transparent 74%)',
+    burstRing: 'rgba(174,218,255,0.85)',
+    moteColor: 'rgba(218,238,255,0.88)',
   },
   gold: {
-    cardBorder: 'border-[#D5A03D]',
-    accentBar: 'from-transparent via-[#E6B856] to-transparent',
-    alcoveBg: 'bg-gradient-to-b from-[#2D140E] via-[#1E0C08] to-[#120604] border-[#DFA943]/75',
+    cardBorder: 'border-[#DAA33B] shadow-[0_10px_28px_rgba(164,108,16,0.18)]',
+    accentBar: 'from-transparent via-[#F5CA5C] to-transparent',
+    alcoveBg: 'bg-gradient-to-b from-[#3B160F] via-[#240D09] to-[#120504] border-[#E8B84E]/85',
     tierText: 'text-[#8C5A08]',
-    spotlight: 'radial-gradient(circle at 50% 45%, rgba(242,193,80,0.38), transparent 68%)',
+    spotlight:
+      'radial-gradient(circle at 50% 46%, rgba(252,208,94,0.5), rgba(186,62,38,0.2) 48%, transparent 76%)',
+    burstRing: 'rgba(255,220,116,0.95)',
+    moteColor: 'rgba(255,238,168,0.95)',
   },
 };
+
+const STAGE_MOTES = [
+  { left: '16%', top: '24%', size: 4, delay: '0s' },
+  { left: '82%', top: '20%', size: 5, delay: '0.75s' },
+  { left: '12%', top: '64%', size: 3.5, delay: '1.4s' },
+  { left: '86%', top: '60%', size: 4.5, delay: '2.1s' },
+  { left: '26%', top: '76%', size: 3, delay: '0.45s' },
+  { left: '74%', top: '74%', size: 3.5, delay: '1.85s' },
+];
 
 const PREVIEW_TIERS: MedalVisualTier[] = ['bronze', 'silver', 'gold', 'lost', 'locked'];
 
@@ -177,13 +203,18 @@ export function BadgeCard({
           {/* Top showcase row: Real Minted Medal in Velvet Alcove + Compact Info */}
           <div className="flex items-center gap-3 sm:gap-3.5">
             <div
-              className={`relative rounded-2xl border px-2 pt-1.5 pb-1.5 flex flex-col items-center justify-center shrink-0 shadow-[0_6px_16px_rgba(28,16,6,0.22)] ${style.alcoveBg}`}
+              className={`relative rounded-2xl border px-1.5 pt-1.5 pb-1.5 flex flex-col items-center justify-center shrink-0 overflow-hidden shadow-[0_6px_16px_rgba(28,16,6,0.24)] ${style.alcoveBg}`}
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{ backgroundImage: style.spotlight }}
+              />
               <MedalArt
                 badgeId={badge.id}
                 tier={visualTier}
                 size="md"
-                className="transition-transform duration-200 group-hover:-translate-y-0.5"
+                className="relative z-10 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-[1.03]"
               />
             </div>
 
@@ -330,40 +361,87 @@ export function BadgeCard({
       </li>
 
       {/* Velvet Medal Showcase Inspection Modal */}
-      {inspectOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#120A04]/70 backdrop-blur-[3px] p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={loc.title}
-          onClick={() => setInspectOpen(false)}
-        >
-          <div
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-surface border border-line shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <AnimatedModal
+        open={inspectOpen}
+        variant="sheet"
+        backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#120A04]/70 backdrop-blur-[3px] p-0 sm:p-4"
+        cardClassName="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-surface border border-line shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
+        role="dialog"
+        ariaLabel={loc.title}
+        onBackdropClick={() => setInspectOpen(false)}
+      >
             {/* Mobile bottom-sheet grab handle + Velvet Stage */}
             <div
-              className="relative px-5 pt-3 pb-6 flex flex-col items-center text-center bg-gradient-to-b from-[#23150C] via-[#170D07] to-[#0F0804] border-b border-[#C99B49]/40"
+              className="relative overflow-hidden px-5 pt-3 pb-6 flex flex-col items-center text-center bg-gradient-to-b from-[#22130B] via-[#150C07] to-[#0C0603] border-b border-[#C99B49]/40 transition-colors duration-300"
               style={{ backgroundImage: MEDAL_TIER_STYLES[previewTier].spotlight }}
             >
               <div className="w-10 h-1 rounded-full bg-[#DFC59A]/35 mb-3 sm:hidden" />
+
+              {/* Subtle floating ambient light motes for Silver & Gold stages */}
+              {(previewTier === 'gold' || previewTier === 'silver') && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  {STAGE_MOTES.map((mote, i) => (
+                    <span
+                      key={i}
+                      className="absolute rounded-full animate-medal-mote"
+                      style={{
+                        left: mote.left,
+                        top: mote.top,
+                        width: `${mote.size}px`,
+                        height: `${mote.size}px`,
+                        backgroundColor: MEDAL_TIER_STYLES[previewTier].moteColor,
+                        boxShadow: `0 0 ${mote.size * 2.5}px ${MEDAL_TIER_STYLES[previewTier].moteColor}`,
+                        animationDelay: mote.delay,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
 
               <button
                 type="button"
                 onClick={() => setInspectOpen(false)}
                 aria-label={t('common.close')}
-                className="absolute top-3 right-3 inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#2E1E12]/80 border border-[#C99B49]/35 text-[#F4E6CC] hover:bg-[#3F2A1A] cursor-pointer"
+                className="absolute top-3 right-3 z-20 inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#2E1E12]/80 border border-[#C99B49]/35 text-[#F4E6CC] hover:bg-[#3F2A1A] cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
 
-              <MedalArt badgeId={badge.id} tier={previewTier} size="xl" />
+              {/* Animated ceremonial medal pedestal with tier-ascension flare burst */}
+              <div className="relative flex items-center justify-center min-h-[236px] w-full">
+                {(previewTier === 'gold' || previewTier === 'silver' || previewTier === 'bronze') && (
+                  <motion.span
+                    key={`burst-${previewTier}`}
+                    aria-hidden="true"
+                    initial={{ opacity: 0.9, scale: 0.48 }}
+                    animate={{ opacity: 0, scale: 1.48 }}
+                    transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
+                    className="pointer-events-none absolute w-40 h-40 rounded-full border-2"
+                    style={{
+                      borderColor: MEDAL_TIER_STYLES[previewTier].burstRing,
+                      boxShadow: `0 0 28px ${MEDAL_TIER_STYLES[previewTier].burstRing}`,
+                    }}
+                  />
+                )}
 
-              <h3 className="mt-2 font-headline text-headline-md text-[#F8EBD2]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={previewTier}
+                    initial={{ opacity: 0, scale: 0.84, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, y: -6 }}
+                    transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative z-10 flex items-center justify-center"
+                  >
+                    <MedalArt badgeId={badge.id} tier={previewTier} size="xl" />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              <h3 className="relative z-10 mt-1 font-headline text-headline-md text-[#F8EBD2]">
                 {loc.title}
               </h3>
-              <p className="mt-1 font-label text-label-md text-[#D4BE98]">
+              <p className="relative z-10 mt-1 font-label text-label-md text-[#D4BE98]">
                 {t(`badges.tiers.${previewTier}`)} · {loc.categoryLabel}
                 {loc.gameScopeLabel ? ` · ${loc.gameScopeLabel}` : ''}
               </p>
@@ -383,17 +461,21 @@ export function BadgeCard({
                 <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-surface-2 border border-line">
                   {PREVIEW_TIERS.map((tierKey) => {
                     const active = previewTier === tierKey;
+                    const activeClasses =
+                      tierKey === 'gold'
+                        ? 'btn-imperial-gold shadow-xs'
+                        : tierKey === 'silver'
+                        ? 'bg-gradient-to-b from-[#3A5A8C] to-[#1F3558] text-[#F5F9FF] border border-[#9BB6D9]/60 shadow-xs'
+                        : tierKey === 'lost'
+                        ? 'bg-[#8F2828] text-[#FCEBE8] shadow-xs'
+                        : 'btn-imperial-walnut shadow-xs';
                     return (
                       <button
                         key={tierKey}
                         type="button"
                         onClick={() => setPreviewTier(tierKey)}
                         className={`min-h-[38px] px-1.5 py-1.5 rounded-lg font-label text-[11.5px] transition-all cursor-pointer truncate ${
-                          active
-                            ? tierKey === 'lost'
-                              ? 'bg-[#8F2828] text-[#FCEBE8] shadow-xs'
-                              : 'btn-imperial-walnut shadow-xs'
-                            : 'text-ink-2 hover:text-ink'
+                          active ? activeClasses : 'text-ink-2 hover:text-ink'
                         }`}
                       >
                         {t(`badges.tiers.${tierKey}`)}
@@ -451,9 +533,7 @@ export function BadgeCard({
               </div>
               <div aria-hidden="true" className="h-2 shrink-0" />
             </div>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
     </>
   );
 }

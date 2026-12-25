@@ -18,6 +18,7 @@ import { ChessPieceDefs, ChessPieceG } from '../components/ChessPieceSvg';
 import { formatClock, getBoardWoodColors } from '../components/MatchChrome';
 import { HeaderActionIcon } from '../components/NavTabIcon';
 import { ResilientImage } from '../components/ResilientImage';
+import { useBackHandler } from '../utils/mobileBackNav';
 import type { DemoPiece } from '../data/academyFullTypes';
 import { GAME_META } from '../data/initialData';
 import type { ShogiHand, ShogiPieceType } from '../games/shogiEngine';
@@ -204,6 +205,8 @@ export function SpectateScreen({
   const [rooms, setRooms] = useState<SpectateLobbyRoom[]>([]);
   const [roomsLoading, setRoomsLoading] = useState(true);
   const [selectedRoom, setSelectedRoom] = useState<SpectateLobbyRoom | null>(null);
+
+  useBackHandler(selectedRoom !== null, () => setSelectedRoom(null));
 
   // Active live broadcast state (runs continuously on its own; spectators cannot pause or alter it)
   const [liveSession, setLiveSession] = useState<LiveSpectateSession | null>(null);

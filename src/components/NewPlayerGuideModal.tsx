@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnimatedModal } from './AnimatedOverlay';
+import { useBackHandler } from '../utils/mobileBackNav';
 import {
   Award,
   BookOpen,
@@ -116,6 +118,14 @@ export function NewPlayerGuideModal({
     }
   }, [open]);
 
+  useBackHandler(open, () => {
+    if (step > 0) {
+      setStep((prev) => prev - 1);
+    } else {
+      onSkip();
+    }
+  });
+
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -130,8 +140,6 @@ export function NewPlayerGuideModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onSkip]);
-
-  if (!open) return null;
 
   const isFirst = step === 0;
   const isLast = step === TOTAL_STEPS - 1;
@@ -195,13 +203,13 @@ export function NewPlayerGuideModal({
   const HeaderIcon = activeHeader.icon;
 
   return (
-    <div
+    <AnimatedModal
+      open={open}
       role="dialog"
-      aria-modal="true"
-      aria-labelledby="onboarding-guide-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#120A04]/70 backdrop-blur-xs animate-in fade-in duration-150"
+      ariaLabelledBy="onboarding-guide-title"
+      backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#120A04]/70 backdrop-blur-xs"
+      cardClassName="relative w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl sm:rounded-3xl bg-[#FBF4E6] border border-[#D4A758]/70 shadow-[0_24px_60px_rgba(15,8,2,0.5)] overflow-hidden text-[#231507]"
     >
-      <div className="relative w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl sm:rounded-3xl bg-[#FBF4E6] border border-[#D4A758]/70 shadow-[0_24px_60px_rgba(15,8,2,0.5)] overflow-hidden text-[#231507]">
         {/* Subtle top antique-gold hairline */}
         <div
           aria-hidden="true"
@@ -625,7 +633,6 @@ export function NewPlayerGuideModal({
             )}
           </div>
         </div>
-      </div>
-    </div>
+    </AnimatedModal>
   );
 }

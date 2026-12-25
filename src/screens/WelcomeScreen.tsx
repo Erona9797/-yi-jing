@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnimatedModal } from '../components/AnimatedOverlay';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../contexts/AuthContext';
 import { GAME_ORDER } from '../data/initialData';
@@ -716,18 +717,15 @@ export function WelcomeScreen({
       )}
 
       {/* Language Picker Bottom-Sheet */}
-      {langPickerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#120A04]/70 backdrop-blur-xs p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('settings.languageModalTitle')}
-          onClick={() => setLangPickerOpen(false)}
-        >
-          <div
-            className="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-5 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 text-ink shadow-2xl flex flex-col gap-3 max-h-[82dvh] overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <AnimatedModal
+        open={langPickerOpen}
+        variant="sheet"
+        backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#120A04]/70 backdrop-blur-xs p-0 sm:p-4"
+        cardClassName="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-5 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 text-ink shadow-2xl flex flex-col gap-3 max-h-[82dvh] overflow-hidden"
+        role="dialog"
+        ariaLabel={t('settings.languageModalTitle')}
+        onBackdropClick={() => setLangPickerOpen(false)}
+      >
             <div className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-1.5 shrink-0" />
             <div className="flex items-center justify-between gap-2 shrink-0">
               <h2 className="font-headline text-headline-sm text-ink">
@@ -777,9 +775,7 @@ export function WelcomeScreen({
               })}
               </div>
             </div>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
     </div>
   );
 }

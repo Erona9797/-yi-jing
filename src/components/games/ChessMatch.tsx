@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BACKDROP_MOTION, CENTER_CARD_MOTION } from '../AnimatedOverlay';
 import { ChessPieceDefs, ChessPieceG, ChessPieceIcon } from '../ChessPieceSvg';
 import { hasSentBotFriendRequest, type BotPoolProfile } from '../../data/botPool';
 import { useMatchOpponentIdentity } from '../../utils/practiceBot';
@@ -872,7 +874,12 @@ export function ChessMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
-        statusBanner={botPsych.disconnectStatusBanner ?? statusBanner}
+        statusBanner={statusBanner}
+        extraNotices={
+          botPsych.disconnectStatusBanner
+            ? [{ id: 'bot-disconnect', text: botPsych.disconnectStatusBanner, icon: 'wifi_off', tone: 'warning' }]
+            : undefined
+        }
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
@@ -1250,48 +1257,59 @@ export function ChessMatch({
         }
       />
 
-      {pendingPromotion && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="選擇小兵升變棋子"
-        >
-          <div className="w-full max-w-sm rounded-2xl bg-surface border-2 border-accent/60 shadow-2xl p-5 text-center">
-            <h3 className="font-display text-title-lg text-ink">兵底升變（Promotion）</h3>
-            <p className="font-body text-body-md text-ink-2 mt-1">
-              {playerColorLabel}兵已抵達敵方底線，請選擇要升變成的棋子：
-            </p>
-            <div className="grid grid-cols-4 gap-2.5 mt-4">
-              {(
-                [
-                  { type: 'q', name: '皇后' },
-                  { type: 'r', name: '城堡' },
-                  { type: 'b', name: '主教' },
-                  { type: 'n', name: '騎士' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.type}
-                  type="button"
-                  onClick={() => executePlayerMove({ ...pendingPromotion, promotion: opt.type })}
-                  className="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl bg-surface-2 hover:bg-primary hover:text-on-primary border border-line hover:border-primary transition-all cursor-pointer"
-                >
-                  <ChessPieceIcon type={opt.type} color={playerColor} className="w-10 h-10" />
-                  <span className="font-label text-label-md">{opt.name}</span>
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setPendingPromotion(null)}
-              className="mt-3 text-label-md text-ink-2 hover:text-ink underline cursor-pointer"
+      <AnimatePresence>
+        {pendingPromotion && (
+          <motion.div
+            key="chess-promotion-backdrop"
+            initial={BACKDROP_MOTION.initial}
+            animate={BACKDROP_MOTION.animate}
+            exit={BACKDROP_MOTION.exit}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="選擇小兵升變棋子"
+          >
+            <motion.div
+              initial={CENTER_CARD_MOTION.initial}
+              animate={CENTER_CARD_MOTION.animate}
+              exit={CENTER_CARD_MOTION.exit}
+              className="w-full max-w-sm rounded-2xl bg-surface border-2 border-accent/60 shadow-2xl p-5 text-center"
             >
-              取消此步
-            </button>
-          </div>
-        </div>
-      )}
+              <h3 className="font-display text-title-lg text-ink">兵底升變（Promotion）</h3>
+              <p className="font-body text-body-md text-ink-2 mt-1">
+                {playerColorLabel}兵已抵達敵方底線，請選擇要升變成的棋子：
+              </p>
+              <div className="grid grid-cols-4 gap-2.5 mt-4">
+                {(
+                  [
+                    { type: 'q', name: '皇后' },
+                    { type: 'r', name: '城堡' },
+                    { type: 'b', name: '主教' },
+                    { type: 'n', name: '騎士' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.type}
+                    type="button"
+                    onClick={() => executePlayerMove({ ...pendingPromotion, promotion: opt.type })}
+                    className="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl bg-surface-2 hover:bg-primary hover:text-on-primary border border-line hover:border-primary transition-all cursor-pointer"
+                  >
+                    <ChessPieceIcon type={opt.type} color={playerColor} className="w-10 h-10" />
+                    <span className="font-label text-label-md">{opt.name}</span>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingPromotion(null)}
+                className="mt-3 text-label-md text-ink-2 hover:text-ink underline cursor-pointer"
+              >
+                取消此步
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <FatalMoveWarningModal
         warning={fatalWarning}
@@ -1307,6 +1325,7 @@ export function ChessMatch({
         postMatchElo={gameOver?.record.postMatchElo}
         opponentEloDelta={gameOver?.record.opponentEloDelta}
         opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
+        noviceProtection={gameOver?.record.noviceProtection}
         gameType="chess"
         player={{
           name: profile.name,

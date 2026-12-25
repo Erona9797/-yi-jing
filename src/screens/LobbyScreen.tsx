@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnimatedModal } from '../components/AnimatedOverlay';
 import { GAME_META } from '../data/initialData';
 import { getLocalizedRankTitle, getLocalizedSiteBrand } from '../i18n/gameTerms';
 import type { ActiveRoute, GameProfileStats, GameType, SiteConfig, UserProfile } from '../types';
@@ -289,19 +290,16 @@ export function LobbyScreen({
       </section>
 
       {/* Season Rules Bottom-Sheet / Modal */}
-      {rulesOpen && (
-        <div
-          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#140D07]/60 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="season-rules-title"
-          onClick={() => setRulesOpen(false)}
-        >
-          <div className="min-h-full flex items-end sm:items-center justify-center p-0 sm:px-4 sm:pt-12 sm:pb-10">
-            <div
-              className="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-6 pt-6 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] shadow-2xl flex flex-col gap-4 max-h-[82dvh]"
-              onClick={(e) => e.stopPropagation()}
-            >
+      <AnimatedModal
+        open={rulesOpen}
+        variant="sheet"
+        backdropClassName="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#140D07]/60 backdrop-blur-xs"
+        scrollWrapperClassName="min-h-full flex items-end sm:items-center justify-center p-0 sm:px-4 sm:pt-12 sm:pb-10"
+        cardClassName="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-6 pt-6 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] shadow-2xl flex flex-col gap-4 max-h-[82dvh]"
+        role="dialog"
+        ariaLabelledBy="season-rules-title"
+        onBackdropClick={() => setRulesOpen(false)}
+      >
               <div className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-2 shrink-0" />
               <div className="flex items-center justify-between gap-2 shrink-0">
                 <h2 id="season-rules-title" className="font-headline text-headline-md text-ink">
@@ -333,10 +331,7 @@ export function LobbyScreen({
               >
                 {t('lobby.gotIt')}
               </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
     </>
   );
 }

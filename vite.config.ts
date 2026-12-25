@@ -68,12 +68,12 @@ export default defineConfig(() => {
             },
             // Cache board textures and avatar images with stale-while-revalidate
             {
-              urlPattern: /\/src\/assets\/images\/.*\.(?:png|jpe?g|webp|svg)$/i,
+              urlPattern: /\/(?:src\/assets\/images|assets\/avatars)\/.*\.(?:png|jpe?g|webp|svg)$/i,
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'yijing-board-assets',
                 expiration: {
-                  maxEntries: 40,
+                  maxEntries: 160,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {

@@ -802,7 +802,12 @@ export function CheckersMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
-        statusBanner={botPsych.disconnectStatusBanner ?? statusBanner}
+        statusBanner={statusBanner}
+        extraNotices={
+          botPsych.disconnectStatusBanner
+            ? [{ id: 'bot-disconnect', text: botPsych.disconnectStatusBanner, icon: 'wifi_off', tone: 'warning' }]
+            : undefined
+        }
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
@@ -1169,6 +1174,7 @@ export function CheckersMatch({
         postMatchElo={gameOver?.record.postMatchElo}
         opponentEloDelta={gameOver?.record.opponentEloDelta}
         opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
+        noviceProtection={gameOver?.record.noviceProtection}
         gameType="checkers"
         player={{
           name: profile.name,

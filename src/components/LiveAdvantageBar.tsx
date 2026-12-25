@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { LiveEvaluationResult } from '../utils/liveEvaluation';
+import { useBackHandler } from '../utils/mobileBackNav';
+import { BACKDROP_MOTION, CENTER_CARD_MOTION } from './AnimatedOverlay';
 
 interface EvaluationBreakdownModalProps {
   open: boolean;
@@ -22,6 +25,8 @@ export function EvaluationBreakdownModal({
   evaluation,
   onClose,
 }: EvaluationBreakdownModalProps) {
+  useBackHandler(open && Boolean(evaluation), onClose);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (ev: KeyboardEvent) => {
@@ -31,37 +36,45 @@ export function EvaluationBreakdownModal({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  if (!open || !evaluation) return null;
-
-  const { playerScore, opponentScore, advantage, unit, phaseLabel, breakdown, dynamicHighlight } =
-    evaluation;
-
-  const leadSummary =
-    advantage >= 0.05
-      ? `己方領先 +${formatLeadNumber(advantage)}${unit}`
-      : advantage <= -0.05
-      ? `對手領先 +${formatLeadNumber(advantage)}${unit}`
-      : '雙方子力均勢';
-
-  const leadToneClass =
-    advantage >= 0.05
-      ? 'text-[#146C35]'
-      : advantage <= -0.05
-      ? 'text-[#9A3412]'
-      : 'text-[#6B4A1B]';
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-[#140D07]/55 backdrop-blur-xs flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="即時動態子力估值明細"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-[400px] max-h-[85dvh] overflow-y-auto overscroll-contain imperial-card rounded-2xl border-2 border-[#C89B4C]/85 shadow-2xl p-4 sm:p-5 flex flex-col gap-3"
-        onClick={(ev) => ev.stopPropagation()}
-      >
+    <AnimatePresence>
+      {open && evaluation && (() => {
+        const { playerScore, opponentScore, advantage, unit, phaseLabel, breakdown, dynamicHighlight } =
+          evaluation;
+
+        const leadSummary =
+          advantage >= 0.05
+            ? `己方領先 +${formatLeadNumber(advantage)}${unit}`
+            : advantage <= -0.05
+            ? `對手領先 +${formatLeadNumber(advantage)}${unit}`
+            : '雙方子力均勢';
+
+        const leadToneClass =
+          advantage >= 0.05
+            ? 'text-[#146C35]'
+            : advantage <= -0.05
+            ? 'text-[#9A3412]'
+            : 'text-[#6B4A1B]';
+
+        return (
+          <motion.div
+            key="eval-breakdown-backdrop"
+            initial={BACKDROP_MOTION.initial}
+            animate={BACKDROP_MOTION.animate}
+            exit={BACKDROP_MOTION.exit}
+            className="fixed inset-0 z-50 bg-[#140D07]/55 backdrop-blur-xs flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="即時動態子力估值明細"
+            onClick={onClose}
+          >
+            <motion.div
+              initial={CENTER_CARD_MOTION.initial}
+              animate={CENTER_CARD_MOTION.animate}
+              exit={CENTER_CARD_MOTION.exit}
+              className="w-full max-w-[400px] max-h-[85dvh] overflow-y-auto overscroll-contain imperial-card rounded-2xl border-2 border-[#C89B4C]/85 shadow-2xl p-4 sm:p-5 flex flex-col gap-3"
+              onClick={(ev) => ev.stopPropagation()}
+            >
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-line/75">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="font-title text-[15px] font-bold text-ink truncate">
@@ -129,7 +142,10 @@ export function EvaluationBreakdownModal({
           </span>
           <span className={`font-title font-bold ${leadToneClass}`}>{leadSummary}</span>
         </div>
-      </div>
-    </div>
+            </motion.div>
+          </motion.div>
+        );
+      })()}
+    </AnimatePresence>
   );
 }

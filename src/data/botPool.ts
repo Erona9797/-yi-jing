@@ -4,7 +4,7 @@ import {
   resolveRankByElo,
   type MatchmakingStreakInfo,
 } from '../utils/eloRanking';
-import { resolveBotAvatar } from '../utils/botAvatars';
+import { isPhotorealisticAvatarUrl, resolveBotAvatar } from '../utils/botAvatars';
 import { RECENT_OPPONENTS_LIMIT } from '../utils/recentOpponents';
 import { GAME_ORDER } from './initialData';
 import { EXTRA_BOT_SEEDS } from './extraBotSeeds';
@@ -65,7 +65,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-vn-01',
-    nickname: 'RongViet_88',
+    nickname: 'RồngViệt88',
     countryCode: 'VN',
     flag: '🇻🇳',
     elo: 710,
@@ -73,7 +73,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
       { badgeId: 'badge-fast-blade', name: '快刀手', tier: 'bronze' },
       { badgeId: 'badge-perseverance', name: '持之以恆', tier: 'bronze' },
     ],
-    bio: 'Love casual Xiangqi & Gomoku after work.',
+    bio: 'Đam mê cờ tướng và cờ caro sau giờ làm.',
     winRate: 48,
     totalGames: 34,
     preferredGames: ['xiangqi', 'gomoku', 'checkers'],
@@ -82,7 +82,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-01',
-    nickname: 'Aoi_Tsuki',
+    nickname: '蒼月',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 780,
@@ -113,7 +113,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-01',
-    nickname: 'Seol_KR',
+    nickname: '설화',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 920,
@@ -161,7 +161,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-vn-02',
-    nickname: 'PhongVan_VN',
+    nickname: 'PhongVân',
     countryCode: 'VN',
     flag: '🇻🇳',
     elo: 1120,
@@ -180,7 +180,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   // === Mid-Low Elo Tier (1200 – 1580: 鎖局 / 破陣) ===
   {
     id: 'vp-jp-02',
-    nickname: 'KuroKishi_99',
+    nickname: '黒騎士99',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1215,
@@ -231,7 +231,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-02',
-    nickname: 'ShadowJin_07',
+    nickname: '그림자진07',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 1390,
@@ -248,7 +248,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-fr-01',
-    nickname: 'Zephyr_94',
+    nickname: 'Zéphyr_94',
     countryCode: 'FR',
     flag: '🇫🇷',
     elo: 1440,
@@ -318,7 +318,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   // === Mid-High Elo Tier (1620 – 2050: 破陣 / 奪帥) ===
   {
     id: 'vp-jp-03',
-    nickname: 'Kage_Shogi',
+    nickname: '影将棋',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1640,
@@ -335,7 +335,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-vn-03',
-    nickname: 'LinhStorm',
+    nickname: 'LinhBão',
     countryCode: 'VN',
     flag: '🇻🇳',
     elo: 1690,
@@ -370,7 +370,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-de-01',
-    nickname: 'IronBishop',
+    nickname: 'EisenLäufer',
     countryCode: 'DE',
     flag: '🇩🇪',
     elo: 1785,
@@ -404,7 +404,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-03',
-    nickname: 'Vortex_Go',
+    nickname: '소용돌이',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 1880,
@@ -422,7 +422,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-es-01',
-    nickname: 'CrimsonKnight',
+    nickname: 'CaballoRojo',
     countryCode: 'ES',
     flag: '🇪🇸',
     elo: 1925,
@@ -456,7 +456,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-04',
-    nickname: 'Hayabusa_77',
+    nickname: '隼_77',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 2020,
@@ -510,7 +510,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-my-01',
-    nickname: 'SkyBlade_MY',
+    nickname: 'BilahLangit',
     countryCode: 'MY',
     flag: '🇲🇾',
     elo: 2240,
@@ -527,7 +527,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-ru-01',
-    nickname: 'ObsidianKing',
+    nickname: 'Обсидиан',
     countryCode: 'RU',
     flag: '🇷🇺',
     elo: 2310,
@@ -535,7 +535,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
       { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'gold' },
       { badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'gold' },
     ],
-    bio: 'Tactics flow from a superior position.',
+    bio: 'Тактика рождается из превосходной позиции.',
     winRate: 71,
     totalGames: 518,
     preferredGames: ['chess', 'checkers'],
@@ -544,7 +544,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-05',
-    nickname: 'Shirogane_JP',
+    nickname: '白銀の盤',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 2380,
@@ -561,7 +561,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-04',
-    nickname: 'Haneul_Zero',
+    nickname: '하늘제로',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 2450,
@@ -596,7 +596,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-vn-04',
-    nickname: 'Khai_Ace',
+    nickname: 'KhảiCờ',
     countryCode: 'VN',
     flag: '🇻🇳',
     elo: 2595,
@@ -631,7 +631,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-06',
-    nickname: 'Rei_Phantom',
+    nickname: '零幻',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 2745,
@@ -670,12 +670,12 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   // --- Low Elo Expansion (550 – 1170) ---
   {
     id: 'vp-de-02',
-    nickname: 'Kestrel_DE',
+    nickname: 'Turmfalke',
     countryCode: 'DE',
     flag: '🇩🇪',
     elo: 580,
     badges: [{ badgeId: 'badge-first-win', name: '初試啼聲', tier: 'bronze' }],
-    bio: 'Learning classic strategy one opening at a time.',
+    bio: 'Lerne klassische Strategie Eröffnung für Eröffnung.',
     winRate: 45,
     totalGames: 14,
     preferredGames: ['chess', 'checkers', 'gomoku'],
@@ -684,7 +684,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-ru-02',
-    nickname: 'Sneg_Volk',
+    nickname: 'СнежныйВолк',
     countryCode: 'RU',
     flag: '🇷🇺',
     elo: 660,
@@ -754,12 +754,12 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-th-01',
-    nickname: 'SiamLotus',
+    nickname: 'บัวสยาม',
     countryCode: 'TH',
     flag: '🇹🇭',
     elo: 1020,
     badges: [{ badgeId: 'badge-ten-wins', name: '十戰功成', tier: 'bronze' }],
-    bio: 'Enjoying calm evening matches across classic boards.',
+    bio: 'ชื่นชอบหมากกระดานยามค่ำคืน ยินดีที่ได้เล่นด้วยกันครับ!',
     winRate: 52,
     totalGames: 56,
     preferredGames: ['gomoku', 'go', 'xiangqi'],
@@ -773,7 +773,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
     flag: '🇧🇷',
     elo: 1160,
     badges: [{ badgeId: 'badge-ten-wins', name: '十戰功成', tier: 'silver' }],
-    bio: 'Always up for bold tactical sacrifices.',
+    bio: 'Sempre pronto para sacrifícios táticos ousados!',
     winRate: 53,
     totalGames: 68,
     preferredGames: ['chess', 'checkers', 'gomoku'],
@@ -812,7 +812,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-07',
-    nickname: 'Kazehaya_04',
+    nickname: '風早04',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1365,
@@ -826,7 +826,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-ru-03',
-    nickname: 'Burya_RU',
+    nickname: 'Буря_РУ',
     countryCode: 'RU',
     flag: '🇷🇺',
     elo: 1415,
@@ -840,12 +840,12 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-nl-01',
-    nickname: 'OranjeRook',
+    nickname: 'OranjeToren',
     countryCode: 'NL',
     flag: '🇳🇱',
     elo: 1465,
     badges: [{ badgeId: 'badge-tactician', name: '謀定後動', tier: 'silver' }],
-    bio: 'Positional squeezes and clean endgame technique.',
+    bio: 'Positiespel en strakke eindspeltechniek.',
     winRate: 57,
     totalGames: 151,
     preferredGames: ['chess', 'othello', 'checkers'],
@@ -854,7 +854,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-05',
-    nickname: 'Bada_Stone',
+    nickname: '바다돌',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 1515,
@@ -868,12 +868,12 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-se-01',
-    nickname: 'NordicPulse',
+    nickname: 'NordPuls',
     countryCode: 'SE',
     flag: '🇸🇪',
     elo: 1560,
     badges: [{ badgeId: 'badge-win-streak', name: '連戰連捷', tier: 'silver' }],
-    bio: 'Calm under clock pressure, sharp in tactics.',
+    bio: 'Lugn under tidspress, skarp i taktik.',
     winRate: 59,
     totalGames: 179,
     preferredGames: ['chess', 'othello', 'go'],
@@ -929,12 +929,12 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-pl-01',
-    nickname: 'Orzel_PL',
+    nickname: 'OrzełBiały',
     countryCode: 'PL',
     flag: '🇵🇱',
     elo: 1760,
     badges: [{ badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' }],
-    bio: 'Tactical precision from opening to endgame.',
+    bio: 'Taktyczna precyzja od debiutu po końcówkę.',
     winRate: 63,
     totalGames: 268,
     preferredGames: ['chess', 'checkers', 'gomoku'],
@@ -960,7 +960,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-vn-05',
-    nickname: 'HuyenVu_VN',
+    nickname: 'HuyềnVũ',
     countryCode: 'VN',
     flag: '🇻🇳',
     elo: 1860,
@@ -974,7 +974,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-fr-03',
-    nickname: 'Chevalier_FR',
+    nickname: 'Chevalier',
     countryCode: 'FR',
     flag: '🇫🇷',
     elo: 1905,
@@ -991,7 +991,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-08',
-    nickname: 'Tatsumaki_88',
+    nickname: '竜巻88',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1955,
@@ -1041,7 +1041,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-ru-04',
-    nickname: 'TsarGambit',
+    nickname: 'ЦарьГамбит',
     countryCode: 'RU',
     flag: '🇷🇺',
     elo: 2215,
@@ -1075,7 +1075,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-06',
-    nickname: 'Taepung_KR',
+    nickname: '태풍',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 2350,
@@ -1092,7 +1092,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-es-02',
-    nickname: 'HalconRey',
+    nickname: 'HalcónRey',
     countryCode: 'ES',
     flag: '🇪🇸',
     elo: 2420,
@@ -1179,7 +1179,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-09',
-    nickname: 'Haru_Koma',
+    nickname: '春駒',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 315,
@@ -1221,7 +1221,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-07',
-    nickname: 'Miso_Baduk',
+    nickname: '미소바둑',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 445,
@@ -1235,7 +1235,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-vn-06',
-    nickname: 'MinhAn_VN',
+    nickname: 'MinhÂn',
     countryCode: 'VN',
     flag: '🇻🇳',
     elo: 485,
@@ -1263,7 +1263,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-10',
-    nickname: 'Sora_Step',
+    nickname: 'そら歩',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 540,
@@ -1293,7 +1293,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   // --- 布網 Tier Expansion (600 – 899) ---
   {
     id: 'vp-jp-11',
-    nickname: 'Wakaba_Go',
+    nickname: '若葉囲碁',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 640,
@@ -1307,7 +1307,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-08',
-    nickname: 'Doyun_Stone',
+    nickname: '도윤바둑',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 695,
@@ -1349,7 +1349,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-12',
-    nickname: 'Ren_Fuho',
+    nickname: '蓮の歩',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 855,
@@ -1379,7 +1379,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   // --- 鎖局 Tier Expansion (900 – 1199) ---
   {
     id: 'vp-jp-13',
-    nickname: 'Aki_Kaku',
+    nickname: '秋角',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 940,
@@ -1407,7 +1407,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-14',
-    nickname: 'Takumi_Kin',
+    nickname: '匠金',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1075,
@@ -1421,7 +1421,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-09',
-    nickname: 'Jiwon_99',
+    nickname: '지원99',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 1135,
@@ -1468,7 +1468,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-15',
-    nickname: 'Shin_Keima',
+    nickname: '新桂馬',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1270,
@@ -1499,7 +1499,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-16',
-    nickname: 'Midori_Gin',
+    nickname: '翠銀',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1380,
@@ -1546,7 +1546,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   // --- 奪帥 Tier Expansion (1500 – 1799) ---
   {
     id: 'vp-jp-17',
-    nickname: 'Kenshin_Hisha',
+    nickname: '謙信飛車',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1530,
@@ -1580,7 +1580,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-18',
-    nickname: 'Satsuki_Ryuo',
+    nickname: '皐月竜王',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1680,
@@ -1597,7 +1597,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-10',
-    nickname: 'Cheong_Master',
+    nickname: '청명고수',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 1745,
@@ -1614,12 +1614,12 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-nl-02',
-    nickname: 'ValkenBurg',
+    nickname: 'Valkenburg',
     countryCode: 'NL',
     flag: '🇳🇱',
     elo: 1775,
     badges: [{ badgeId: 'badge-deep-thinker', name: '深思熟慮', tier: 'silver' }],
-    bio: 'Fair play and clean endgames in Checkers & Chess.',
+    bio: 'Eerlijk spel en strakke eindspelen in dammen en schaken.',
     winRate: 62,
     totalGames: 262,
     preferredGames: ['checkers', 'chess', 'dark-chess'],
@@ -1647,7 +1647,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-19',
-    nickname: 'Hokuto_Kishi',
+    nickname: '北斗棋士',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 1890,
@@ -1664,7 +1664,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-vn-07',
-    nickname: 'ThanhLong_VN',
+    nickname: 'ThànhLong',
     countryCode: 'VN',
     flag: '🇻🇳',
     elo: 1945,
@@ -1698,7 +1698,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-kr-11',
-    nickname: 'Eunha_Renju',
+    nickname: '은하오목',
     countryCode: 'KR',
     flag: '🇰🇷',
     elo: 2065,
@@ -1734,7 +1734,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-20',
-    nickname: 'Ginga_Meijin',
+    nickname: '銀河名人',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 2195,
@@ -1768,7 +1768,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-21',
-    nickname: 'Kiri_Osho',
+    nickname: '霧王将',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 2335,
@@ -1821,7 +1821,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-22',
-    nickname: 'Tenma_Kisei',
+    nickname: '天馬棋聖',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 2555,
@@ -1855,7 +1855,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-se-02',
-    nickname: 'AegisGrand',
+    nickname: 'SköldMästare',
     countryCode: 'SE',
     flag: '🇸🇪',
     elo: 2775,
@@ -1863,7 +1863,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
       { badgeId: 'badge-ever-victorious', name: '常勝將軍', tier: 'gold' },
       { badgeId: 'badge-flawless', name: '無懈可擊', tier: 'gold' },
     ],
-    bio: 'Dignified play and razor-sharp endgame calculation.',
+    bio: 'Värdigt spel och knivskarp slutspelsberäkning.',
     winRate: 80,
     totalGames: 845,
     preferredGames: ['chess', 'checkers', 'othello', 'dark-chess'],
@@ -1872,7 +1872,7 @@ const RAW_BOT_SEEDS: RawBotSeed[] = [
   },
   {
     id: 'vp-jp-23',
-    nickname: 'Suzaku_Apex',
+    nickname: '朱雀の極',
     countryCode: 'JP',
     flag: '🇯🇵',
     elo: 2885,
@@ -1895,6 +1895,7 @@ export interface BotPersistentRatingState {
   totalGames: number;
   wins: number;
   gameElos?: Partial<Record<GameType, number>>;
+  gameTotalGames?: Partial<Record<GameType, number>>;
 }
 
 const BOT_ELO_OVERRIDES_KEY = 'yijing_bot_elo_overrides_v1';
@@ -1920,6 +1921,10 @@ function loadBotRatingOverrides(): Record<string, BotPersistentRatingState> {
                   totalGames: typeof rec.totalGames === 'number' && rec.totalGames >= 0 ? Math.round(rec.totalGames) : 0,
                   wins: typeof rec.wins === 'number' && rec.wins >= 0 ? Math.round(rec.wins) : 0,
                   gameElos: rec.gameElos && typeof rec.gameElos === 'object' ? { ...rec.gameElos } : undefined,
+                  gameTotalGames:
+                    rec.gameTotalGames && typeof rec.gameTotalGames === 'object'
+                      ? { ...rec.gameTotalGames }
+                      : undefined,
                 };
                 result[k] = entry;
                 memoryBotOverrides.set(k, entry);
@@ -1978,9 +1983,21 @@ export const BOT_POOL: BotPoolProfile[] = ALL_BOT_SEEDS.map((seed, idx) => {
 });
 
 /**
- * Applies the exact zero-sum opponent Elo change after a ranked match settles.
- * For example, when the player wins +30, pass opponentEloDelta = -30 so the opponent
- * loses 30 points (clamped at MIN_ELO_FLOOR) and persists the updated rating across sessions.
+ * Returns a bot's per-game ranked match count (consistent between matchmaking settlement and profile display).
+ */
+export function getBotGameTotalGames(bot: BotPoolProfile, gameType: GameType): number {
+  const persisted = memoryBotOverrides.get(bot.id) ?? loadBotRatingOverrides()[bot.id];
+  const savedCount = persisted?.gameTotalGames?.[gameType];
+  if (typeof savedCount === 'number' && Number.isFinite(savedCount) && savedCount >= 0) {
+    return Math.round(savedCount);
+  }
+  const isPref = bot.preferredGames.includes(gameType);
+  return Math.max(6, Math.round(bot.totalGames / (isPref ? 2.5 : 8)));
+}
+
+/**
+ * Applies the settled opponent Elo change after a ranked match settles (including 10-game novice caps)
+ * and persists both the per-game Elo and per-game match count across sessions.
  */
 export function applyBotMatchEloDelta(
   botId: string,
@@ -2019,6 +2036,7 @@ export function applyBotMatchEloDelta(
   const nextWins = prevWins + (opponentResult === 'win' ? 1 : 0);
   const nextWinRate =
     nextGames > 0 ? Math.max(1, Math.min(99, Math.round((nextWins / nextGames) * 100))) : bot.winRate;
+  const prevGameTotal = getBotGameTotalGames(bot, gameType);
 
   bot.elo = nextElo;
   bot.rankTitle = nextRank;
@@ -2032,6 +2050,10 @@ export function applyBotMatchEloDelta(
     gameElos: {
       ...(existing?.gameElos ?? {}),
       [gameType]: nextElo,
+    },
+    gameTotalGames: {
+      ...(existing?.gameTotalGames ?? {}),
+      [gameType]: prevGameTotal + 1,
     },
   };
   saveBotRatingOverrides(overrides);
@@ -2051,7 +2073,7 @@ export function applyBotMatchEloDelta(
  * - Consecutive losses > 3: [playerElo - 500, playerElo + 200] (biased toward lower-Elo relief)
  * - Consecutive wins > 3: [playerElo - 200, playerElo + 500] (biased toward higher-Elo challengers)
  *
- * With 580 unique worldwide bots across 52 countries/regions and 666 unique zero-repeat avatars,
+ * With 636 unique worldwide bots across 70+ countries/regions and 636 unique zero-repeat avatars,
  * players can play 200+ matches without encountering a single repeated opponent or repeated avatar.
  */
 export function selectClosestBotOpponent(
@@ -2092,9 +2114,10 @@ export function selectClosestBotOpponent(
     const scored = activePool.map((bot) => {
       const eloDiff = Math.abs(bot.elo - targetElo);
       const prefBonus = bot.preferredGames.includes(gameType) ? -55 : 0;
+      const photoBonus = isPhotorealisticAvatarUrl(bot.avatarUrl) ? -95 : 0;
       // Add mild jitter so all unseen bots in the player's tier get genuine rotation
       const varietyJitter = Math.random() * 45;
-      return { bot, score: eloDiff + prefBonus + varietyJitter };
+      return { bot, score: eloDiff + prefBonus + photoBonus + varietyJitter };
     });
     scored.sort((a, b) => a.score - b.score);
     const windowSize = Math.min(14, scored.length);
@@ -2124,10 +2147,11 @@ export function selectClosestBotOpponent(
   const fallbackScored = basePool.map((bot) => {
     const eloDiff = Math.abs(bot.elo - targetElo);
     const prefBonus = bot.preferredGames.includes(gameType) ? -55 : 0;
+    const photoBonus = isPhotorealisticAvatarUrl(bot.avatarUrl) ? -95 : 0;
     const recencyIndex = recentOrder.indexOf(bot.id);
     // If basePool ever fell back to full pool, strongly penalize most-recently-played bots
     const recencyPenalty = recencyIndex >= 0 ? (RECENT_OPPONENTS_LIMIT - recencyIndex) * 40 : 0;
-    return { bot, score: eloDiff + prefBonus + recencyPenalty + Math.random() * 45 };
+    return { bot, score: eloDiff + prefBonus + photoBonus + recencyPenalty + Math.random() * 45 };
   });
   fallbackScored.sort((a, b) => a.score - b.score);
   const topFallback = fallbackScored.slice(0, Math.min(12, fallbackScored.length));
@@ -2189,7 +2213,7 @@ export function botToPublicPlayerProfile(bot: BotPoolProfile): PublicPlayerProfi
     gameRanks[gType] = {
       elo: gElo,
       rankTitle: resolveRankByElo(gElo).title,
-      totalGames: Math.max(6, Math.round(bot.totalGames / (isPref ? 2.5 : 8))),
+      totalGames: getBotGameTotalGames(bot, gType),
       winRate: Math.max(42, Math.min(84, bot.winRate + (isPref ? 2 : -3))),
     };
   });

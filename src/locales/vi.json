@@ -40,9 +40,10 @@
     "sidebarTagline": "Bát Nghệ Kỳ Đạo · Chấp Tử Luận Đạo",
     "defaultPlayerTitle": "Bát Nghệ Danh Gia",
     "seasonRules": [
-      "Tám môn cờ đều áp dụng chung hệ thống điểm ELO chuẩn, tăng giảm theo chênh lệch thực lực và tính tách biệt hoàn toàn cho từng môn.",
-      "Đẳng cấp từ thấp đến cao gồm 8 cảnh giới: Sơ Ngộ, Bố Võng, Tỏa Cục, Phá Trận, Đoạt Soái, Quỷ Tài, Trủng Hổ, Chấp Kỳ Giả — mỗi cảnh giới chia 3 bậc I, II, III (mỗi 100 Elo thăng 1 bậc).",
-      "Kỳ phổ mỗi ván đấu được lưu trữ riêng theo từng môn, dễ dàng tra cứu và thẩm lại bất cứ lúc nào."
+      "Cả 8 bộ môn đều dùng hệ thống ELO chuẩn theo chênh lệch bậc (thua người bậc cao trừ ít, thắng người bậc cao cộng nhiều). Điểm và bậc của từng môn được tính hoàn toàn độc lập.",
+      "Bảo vệ tân thủ 10 ván đầu (tính riêng từng môn): Trong 10 ván xếp hạng đầu tiên của mỗi môn, tân thủ thua chỉ bị trừ tối đa -10 điểm và đối thủ chỉ cộng/trừ tối đa ±10 điểm. Sau 10 ván tính theo bậc bình thường.",
+      "Hệ thống gồm 8 cảnh giới, mỗi cảnh giới 3 bậc (mỗi 100 Elo thăng 1 bậc, khởi đầu 600 Elo).",
+      "Kỳ phổ trận đấu được lưu theo từng bộ môn để bạn dễ dàng lọc và xem lại bất cứ lúc nào."
     ]
   },
   "ranks": {
@@ -1059,7 +1060,10 @@
     "resignConfirmTitle": "Xác nhận đầu hàng?",
     "resignConfirmBody": "Đầu hàng sẽ kết thúc ván đấu ngay lập tức với kết quả thua. Vui lòng xác nhận để tránh bấm nhầm.",
     "resignCancel": "Tiếp tục chơi",
-    "resignConfirmBtn": "Xác nhận đầu hàng"
+    "resignConfirmBtn": "Xác nhận đầu hàng",
+    "noviceProtectionSelf": "Bảo vệ tân thủ (Ván {{count}}/{{limit}} môn này): thua tối đa -{{cap}}, đối thủ giới hạn ±{{cap}}",
+    "noviceProtectionOpponent": "Đối thủ đang trong {{limit}} ván đầu của môn này: điểm cộng/trừ giới hạn ±{{cap}}",
+    "noviceProtectionBoth": "Bảo vệ tân thủ (Ván {{count}}/{{limit}} môn này): cả hai bên giới hạn ±{{cap}}"
   },
   "welcome": {
     "realmsCaption": "Bát Đại Kỳ Điện Kinh Điển",

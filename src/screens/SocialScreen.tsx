@@ -22,6 +22,7 @@ import { HeaderActionIcon } from '../components/NavTabIcon';
 import { ResilientImage } from '../components/ResilientImage';
 import { isPracticeBotIdentity } from '../utils/practiceBot';
 import { formatMatchTimestamp } from '../utils/timeFormat';
+import { useBackHandler } from '../utils/mobileBackNav';
 
 export type SocialTab = 'chats' | 'friends' | 'discover';
 
@@ -114,6 +115,8 @@ export function SocialScreen({
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [visibleRecentOpponentsCount, setVisibleRecentOpponentsCount] = useState(10);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useBackHandler(inviteOpen, () => setInviteOpen(false));
 
   useEffect(() => {
     setTab(initialTab);

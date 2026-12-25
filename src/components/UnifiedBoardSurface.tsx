@@ -648,28 +648,30 @@ export function UnifiedBoardPieceSvg({
   }
 
   // Xiangqi & Dark Chess revealed wooden disc
+  const isXiangqi = gameType === 'xiangqi';
+  const dr = isXiangqi ? r * 1.1 : r;
   return (
     <g transform={`translate(${x}, ${isSelected ? y - 3 : y})`}>
       <g className={motionClass}>
-        <ellipse cx="1.5" cy="3.2" rx={r} ry={r * 0.92} fill="#1A0E04" opacity="0.4" />
-        <ellipse cx="0" cy="0" rx={r} ry={r * 0.92} fill={`url(#${prefix}-wood-disc)`} />
+        <ellipse cx="1.5" cy="3.2" rx={dr} ry={dr * 0.94} fill="#1A0E04" opacity="0.4" />
+        <ellipse cx="0" cy="0" rx={dr} ry={dr * 0.94} fill={`url(#${prefix}-wood-disc)`} />
         <ellipse
           cx="0"
           cy="0"
-          rx={r * 0.8}
-          ry={r * 0.74}
+          rx={dr * 0.84}
+          ry={dr * 0.79}
           fill="none"
           stroke={piece.side === 'red' ? '#9E2B25' : '#25180B'}
-          strokeWidth="1.35"
-          opacity="0.86"
+          strokeWidth="1.4"
+          opacity="0.88"
         />
         <text
-          y="0.5"
+          y="0.2"
           textAnchor="middle"
           dominantBaseline="central"
           fontFamily="serif"
-          fontWeight="700"
-          fontSize={r * 1.08}
+          fontWeight="800"
+          fontSize={isXiangqi ? dr * 1.24 : dr * 1.12}
           fill={piece.side === 'red' ? '#9E2B25' : '#1E140A'}
         >
           {piece.label}

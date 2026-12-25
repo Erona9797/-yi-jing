@@ -126,20 +126,48 @@ export function computeCultivationRecovery(currentElo: number): {
   };
 }
 
+/** Number of ranked games per chess type during which novice placement protection applies. */
+export const NOVICE_PROTECTION_GAMES = 10;
+/** Maximum Elo gain/loss cap (±10) for a novice's opponent, and maximum loss cap (-10) for the novice. */
+export const NOVICE_PROTECTION_MAX_DELTA = 10;
+
+export interface EloCalculationResult {
+  delta: number;
+  expectedScore: number;
+  kFactor: number;
+  floorProtected: boolean;
+  /** True when the player's pre-match ranked games in this chess type are strictly below 10. */
+  isPlayerNovice: boolean;
+  /** True when the opponent's pre-match ranked games in this chess type are strictly below 10. */
+  isOpponentNovice: boolean;
+  /** True when the player's own loss was softened to -10 by novice protection. */
+  noviceSelfProtected: boolean;
+  /** True when the player's gain or loss was capped to ±10 because the opponent is in their 10-game novice window. */
+  noviceOpponentCapped: boolean;
+}
+
 /**
  * Standard ELO rating calculation (unified across all chess types, computed per game).
  * Legacy 100-Elo floor has been removed (clamped only at 0 to avoid negative scores).
  *
  * - Expected score: E = 1 / (1 + 10^((opponentElo - playerElo) / 400))
  * - K-factor: 32 (provisional < 30 games & < 2400), 24 (established < 2400), 16 (2400+)
+ * - Per-game 10-match Novice Protection (each chess type tracked independently):
+ *   1. Opponent protection: when facing an opponent with < 10 ranked games in this chess type,
+ *      both gain and loss are strictly capped at ±10 Elo.
+ *   2. Novice self protection: when the player has < 10 ranked games in this chess type,
+ *      losses are softened to at most -10 Elo, while wins against established players still earn
+ *      full provisional K=32 gains so hidden masters climb out of 布網一段 rapidly.
+ *   3. After 10 ranked games in that chess type, both sides settle purely by standard ELO.
  */
 export function calculateEloDelta(params: {
   playerElo: number;
   opponentElo: number;
   result: 'win' | 'loss' | 'draw';
   totalGames: number;
-}): { delta: number; expectedScore: number; kFactor: number; floorProtected: boolean } {
-  const { playerElo, opponentElo, result, totalGames } = params;
+  opponentTotalGames?: number;
+}): EloCalculationResult {
+  const { playerElo, opponentElo, result, totalGames, opponentTotalGames } = params;
   const expectedScore = 1 / (1 + Math.pow(10, (opponentElo - playerElo) / 400));
   const actualScore = result === 'win' ? 1 : result === 'draw' ? 0.5 : 0;
   const kFactor = playerElo >= 2400 ? 16 : totalGames < 30 ? 32 : 24;
@@ -148,12 +176,45 @@ export function calculateEloDelta(params: {
   if (result === 'win' && delta < 1) delta = 1;
   if (result === 'loss' && delta > -1) delta = -1;
 
+  const isPlayerNovice = totalGames < NOVICE_PROTECTION_GAMES;
+  const isOpponentNovice =
+    typeof opponentTotalGames === 'number' &&
+    Number.isFinite(opponentTotalGames) &&
+    opponentTotalGames < NOVICE_PROTECTION_GAMES;
+
+  let noviceOpponentCapped = false;
+  let noviceSelfProtected = false;
+
+  if (isOpponentNovice) {
+    if (delta > NOVICE_PROTECTION_MAX_DELTA) {
+      delta = NOVICE_PROTECTION_MAX_DELTA;
+      noviceOpponentCapped = true;
+    } else if (delta < -NOVICE_PROTECTION_MAX_DELTA) {
+      delta = -NOVICE_PROTECTION_MAX_DELTA;
+      noviceOpponentCapped = true;
+    }
+  }
+
+  if (isPlayerNovice && delta < -NOVICE_PROTECTION_MAX_DELTA) {
+    delta = -NOVICE_PROTECTION_MAX_DELTA;
+    noviceSelfProtected = true;
+  }
+
   // Non-negative safeguard only (no 100-point floor)
   if (delta < 0 && playerElo + delta < 0) {
     delta = -playerElo;
   }
 
-  return { delta, expectedScore, kFactor, floorProtected: false };
+  return {
+    delta,
+    expectedScore,
+    kFactor,
+    floorProtected: false,
+    isPlayerNovice,
+    isOpponentNovice,
+    noviceSelfProtected,
+    noviceOpponentCapped,
+  };
 }
 
 export function formatSignedElo(delta: number): string {

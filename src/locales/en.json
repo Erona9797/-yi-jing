@@ -40,9 +40,10 @@
     "sidebarTagline": "Eight Board Arts · Mastery Through Play",
     "defaultPlayerTitle": "Master of Eight Boards",
     "seasonRules": [
-      "All eight boards share the unified standard ELO rating formula, adjusting dynamically by opponent strength while tracking each game's rating and rank separately.",
-      "Ranks ascend across eight realms: First Sight, Netweaver, Ironlock, Linebreaker, Kingslayer, Phantom Genius, Tomb Tiger, and The Wielder — each divided into Tiers I, II, and III (every 100 Elo).",
-      "Every completed match is archived by board so you can filter and review full game notations anytime from each hall or your profile."
+      "All 8 games use standard ELO scaled by rating gap (lose less against higher-ranked opponents, gain more by beating them). Ratings and ranks are tracked independently per game.",
+      "Per-Game 10-Match Novice Protection: For each game independently, during a player’s first 10 ranked games their losses are capped at -10 Elo and their opponent’s gain/loss is capped at ±10 Elo. Full rank-based ELO resumes after 10 games.",
+      "Eight rank tiers span from Initiate to Grand Arbiter (3 sub-ranks each, 100 Elo per step, starting at 600 Elo).",
+      "Match notations are archived by game so you can filter and review past games anytime from each hall or your profile."
     ]
   },
   "ranks": {
@@ -1059,7 +1060,10 @@
     "resignConfirmTitle": "Resign this match?",
     "resignConfirmBody": "Resigning ends the match immediately as a loss. Please confirm to avoid accidental taps.",
     "resignCancel": "Keep Playing",
-    "resignConfirmBtn": "Confirm Resign"
+    "resignConfirmBtn": "Confirm Resign",
+    "noviceProtectionSelf": "Novice protection (Game {{count}}/{{limit}} in this board game): max loss -{{cap}}, opponent capped at ±{{cap}}",
+    "noviceProtectionOpponent": "Opponent is in their first {{limit}} ranked games of this board game: gain/loss capped at ±{{cap}}",
+    "noviceProtectionBoth": "Novice protection (Game {{count}}/{{limit}} in this board game): both sides capped at ±{{cap}}"
   },
   "welcome": {
     "realmsCaption": "Eight Classical Board Realms",

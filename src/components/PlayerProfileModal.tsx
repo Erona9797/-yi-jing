@@ -10,6 +10,7 @@ import type {
 } from '../types';
 import { MiniTierMedal } from './MedalArt';
 import { ResilientImage } from './ResilientImage';
+import { AnimatedModal } from './AnimatedOverlay';
 
 interface PlayerProfileModalProps {
   open: boolean;
@@ -51,33 +52,43 @@ export function PlayerProfileModal({
   onStartChat,
   onGoSearch,
 }: PlayerProfileModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [confirmUnfriend, setConfirmUnfriend] = useState(false);
-
-  if (!open) return null;
 
   const isOnline = isPlayerRecentlyOnline(player);
   const isFriend = relationship.status === 'friends';
   const msgPerm = canUserMessageTarget(player, isFriend);
   const nationalityLabel = player?.nationality
-    ? t(`nationalities.${player.nationality}`, { defaultValue: player.nationality })
+    ? (() => {
+        const key = `nationalities.${player.nationality}`;
+        const translated = t(key, { defaultValue: '' });
+        if (translated) return translated;
+        try {
+          if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+            const dn = new Intl.DisplayNames([i18n.language || 'zh-TW'], { type: 'region' });
+            const resolved = dn.of(player.nationality);
+            if (resolved) return resolved;
+          }
+        } catch {
+          // ignore invalid region code
+        }
+        return player.nationality;
+      })()
     : null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#140D07]/65 backdrop-blur-xs p-0 sm:p-4"
+    <AnimatedModal
+      open={open}
+      variant="sheet"
+      backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#140D07]/65 backdrop-blur-xs p-0 sm:p-4"
+      cardClassName="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-5 pt-5 sm:px-6 sm:pt-6 pb-[max(2.25rem,calc(env(safe-area-inset-bottom)+1.5rem))] shadow-2xl flex flex-col gap-4 max-h-[88dvh] overflow-y-auto overscroll-contain"
       role="dialog"
-      aria-modal="true"
-      aria-labelledby="other-player-profile-title"
-      onClick={() => {
+      ariaLabelledBy="other-player-profile-title"
+      onBackdropClick={() => {
         setConfirmUnfriend(false);
         onClose();
       }}
     >
-      <div
-        className="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-5 pt-5 sm:px-6 sm:pt-6 pb-[max(2.25rem,calc(env(safe-area-inset-bottom)+1.5rem))] shadow-2xl flex flex-col gap-4 max-h-[88dvh] overflow-y-auto overscroll-contain"
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-1.5" />
 
         <div className="flex items-center justify-between gap-2">
@@ -419,7 +430,6 @@ export function PlayerProfileModal({
           </>
         )}
         <div aria-hidden="true" className="h-2 shrink-0" />
-      </div>
-    </div>
+    </AnimatedModal>
   );
 }

@@ -14,8 +14,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   announcementEnabled: false,
   announcementText: '',
   seasonRules: [
-    '八大棋種統一採用標準 ELO 積分公式，依雙方實力差動態加減分，各棋種積分與段位完全分開計算、互不混算。',
-    '段位由低到高分為八階：初窺、布網、鎖局、破陣、奪帥、鬼才、塚虎、執棋者，每階細分一段、二段、三段（每 100 Elo 晉升一級）。',
+    '八大棋種統一採用標準 ELO 積分公式，依雙方境界與分差動態加減分（輸給高境界扣分少、贏高境界加分多），各棋種積分與段位完全分開計算、互不混算。',
+    '新手定級雙向保護（單棋種獨立計算）：每棋種前 10 局為新手定級期，新手敗局最多扣 10 分，且對手加減分一律以 ±10 分為上限；滿 10 局後恢復完整段位積分結算。',
+    '段位由低到高分為八階：初窺、布網、鎖局、破陣、奪帥、鬼才、塚虎、執棋者，每階細分一段、二段、三段（每 100 Elo 晉升一級，起始為布網一段 600 分）。',
     '對局棋譜會依棋類分類歸檔，可在各棋館專頁或個人檔案中隨時篩選複盤。',
   ],
   enabledGames: [...GAME_ORDER],
@@ -42,7 +43,12 @@ function normalizeSiteConfig(raw?: Partial<SiteConfig> | null): SiteConfig {
         .slice(0, 10)
     : [];
   const hasLegacyFixedEloRule = rawRules.some((r) => r.includes('+16 Elo'));
-  const validRules = hasLegacyFixedEloRule ? DEFAULT_SITE_CONFIG.seasonRules : rawRules;
+  const isLegacyThreeRuleDefault =
+    rawRules.length === 3 &&
+    rawRules[0].includes('標準 ELO 積分公式') &&
+    !rawRules.some((r) => r.includes('前 10 局'));
+  const validRules =
+    hasLegacyFixedEloRule || isLegacyThreeRuleDefault ? DEFAULT_SITE_CONFIG.seasonRules : rawRules;
 
   const validTheme: BoardTheme =
     raw.defaultBoardTheme === 'kaya' || raw.defaultBoardTheme === 'walnut'

@@ -4,6 +4,7 @@ import { getLocalizedNotification } from '../i18n/gameTerms';
 import type { ActiveRoute, NotificationItem } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { NavTabIcon, type NavIconId } from './NavTabIcon';
+import { AnimatedModal } from './AnimatedOverlay';
 
 type NavTabId = NavIconId;
 
@@ -236,18 +237,15 @@ export function AppShell({
       </nav>
 
       {/* Notifications Bottom-Sheet / Modal */}
-      {notificationsOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#140D07]/60 backdrop-blur-xs p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="notif-modal-title"
-          onClick={onCloseNotifications}
-        >
-          <div
-            className="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-5 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 shadow-2xl flex flex-col gap-4 max-h-[82dvh] overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <AnimatedModal
+        open={notificationsOpen}
+        variant="sheet"
+        backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#140D07]/60 backdrop-blur-xs p-0 sm:p-4"
+        cardClassName="w-full max-w-md imperial-card rounded-t-3xl sm:rounded-2xl px-5 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 shadow-2xl flex flex-col gap-4 max-h-[82dvh] overflow-hidden"
+        role="dialog"
+        ariaLabelledBy="notif-modal-title"
+        onBackdropClick={onCloseNotifications}
+      >
             {/* Mobile Sheet Grabber */}
             <div className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-1.5 shrink-0" />
 
@@ -331,9 +329,7 @@ export function AppShell({
               <li aria-hidden="true" className="h-2 border-none" />
             </ul>
             )}
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
     </div>
   );
 }

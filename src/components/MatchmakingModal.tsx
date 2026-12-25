@@ -14,6 +14,8 @@ import {
 } from '../utils/recentOpponents';
 import { MiniTierMedal } from './MedalArt';
 import { ResilientImage } from './ResilientImage';
+import { AnimatedModal } from './AnimatedOverlay';
+import { useBackHandler } from '../utils/mobileBackNav';
 
 export const MATCHMAKING_TIMEOUT_MIN_MS = 6000;
 export const MATCHMAKING_TIMEOUT_MAX_MS = 10000;
@@ -74,6 +76,8 @@ export function MatchmakingModal({
 
   const recentOpponentsRef = useRef(recentOpponents);
   recentOpponentsRef.current = recentOpponents;
+
+  useBackHandler(open, onCancel);
 
   useEffect(() => {
     if (!open) {
@@ -231,8 +235,6 @@ export function MatchmakingModal({
     return () => window.removeEventListener('online', handleOnline);
   }, [open, isOffline]);
 
-  if (!open) return null;
-
   const eloBounds = computeMatchmakingEloBounds(playerElo, {
     winStreak,
     lossStreak,
@@ -244,13 +246,13 @@ export function MatchmakingModal({
   const formattedTimer = `00:${String(Math.min(elapsedSec, 59)).padStart(2, '0')}`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#120A05]/75 backdrop-blur-sm p-4"
+    <AnimatedModal
+      open={open}
+      backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-[#120A05]/75 backdrop-blur-sm p-4"
+      cardClassName="w-full max-w-md imperial-card rounded-3xl overflow-hidden shadow-2xl border border-[#D4A857]/65"
       role="dialog"
-      aria-modal="true"
-      aria-labelledby="matchmaking-modal-title"
+      ariaLabelledBy="matchmaking-modal-title"
     >
-      <div className="w-full max-w-md imperial-card rounded-3xl overflow-hidden shadow-2xl border border-[#D4A857]/65">
         {/* Imperial Obsidian Header */}
         <div className="imperial-obsidian px-5 py-4 text-[#FFF6DE] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -457,7 +459,6 @@ export function MatchmakingModal({
             )}
           </div>
         )}
-      </div>
-    </div>
+    </AnimatedModal>
   );
 }

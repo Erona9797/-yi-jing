@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'motion/react';
+import { BACKDROP_MOTION, CENTER_CARD_MOTION } from '../components/AnimatedOverlay';
 import { FormationFutoshiki } from '../components/cultivation/FormationFutoshiki';
 import { FormationHashi } from '../components/cultivation/FormationHashi';
 import { FormationIcon } from '../components/cultivation/FormationIcons';
@@ -359,16 +361,26 @@ export function CultivationPavilionScreen({
       </div>
 
       {/* Victory Settlement / 600-Elo Graduation Modal */}
-      {settlement && (() => {
-        const isAdminPracticeClear = Boolean(isAdmin && settlement.gained === 0);
-        const showGraduation = settlement.reachedTarget && !isAdminPracticeClear;
-        return (
-          <div
-            className="fixed inset-0 z-50 bg-[#050C1A]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="w-full max-w-[400px] my-auto rounded-3xl bg-gradient-to-b from-[#13284F] via-[#0D1D3B] to-[#081226] border-2 border-[#E5BC64] p-6 sm:p-8 pb-9 text-center shadow-[0_24px_60px_rgba(2,8,20,0.75)]">
+      <AnimatePresence>
+        {settlement && (() => {
+          const isAdminPracticeClear = Boolean(isAdmin && settlement.gained === 0);
+          const showGraduation = settlement.reachedTarget && !isAdminPracticeClear;
+          return (
+            <motion.div
+              key="cultivation-settlement-backdrop"
+              initial={BACKDROP_MOTION.initial}
+              animate={BACKDROP_MOTION.animate}
+              exit={BACKDROP_MOTION.exit}
+              className="fixed inset-0 z-50 bg-[#050C1A]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+              role="dialog"
+              aria-modal="true"
+            >
+              <motion.div
+                initial={CENTER_CARD_MOTION.initial}
+                animate={CENTER_CARD_MOTION.animate}
+                exit={CENTER_CARD_MOTION.exit}
+                className="w-full max-w-[400px] my-auto rounded-3xl bg-gradient-to-b from-[#13284F] via-[#0D1D3B] to-[#081226] border-2 border-[#E5BC64] p-6 sm:p-8 pb-9 text-center shadow-[0_24px_60px_rgba(2,8,20,0.75)]"
+              >
               <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#FFF2C6] via-[#E5BC64] to-[#B07921] text-[#0B162C] flex items-center justify-center shadow-[0_8px_24px_rgba(229,188,100,0.42)] mb-4">
                 <span className="material-symbols-outlined material-symbols-filled text-[36px]">
                   {showGraduation ? 'military_tech' : 'auto_awesome'}
@@ -452,10 +464,11 @@ export function CultivationPavilionScreen({
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-        );
-      })()}
+              </motion.div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'motion/react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
+import { AnimatedModal, TOAST_BOTTOM_MOTION } from './AnimatedOverlay';
 
 /**
  * Subtle in-app PWA installation card for the Settings screen.
@@ -67,18 +69,14 @@ export function PWAInstallCard() {
         </button>
       </section>
 
-      {guideOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('pwa.guideTitle')}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
-          onClick={() => setGuideOpen(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-2xl imperial-card bg-surface border border-line px-5 pt-5 pb-7 shadow-2xl flex flex-col gap-4 max-h-[86dvh] overflow-y-auto overscroll-contain"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <AnimatedModal
+        open={guideOpen}
+        onBackdropClick={() => setGuideOpen(false)}
+        role="dialog"
+        ariaLabel={t('pwa.guideTitle')}
+        backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+        cardClassName="w-full max-w-sm rounded-2xl imperial-card bg-surface border border-line px-5 pt-5 pb-7 shadow-2xl flex flex-col gap-4 max-h-[86dvh] overflow-y-auto overscroll-contain"
+      >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
@@ -160,9 +158,7 @@ export function PWAInstallCard() {
             >
               {t('pwa.gotIt')}
             </button>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
     </>
   );
 }
@@ -174,18 +170,22 @@ export function OfflineIndicator() {
   const { t } = useTranslation();
   const isOnline = useOnlineStatus();
 
-  if (isOnline) {
-    return null;
-  }
-
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-[#0B132B]/95 border border-[#D8B467]/55 text-[#FFF5DD] shadow-xl flex items-center gap-2 font-label text-[12px] whitespace-nowrap"
-    >
-      <span className="material-symbols-outlined text-[16px] text-[#F4D58D]">wifi_off</span>
-      <span>{t('pwa.offlineNotice')}</span>
-    </div>
+    <AnimatePresence>
+      {!isOnline && (
+        <motion.div
+          key="offline-indicator"
+          initial={TOAST_BOTTOM_MOTION.initial}
+          animate={TOAST_BOTTOM_MOTION.animate}
+          exit={TOAST_BOTTOM_MOTION.exit}
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-[#0B132B]/95 border border-[#D8B467]/55 text-[#FFF5DD] shadow-xl flex items-center gap-2 font-label text-[12px] whitespace-nowrap"
+        >
+          <span className="material-symbols-outlined text-[16px] text-[#F4D58D]">wifi_off</span>
+          <span>{t('pwa.offlineNotice')}</span>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

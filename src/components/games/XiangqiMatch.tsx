@@ -805,7 +805,12 @@ export function XiangqiMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
-        statusBanner={botPsych.disconnectStatusBanner ?? statusBanner}
+        statusBanner={statusBanner}
+        extraNotices={
+          botPsych.disconnectStatusBanner
+            ? [{ id: 'bot-disconnect', text: botPsych.disconnectStatusBanner, icon: 'wifi_off', tone: 'warning' }]
+            : undefined
+        }
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moveList.map((m) => m.notation)}
@@ -870,7 +875,7 @@ export function XiangqiMatch({
             className={getBoardFitClass('xiangqi', 'match')}
           >
             <svg
-              viewBox="-10 -10 380 420"
+              viewBox="-12 -12 384 424"
               className="w-full h-auto block rounded-xl"
               role="img"
               aria-label="中國象棋華麗立體木質棋盤"
@@ -919,104 +924,104 @@ export function XiangqiMatch({
                 <g id="xq-disc-black">
                   <ellipse
                     cx="2"
-                    cy="4.2"
-                    rx="16.2"
-                    ry="15.2"
+                    cy="4.4"
+                    rx="19"
+                    ry="18.2"
                     fill="#1A0E04"
                     opacity="0.44"
                     filter="url(#xq-soft-shadow)"
                   />
                   <path
-                    d="M-16 0 A16 15 0 0 0 16 0 L16 3.5 A16 15 0 0 1 -16 3.5 Z"
+                    d="M-18.8 0 A18.8 18 0 0 0 18.8 0 L18.8 3.6 A18.8 18 0 0 1 -18.8 3.6 Z"
                     fill="url(#xq-side)"
                   />
-                  <ellipse cx="0" cy="0" rx="16" ry="15" fill="url(#xq-top)" />
+                  <ellipse cx="0" cy="0" rx="18.8" ry="18" fill="url(#xq-top)" />
                   <ellipse
                     cx="0"
                     cy="0"
-                    rx="13.2"
-                    ry="12.3"
+                    rx="16"
+                    ry="15.2"
                     fill="none"
                     stroke="#2B1E10"
-                    strokeWidth="1.25"
-                    opacity="0.8"
+                    strokeWidth="1.4"
+                    opacity="0.82"
                   />
                   <ellipse
                     cx="0"
                     cy="-0.4"
-                    rx="12.2"
-                    ry="11.3"
+                    rx="14.9"
+                    ry="14.1"
                     fill="none"
                     stroke="#FFF4DA"
-                    strokeWidth="0.65"
-                    opacity="0.7"
+                    strokeWidth="0.7"
+                    opacity="0.72"
                   />
                 </g>
                 <g id="xq-disc-red">
                   <ellipse
                     cx="2"
-                    cy="4.2"
-                    rx="16.2"
-                    ry="15.2"
+                    cy="4.4"
+                    rx="19"
+                    ry="18.2"
                     fill="#1A0E04"
                     opacity="0.44"
                     filter="url(#xq-soft-shadow)"
                   />
                   <path
-                    d="M-16 0 A16 15 0 0 0 16 0 L16 3.5 A16 15 0 0 1 -16 3.5 Z"
+                    d="M-18.8 0 A18.8 18 0 0 0 18.8 0 L18.8 3.6 A18.8 18 0 0 1 -18.8 3.6 Z"
                     fill="url(#xq-side)"
                   />
-                  <ellipse cx="0" cy="0" rx="16" ry="15" fill="url(#xq-top)" />
+                  <ellipse cx="0" cy="0" rx="18.8" ry="18" fill="url(#xq-top)" />
                   <ellipse
                     cx="0"
                     cy="0"
-                    rx="13.2"
-                    ry="12.3"
+                    rx="16"
+                    ry="15.2"
                     fill="none"
                     stroke="#9E2B25"
-                    strokeWidth="1.25"
-                    opacity="0.86"
+                    strokeWidth="1.4"
+                    opacity="0.88"
                   />
                   <ellipse
                     cx="0"
                     cy="-0.4"
-                    rx="12.2"
-                    ry="11.3"
+                    rx="14.9"
+                    ry="14.1"
                     fill="none"
                     stroke="#FFF4DA"
-                    strokeWidth="0.65"
-                    opacity="0.7"
+                    strokeWidth="0.7"
+                    opacity="0.72"
                   />
                 </g>
               </defs>
 
-              <rect x="-10" y="-10" width="380" height="420" rx="10" fill="url(#xq-wood-grain)" />
-              <rect x="-10" y="-10" width="380" height="420" rx="10" fill="url(#xq-spotlight)" />
+              <rect x="-12" y="-12" width="384" height="424" rx="10" fill="url(#xq-wood-grain)" />
+              <rect x="-12" y="-12" width="384" height="424" rx="10" fill="url(#xq-spotlight)" />
               <rect
-                x="-3"
-                y="-3"
-                width="366"
-                height="406"
+                x="-5"
+                y="-5"
+                width="370"
+                height="410"
                 rx="6"
                 fill="none"
                 stroke="#5C3D1A"
                 strokeWidth="2.2"
               />
               <rect
-                x="1"
-                y="1"
-                width="358"
-                height="398"
+                x="-1"
+                y="-1"
+                width="362"
+                height="402"
                 rx="4"
                 fill="none"
                 stroke="#C59852"
                 strokeWidth="1.15"
               />
               <g fill="none" stroke="#5C3D1A" strokeWidth="1.5" strokeLinecap="round">
-                <path d="M1 12 L12 12 L12 1 M5 7 L7 7 L7 5" />
-                <path d="M359 12 L348 12 L348 1 M355 7 L353 7 L353 5" />
-                <path d="M1 388 L12 388 L12 399 M5 393 L7 393 L7 395" />
-                <path d="M359 388 L348 388 L348 399 M355 393 L353 393 L353 395" />
+                <path d="M-1 10 L10 10 L10 -1 M3 5 L5 5 L5 3" />
+                <path d="M361 10 L350 10 L350 -1 M357 5 L355 5 L355 3" />
+                <path d="M-1 390 L10 390 L10 401 M3 395 L5 395 L5 397" />
+                <path d="M361 390 L350 390 L350 401 M357 395 L355 395 L355 397" />
               </g>
 
               <g stroke="#4E3416" strokeWidth="1.2">
@@ -1077,7 +1082,7 @@ export function XiangqiMatch({
                   x={toPtX(selected.c)}
                   y={toPtY(selected.r) - 2}
                   prefix="xq"
-                  radius={20}
+                  radius={22.2}
                 />
               )}
 
@@ -1098,14 +1103,14 @@ export function XiangqiMatch({
                           className="cursor-pointer"
                           onClick={() => handleIntersectionClick(r, c)}
                           fontFamily="serif"
-                          fontWeight="700"
-                          fontSize="15.5"
+                          fontWeight="800"
+                          fontSize="21.5"
                           textAnchor="middle"
                           dominantBaseline="central"
                           fill={piece.side === 'red' ? '#9E2B25' : '#1F150B'}
                         >
                           <use href={piece.side === 'red' ? '#xq-disc-red' : '#xq-disc-black'} />
-                          <text y="-0.5">{XQ_LABELS[piece.side][piece.type]}</text>
+                          <text y="-0.3">{XQ_LABELS[piece.side][piece.type]}</text>
                         </g>
                       )}
 
@@ -1113,7 +1118,7 @@ export function XiangqiMatch({
                         <circle
                           cx={x}
                           cy={y}
-                          r="18"
+                          r="19.5"
                           fill="transparent"
                           className="cursor-pointer"
                           onClick={() => handleIntersectionClick(r, c)}
@@ -1140,8 +1145,8 @@ export function XiangqiMatch({
                       className="cursor-pointer"
                       onClick={() => handleIntersectionClick(lastMove.to.r, lastMove.to.c)}
                       fontFamily="serif"
-                      fontWeight="700"
-                      fontSize="15.5"
+                      fontWeight="800"
+                      fontSize="21.5"
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill={movedPiece.side === 'red' ? '#9E2B25' : '#1F150B'}
@@ -1157,7 +1162,7 @@ export function XiangqiMatch({
                         <use
                           href={movedPiece.side === 'red' ? '#xq-disc-red' : '#xq-disc-black'}
                         />
-                        <text y="-0.5">{XQ_LABELS[movedPiece.side][movedPiece.type]}</text>
+                        <text y="-0.3">{XQ_LABELS[movedPiece.side][movedPiece.type]}</text>
                       </SlidingPieceSvg>
                     </g>
                   );
@@ -1187,7 +1192,7 @@ export function XiangqiMatch({
                     key={`xq-cap-${t.r}-${t.c}`}
                     x={x}
                     y={y}
-                    radius={18}
+                    radius={20.8}
                     onClick={() => handleIntersectionClick(t.r, t.c)}
                   />
                 ) : (
@@ -1216,7 +1221,7 @@ export function XiangqiMatch({
                     x={toPtX(redKingInCheckPos.c)}
                     y={toPtY(redKingInCheckPos.r)}
                     prefix="xq"
-                    radius={19}
+                    radius={21.5}
                     label="將軍!"
                     boardWidth={360}
                     boardHeight={400}
@@ -1238,7 +1243,7 @@ export function XiangqiMatch({
                     x={toPtX(blackKingInCheckPos.c)}
                     y={toPtY(blackKingInCheckPos.r)}
                     prefix="xq"
-                    radius={19}
+                    radius={21.5}
                     label="將軍!"
                     boardWidth={360}
                     boardHeight={400}
@@ -1254,8 +1259,8 @@ export function XiangqiMatch({
                       <g
                         transform={`translate(${toPtX(captureVfx.c)}, ${toPtY(captureVfx.r)})`}
                         fontFamily="serif"
-                        fontWeight="700"
-                        fontSize="15.5"
+                        fontWeight="800"
+                        fontSize="21.5"
                         textAnchor="middle"
                         dominantBaseline="central"
                         fill={captureVfx.captured.side === 'red' ? '#9E2B25' : '#1F150B'}
@@ -1266,7 +1271,7 @@ export function XiangqiMatch({
                               captureVfx.captured.side === 'red' ? '#xq-disc-red' : '#xq-disc-black'
                             }
                           />
-                          <text y="-0.5">
+                          <text y="-0.3">
                             {XQ_LABELS[captureVfx.captured.side][captureVfx.captured.type]}
                           </text>
                         </g>
@@ -1275,7 +1280,7 @@ export function XiangqiMatch({
                         x={toPtX(captureVfx.c)}
                         y={toPtY(captureVfx.r)}
                         prefix="xq"
-                        radius={28}
+                        radius={30}
                         variant="crimson"
                       />
                     </>
@@ -1284,7 +1289,7 @@ export function XiangqiMatch({
                       x={toPtX(captureVfx.c)}
                       y={toPtY(captureVfx.r)}
                       prefix="xq"
-                      radius={17}
+                      radius={19.5}
                     />
                   )}
                 </g>
@@ -1308,6 +1313,7 @@ export function XiangqiMatch({
         postMatchElo={gameOver?.record.postMatchElo}
         opponentEloDelta={gameOver?.record.opponentEloDelta}
         opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
+        noviceProtection={gameOver?.record.noviceProtection}
         gameType="xiangqi"
         player={{
           name: profile.name,

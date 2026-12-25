@@ -788,6 +788,106 @@ button, a {
   animation: strip-urgent-ring-flash 0.48s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* ===== Dazzling Tiered Medal Luminous VFX ===== */
+@keyframes medal-halo-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes medal-sheen-sweep {
+  0%, 54% {
+    transform: translate3d(-128px, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.92;
+  }
+  84% {
+    opacity: 0.92;
+  }
+  94%, 100% {
+    transform: translate3d(138px, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes medal-sparkle-twinkle {
+  0%, 100% {
+    opacity: 0.12;
+    transform: scale(0.42) rotate(0deg);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.18) rotate(22deg);
+  }
+  58% {
+    opacity: 0.85;
+    transform: scale(0.95) rotate(36deg);
+  }
+}
+
+@keyframes medal-aura-breathe {
+  0%, 100% {
+    opacity: 0.52;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes medal-mote-float {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translate3d(0, 6px, 0) scale(0.7);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translate3d(0, -8px, 0) scale(1.12);
+  }
+}
+
+.animate-medal-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: medal-halo-spin 22s linear infinite;
+}
+
+.animate-medal-halo-rev {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: medal-halo-spin 34s linear infinite reverse;
+}
+
+.animate-medal-sheen {
+  animation: medal-sheen-sweep 4.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+.animate-medal-sheen-fast {
+  animation: medal-sheen-sweep 3.8s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+.animate-medal-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: medal-sparkle-twinkle 2.8s ease-in-out infinite;
+}
+
+.animate-medal-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: medal-aura-breathe 3.4s ease-in-out infinite;
+}
+
+.animate-medal-mote {
+  animation: medal-mote-float 3.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

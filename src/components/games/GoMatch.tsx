@@ -650,14 +650,10 @@ export function GoMatch({
   const handleEstimateScore = () => {
     if (territoryView) {
       setTerritoryView(null);
-      setStatusBanner(null);
       return;
     }
     const res = computeGoScore(board);
     setTerritoryView(res);
-    setStatusBanner(
-      `即時點目預估：黑 ${res.blackTotal} 目 / 白 ${res.whiteTotal} 目（含貼 6.5 目）`
-    );
     soundEngine.play('click', {
       enabled: settings.soundEnabled,
       volume: settings.volume,
@@ -770,6 +766,40 @@ export function GoMatch({
     }
   }
 
+  const extraNotices = [
+    ...(territoryView
+      ? (() => {
+          const diff = Number((territoryView.blackTotal - territoryView.whiteTotal).toFixed(1));
+          const leadStr =
+            diff === 0
+              ? '雙方平目'
+              : diff > 0
+              ? `黑領先 ${diff} 目`
+              : `白領先 ${Math.abs(diff)} 目`;
+          return [
+            {
+              id: 'go-territory',
+              text: `點目：黑 ${territoryView.blackTotal} 目 · 白 ${territoryView.whiteTotal} 目（${leadStr}，含貼 6.5）`,
+              icon: 'calculate',
+              tone: 'accent' as const,
+              onDismiss: () => setTerritoryView(null),
+              dismissLabel: '隱藏點目',
+            },
+          ];
+        })()
+      : []),
+    ...(botPsych.disconnectStatusBanner
+      ? [
+          {
+            id: 'bot-disconnect',
+            text: botPsych.disconnectStatusBanner,
+            icon: 'wifi_off',
+            tone: 'warning' as const,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
       <MatchLayout
@@ -779,7 +809,8 @@ export function GoMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
-        statusBanner={botPsych.disconnectStatusBanner ?? statusBanner}
+        statusBanner={statusBanner}
+        extraNotices={extraNotices}
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
@@ -1108,6 +1139,7 @@ export function GoMatch({
         postMatchElo={gameOver?.record.postMatchElo}
         opponentEloDelta={gameOver?.record.opponentEloDelta}
         opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
+        noviceProtection={gameOver?.record.noviceProtection}
         gameType="go"
         player={{
           name: profile.name,

@@ -40,9 +40,10 @@
     "sidebarTagline": "Ocho Artes · Dominio sobre el Tablero",
     "defaultPlayerTitle": "Maestro de Ocho Tableros",
     "seasonRules": [
-      "Los ocho juegos utilizan la fórmula ELO estándar de forma unificada, ajustando los puntos según la diferencia de nivel y calculando cada rango por separado.",
-      "Los rangos ascienden por ocho grados: Atisbo, Urdidor, Cerrojo, Rompefilas, Regicida, Genio Arcano, Tigre Sepulcral y Señor del Tablero — cada uno dividido en I, II y III (cada 100 Elo).",
-      "Todas las partidas se archivan por disciplina para que puedas revisar y analizar cada jugada desde su sala o tu perfil."
+      "Los 8 juegos usan ELO estándar según la diferencia de rango (pierdes menos ante rivales superiores y ganas más al vencerlos). Cada juego tiene su propio ELO independiente.",
+      "Protección de novato (10 partidas por juego): En las primeras 10 partidas clasificatorias de cada juego, el novato pierde como máximo -10 ELO y su rival gana o pierde como máximo ±10 ELO. Después de 10 partidas aplica el cálculo normal.",
+      "Hay 8 rangos principales con 3 niveles cada uno (100 ELO por nivel, inicio en 600 ELO).",
+      "Las partidas se archivan por juego para revisarlas y analizarlas en cualquier momento."
     ]
   },
   "ranks": {
@@ -1059,7 +1060,10 @@
     "resignConfirmTitle": "¿Seguro que deseas rendirte?",
     "resignConfirmBody": "Rendirse finalizará la partida de inmediato como derrota. Confirma para evitar pulsaciones accidentales.",
     "resignCancel": "Seguir jugando",
-    "resignConfirmBtn": "Confirmar rendición"
+    "resignConfirmBtn": "Confirmar rendición",
+    "noviceProtectionSelf": "Protección de novato (Partida {{count}}/{{limit}} en este juego): pérdida máx. -{{cap}}, rival limitado a ±{{cap}}",
+    "noviceProtectionOpponent": "Tu rival está en sus primeras {{limit}} partidas de este juego: cambio limitado a ±{{cap}}",
+    "noviceProtectionBoth": "Protección de novato (Partida {{count}}/{{limit}} en este juego): ambos limitados a ±{{cap}}"
   },
   "welcome": {
     "realmsCaption": "Ocho Salones Clásicos de Tablero",

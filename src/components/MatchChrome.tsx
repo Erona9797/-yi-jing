@@ -4,17 +4,37 @@ import type { BotEquippedBadge } from '../data/botPool';
 import { GAME_RANK_LADDERS } from '../data/initialData';
 import { getTimeControlPreset } from '../data/timeControls';
 import { getLocalizedRankTitle } from '../i18n/gameTerms';
-import type { BoardTheme, GameType, UserProfile, UserSettings } from '../types';
+import type {
+  BoardTheme,
+  GameType,
+  NoviceProtectionInfo,
+  UserProfile,
+  UserSettings,
+} from '../types';
 import {
   BOT_QUICK_REPLY_DELAY_MS,
   MATCH_QUICK_CHAT_PHRASES,
   pickContextualBotQuickReply,
 } from '../utils/botBehavior';
 import { soundEngine } from '../utils/sound';
-import { MIN_ELO_FLOOR, resolveRankByElo } from '../utils/eloRanking';
+import {
+  MIN_ELO_FLOOR,
+  NOVICE_PROTECTION_GAMES,
+  NOVICE_PROTECTION_MAX_DELTA,
+  resolveRankByElo,
+} from '../utils/eloRanking';
 import type { LiveEvaluationResult } from '../utils/liveEvaluation';
 import { useRematchState } from '../utils/rematchManager';
+import { useBackHandler } from '../utils/mobileBackNav';
+import { AnimatePresence, motion } from 'motion/react';
 import { EvaluationBreakdownModal, formatLeadNumber } from './LiveAdvantageBar';
+import {
+  AnimatedModal,
+  AnimatedPopover,
+  BACKDROP_MOTION,
+  CENTER_CARD_MOTION,
+  OVERLAY_EASE,
+} from './AnimatedOverlay';
 import { MiniTierMedal } from './MedalArt';
 import { ResilientImage } from './ResilientImage';
 
@@ -161,25 +181,25 @@ export function MatchHeader({
           </span>
         </button>
 
-        {showQuickChat && quickChatOpen && onSendQuickChat && (
-          <div
-            role="menu"
-            className="absolute right-0 top-[calc(100%+8px)] z-40 w-64 imperial-card rounded-2xl p-2.5 shadow-2xl border border-[#D4A857]/70 grid grid-cols-2 gap-1.5"
-          >
-            {MATCH_QUICK_CHAT_PHRASES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                role="menuitem"
-                onClick={() => onSendQuickChat(p.id, `${p.text} ${p.emoji}`)}
-                className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-surface-2/80 hover:bg-primary-soft border border-line/75 text-ink font-label text-[12px] font-medium inline-flex items-center justify-center gap-1 transition-colors cursor-pointer"
-              >
-                <span>{p.text}</span>
-                <span aria-hidden="true">{p.emoji}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        <AnimatedPopover
+          open={Boolean(showQuickChat && quickChatOpen && onSendQuickChat)}
+          direction="down"
+          role="menu"
+          className="absolute right-0 top-[calc(100%+8px)] z-40 w-64 imperial-card rounded-2xl p-2.5 shadow-2xl border border-[#D4A857]/70 grid grid-cols-2 gap-1.5"
+        >
+          {MATCH_QUICK_CHAT_PHRASES.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              role="menuitem"
+              onClick={() => onSendQuickChat?.(p.id, `${p.text} ${p.emoji}`)}
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-surface-2/80 hover:bg-primary-soft border border-line/75 text-ink font-label text-[12px] font-medium inline-flex items-center justify-center gap-1 transition-colors cursor-pointer"
+            >
+              <span>{p.text}</span>
+              <span aria-hidden="true">{p.emoji}</span>
+            </button>
+          ))}
+        </AnimatedPopover>
       </div>
     </header>
   );
@@ -365,6 +385,8 @@ interface MatchResultModalProps {
   opponentEloDelta?: number;
   /** Exact settled post-match opponent Elo snapshot (falls back to opponent.elo). */
   opponentPostMatchElo?: number;
+  /** Optional 10-game per-chess-type novice protection status for this match. */
+  noviceProtection?: NoviceProtectionInfo;
   gameType?: GameType;
   player?: MatchResultPlayerInfo;
   opponent?: MatchResultOpponentInfo;
@@ -385,6 +407,7 @@ export function MatchResultModal({
   postMatchElo,
   opponentEloDelta,
   opponentPostMatchElo,
+  noviceProtection,
   gameType,
   player,
   opponent,
@@ -458,8 +481,6 @@ export function MatchResultModal({
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [open, newElo, eloDelta]);
-
-  if (!open) return null;
 
   const ladder = gameType ? GAME_RANK_LADDERS[gameType] : null;
   let tierMin = Math.floor(newElo / 100) * 100;
@@ -545,14 +566,14 @@ export function MatchResultModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#140D07]/60 backdrop-blur-xs"
+    <AnimatedModal
+      open={open}
+      backdropClassName="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#140D07]/60 backdrop-blur-xs"
+      scrollWrapperClassName="min-h-full flex items-center justify-center p-4 py-8"
+      cardClassName="relative w-full max-w-[390px] imperial-card rounded-[28px] px-6 pt-7 pb-8 shadow-[0_24px_60px_rgba(24,14,6,0.42)] flex flex-col gap-5 max-h-[90dvh] overflow-y-auto overscroll-contain"
       role="dialog"
-      aria-modal="true"
-      aria-labelledby="match-result-title"
+      ariaLabelledBy="match-result-title"
     >
-      <div className="min-h-full flex items-center justify-center p-4 py-8">
-        <div className="relative w-full max-w-[390px] imperial-card rounded-[28px] px-6 pt-7 pb-8 shadow-[0_24px_60px_rgba(24,14,6,0.42)] flex flex-col gap-5 max-h-[90dvh] overflow-y-auto overscroll-contain">
           {/* Top-right subtle close icon */}
           <button
             type="button"
@@ -764,6 +785,33 @@ export function MatchResultModal({
               <span>{tierMin}</span>
               <span>{tierMax}</span>
             </div>
+
+            {noviceProtection && (noviceProtection.isPlayerNovice || noviceProtection.isOpponentNovice) && (
+              <p className="text-[11.5px] text-[#7D5822] text-center leading-snug pt-0.5">
+                {noviceProtection.isPlayerNovice && noviceProtection.isOpponentNovice
+                  ? t('match.noviceProtectionBoth', {
+                      count: noviceProtection.playerGameNumber ?? 1,
+                      limit: NOVICE_PROTECTION_GAMES,
+                      cap: NOVICE_PROTECTION_MAX_DELTA,
+                      defaultValue:
+                        '本棋種新手定級保護（第 {{count}}/{{limit}} 局）：雙方加減分上限 ±{{cap}}',
+                    })
+                  : noviceProtection.isPlayerNovice
+                  ? t('match.noviceProtectionSelf', {
+                      count: noviceProtection.playerGameNumber ?? 1,
+                      limit: NOVICE_PROTECTION_GAMES,
+                      cap: NOVICE_PROTECTION_MAX_DELTA,
+                      defaultValue:
+                        '本棋種新手定級保護（第 {{count}}/{{limit}} 局）：敗局扣分上限 -{{cap}}，對手加減分上限 ±{{cap}}',
+                    })
+                  : t('match.noviceProtectionOpponent', {
+                      limit: NOVICE_PROTECTION_GAMES,
+                      cap: NOVICE_PROTECTION_MAX_DELTA,
+                      defaultValue:
+                        '對手處於該棋種新手定級期（前 {{limit}} 局）：本局加減分上限 ±{{cap}}',
+                    })}
+              </p>
+            )}
           </div>
 
           {/* Action Cluster: Two Imperial Gold Buttons + Centered Outlined Review Button */}
@@ -834,9 +882,7 @@ export function MatchResultModal({
             </button>
           </div>
           <div aria-hidden="true" className="h-2 shrink-0" />
-        </div>
-      </div>
-    </div>
+    </AnimatedModal>
   );
 }
 
@@ -844,6 +890,15 @@ interface IncomingDrawOfferProps {
   opponentName: string;
   onAccept: () => void;
   onDecline: () => void;
+}
+
+export interface MatchNoticeItem {
+  id: string;
+  text: string;
+  tone?: 'info' | 'accent' | 'warning';
+  icon?: string;
+  onDismiss?: () => void;
+  dismissLabel?: string;
 }
 
 interface MatchLayoutProps {
@@ -858,6 +913,7 @@ interface MatchLayoutProps {
   playerStrip: ReactNode;
   actions: WalnutActionItem[];
   statusBanner?: string | null;
+  extraNotices?: MatchNoticeItem[];
   moveLog?: string[];
   liveEvaluation?: LiveEvaluationResult | null;
   enableQuickChat?: boolean;
@@ -877,6 +933,7 @@ export function MatchLayout({
   playerStrip,
   actions,
   statusBanner,
+  extraNotices,
   moveLog,
   liveEvaluation = null,
   enableQuickChat = true,
@@ -890,6 +947,12 @@ export function MatchLayout({
   const [evalModalOpen, setEvalModalOpen] = useState(false);
   const [pendingDangerAction, setPendingDangerAction] = useState<WalnutActionItem | null>(null);
   const [pendingAbortConfirm, setPendingAbortConfirm] = useState(false);
+  const [activeInfoNoticeIdx, setActiveInfoNoticeIdx] = useState(0);
+  const prevInfoIdsRef = useRef<string[]>([]);
+
+  useBackHandler(quickChatOpen, () => setQuickChatOpen(false));
+  useBackHandler(menuOpen, () => setMenuOpen(false));
+  useBackHandler(pendingDangerAction !== null, () => setPendingDangerAction(null));
   const [playerBubble, setPlayerBubble] = useState<string | null>(null);
   const [opponentBubble, setOpponentBubble] = useState<string | null>(null);
   const playerBubbleTimerRef = useRef<number | null>(null);
@@ -938,22 +1001,27 @@ export function MatchLayout({
     }
   };
 
-  const renderBubble = (text: string | null, isOpponent: boolean) => {
-    if (!text) return null;
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className={`pointer-events-none absolute z-30 -top-3 right-3 px-3 py-1 rounded-full text-[12px] font-label font-semibold shadow-lg border whitespace-nowrap ${
-          isOpponent
-            ? 'bg-[#24170D] text-[#FCE2A6] border-[#D5A14B]/80'
-            : 'bg-[#FFFDF7] text-[#3B240A] border-[#C89B4C]'
-        }`}
-      >
-        {text}
-      </div>
-    );
-  };
+  const renderBubble = (text: string | null, isOpponent: boolean) => (
+    <AnimatePresence>
+      {text && (
+        <motion.div
+          key={text}
+          initial={{ opacity: 0, y: 6, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: OVERLAY_EASE } }}
+          exit={{ opacity: 0, y: -4, scale: 0.95, transition: { duration: 0.16, ease: OVERLAY_EASE } }}
+          role="status"
+          aria-live="polite"
+          className={`pointer-events-none absolute z-30 -top-3 right-3 px-3 py-1 rounded-full text-[12px] font-label font-semibold shadow-lg border whitespace-nowrap ${
+            isOpponent
+              ? 'bg-[#24170D] text-[#FCE2A6] border-[#D5A14B]/80'
+              : 'bg-[#FFFDF7] text-[#3B240A] border-[#C89B4C]'
+          }`}
+        >
+          {text}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -990,6 +1058,53 @@ export function MatchLayout({
   const nonDangerActions = actions.filter((a) => a.variant !== 'danger');
   const dangerActions = actions.filter((a) => a.variant === 'danger');
   const abortHandler = onAbort ?? onBack;
+
+  // Merge structured extraNotices (e.g. Go territory estimate, disconnect warning) with statusBanner
+  const infoNotices: MatchNoticeItem[] = [];
+  if (extraNotices && extraNotices.length > 0) {
+    for (const item of extraNotices) {
+      if (item && item.text.trim().length > 0) {
+        infoNotices.push(item);
+      }
+    }
+  }
+  const trimmedStatus = statusBanner?.trim() ?? '';
+  if (trimmedStatus && !infoNotices.some((n) => n.text.trim() === trimmedStatus)) {
+    infoNotices.push({
+      id: 'status-banner',
+      text: trimmedStatus,
+      tone: 'accent',
+    });
+  }
+
+  const infoIdsKey = infoNotices.map((n) => n.id).join('|');
+  useEffect(() => {
+    const currentIds = infoIdsKey ? infoIdsKey.split('|') : [];
+    const prevIds = prevInfoIdsRef.current;
+    prevInfoIdsRef.current = currentIds;
+
+    if (currentIds.length === 0) {
+      setActiveInfoNoticeIdx(0);
+      return;
+    }
+
+    // If a brand-new notice appeared (e.g. player just clicked 點目), auto-focus it
+    const newlyAddedIndex = currentIds.findIndex((id) => !prevIds.includes(id));
+    if (newlyAddedIndex >= 0) {
+      setActiveInfoNoticeIdx(newlyAddedIndex);
+    } else {
+      setActiveInfoNoticeIdx((prev) => Math.min(prev, currentIds.length - 1));
+    }
+  }, [infoIdsKey]);
+
+  const safeActiveInfoIdx =
+    infoNotices.length > 0 ? Math.min(activeInfoNoticeIdx, infoNotices.length - 1) : 0;
+  const focusedInfoNotice = infoNotices[safeActiveInfoIdx] ?? null;
+
+  const cycleInfoNotice = () => {
+    if (infoNotices.length <= 1) return;
+    setActiveInfoNoticeIdx((prev) => (prev + 1) % infoNotices.length);
+  };
 
   // Play ceremonial matchStart chime when entering a match, starting a rematch, or resetting the board
   const startSoundMountedRef = useRef(false);
@@ -1095,47 +1210,218 @@ export function MatchLayout({
         <div className="md:col-span-7 lg:col-span-8 flex flex-col items-center gap-1.5 sm:gap-2">
           {board}
 
-          {/* Unified Compact Bottom Bar: Status / Draw Offer + Prominent Three-Dot Match Menu */}
+          {/* Unified Compact Bottom Bar: Multi-Notice Announcement Area + Prominent Three-Dot Match Menu */}
           <div className="w-full flex items-center gap-2">
-            {incomingDrawOffer ? (
-              <div
-                role="alertdialog"
-                aria-label={t('match.drawOfferAria')}
-                className="flex-1 min-w-0 min-h-[42px] px-3 py-1.5 rounded-xl border-2 border-[#C89643] bg-gradient-to-r from-[#FFFDF7] via-[#FBF1DA] to-[#F5E3BD] flex flex-wrap items-center justify-between gap-2 shadow-md"
-              >
-                <span className="font-title text-label-md text-[#3D2408] truncate">
-                  {t('match.drawOfferText', { name: incomingDrawOffer.opponentName })}
-                </span>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={incomingDrawOffer.onAccept}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg btn-imperial-gold font-label text-label-sm font-bold cursor-pointer whitespace-nowrap"
-                  >
-                    {t('match.acceptDraw')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={incomingDrawOffer.onDecline}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-surface border border-line text-ink font-label text-label-sm hover:bg-surface-2 cursor-pointer whitespace-nowrap"
-                  >
-                    {t('match.declineDraw')}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div
-                role="status"
-                aria-live="polite"
-                className={`flex-1 min-w-0 h-[38px] sm:h-[42px] px-3 py-1 rounded-xl border flex items-center justify-center font-label text-[12px] sm:text-label-md text-center transition-colors duration-150 ${
-                  statusBanner
-                    ? 'bg-[#FBF2DC] border-[#D4A857]/75 text-[#4A2E0A]'
-                    : 'bg-surface/80 border-line/70 text-ink-2/85'
-                }`}
-              >
-                <span className="line-clamp-2 leading-tight">{statusBanner ?? t('match.defaultStatus')}</span>
-              </div>
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              {incomingDrawOffer ? (
+                <motion.div
+                  key="incoming-draw-offer"
+                  initial={{ opacity: 0, y: 6, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: OVERLAY_EASE } }}
+                  exit={{ opacity: 0, y: -4, scale: 0.985, transition: { duration: 0.14, ease: OVERLAY_EASE } }}
+                  role="alertdialog"
+                  aria-label={t('match.drawOfferAria')}
+                  className="flex-1 min-w-0 rounded-xl border-2 border-[#C89643] bg-gradient-to-r from-[#FFFDF7] via-[#FBF1DA] to-[#F5E3BD] shadow-md overflow-hidden"
+                >
+                  {/* Primary Interactive Row: Incoming Draw Offer */}
+                  <div className="min-h-[42px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-title text-label-md text-[#3D2408] truncate">
+                      {t('match.drawOfferText', { name: incomingDrawOffer.opponentName })}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={incomingDrawOffer.onAccept}
+                        className="min-h-[32px] px-2.5 py-1 rounded-lg btn-imperial-gold font-label text-label-sm font-bold cursor-pointer whitespace-nowrap"
+                      >
+                        {t('match.acceptDraw')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={incomingDrawOffer.onDecline}
+                        className="min-h-[32px] px-2.5 py-1 rounded-lg bg-surface border border-line text-ink font-label text-label-sm hover:bg-surface-2 cursor-pointer whitespace-nowrap"
+                      >
+                        {t('match.declineDraw')}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Coexisting Secondary Announcement Row (e.g., Go territory score / Check / Disconnect) */}
+                  <AnimatePresence initial={false}>
+                    {focusedInfoNotice && (
+                      <motion.div
+                        key={focusedInfoNotice.id}
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: OVERLAY_EASE } }}
+                        exit={{ opacity: 0, y: -4, transition: { duration: 0.14, ease: OVERLAY_EASE } }}
+                        role="status"
+                        aria-live="polite"
+                        className={`border-t border-[#C89643]/40 px-3 py-1.5 flex items-center justify-between gap-2 ${
+                          focusedInfoNotice.tone === 'warning'
+                            ? 'bg-[#FCECE7]/90 text-[#7A2016]'
+                            : 'bg-[#FFF9EB]/85 text-[#4A2E0A]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {focusedInfoNotice.icon && (
+                            <span
+                              className="material-symbols-outlined text-[15px] shrink-0 opacity-80"
+                              aria-hidden="true"
+                            >
+                              {focusedInfoNotice.icon}
+                            </span>
+                          )}
+                          <span className="font-label text-[12px] sm:text-[12.5px] font-medium tabular-nums leading-snug line-clamp-2">
+                            {focusedInfoNotice.text}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {infoNotices.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={cycleInfoNotice}
+                              aria-label={t('match.switchNotice', { defaultValue: '切換下一則公告' })}
+                              className="h-6 px-1.5 rounded-md border border-[#C89643]/55 bg-surface/90 hover:bg-surface text-[#6B4310] font-mono text-[11px] font-semibold tabular-nums inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors"
+                            >
+                              <span>
+                                {safeActiveInfoIdx + 1}/{infoNotices.length}
+                              </span>
+                              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                                swap_horiz
+                              </span>
+                            </button>
+                          )}
+                          {focusedInfoNotice.onDismiss && (
+                            <button
+                              type="button"
+                              onClick={focusedInfoNotice.onDismiss}
+                              aria-label={focusedInfoNotice.dismissLabel ?? t('common.close', { defaultValue: '關閉' })}
+                              className="w-6 h-6 rounded-md hover:bg-[#E7D0A0]/70 text-[#6B4310] inline-flex items-center justify-center cursor-pointer transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                close
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              ) : infoNotices.length >= 2 ? (
+                <motion.div
+                  key="match-multi-status-bar"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: OVERLAY_EASE } }}
+                  exit={{ opacity: 0, y: -3, transition: { duration: 0.13, ease: OVERLAY_EASE } }}
+                  role="status"
+                  aria-live="polite"
+                  className="flex-1 min-w-0 rounded-xl border border-[#D4A857]/85 bg-[#FBF2DC] text-[#4A2E0A] shadow-xs overflow-hidden"
+                >
+                  {(() => {
+                    const firstNotice = infoNotices[0];
+                    const remaining = infoNotices.slice(1);
+                    const secondOffset =
+                      remaining.length > 1 ? safeActiveInfoIdx % remaining.length : 0;
+                    const secondNotice = remaining[secondOffset];
+                    const visibleRows = [firstNotice, secondNotice];
+                    return visibleRows.map((notice, idx) => (
+                      <div
+                        key={notice.id}
+                        className={`px-3 py-1.5 flex items-center justify-between gap-2 ${
+                          idx > 0 ? 'border-t border-[#D4A857]/40 bg-[#FFF9EB]/75' : ''
+                        } ${notice.tone === 'warning' ? 'text-[#7A2016]' : 'text-[#4A2E0A]'}`}
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {notice.icon && (
+                            <span
+                              className="material-symbols-outlined text-[15px] shrink-0 opacity-80"
+                              aria-hidden="true"
+                            >
+                              {notice.icon}
+                            </span>
+                          )}
+                          <span className="font-label text-[12px] sm:text-[12.5px] font-medium tabular-nums leading-snug line-clamp-2">
+                            {notice.text}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {idx === 1 && remaining.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={cycleInfoNotice}
+                              aria-label={t('match.switchNotice', { defaultValue: '切換下一則公告' })}
+                              className="h-6 px-1.5 rounded-md border border-[#C89643]/55 bg-surface/90 hover:bg-surface text-[#6B4310] font-mono text-[11px] font-semibold tabular-nums inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors"
+                            >
+                              <span>
+                                {secondOffset + 2}/{infoNotices.length}
+                              </span>
+                              <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                                swap_horiz
+                              </span>
+                            </button>
+                          )}
+                          {notice.onDismiss && (
+                            <button
+                              type="button"
+                              onClick={notice.onDismiss}
+                              aria-label={notice.dismissLabel ?? t('common.close', { defaultValue: '關閉' })}
+                              className="w-6 h-6 rounded-md hover:bg-[#E7D0A0]/70 text-[#6B4310] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                                close
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ));
+                  })()}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="match-status-bar"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: { duration: 0.16, ease: OVERLAY_EASE } }}
+                  exit={{ opacity: 0, transition: { duration: 0.12, ease: OVERLAY_EASE } }}
+                  role="status"
+                  aria-live="polite"
+                  className={`flex-1 min-w-0 min-h-[38px] sm:min-h-[42px] px-3 py-1 rounded-xl border flex items-center justify-center gap-2 font-label text-[12px] sm:text-label-md text-center transition-colors duration-150 ${
+                    focusedInfoNotice
+                      ? focusedInfoNotice.tone === 'warning'
+                        ? 'bg-[#FCECE7] border-[#D98878]/80 text-[#7A2016]'
+                        : 'bg-[#FBF2DC] border-[#D4A857]/75 text-[#4A2E0A]'
+                      : 'bg-surface/80 border-line/70 text-ink-2/85'
+                  }`}
+                >
+                  <div className="flex items-center justify-center gap-1.5 min-w-0 flex-1">
+                    {focusedInfoNotice?.icon && (
+                      <span
+                        className="material-symbols-outlined text-[15px] shrink-0 opacity-80"
+                        aria-hidden="true"
+                      >
+                        {focusedInfoNotice.icon}
+                      </span>
+                    )}
+                    <span className="line-clamp-2 leading-tight tabular-nums">
+                      {focusedInfoNotice ? focusedInfoNotice.text : t('match.defaultStatus')}
+                    </span>
+                  </div>
+                  {focusedInfoNotice?.onDismiss && (
+                    <button
+                      type="button"
+                      onClick={focusedInfoNotice.onDismiss}
+                      aria-label={focusedInfoNotice.dismissLabel ?? t('common.close', { defaultValue: '關閉' })}
+                      className="w-6 h-6 rounded-md hover:bg-[#E7D0A0]/70 text-[#6B4310] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                        close
+                      </span>
+                    </button>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Prominent High-Contrast Three-Dot Match Menu (⋮) directly below the board */}
             {actions.length > 0 && (
@@ -1161,12 +1447,13 @@ export function MatchLayout({
                   <span>{t('match.menuShort')}</span>
                 </button>
 
-                {menuOpen && (
-                  <div
-                    role="menu"
-                    aria-label={t('match.menuAria')}
-                    className="absolute right-0 bottom-[calc(100%+8px)] z-40 w-56 imperial-card rounded-2xl p-1.5 shadow-2xl border-2 border-[#C89B4C]/85 flex flex-col gap-0.5"
-                  >
+                <AnimatedPopover
+                  open={menuOpen}
+                  direction="up"
+                  role="menu"
+                  ariaLabel={t('match.menuAria')}
+                  className="absolute right-0 bottom-[calc(100%+8px)] z-40 w-56 imperial-card rounded-2xl p-1.5 shadow-2xl border-2 border-[#C89B4C]/85 flex flex-col gap-0.5"
+                >
                     {/* Abort Match (allowed when 0 or 1 move has been played, requires double-confirmation to prevent misclick) */}
                     <button
                       type="button"
@@ -1249,8 +1536,7 @@ export function MatchLayout({
                         ))}
                       </>
                     )}
-                  </div>
-                )}
+                </AnimatedPopover>
               </div>
             )}
           </div>
@@ -1325,115 +1611,118 @@ export function MatchLayout({
       </main>
 
       {/* Anti-Misclick Resign Double-Confirmation Modal */}
-      {pendingDangerAction && (
-        <div
-          className="fixed inset-0 z-50 bg-[#1B1108]/60 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="resign-confirm-title"
-          aria-describedby="resign-confirm-desc"
-          onClick={() => setPendingDangerAction(null)}
-        >
-          <div
-            className="w-full max-w-[360px] my-auto imperial-card rounded-3xl border-2 border-[#C89B4C] p-6 pb-7 shadow-2xl text-center"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {pendingDangerAction && (
+          <motion.div
+            key="resign-confirm-backdrop"
+            initial={BACKDROP_MOTION.initial}
+            animate={BACKDROP_MOTION.animate}
+            exit={BACKDROP_MOTION.exit}
+            className="fixed inset-0 z-50 bg-[#1B1108]/60 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="resign-confirm-title"
+            aria-describedby="resign-confirm-desc"
+            onClick={() => setPendingDangerAction(null)}
           >
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FCECEB] border border-[#DF9C98] text-danger flex items-center justify-center mb-3.5">
-              <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
-                flag
-              </span>
-            </div>
-            <h3
-              id="resign-confirm-title"
-              className="font-serif text-[20px] font-bold text-ink"
+            <motion.div
+              initial={CENTER_CARD_MOTION.initial}
+              animate={CENTER_CARD_MOTION.animate}
+              exit={CENTER_CARD_MOTION.exit}
+              className="w-full max-w-[360px] my-auto imperial-card rounded-3xl border-2 border-[#C89B4C] p-6 pb-7 shadow-2xl text-center"
+              onClick={(e) => e.stopPropagation()}
             >
-              {t('match.resignConfirmTitle')}
-            </h3>
-            <p
-              id="resign-confirm-desc"
-              className="mt-2 font-body text-[14px] text-ink-2 leading-relaxed"
-            >
-              {t('match.resignConfirmBody')}
-            </p>
-            <div className="mt-6 grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => setPendingDangerAction(null)}
-                className="min-h-[44px] px-4 rounded-xl bg-surface border border-line text-ink font-title text-[14.5px] font-bold hover:bg-surface-2 active:scale-[0.98] transition-all cursor-pointer"
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FCECEB] border border-[#DF9C98] text-danger flex items-center justify-center mb-3.5">
+                <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
+                  flag
+                </span>
+              </div>
+              <h3
+                id="resign-confirm-title"
+                className="font-serif text-[20px] font-bold text-ink"
               >
-                {t('match.resignCancel')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const action = pendingDangerAction;
-                  setPendingDangerAction(null);
-                  action.onClick();
-                }}
-                className="min-h-[44px] px-4 rounded-xl bg-gradient-to-b from-[#C6423C] to-[#942925] text-white font-title text-[14.5px] font-bold hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-md"
+                {t('match.resignConfirmTitle')}
+              </h3>
+              <p
+                id="resign-confirm-desc"
+                className="mt-2 font-body text-[14px] text-ink-2 leading-relaxed"
               >
-                {t('match.resignConfirmBtn')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                {t('match.resignConfirmBody')}
+              </p>
+              <div className="mt-6 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setPendingDangerAction(null)}
+                  className="min-h-[44px] px-4 rounded-xl bg-surface border border-line text-ink font-title text-[14.5px] font-bold hover:bg-surface-2 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  {t('match.resignCancel')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const action = pendingDangerAction;
+                    setPendingDangerAction(null);
+                    action.onClick();
+                  }}
+                  className="min-h-[44px] px-4 rounded-xl bg-gradient-to-b from-[#C6423C] to-[#942925] text-white font-title text-[14.5px] font-bold hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-md"
+                >
+                  {t('match.resignConfirmBtn')}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Anti-Misclick Abort Match Double-Confirmation Modal */}
-      {pendingAbortConfirm && (
-        <div
-          className="fixed inset-0 z-50 bg-[#1B1108]/60 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="abort-confirm-title"
-          aria-describedby="abort-confirm-desc"
-          onClick={() => setPendingAbortConfirm(false)}
-        >
-          <div
-            className="w-full max-w-[360px] my-auto imperial-card rounded-3xl border-2 border-[#C89B4C] p-6 pb-7 shadow-2xl text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FBF2DC] border border-[#D4A857] text-[#8A5D19] flex items-center justify-center mb-3.5">
-              <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
-                exit_to_app
-              </span>
-            </div>
-            <h3
-              id="abort-confirm-title"
-              className="font-serif text-[20px] font-bold text-ink"
-            >
-              {t('match.abortConfirmTitle', { defaultValue: '確定要棄局嗎？' })}
-            </h3>
-            <p
-              id="abort-confirm-desc"
-              className="mt-2 font-body text-[14px] text-ink-2 leading-relaxed"
-            >
-              {t('match.abortConfirmBody', {
-                defaultValue: '棄局後將結束本局並返回大廳，不計勝負與積分，確定要離開嗎？',
-              })}
-            </p>
-            <div className="mt-6 grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => setPendingAbortConfirm(false)}
-                className="min-h-[44px] px-4 rounded-xl bg-surface border border-line text-ink font-title text-[14.5px] font-bold hover:bg-surface-2 active:scale-[0.98] transition-all cursor-pointer"
-              >
-                {t('match.abortCancel', { defaultValue: '繼續對局' })}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPendingAbortConfirm(false);
-                  abortHandler();
-                }}
-                className="min-h-[44px] px-4 rounded-xl btn-imperial-walnut font-title text-[14.5px] font-bold hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-md"
-              >
-                {t('match.abortConfirmBtn', { defaultValue: '確定棄局' })}
-              </button>
-            </div>
-          </div>
+      <AnimatedModal
+        open={pendingAbortConfirm}
+        onBackdropClick={() => setPendingAbortConfirm(false)}
+        backdropClassName="fixed inset-0 z-50 bg-[#1B1108]/60 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+        cardClassName="w-full max-w-[360px] my-auto imperial-card rounded-3xl border-2 border-[#C89B4C] p-6 pb-7 shadow-2xl text-center"
+        role="alertdialog"
+        ariaLabelledBy="abort-confirm-title"
+        ariaDescribedBy="abort-confirm-desc"
+      >
+        <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FBF2DC] border border-[#D4A857] text-[#8A5D19] flex items-center justify-center mb-3.5">
+          <span className="material-symbols-outlined text-[26px]" aria-hidden="true">
+            exit_to_app
+          </span>
         </div>
-      )}
+        <h3
+          id="abort-confirm-title"
+          className="font-serif text-[20px] font-bold text-ink"
+        >
+          {t('match.abortConfirmTitle', { defaultValue: '確定要棄局嗎？' })}
+        </h3>
+        <p
+          id="abort-confirm-desc"
+          className="mt-2 font-body text-[14px] text-ink-2 leading-relaxed"
+        >
+          {t('match.abortConfirmBody', {
+            defaultValue: '棄局後將結束本局並返回大廳，不計勝負與積分，確定要離開嗎？',
+          })}
+        </p>
+        <div className="mt-6 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setPendingAbortConfirm(false)}
+            className="min-h-[44px] px-4 rounded-xl bg-surface border border-line text-ink font-title text-[14.5px] font-bold hover:bg-surface-2 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            {t('match.abortCancel', { defaultValue: '繼續對局' })}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPendingAbortConfirm(false);
+              abortHandler();
+            }}
+            className="min-h-[44px] px-4 rounded-xl btn-imperial-walnut font-title text-[14.5px] font-bold hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-md"
+          >
+            {t('match.abortConfirmBtn', { defaultValue: '確定棄局' })}
+          </button>
+        </div>
+      </AnimatedModal>
 
       <EvaluationBreakdownModal
         open={evalModalOpen}

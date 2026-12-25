@@ -180,6 +180,19 @@ export interface ReviewMove {
   boardSnapshot?: string;
 }
 
+export interface NoviceProtectionInfo {
+  /** 1-based match index within this chess type when the player is in their first 10 ranked games. */
+  playerGameNumber?: number;
+  /** True when the player is within their first 10 ranked games of this chess type. */
+  isPlayerNovice: boolean;
+  /** True when the opponent is within their first 10 ranked games of this chess type. */
+  isOpponentNovice: boolean;
+  /** True when the player's own loss was softened to -10. */
+  noviceSelfProtected: boolean;
+  /** True when the player's gain or loss was capped at ±10 due to facing a novice. */
+  noviceOpponentCapped: boolean;
+}
+
 export interface MatchRecord {
   id: string;
   gameType: GameType;
@@ -200,12 +213,14 @@ export interface MatchRecord {
   createdAt?: string;
   /** Client-only snapshot of the player's Elo right after this match settled (not written to Firestore). */
   postMatchElo?: number;
-  /** Client-only symmetric opponent Elo delta (e.g. -30 when player wins +30; 0 in practice). */
+  /** Client-only opponent Elo delta settled under the same ELO & 10-game novice protection rules (0 in practice). */
   opponentEloDelta?: number;
   /** Client-only snapshot of opponent's Elo before this match settled. */
   opponentPreMatchElo?: number;
   /** Client-only snapshot of opponent's Elo right after this match settled. */
   opponentPostMatchElo?: number;
+  /** Client-only metadata indicating whether 10-game per-chess-type novice protection was active. */
+  noviceProtection?: NoviceProtectionInfo;
 }
 
 export interface ActivityItem {

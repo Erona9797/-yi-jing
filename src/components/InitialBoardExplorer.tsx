@@ -1928,21 +1928,23 @@ export function InitialBoardExplorer({
       );
     }
 
+    const isXiangqi = gameType === 'xiangqi';
+    const dr = isXiangqi ? r * 1.1 : r;
     return (
       <g key={p.id || idx} transform={`translate(${x}, ${isFocused ? y - 2.5 : y})`} pointerEvents="none">
-        <ellipse cx="1.5" cy="3.2" rx={r} ry={r * 0.92} fill="#1A0E04" opacity="0.4" />
-        <ellipse cx="0" cy="0" rx={r} ry={r * 0.92} fill="url(#ib-wood-disc)" />
+        <ellipse cx="1.5" cy="3.2" rx={dr} ry={dr * 0.94} fill="#1A0E04" opacity="0.4" />
+        <ellipse cx="0" cy="0" rx={dr} ry={dr * 0.94} fill="url(#ib-wood-disc)" />
         <ellipse
           cx="0"
           cy="0"
-          rx={r * 0.8}
-          ry={r * 0.74}
+          rx={dr * 0.84}
+          ry={dr * 0.79}
           fill="none"
           stroke={isFocused ? '#2563EB' : p.side === 'red' ? '#9E2B25' : '#25180B'}
-          strokeWidth={isFocused ? '2.1' : '1.35'}
+          strokeWidth={isFocused ? '2.1' : '1.4'}
           opacity="0.92"
         />
-        <text y="0.5" textAnchor="middle" dominantBaseline="central" fontFamily="serif" fontWeight="700" fontSize={r * 1.08} fill={p.side === 'red' ? '#9E2B25' : '#1E140A'}>
+        <text y="0.2" textAnchor="middle" dominantBaseline="central" fontFamily="serif" fontWeight="800" fontSize={isXiangqi ? dr * 1.24 : dr * 1.12} fill={p.side === 'red' ? '#9E2B25' : '#1E140A'}>
           {p.label}
         </text>
       </g>

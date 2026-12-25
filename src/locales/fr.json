@@ -40,9 +40,10 @@
     "sidebarTagline": "Huit Arts · Voie du Stratège",
     "defaultPlayerTitle": "Maître des Huit Plateaux",
     "seasonRules": [
-      "Les huit jeux partagent la formule ELO standard, ajustée selon l'écart de force, tout en calculant le classement et le rang de chaque jeu séparément.",
-      "Les rangs s'élèvent sur huit degrés : Éveil, Tisseur, Étau, Brise-Lignes, Régicide, Génie Obscur, Tigre Sépulcral et L'Ordonnateur — chacun divisé en I, II et III (tous les 100 Elo).",
-      "Chaque partie achevée est archivée par discipline afin de la rejouer et l'analyser à tout moment."
+      "Les 8 jeux utilisent le classement ELO standard pondéré par l’écart de rang (moins de points perdus contre un adversaire supérieur, plus gagnés en le battant), calculé séparément par jeu.",
+      "Protection débutant (10 parties par jeu) : durant les 10 premières parties classées de chaque jeu, le débutant perd au maximum -10 ELO et son adversaire est plafonné à ±10 ELO. Le calcul normal reprend ensuite.",
+      "Huit paliers majeurs de 3 niveaux chacun (100 ELO par niveau, départ à 600 ELO).",
+      "Vos parties sont archivées par jeu pour être revues et analysées à tout moment."
     ]
   },
   "ranks": {
@@ -1059,7 +1060,10 @@
     "resignConfirmTitle": "Voulez-vous vraiment abandonner ?",
     "resignConfirmBody": "L’abandon met immédiatement fin à la partie sur une défaite. Veuillez confirmer pour éviter toute erreur.",
     "resignCancel": "Continuer",
-    "resignConfirmBtn": "Confirmer l’abandon"
+    "resignConfirmBtn": "Confirmer l’abandon",
+    "noviceProtectionSelf": "Protection débutant (Partie {{count}}/{{limit}} sur ce jeu) : perte max -{{cap}}, adversaire plafonné à ±{{cap}}",
+    "noviceProtectionOpponent": "L’adversaire est dans ses {{limit}} premières parties sur ce jeu : variation plafonnée à ±{{cap}}",
+    "noviceProtectionBoth": "Protection débutant (Partie {{count}}/{{limit}} sur ce jeu) : les deux joueurs plafonnés à ±{{cap}}"
   },
   "welcome": {
     "realmsCaption": "Huit Salons Classiques de Jeux de Plateau",

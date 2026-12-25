@@ -40,9 +40,10 @@
     "sidebarTagline": "Acht Brettkünste · Meisterschaft am Brett",
     "defaultPlayerTitle": "Meister der Acht Bretter",
     "seasonRules": [
-      "Alle acht Disziplinen nutzen einheitlich die klassische ELO-Formel; Wertung und Rang werden für jedes Spiel strikt getrennt geführt.",
-      "Die Rangfolge steigt über acht Stufen: Einblick, Netzweber, Zwingmeister, Reihenbrecher, Königsjäger, Schattengenie, Grabestiger und Brettgebieter — je in Grad I, II und III (alle 100 Elo).",
-      "Jede Partie wird nach Spielart archiviert und lässt sich jederzeit Zug für Zug analysieren."
+      "Alle 8 Spiele nutzen Standard-ELO nach Rangunterschied (geringerer Abzug gegen stärkere Gegner, höherer Gewinn bei Sieg), getrennt pro Spielart berechnet.",
+      "Anfängerschutz (erste 10 Partien je Spielart): In den ersten 10 gewerteten Partien je Spielart verliert der Neuling maximal -10 ELO und sein Gegner ist auf ±10 ELO begrenzt. Danach gilt die normale Rangwertung.",
+      "Acht Hauptränge mit je 3 Stufen (100 ELO pro Stufe, Startwert 600 ELO).",
+      "Alle Partien werden nach Spielart archiviert und können jederzeit analysiert werden."
     ]
   },
   "ranks": {
@@ -1059,7 +1060,10 @@
     "resignConfirmTitle": "Wirklich aufgeben?",
     "resignConfirmBody": "Durch Aufgeben endet die Partie sofort als Niederlage. Bitte bestätige, um Fehlklicks zu vermeiden.",
     "resignCancel": "Weiterspielen",
-    "resignConfirmBtn": "Aufgabe bestätigen"
+    "resignConfirmBtn": "Aufgabe bestätigen",
+    "noviceProtectionSelf": "Anfängerschutz (Partie {{count}}/{{limit}} in diesem Spiel): max. -{{cap}} bei Niederlage, Gegner max. ±{{cap}}",
+    "noviceProtectionOpponent": "Gegner in den ersten {{limit}} Partien dieses Spiels: Änderung auf ±{{cap}} begrenzt",
+    "noviceProtectionBoth": "Anfängerschutz (Partie {{count}}/{{limit}} in diesem Spiel): beide Seiten auf ±{{cap}} begrenzt"
   },
   "welcome": {
     "realmsCaption": "Acht klassische Brettspiel-Hallen",

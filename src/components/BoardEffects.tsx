@@ -1,6 +1,8 @@
 import { ReactNode, useId, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'motion/react';
 import type { GameType } from '../types';
+import { BACKDROP_MOTION, CENTER_CARD_MOTION } from './AnimatedOverlay';
 
 export interface BattleSeal {
   id: number;
@@ -1382,55 +1384,67 @@ export function FatalMoveWarningModal({
   onDismiss: () => void;
 }) {
   const { t } = useTranslation();
-  if (!warning) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="fatal-move-title"
-      aria-describedby="fatal-move-desc"
-    >
-      <div className="w-full max-w-sm bg-surface border-2 border-[#C83B32] rounded-2xl p-6 shadow-2xl flex flex-col gap-4">
-        <div className="flex flex-col items-center text-center gap-2">
-          <div className="w-12 h-12 rounded-full bg-[#FCECEB] border-2 border-[#D9473D] flex items-center justify-center text-[#B31F1A]">
-            <span className="material-symbols-outlined material-symbols-filled text-[28px]">
-              warning
-            </span>
-          </div>
-          <h2 id="fatal-move-title" className="font-headline text-headline-sm text-[#9C1915]">
-            {warning.title}
-          </h2>
-          <p id="fatal-move-desc" className="font-title text-title-sm text-ink leading-relaxed">
-            {warning.message}
-          </p>
-          {warning.detail && (
-            <p className="font-body text-body-md text-ink-2 leading-relaxed">
-              {warning.detail}
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-gradient-to-b from-[#B9332B] to-[#8F1E18] text-[#FFF8E8] border border-[#F2BE72]/50 font-title text-title-sm shadow-md hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
+    <AnimatePresence>
+      {warning && (
+        <motion.div
+          key="fatal-move-backdrop"
+          initial={BACKDROP_MOTION.initial}
+          animate={BACKDROP_MOTION.animate}
+          exit={BACKDROP_MOTION.exit}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="fatal-move-title"
+          aria-describedby="fatal-move-desc"
+        >
+          <motion.div
+            initial={CENTER_CARD_MOTION.initial}
+            animate={CENTER_CARD_MOTION.animate}
+            exit={CENTER_CARD_MOTION.exit}
+            className="w-full max-w-sm bg-surface border-2 border-[#C83B32] rounded-2xl p-6 shadow-2xl flex flex-col gap-4"
           >
-            {t('match.fatalRetryBtn')}
-          </button>
-          {warning.onConfirmAnyway && (
-            <button
-              type="button"
-              onClick={warning.onConfirmAnyway}
-              className="w-full min-h-[44px] py-2 px-4 rounded-xl bg-surface-2 border border-line text-ink-2 font-label text-label-md hover:text-ink transition-colors cursor-pointer"
-            >
-              {t('match.fatalConfirmAnywayBtn')}
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+            <div className="flex flex-col items-center text-center gap-2">
+              <div className="w-12 h-12 rounded-full bg-[#FCECEB] border-2 border-[#D9473D] flex items-center justify-center text-[#B31F1A]">
+                <span className="material-symbols-outlined material-symbols-filled text-[28px]">
+                  warning
+                </span>
+              </div>
+              <h2 id="fatal-move-title" className="font-headline text-headline-sm text-[#9C1915]">
+                {warning.title}
+              </h2>
+              <p id="fatal-move-desc" className="font-title text-title-sm text-ink leading-relaxed">
+                {warning.message}
+              </p>
+              {warning.detail && (
+                <p className="font-body text-body-md text-ink-2 leading-relaxed">
+                  {warning.detail}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                onClick={onDismiss}
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-gradient-to-b from-[#B9332B] to-[#8F1E18] text-[#FFF8E8] border border-[#F2BE72]/50 font-title text-title-sm shadow-md hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
+              >
+                {t('match.fatalRetryBtn')}
+              </button>
+              {warning.onConfirmAnyway && (
+                <button
+                  type="button"
+                  onClick={warning.onConfirmAnyway}
+                  className="w-full min-h-[44px] py-2 px-4 rounded-xl bg-surface-2 border border-line text-ink-2 font-label text-label-md hover:text-ink transition-colors cursor-pointer"
+                >
+                  {t('match.fatalConfirmAnywayBtn')}
+                </button>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

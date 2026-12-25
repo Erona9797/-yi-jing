@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BACKDROP_MOTION, CENTER_CARD_MOTION } from '../AnimatedOverlay';
 import { hasSentBotFriendRequest, type BotPoolProfile } from '../../data/botPool';
 import { useMatchOpponentIdentity } from '../../utils/practiceBot';
 import { useBotPsychology } from '../../hooks/useBotPsychology';
@@ -886,7 +888,12 @@ export function ShogiMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
-        statusBanner={botPsych.disconnectStatusBanner ?? statusBanner}
+        statusBanner={statusBanner}
+        extraNotices={
+          botPsych.disconnectStatusBanner
+            ? [{ id: 'bot-disconnect', text: botPsych.disconnectStatusBanner, icon: 'wifi_off', tone: 'warning' }]
+            : undefined
+        }
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
         externalOpponentBubble={botPsych.botBubble}
         moveLog={moves.map((m) => m.notation)}
@@ -1329,51 +1336,62 @@ export function ShogiMatch({
       />
 
       {/* Promotion Choice Modal */}
-      {pendingPromote && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="shogi-promote-title"
-        >
-          <div className="w-full max-w-xs bg-surface border-2 border-[#C9A05B] rounded-2xl p-5 shadow-xl flex flex-col gap-4 text-center">
-            <h2 id="shogi-promote-title" className="font-headline text-headline-sm text-ink">
-              進入敵陣！是否升變成駒？
-            </h2>
-            <p className="font-body text-body-md text-ink-2">
-              「{SHOGI_KANJI[pendingPromote.pieceType].normal}」可升變為「
-              <span className="text-danger font-bold">
-                {SHOGI_KANJI[pendingPromote.pieceType].promoted}
-              </span>
-              」，大幅強化移動力。
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const p = pendingPromote;
-                  setPendingPromote(null);
-                  commitMove(playerSide, { from: p.from, to: p.to, promote: true }, board, hands, moves, true);
-                }}
-                className="py-2.5 px-3 rounded-xl bg-primary text-on-primary font-label text-label-lg cursor-pointer"
-              >
-                成駒（{SHOGI_KANJI[pendingPromote.pieceType].promoted}）
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const p = pendingPromote;
-                  setPendingPromote(null);
-                  commitMove(playerSide, { from: p.from, to: p.to, promote: false }, board, hands, moves, true);
-                }}
-                className="py-2.5 px-3 rounded-xl bg-surface-2 border border-line text-ink font-label text-label-lg cursor-pointer"
-              >
-                不成（{SHOGI_KANJI[pendingPromote.pieceType].normal}）
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {pendingPromote && (
+          <motion.div
+            key="shogi-promote-backdrop"
+            initial={BACKDROP_MOTION.initial}
+            animate={BACKDROP_MOTION.animate}
+            exit={BACKDROP_MOTION.exit}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shogi-promote-title"
+          >
+            <motion.div
+              initial={CENTER_CARD_MOTION.initial}
+              animate={CENTER_CARD_MOTION.animate}
+              exit={CENTER_CARD_MOTION.exit}
+              className="w-full max-w-xs bg-surface border-2 border-[#C9A05B] rounded-2xl p-5 shadow-xl flex flex-col gap-4 text-center"
+            >
+              <h2 id="shogi-promote-title" className="font-headline text-headline-sm text-ink">
+                進入敵陣！是否升變成駒？
+              </h2>
+              <p className="font-body text-body-md text-ink-2">
+                「{SHOGI_KANJI[pendingPromote.pieceType].normal}」可升變為「
+                <span className="text-danger font-bold">
+                  {SHOGI_KANJI[pendingPromote.pieceType].promoted}
+                </span>
+                」，大幅強化移動力。
+              </p>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = pendingPromote;
+                    setPendingPromote(null);
+                    commitMove(playerSide, { from: p.from, to: p.to, promote: true }, board, hands, moves, true);
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-primary text-on-primary font-label text-label-lg cursor-pointer"
+                >
+                  成駒（{SHOGI_KANJI[pendingPromote.pieceType].promoted}）
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = pendingPromote;
+                    setPendingPromote(null);
+                    commitMove(playerSide, { from: p.from, to: p.to, promote: false }, board, hands, moves, true);
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-surface-2 border border-line text-ink font-label text-label-lg cursor-pointer"
+                >
+                  不成（{SHOGI_KANJI[pendingPromote.pieceType].normal}）
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <FatalMoveWarningModal
         warning={fatalWarning}
@@ -1389,6 +1407,7 @@ export function ShogiMatch({
         postMatchElo={gameOver?.record.postMatchElo}
         opponentEloDelta={gameOver?.record.opponentEloDelta}
         opponentPostMatchElo={gameOver?.record.opponentPostMatchElo}
+        noviceProtection={gameOver?.record.noviceProtection}
         gameType="shogi"
         player={{
           name: profile.name,
