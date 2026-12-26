@@ -198,10 +198,10 @@ export function BadgeCard({
           type="button"
           onClick={handleOpenInspect}
           aria-label={t('badges.inspectAria', { title: loc.title })}
-          className="group w-full text-left p-3.5 sm:p-4 flex flex-col gap-3 cursor-pointer active:scale-[0.99] transition-transform duration-150"
+          className="group w-full text-left p-[clamp(11px,3vw,16px)] flex flex-col gap-3 cursor-pointer active:scale-[0.99] transition-transform duration-150"
         >
           {/* Top showcase row: Real Minted Medal in Velvet Alcove + Compact Info */}
-          <div className="flex items-center gap-3 sm:gap-3.5">
+          <div className="flex items-center gap-[clamp(9px,2.8vw,14px)]">
             <div
               className={`relative rounded-2xl border px-1.5 pt-1.5 pb-1.5 flex flex-col items-center justify-center shrink-0 overflow-hidden shadow-[0_6px_16px_rgba(28,16,6,0.24)] ${style.alcoveBg}`}
             >
@@ -220,11 +220,11 @@ export function BadgeCard({
 
             <div className="flex flex-col gap-1 min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-headline text-[17px] sm:text-headline-sm text-ink leading-snug group-hover:text-gold-deep transition-colors truncate">
+                <span className="font-headline text-[clamp(14.5px,4vw,18px)] text-ink leading-snug group-hover:text-gold-deep transition-colors truncate">
                   {loc.title}
                 </span>
                 <span
-                  className={`font-label text-[12px] font-semibold shrink-0 whitespace-nowrap tabular-nums ${
+                  className={`font-label text-[clamp(11px,2.9vw,12.5px)] font-semibold shrink-0 whitespace-nowrap tabular-nums ${
                     isLost
                       ? 'text-[#A63631]'
                       : badge.tier === 'gold'
@@ -239,12 +239,12 @@ export function BadgeCard({
               </div>
 
               {/* Clean unboxed typographic metadata line */}
-              <div className="flex items-center gap-1.5 flex-wrap font-label text-[12px] leading-snug">
+              <div className="flex items-center gap-1.5 flex-wrap font-label text-[clamp(10.5px,2.8vw,12.5px)] leading-snug">
                 <span className={`font-semibold ${style.tierText}`}>
                   {isLost ? t('badges.status.lostEver') : loc.tierLabel}
                 </span>
                 {isDemoted && peakTierLabel && (
-                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#F9E4E2] border border-[#D48A84] text-[#9A2E2A] text-[10.5px] font-bold">
+                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#F9E4E2] border border-[#D48A84] text-[#9A2E2A] text-[clamp(9.5px,2.5vw,11px)] font-bold">
                     <span className="material-symbols-outlined text-[12px]">trending_down</span>
                     <span>
                       {isLost
@@ -276,13 +276,13 @@ export function BadgeCard({
               </div>
 
               {/* Short behavior summary */}
-              <p className="font-body text-body-sm text-ink-2 leading-snug line-clamp-2 pt-0.5">
+              <p className="font-body text-[clamp(11.5px,3.1vw,13.5px)] text-ink-2 leading-snug line-clamp-2 pt-0.5">
                 {loc.description}
               </p>
 
               {/* Decay / Retention Rule Hint */}
               <div
-                className={`flex items-center gap-1 font-label text-[11px] pt-0.5 ${
+                className={`flex items-center gap-1 font-label text-[clamp(10px,2.65vw,11.5px)] pt-0.5 ${
                   decayRule.kind === 'permanent'
                     ? 'text-success/90'
                     : isLost || isDemoted
@@ -320,7 +320,7 @@ export function BadgeCard({
                           }`}
                         />
                         <span
-                          className={`font-label text-[11px] truncate ${
+                          className={`font-label text-[clamp(10px,2.65vw,11.5px)] truncate ${
                             done ? `${step.labelColor} font-semibold` : 'text-ink-2'
                           }`}
                         >
@@ -342,12 +342,12 @@ export function BadgeCard({
             </div>
 
             {isLost ? (
-              <div className="flex items-center justify-between gap-2 font-label text-[11px] text-[#9A2E2A] tabular-nums">
+              <div className="flex items-center justify-between gap-2 font-label text-[clamp(10px,2.65vw,11.5px)] text-[#9A2E2A] tabular-nums">
                 <span>{t('badges.status.reclaimHint')}</span>
                 {badge.lostDate && <span>{t('badges.status.lostDate', { date: badge.lostDate })}</span>}
               </div>
             ) : badge.unlocked && badge.unlockedDate ? (
-              <div className="flex items-center justify-between font-label text-[11px] text-ink-2 tabular-nums">
+              <div className="flex items-center justify-between font-label text-[clamp(10px,2.65vw,11.5px)] text-ink-2 tabular-nums">
                 <span>{t('badges.tapToInspect')}</span>
                 <span>
                   {isDemoted && badge.lostDate
@@ -438,10 +438,10 @@ export function BadgeCard({
                 </AnimatePresence>
               </div>
 
-              <h3 className="relative z-10 mt-1 font-headline text-headline-md text-[#F8EBD2]">
+              <h3 className="relative z-10 mt-1 font-headline text-[clamp(18px,5vw,22px)] text-[#F8EBD2]">
                 {loc.title}
               </h3>
-              <p className="relative z-10 mt-1 font-label text-label-md text-[#D4BE98]">
+              <p className="relative z-10 mt-1 font-label text-[clamp(11.5px,3.1vw,13.5px)] text-[#D4BE98]">
                 {t(`badges.tiers.${previewTier}`)} · {loc.categoryLabel}
                 {loc.gameScopeLabel ? ` · ${loc.gameScopeLabel}` : ''}
               </p>
@@ -451,10 +451,10 @@ export function BadgeCard({
             <div className="min-h-0 flex-1 px-4 pt-4 sm:px-5 sm:pt-5 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.5rem))] flex flex-col gap-3.5 overflow-y-auto overscroll-contain">
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-label text-label-md text-ink-2">
+                  <span className="font-label text-[clamp(11.5px,3.1vw,13px)] text-ink-2">
                     {t('badges.previewHeading')}
                   </span>
-                  <span className="font-label text-label-sm text-gold-deep tabular-nums">
+                  <span className="font-label text-[clamp(11px,2.9vw,12.5px)] text-gold-deep tabular-nums">
                     {t('badges.currentStatus')}：{loc.tierLabel}
                   </span>
                 </div>
@@ -474,7 +474,7 @@ export function BadgeCard({
                         key={tierKey}
                         type="button"
                         onClick={() => setPreviewTier(tierKey)}
-                        className={`min-h-[38px] px-1.5 py-1.5 rounded-lg font-label text-[11.5px] transition-all cursor-pointer truncate ${
+                        className={`min-h-[38px] px-1 py-1.5 rounded-lg font-label text-[clamp(10px,2.7vw,12px)] transition-all cursor-pointer truncate ${
                           active ? activeClasses : 'text-ink-2 hover:text-ink'
                         }`}
                       >
@@ -485,7 +485,9 @@ export function BadgeCard({
                 </div>
               </div>
 
-              <p className="font-body text-body-md text-ink leading-relaxed">{loc.description}</p>
+              <p className="font-body text-[clamp(12.5px,3.3vw,14px)] text-ink leading-relaxed">
+                {loc.description}
+              </p>
 
               {/* Decay Rule Callout inside Inspection Modal */}
               <div

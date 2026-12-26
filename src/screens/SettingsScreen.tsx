@@ -1244,8 +1244,8 @@ export function SettingsScreen({
                 </div>
               </div>
 
-              {/* Preset Avatar Grid */}
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+              {/* Preset Avatar Grid (16 & 20 items are exact multiples of 4 — zero orphan rows at any width) */}
+              <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
                 {PRESET_AVATAR_GALLERY.filter((item) => item.category === avatarCategory).map(
                   (preset) => {
                     const selected = editAvatar === preset.url;
@@ -1260,13 +1260,13 @@ export function SettingsScreen({
                         }}
                         aria-label={label}
                         title={label}
-                        className={`group flex flex-col items-center gap-1 p-1.5 rounded-xl border transition-all cursor-pointer ${
+                        className={`group flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer ${
                           selected
                             ? 'bg-primary-soft border-[#B98635] ring-2 ring-[#D7A74E]/60 shadow-xs'
                             : 'bg-surface/85 border-line/70 hover:border-[#C89B4C] hover:bg-surface'
                         }`}
                       >
-                        <div className="relative w-12 h-12 rounded-full overflow-hidden border border-line/80 shrink-0">
+                        <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border border-line/80 shrink-0">
                           <ResilientImage
                             src={preset.url}
                             alt={label}

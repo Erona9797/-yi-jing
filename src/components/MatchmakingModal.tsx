@@ -1,35 +1,66 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { selectClosestBotOpponent, type BotPoolProfile } from '../data/botPool';
+import { selectUnifiedMatchmakingOpponent, type BotPoolProfile } from '../data/botPool';
 import { GAME_META } from '../data/initialData';
 import { getTimeControlPreset } from '../data/timeControls';
 import { getLocalizedRankTitle } from '../i18n/gameTerms';
 import type { GameType, TimeControlId, UserProfile } from '../types';
+import {
+  fetchRemoteLiveOccupiedIdentities,
+  getOccupiedIdentitySnapshot,
+} from '../utils/activeMatchOccupancy';
 import { computeMatchmakingEloBounds } from '../utils/eloRanking';
 import { isBrowserOnline, verifyOnlineConnectivity } from '../utils/networkStatus';
 import {
-  findEligibleHumanOpponent,
-  isOpponentInRecentCooldown,
+  findEligibleHumanCandidates,
   RECENT_OPPONENTS_LIMIT,
 } from '../utils/recentOpponents';
 import { MiniTierMedal } from './MedalArt';
 import { ResilientImage } from './ResilientImage';
 import { AnimatedModal } from './AnimatedOverlay';
+import { preloadImage } from '../utils/imagePreloader';
 import { useBackHandler } from '../utils/mobileBackNav';
 
-export const MATCHMAKING_TIMEOUT_MIN_MS = 6000;
-export const MATCHMAKING_TIMEOUT_MAX_MS = 10000;
-export const MATCHMAKING_TIMEOUT_SECONDS = 8;
+export const MATCHMAKING_TIMEOUT_MIN_MS = 2600;
+export const MATCHMAKING_TIMEOUT_MAX_MS = 5600;
+export const MATCHMAKING_TIMEOUT_SECONDS = 4;
 
 /**
- * Picks a randomized 6–10 second timeout jitter before falling back to botPool
- * so matchmaking feels natural and never triggers at a fixed timestamp.
+ * Picks a randomized natural search window before selecting from the unified Elo pool
+ * (all waiting humans + available bots on 100% equal footing).
  */
-function pickBotFallbackWaitMs(): number {
+function pickUnifiedMatchWaitMs(): number {
   return (
     MATCHMAKING_TIMEOUT_MIN_MS +
     Math.floor(Math.random() * (MATCHMAKING_TIMEOUT_MAX_MS - MATCHMAKING_TIMEOUT_MIN_MS + 1))
   );
+}
+
+function raceWithFallback<T>(promise: Promise<T>, fallback: T, timeoutMs: number): Promise<T> {
+  return new Promise<T>((resolve) => {
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        resolve(fallback);
+      }
+    }, timeoutMs);
+    promise
+      .then((value) => {
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(timer);
+          resolve(value);
+        }
+      })
+      .catch(() => {
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(timer);
+          resolve(fallback);
+        }
+      });
+  });
 }
 
 interface MatchmakingModalProps {
@@ -99,10 +130,14 @@ export function MatchmakingModal({
 
     setIsOffline(false);
 
-    const targetWaitMs = pickBotFallbackWaitMs();
+    // Warm the game thumbnail and player avatar immediately on modal open
+    void preloadImage(GAME_META[gameType].imageUrl, 0);
+    void preloadImage(playerProfile.avatarUrl, 0);
+
+    const targetWaitMs = pickUnifiedMatchWaitMs();
     const startedAt = Date.now();
     let launchTimer: number | null = null;
-    let fallbackTimer: number | null = null;
+    let searchTimer: number | null = null;
     let tickId: number | null = null;
     let resolved = false;
     let cancelled = false;
@@ -111,10 +146,10 @@ export function MatchmakingModal({
       if (cancelled) return;
       resolved = true;
       if (tickId !== null) window.clearInterval(tickId);
-      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      if (searchTimer !== null) window.clearTimeout(searchTimer);
       if (launchTimer !== null) window.clearTimeout(launchTimer);
       tickId = null;
-      fallbackTimer = null;
+      searchTimer = null;
       launchTimer = null;
       setMatchedOpponent(null);
       setIsOffline(true);
@@ -128,8 +163,12 @@ export function MatchmakingModal({
 
     const completeMatch = async (picked: BotPoolProfile) => {
       if (resolved || cancelled) return;
-      // Verify real connectivity before declaring a match — human-like bots must NEVER match offline.
-      const onlineNow = await verifyOnlineConnectivity(3000);
+      // Verify real connectivity and pre-decode the matched opponent avatar concurrently
+      // so the avatar renders instantaneously on reveal and upon entering the match board.
+      const [onlineNow] = await Promise.all([
+        verifyOnlineConnectivity(3000),
+        preloadImage(picked.avatarUrl, 380),
+      ]);
       if (cancelled || resolved) return;
       if (!onlineNow) {
         abortForOffline();
@@ -138,7 +177,7 @@ export function MatchmakingModal({
 
       resolved = true;
       if (tickId !== null) window.clearInterval(tickId);
-      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      if (searchTimer !== null) window.clearTimeout(searchTimer);
       const finalSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
       setElapsedSec(finalSec);
       setProgressPct(100);
@@ -170,14 +209,16 @@ export function MatchmakingModal({
       const elapsedMs = Date.now() - startedAt;
       setElapsedSec(Math.floor(elapsedMs / 1000));
       // Asymptotic smooth progress bar that never leaks the exact trigger timestamp
-      const eased = Math.round(92 * (1 - Math.exp(-elapsedMs / 5200)));
+      const eased = Math.round(92 * (1 - Math.exp(-elapsedMs / 3200)));
       setProgressPct(Math.max(12, Math.min(92, eased)));
     }, 350);
 
-    // 1. Search online human pool first, strictly skipping anyone in the last 20 recentOpponents
-    //    and strictly enforcing the ±200 (or streak-widened -500/+500) Elo window.
+    // Fetch active remote live-match seats AND waiting human candidates concurrently.
+    // Neither humans nor bots get preferential immediate matching — both enter the exact
+    // same unified Elo candidate pool when the search window completes.
     const blockedSnapshot = recentOpponentsRef.current.slice(0, RECENT_OPPONENTS_LIMIT);
-    void findEligibleHumanOpponent({
+    const remoteOccupiedPromise = fetchRemoteLiveOccupiedIdentities();
+    const humanCandidatesPromise = findEligibleHumanCandidates({
       myUid: currentUserUid,
       gameType,
       playerElo,
@@ -185,44 +226,70 @@ export function MatchmakingModal({
       winStreak,
       lossStreak,
       recentNetScore,
-    }).then((humanCandidate) => {
-      if (
-        !cancelled &&
-        !resolved &&
-        isBrowserOnline() &&
-        humanCandidate &&
-        !isOpponentInRecentCooldown(humanCandidate.id, recentOpponentsRef.current)
-      ) {
-        void completeMatch(humanCandidate);
-      }
     });
 
-    // 2. If no eligible human opponent is found within 6–10s (random jitter), fill from botPool
-    //    strictly filtering out all 20 recentOpponents and strictly enforcing the allowed Elo window.
-    //    Never triggers if offline.
-    fallbackTimer = window.setTimeout(() => {
-      if (cancelled || resolved) return;
-      if (!isBrowserOnline()) {
-        abortForOffline();
-        return;
-      }
-      const picked = selectClosestBotOpponent(
-        playerElo,
-        gameType,
-        recentOpponentsRef.current.slice(0, RECENT_OPPONENTS_LIMIT),
-        { winStreak, lossStreak, recentNetScore }
-      );
-      void completeMatch(picked);
+    searchTimer = window.setTimeout(() => {
+      void (async () => {
+        if (cancelled || resolved) return;
+        if (!isBrowserOnline()) {
+          abortForOffline();
+          return;
+        }
+
+        const [, humanCandidates] = await Promise.all([
+          raceWithFallback(remoteOccupiedPromise, [], 600),
+          raceWithFallback(humanCandidatesPromise, [], 600),
+        ]);
+        if (cancelled || resolved) return;
+        if (!isBrowserOnline()) {
+          abortForOffline();
+          return;
+        }
+
+        // Snapshot all currently active match seats across all 8 games (local active match,
+        // live/exhibition spectate rooms, remote Firestore liveMatches) + local player's own identity.
+        const occupied = getOccupiedIdentitySnapshot({
+          extraIdentities: [
+            {
+              id: currentUserUid ?? undefined,
+              nickname: playerProfile.name,
+              avatarUrl: playerProfile.avatarUrl,
+            },
+          ],
+        });
+
+        const picked = selectUnifiedMatchmakingOpponent({
+          playerElo,
+          gameType,
+          excludeIds: recentOpponentsRef.current.slice(0, RECENT_OPPONENTS_LIMIT),
+          streaks: { winStreak, lossStreak, recentNetScore },
+          humanCandidates,
+          occupied,
+        });
+
+        await completeMatch(picked);
+      })();
     }, targetWaitMs);
 
     return () => {
       cancelled = true;
       window.removeEventListener('offline', handleOfflineEvent);
       if (tickId !== null) window.clearInterval(tickId);
-      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      if (searchTimer !== null) window.clearTimeout(searchTimer);
       if (launchTimer !== null) window.clearTimeout(launchTimer);
     };
-  }, [open, gameType, playerElo, winStreak, lossStreak, recentNetScore, currentUserUid, retryNonce]);
+  }, [
+    open,
+    gameType,
+    playerElo,
+    playerProfile.name,
+    playerProfile.avatarUrl,
+    winStreak,
+    lossStreak,
+    recentNetScore,
+    currentUserUid,
+    retryNonce,
+  ]);
 
   // If the user comes back online while viewing the offline notice, allow instant retry or auto-detect
   useEffect(() => {
@@ -259,6 +326,7 @@ export function MatchmakingModal({
             <ResilientImage
               src={meta.imageUrl}
               alt={gameName}
+              fetchPriority="high"
               className="w-10 h-10 rounded-xl object-cover border border-[#E9C479]/60 shrink-0"
             />
             <div className="flex flex-col min-w-0">
@@ -348,6 +416,7 @@ export function MatchmakingModal({
                   <ResilientImage
                     src={playerProfile.avatarUrl}
                     alt={playerProfile.name}
+                    fetchPriority="high"
                     className="w-16 h-16 rounded-full object-cover border border-[#FFF4D6]/60"
                   />
                 </div>
@@ -381,6 +450,7 @@ export function MatchmakingModal({
                     <ResilientImage
                       src={matchedOpponent.avatarUrl}
                       alt={matchedOpponent.nickname}
+                      fetchPriority="high"
                       className="w-16 h-16 rounded-full object-cover border border-[#FFF4D6]/60"
                     />
                   </div>

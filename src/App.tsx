@@ -36,7 +36,7 @@ import {
   markBotFriendRequestSent,
   type BotPoolProfile,
 } from './data/botPool';
-import { GAME_META } from './data/initialData';
+import { GAME_META, GAME_ORDER } from './data/initialData';
 import { useSocial } from './hooks/useSocial';
 import { getLocalizedSiteBrand } from './i18n/gameTerms';
 import { AcademyScreen } from './screens/AcademyScreen';
@@ -74,6 +74,10 @@ import { OfflineIndicator } from './components/PWAInstallButton';
 import { saveBotLearningToCloud } from './services/firestoreSync';
 import { useAppStore } from './store/useAppStore';
 import {
+  clearOccupancyForScope,
+  setOccupancyForScope,
+} from './utils/activeMatchOccupancy';
+import {
   beginBotLearningMatch,
   exportCompactBotLearningSnapshot,
   learnFromFinishedMatch,
@@ -107,6 +111,7 @@ import {
 } from './utils/activeMatchPersistence';
 import { pickBalancedPlayerGoesFirst } from './utils/turnRotation';
 import { resolveRankByElo } from './utils/eloRanking';
+import { preloadImages } from './utils/imagePreloader';
 import { isBrowserOnline } from './utils/networkStatus';
 import {
   ensureHistoryGuard,
@@ -363,6 +368,45 @@ export default function App() {
   useEffect(() => {
     setRecentOpponents(loadRecentOpponents(user?.uid));
   }, [user?.uid]);
+
+  // Register the player and their active opponent in the global cross-game occupancy registry
+  // whenever an online match is in progress so neither person can appear in a second active table.
+  useEffect(() => {
+    if (activeOnlineMatch && !activeOnlineMatch.finished) {
+      setOccupancyForScope('player-match', [
+        {
+          matchKey: activeOnlineMatch.sessionId,
+          gameType: activeOnlineMatch.gameType,
+          players: [
+            {
+              id: user?.uid ?? undefined,
+              nickname: profile.name,
+              avatarUrl: profile.avatarUrl,
+            },
+            {
+              id: activeOnlineMatch.opponent.id,
+              nickname: activeOnlineMatch.opponent.nickname,
+              avatarUrl: activeOnlineMatch.opponent.avatarUrl,
+            },
+          ],
+        },
+      ]);
+    } else {
+      clearOccupancyForScope('player-match');
+    }
+  }, [activeOnlineMatch, user?.uid, profile.name, profile.avatarUrl]);
+
+  // Warm core game board medallions, brand logo, player avatar, and recent opponent avatars
+  // in idle background right after mount so entering Lobby, Game Hub, and matches feels instant.
+  useEffect(() => {
+    const coreUrls: Array<string | null | undefined> = [
+      profile.avatarUrl,
+      siteConfig.logoUrl,
+      ...GAME_ORDER.map((g) => GAME_META[g].imageUrl),
+      ...records.slice(0, 8).map((r) => r.opponentAvatar),
+    ];
+    return preloadImages(coreUrls);
+  }, [profile.avatarUrl, siteConfig.logoUrl, records.length]);
 
   // Restore any unfinished ranked match saved before a page reload / disconnect.
   // The match component mounts immediately (hidden on Lobby) so clocks keep counting down

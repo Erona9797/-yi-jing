@@ -69,6 +69,8 @@ export function BrandLogo({
           <img
             src={activeSrc}
             alt="弈境標誌"
+            decoding="async"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
             className={`w-full h-full ${

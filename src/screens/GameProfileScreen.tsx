@@ -468,15 +468,15 @@ export function GameProfileScreen({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
           {(['all', 'combat', 'milestone', 'habit'] as const).map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setBadgeCategory(cat)}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl font-label text-label-md whitespace-nowrap cursor-pointer transition-all ${
+              className={`min-h-[38px] w-full px-[clamp(5px,1.8vw,10px)] py-1.5 rounded-xl font-label text-[clamp(11px,2.9vw,13px)] text-center truncate cursor-pointer transition-all ${
                 badgeCategory === cat
-                  ? 'btn-imperial-walnut'
+                  ? 'btn-imperial-walnut font-semibold'
                   : 'imperial-card text-ink-2 hover:text-ink'
               }`}
             >

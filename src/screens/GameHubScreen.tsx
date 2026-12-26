@@ -436,22 +436,22 @@ export function GameHubScreen({
         </button>
 
         {/* 4. Ornate Mode Stats & Latest Badges Card */}
-        <div className="relative z-10 rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#FAF2E2] border border-[#C99C4F]/85 p-4 sm:p-5 flex flex-col gap-4 shadow-[0_6px_20px_rgba(88,58,18,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
+        <div className="relative z-10 rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#FAF2E2] border border-[#C99C4F]/85 p-[clamp(13px,3.6vw,20px)] flex flex-col gap-[clamp(12px,3.2vw,16px)] shadow-[0_6px_20px_rgba(88,58,18,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute top-0 inset-x-10 h-[2px] bg-gradient-to-r from-transparent via-[#DFB257] to-transparent"
           />
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-title text-[16px] font-bold text-gold-deep inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="text-[10px] text-[#C8943A]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 min-w-0">
+            <span className="font-title text-[clamp(13.5px,3.7vw,16px)] font-bold text-gold-deep inline-flex items-center gap-1.5 min-w-0">
+              <span aria-hidden="true" className="text-[10px] text-[#C8943A] shrink-0">
                 ❖
               </span>
-              <span>
+              <span className="truncate">
                 {gameName} · {t(activeTimeControl.labelKey, { defaultValue: activeTimeControl.defaultLabel })}
               </span>
             </span>
             {nextTier && localizedNextRank && (
-              <span className="font-label text-[12px] text-[#7D6344] tabular-nums">
+              <span className="font-label text-[clamp(10.5px,2.8vw,12.5px)] text-[#7D6344] tabular-nums shrink-0 whitespace-nowrap">
                 {t('gameHub.nextRankDiff', {
                   title: localizedNextRank,
                   diff: nextTier.minElo - stats.elo,
@@ -461,51 +461,57 @@ export function GameHubScreen({
           </div>
 
           {/* 2-Column Sculpted Imperial Metric Box (評分 | 勝率) */}
-          <div className="grid grid-cols-2 divide-x divide-[#D6BC8F]/80 rounded-2xl bg-gradient-to-b from-[#F5E9D3] to-[#EFE0C3] border border-[#D8BE90]/80 py-4 px-2 text-center shadow-[inset_0_1px_3px_rgba(122,82,22,0.08)]">
+          <div className="grid grid-cols-2 divide-x divide-[#D6BC8F]/80 rounded-2xl bg-gradient-to-b from-[#F5E9D3] to-[#EFE0C3] border border-[#D8BE90]/80 py-[clamp(12px,3.4vw,16px)] px-2 text-center shadow-[inset_0_1px_3px_rgba(122,82,22,0.08)]">
             <div className="flex flex-col items-center gap-1 px-2">
-              <span className="font-headline text-[25px] sm:text-[27px] font-bold text-[#7C4E0E] tabular-nums leading-none drop-shadow-[0_1px_0_rgba(255,250,238,0.9)]">
+              <span className="font-headline text-[clamp(22px,6.2vw,28px)] font-bold text-[#7C4E0E] tabular-nums leading-none drop-shadow-[0_1px_0_rgba(255,250,238,0.9)]">
                 {stats.elo}
               </span>
-              <span className="font-body text-[13px] text-[#6E563B]">{t('common.score')}</span>
+              <span className="font-body text-[clamp(11.5px,3.1vw,13.5px)] text-[#6E563B]">
+                {t('common.score')}
+              </span>
             </div>
             <div className="flex flex-col items-center gap-1 px-2">
-              <span className="font-headline text-[25px] sm:text-[27px] font-bold text-[#7C4E0E] tabular-nums leading-none drop-shadow-[0_1px_0_rgba(255,250,238,0.9)]">
+              <span className="font-headline text-[clamp(22px,6.2vw,28px)] font-bold text-[#7C4E0E] tabular-nums leading-none drop-shadow-[0_1px_0_rgba(255,250,238,0.9)]">
                 {stats.winRate}%
               </span>
-              <span className="font-body text-[13px] text-[#6E563B]">{t('common.winRate')}</span>
+              <span className="font-body text-[clamp(11.5px,3.1vw,13.5px)] text-[#6E563B]">
+                {t('common.winRate')}
+              </span>
             </div>
           </div>
 
           {/* Centered Percentile Callout */}
-          <p className="text-center font-body text-[14px] text-ink-2 tabular-nums">
+          <p className="text-center font-body text-[clamp(12.5px,3.4vw,14.5px)] text-ink-2 tabular-nums">
             {t('gameHub.higherThanPrefix')}{' '}
             <strong className="text-[#8A5610] font-bold">{percentileStr}%</strong>{' '}
             {t('gameHub.higherThanSuffix')}
           </p>
 
-          {/* Latest Badges Row */}
+          {/* Latest Badges Row — Fluid 4-Column Proportional Trophy Shelf with Fluid Typography */}
           <div className="border-t border-[#DEC8A2]/80 pt-3.5 flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-title text-[15px] font-bold text-gold-deep">
+              <span className="font-title text-[clamp(13.5px,3.7vw,15.5px)] font-bold text-gold-deep">
                 {t('gameHub.latestBadgesTitle')}
               </span>
               <button
                 type="button"
                 onClick={onOpenGameProfile}
-                className="font-label text-[12px] text-ink-2 hover:text-primary inline-flex items-center gap-0.5 cursor-pointer"
+                className="font-label text-[clamp(11px,3vw,13px)] text-ink-2 hover:text-primary inline-flex items-center gap-0.5 cursor-pointer tabular-nums"
               >
                 <span>
                   {unlockedBadges.length}/{gameBadges.length}
                 </span>
-                <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                <span className="material-symbols-outlined text-[clamp(15px,4vw,17px)]">
+                  chevron_right
+                </span>
               </button>
             </div>
             {displayBadges.length === 0 ? (
-              <p className="font-body text-[13.5px] text-ink-2/85 py-1.5">
+              <p className="font-body text-[clamp(12px,3.2vw,13.5px)] text-ink-2/85 py-1.5">
                 {t('gameHub.noBadgesYet')}
               </p>
             ) : (
-              <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="grid grid-cols-4 gap-[clamp(6px,2vw,12px)]">
                 {displayBadges.map((b) => {
                   const style = MEDAL_TIER_STYLES[b.tier];
                   const loc = getLocalizedBadge(t, b);
@@ -516,12 +522,35 @@ export function GameHubScreen({
                       onClick={onOpenGameProfile}
                       title={`${loc.title} · ${loc.tierLabel}`}
                       aria-label={`${loc.title} · ${loc.tierLabel}`}
-                      className={`group rounded-2xl border px-2 py-1.5 flex flex-col items-center justify-center transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-[0_4px_10px_rgba(28,16,6,0.16)] ${style.alcoveBg}`}
+                      className={`group w-full aspect-[4/4.4] sm:aspect-[4/3.4] rounded-2xl border p-[clamp(4px,1.5vw,10px)] flex flex-col items-center justify-center gap-[clamp(2px,0.8vw,5px)] transition-transform hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-[0_4px_10px_rgba(28,16,6,0.16)] overflow-hidden ${style.alcoveBg}`}
                     >
-                      <MedalArt badgeId={b.id} tier={b.tier} size="sm" />
+                      <div className="w-full flex-1 min-h-0 flex items-center justify-center">
+                        <MedalArt
+                          badgeId={b.id}
+                          tier={b.tier}
+                          size="fluid"
+                          className="max-w-[54px] sm:max-w-[64px] max-h-full"
+                        />
+                      </div>
+                      <span className="font-label text-[clamp(9.5px,2.45vw,11.5px)] font-semibold text-[#F7E7C4] truncate max-w-full leading-tight px-0.5">
+                        {loc.title}
+                      </span>
                     </button>
                   );
                 })}
+                {Array.from({ length: Math.max(0, 4 - displayBadges.length) }).map((_, emptyIdx) => (
+                  <button
+                    key={`empty-badge-slot-${emptyIdx}`}
+                    type="button"
+                    onClick={onOpenGameProfile}
+                    aria-label={t('gameHub.rankAndMedals')}
+                    className="w-full aspect-[4/4.4] sm:aspect-[4/3.4] rounded-2xl border border-dashed border-[#D6BA8A]/80 bg-[#F4E7CE]/45 hover:bg-[#F1E0BF]/70 hover:border-[#C2913E]/85 flex flex-col items-center justify-center gap-1 text-[#B08D55]/55 hover:text-[#8E6424]/75 transition-colors cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[clamp(20px,5.4vw,26px)]" aria-hidden="true">
+                      workspace_premium
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
           </div>

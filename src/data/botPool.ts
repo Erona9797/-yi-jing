@@ -4,7 +4,14 @@ import {
   resolveRankByElo,
   type MatchmakingStreakInfo,
 } from '../utils/eloRanking';
-import { isPhotorealisticAvatarUrl, resolveBotAvatar } from '../utils/botAvatars';
+import { resolveBotAvatar } from '../utils/botAvatars';
+import {
+  addIdentityToOccupiedSet,
+  createEmptyOccupiedSet,
+  getOccupiedIdentitySnapshot,
+  isIdentityInOccupiedSet,
+  type OccupiedIdentitySet,
+} from '../utils/activeMatchOccupancy';
 import { RECENT_OPPONENTS_LIMIT } from '../utils/recentOpponents';
 import { GAME_ORDER } from './initialData';
 import { EXTRA_BOT_SEEDS } from './extraBotSeeds';
@@ -2067,95 +2074,190 @@ export function applyBotMatchEloDelta(
 }
 
 /**
- * Selects a virtual opponent strictly excluding all IDs in `excludeIds` (up to 120 most recent opponents)
- * and strictly respecting the matchmaking Elo bounds:
- * - Default: [playerElo - 200, playerElo + 200]
- * - Consecutive losses > 3: [playerElo - 500, playerElo + 200] (biased toward lower-Elo relief)
- * - Consecutive wins > 3: [playerElo - 200, playerElo + 500] (biased toward higher-Elo challengers)
- *
- * With 636 unique worldwide bots across 70+ countries/regions and 636 unique zero-repeat avatars,
- * players can play 200+ matches without encountering a single repeated opponent or repeated avatar.
+ * Returns a shared bot's effective Elo for a given gameType (persisted per-game Elo if played,
+ * otherwise its roster Elo), so the same bot can participate across all 8 game types with
+ * consistent identity while keeping per-game ratings distinct.
  */
-export function selectClosestBotOpponent(
-  playerElo: number,
-  gameType: GameType,
-  excludeIds: string[] = [],
-  streaks?: MatchmakingStreakInfo
+export function getBotGameElo(bot: BotPoolProfile, gameType: GameType): number {
+  const persisted = memoryBotOverrides.get(bot.id) ?? loadBotRatingOverrides()[bot.id];
+  const savedGameElo = persisted?.gameElos?.[gameType];
+  if (typeof savedGameElo === 'number' && Number.isFinite(savedGameElo)) {
+    return Math.max(MIN_ELO_FLOOR, Math.round(savedGameElo));
+  }
+  return Math.max(MIN_ELO_FLOOR, Math.round(bot.elo));
+}
+
+export interface UnifiedMatchmakingOptions {
+  playerElo: number;
+  gameType: GameType;
+  excludeIds?: readonly string[];
+  streaks?: MatchmakingStreakInfo;
+  /**
+   * Waiting real-human candidates in this game's Elo bracket.
+   * Placed into the EXACT SAME candidate pool as bots with ZERO privilege or priority boost:
+   * all candidates (humans and bots alike) are matched purely by Elo tier and availability.
+   */
+  humanCandidates?: readonly BotPoolProfile[];
+  /**
+   * All identities currently occupied in active matches across ALL 8 game types
+   * (plus the local player's own id, nickname, and avatarUrl).
+   * Enforces the hard rule: one person (id / nickname / avatarUrl) can NEVER be in two matches simultaneously.
+   */
+  occupied?: OccupiedIdentitySet;
+}
+
+/**
+ * Selects an opponent from a SINGLE UNIFIED equal-priority pool containing BOTH waiting human
+ * players and cross-game shared bots:
+ * 1. Strict 1-match-at-a-time occupancy exclusion on id, normalized nickname, AND avatarUrl
+ *    across all 8 game types (also ensures opponent never shares the player's own name or avatar).
+ * 2. Strict Elo bounds driven by recent form (±200 neutral, up to -500/+500 on streaks).
+ * 3. Strict anti-repeat cooldown against `excludeIds` (recent opponents).
+ * 4. ZERO human-vs-human privilege: humans and bots share identical Elo scoring and uniform
+ *    random selection from the close-Elo peer window so two real players are never force-paired.
+ */
+export function selectUnifiedMatchmakingOpponent(
+  options: UnifiedMatchmakingOptions
 ): BotPoolProfile {
+  const {
+    playerElo,
+    gameType,
+    excludeIds = [],
+    streaks,
+    humanCandidates = [],
+  } = options;
+  const occupied = options.occupied ?? getOccupiedIdentitySnapshot();
+
   const { minElo, maxElo, formDirection, recommendedTargetOffset } = computeMatchmakingEloBounds(
     playerElo,
     streaks
   );
   const recentOrder = excludeIds.slice(0, RECENT_OPPONENTS_LIMIT);
   const blocked = new Set(recentOrder);
-  const notRecentlyPlayed = BOT_POOL.filter((b) => !blocked.has(b.id));
-  const basePool = notRecentlyPlayed.length > 0 ? notRecentlyPlayed : BOT_POOL;
 
-  // Strictly filter unseen candidates inside [minElo, maxElo]
-  const inRangePool = basePool.filter((bot) => bot.elo >= minElo && bot.elo <= maxElo);
+  type UnifiedEntry = {
+    profile: BotPoolProfile;
+    effectiveElo: number;
+    isHuman: boolean;
+  };
 
-  // Determine a realistic target Elo inside [minElo, maxElo] driven by recent win/loss form
-  const targetSpread = Math.floor(Math.random() * 111) - 55; // -55 .. +55 broad natural variation
+  // Build one unified, identity-deduplicated candidate pool (bots + humans on 100% equal terms)
+  const seenInPool = createEmptyOccupiedSet();
+  const availableEntries: UnifiedEntry[] = [];
+
+  for (const human of humanCandidates) {
+    if (isIdentityInOccupiedSet(occupied, human)) continue;
+    if (isIdentityInOccupiedSet(seenInPool, human)) continue;
+    addIdentityToOccupiedSet(seenInPool, human);
+    availableEntries.push({
+      profile: human,
+      effectiveElo: Math.max(MIN_ELO_FLOOR, Math.round(human.elo)),
+      isHuman: true,
+    });
+  }
+
+  for (const bot of BOT_POOL) {
+    if (isIdentityInOccupiedSet(occupied, bot)) continue;
+    if (isIdentityInOccupiedSet(seenInPool, bot)) continue;
+    addIdentityToOccupiedSet(seenInPool, bot);
+    availableEntries.push({
+      profile: bot,
+      effectiveElo: getBotGameElo(bot, gameType),
+      isHuman: false,
+    });
+  }
+
+  // Defensive safety net if an extreme caller marked every single bot occupied
+  const safetyEntries: UnifiedEntry[] =
+    availableEntries.length > 0
+      ? availableEntries
+      : BOT_POOL.map((bot) => ({
+          profile: bot,
+          effectiveElo: getBotGameElo(bot, gameType),
+          isHuman: false,
+        }));
+
+  const notRecentlyPlayed = safetyEntries.filter((entry) => !blocked.has(entry.profile.id));
+  const basePool = notRecentlyPlayed.length > 0 ? notRecentlyPlayed : safetyEntries;
+
+  // Strictly filter unseen available peers inside [minElo, maxElo]
+  const inRangePool = basePool.filter(
+    (entry) => entry.effectiveElo >= minElo && entry.effectiveElo <= maxElo
+  );
+
+  // Target Elo inside [minElo, maxElo] driven purely by rank & recent form
+  const targetSpread = Math.floor(Math.random() * 111) - 55;
   const targetElo = Math.max(
     minElo,
     Math.min(maxElo, Math.round(playerElo + recommendedTargetOffset + targetSpread))
   );
 
   if (inRangePool.length > 0) {
-    // Prefer bots matching the form direction ('down' -> <= playerElo, 'up' -> >= playerElo)
     const directionalPool =
       formDirection === 'down'
-        ? inRangePool.filter((b) => b.elo <= playerElo)
+        ? inRangePool.filter((e) => e.effectiveElo <= playerElo)
         : formDirection === 'up'
-        ? inRangePool.filter((b) => b.elo >= playerElo)
+        ? inRangePool.filter((e) => e.effectiveElo >= playerElo)
         : inRangePool;
     const activePool = directionalPool.length > 0 ? directionalPool : inRangePool;
 
-    const scored = activePool.map((bot) => {
-      const eloDiff = Math.abs(bot.elo - targetElo);
-      const prefBonus = bot.preferredGames.includes(gameType) ? -55 : 0;
-      const photoBonus = isPhotorealisticAvatarUrl(bot.avatarUrl) ? -95 : 0;
-      // Add mild jitter so all unseen bots in the player's tier get genuine rotation
-      const varietyJitter = Math.random() * 45;
-      return { bot, score: eloDiff + prefBonus + photoBonus + varietyJitter };
+    // Equal-standing Elo scoring: humans and bots are scored identically (NO human priority,
+    // NO human bonus, NO avatar bonus) so everyone in the same rank tier competes fairly.
+    const scored = activePool.map((entry) => {
+      const eloDiff = Math.abs(entry.effectiveElo - targetElo);
+      const varietyJitter = Math.random() * 55;
+      return { entry, score: eloDiff + varietyJitter };
     });
     scored.sort((a, b) => a.score - b.score);
-    const windowSize = Math.min(14, scored.length);
-    const topCandidates = scored.slice(0, windowSize);
-    const picked = topCandidates[Math.floor(Math.random() * topCandidates.length)].bot;
 
-    const hasPersisted = memoryBotOverrides.has(picked.id);
-    const persistedGameElo = memoryBotOverrides.get(picked.id)?.gameElos?.[gameType];
+    const windowSize = Math.min(18, scored.length);
+    const topCandidates = scored.slice(0, windowSize);
+    const chosen = topCandidates[Math.floor(Math.random() * topCandidates.length)].entry;
+
+    if (chosen.isHuman) {
+      const resolvedRank = resolveRankByElo(chosen.effectiveElo);
+      return {
+        ...chosen.profile,
+        elo: chosen.effectiveElo,
+        rankTitle: chosen.profile.rankTitle || resolvedRank.title,
+      };
+    }
+
+    const hasPersisted = memoryBotOverrides.has(chosen.profile.id);
     const jitter = hasPersisted ? 0 : Math.floor(Math.random() * 37) - 18;
-    const basePickedElo = typeof persistedGameElo === 'number' ? persistedGameElo : picked.elo;
     const effectiveElo = Math.max(
       minElo,
-      Math.min(maxElo, Math.max(MIN_ELO_FLOOR, basePickedElo + jitter))
+      Math.min(maxElo, Math.max(MIN_ELO_FLOOR, chosen.effectiveElo + jitter))
     );
     const resolvedRank = resolveRankByElo(effectiveElo);
 
     return {
-      ...picked,
+      ...chosen.profile,
       elo: effectiveElo,
       rankTitle: resolvedRank.title,
     };
   }
 
-  // If every bot in the exact [minElo, maxElo] slice was played recently,
-  // pick an UNSEEN bot closest to targetElo and calibrate its effective Elo inside [minElo, maxElo]
-  // rather than repeating any recently played opponent.
-  const fallbackScored = basePool.map((bot) => {
-    const eloDiff = Math.abs(bot.elo - targetElo);
-    const prefBonus = bot.preferredGames.includes(gameType) ? -55 : 0;
-    const photoBonus = isPhotorealisticAvatarUrl(bot.avatarUrl) ? -95 : 0;
-    const recencyIndex = recentOrder.indexOf(bot.id);
-    // If basePool ever fell back to full pool, strongly penalize most-recently-played bots
+  // Fallback if every peer in the exact [minElo, maxElo] slice was played recently:
+  // pick an unoccupied, unseen peer closest to targetElo (humans & bots still on equal footing).
+  const fallbackScored = basePool.map((entry) => {
+    const eloDiff = Math.abs(entry.effectiveElo - targetElo);
+    const recencyIndex = recentOrder.indexOf(entry.profile.id);
     const recencyPenalty = recencyIndex >= 0 ? (RECENT_OPPONENTS_LIMIT - recencyIndex) * 40 : 0;
-    return { bot, score: eloDiff + prefBonus + photoBonus + recencyPenalty + Math.random() * 45 };
+    return { entry, score: eloDiff + recencyPenalty + Math.random() * 55 };
   });
   fallbackScored.sort((a, b) => a.score - b.score);
-  const topFallback = fallbackScored.slice(0, Math.min(12, fallbackScored.length));
-  const picked = topFallback[Math.floor(Math.random() * topFallback.length)].bot;
+  const topFallback = fallbackScored.slice(0, Math.min(14, fallbackScored.length));
+  const chosen = topFallback[Math.floor(Math.random() * topFallback.length)].entry;
+
+  if (chosen.isHuman) {
+    const resolvedRank = resolveRankByElo(chosen.effectiveElo);
+    return {
+      ...chosen.profile,
+      elo: chosen.effectiveElo,
+      rankTitle: chosen.profile.rankTitle || resolvedRank.title,
+    };
+  }
 
   const effectiveElo = Math.max(
     minElo,
@@ -2164,10 +2266,29 @@ export function selectClosestBotOpponent(
   const resolvedRank = resolveRankByElo(effectiveElo);
 
   return {
-    ...picked,
+    ...chosen.profile,
     elo: effectiveElo,
     rankTitle: resolvedRank.title,
   };
+}
+
+/**
+ * Convenience wrapper selecting from the unified Elo pool (respecting active match occupancy).
+ */
+export function selectClosestBotOpponent(
+  playerElo: number,
+  gameType: GameType,
+  excludeIds: string[] = [],
+  streaks?: MatchmakingStreakInfo,
+  occupied?: OccupiedIdentitySet
+): BotPoolProfile {
+  return selectUnifiedMatchmakingOpponent({
+    playerElo,
+    gameType,
+    excludeIds,
+    streaks,
+    occupied,
+  });
 }
 
 export function findBotProfileByIdOrName(

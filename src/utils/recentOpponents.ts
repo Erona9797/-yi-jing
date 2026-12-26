@@ -4,6 +4,10 @@ import { IMAGES } from '../data/initialData';
 import { db } from '../firebase';
 import type { GameType, MatchRecord } from '../types';
 import { computeMatchmakingEloBounds, resolveRankByElo } from './eloRanking';
+import {
+  isIdentityInOccupiedSet,
+  type OccupiedIdentitySet,
+} from './activeMatchOccupancy';
 import { isPracticeBotIdentity } from './practiceBot';
 
 export const RECENT_OPPONENTS_LIMIT = 200;
@@ -165,12 +169,12 @@ export function computeRankedStreaksForGame(
 }
 
 /**
- * Strictly filters human matchmaking candidates:
+ * Strictly filters human matchmaking candidates using the exact same criteria applied to bots:
  * - Excludes self (`myUid`)
+ * - Excludes anyone currently occupied in another active match (by id, nickname, or avatarUrl)
  * - Requires exact `gameType` match
- * - Enforces strict Elo bounds driven by recent form (±200 neutral, +200 on recent wins, -200 on recent losses,
- *   widened to -500 after >3 consecutive losses or +500 after >3 consecutive wins)
- * - Strictly skips ANY human whose `userId` is in the player's last 20 `recentOpponents`
+ * - Enforces strict Elo bounds driven by recent form (±200 neutral, up to -500/+500 on streaks)
+ * - Strictly skips ANY player whose `userId` is in `recentOpponents`
  */
 export function filterEligibleHumanCandidates<T extends HumanQueueCandidate>(
   candidates: readonly T[],
@@ -182,6 +186,7 @@ export function filterEligibleHumanCandidates<T extends HumanQueueCandidate>(
     winStreak?: number;
     lossStreak?: number;
     recentNetScore?: number;
+    occupied?: OccupiedIdentitySet;
   }
 ): T[] {
   const { minElo, maxElo, recommendedTargetOffset } = computeMatchmakingEloBounds(
@@ -204,8 +209,17 @@ export function filterEligibleHumanCandidates<T extends HumanQueueCandidate>(
       if (options.myUid && candidate.userId === options.myUid) return false;
       if (candidate.gameType !== options.gameType) return false;
       if (candidate.elo < minElo || candidate.elo > maxElo) return false;
-      // Strict 20-match anti-repeat filter for human players
       if (blocked.has(candidate.userId)) return false;
+      if (
+        options.occupied &&
+        isIdentityInOccupiedSet(options.occupied, {
+          id: candidate.userId,
+          nickname: candidate.nickname,
+          avatarUrl: candidate.avatarUrl,
+        })
+      ) {
+        return false;
+      }
       return true;
     })
     .sort((a, b) => Math.abs(a.elo - preferredTarget) - Math.abs(b.elo - preferredTarget));
@@ -222,11 +236,11 @@ function countryCodeToFlagEmoji(code?: string): string {
 }
 
 /**
- * Searches the online human matchmaking queue (if active) while strictly skipping
- * any human player present in the local player's last 20 `recentOpponents`.
- * Returns null gracefully if no eligible human opponent is waiting.
+ * Fetches ALL eligible waiting human players from the matchmaking queue for this game & Elo bracket.
+ * Humans are NOT prioritized or short-circuited ahead of bots — they are merged directly into
+ * the unified Elo matchmaking pool alongside bots on strictly equal terms.
  */
-export async function findEligibleHumanOpponent(options: {
+export async function findEligibleHumanCandidates(options: {
   myUid?: string | null;
   gameType: GameType;
   playerElo: number;
@@ -234,16 +248,17 @@ export async function findEligibleHumanOpponent(options: {
   winStreak?: number;
   lossStreak?: number;
   recentNetScore?: number;
-}): Promise<BotPoolProfile | null> {
+  occupied?: OccupiedIdentitySet;
+}): Promise<BotPoolProfile[]> {
   try {
     const q = query(
       collection(db, 'matchmakingQueue'),
       where('gameType', '==', options.gameType),
       where('status', '==', 'waiting'),
-      limit(25)
+      limit(30)
     );
     const snap = await getDocs(q);
-    if (snap.empty) return null;
+    if (snap.empty) return [];
 
     const candidates: HumanQueueCandidate[] = [];
     snap.docs.forEach((docSnap) => {
@@ -273,27 +288,42 @@ export async function findEligibleHumanOpponent(options: {
     });
 
     const eligible = filterEligibleHumanCandidates(candidates, options);
-    const chosen = eligible[0];
-    if (!chosen) return null;
-
-    const resolvedRank = resolveRankByElo(chosen.elo);
-    const countryCode = chosen.countryCode ?? 'TW';
-    return {
-      id: chosen.userId,
-      nickname: chosen.nickname,
-      countryCode,
-      flag: chosen.flag ?? countryCodeToFlagEmoji(countryCode),
-      elo: chosen.elo,
-      rankTitle: chosen.rankTitle || resolvedRank.title,
-      badges: [],
-      avatarUrl: chosen.avatarUrl || IMAGES.avatar_lin,
-      bio: '',
-      winRate: chosen.winRate ?? 52,
-      totalGames: chosen.totalGames ?? 20,
-      preferredGames: [options.gameType],
-    };
+    return eligible.map((chosen) => {
+      const resolvedRank = resolveRankByElo(chosen.elo);
+      const countryCode = chosen.countryCode ?? 'TW';
+      return {
+        id: chosen.userId,
+        nickname: chosen.nickname,
+        countryCode,
+        flag: chosen.flag ?? countryCodeToFlagEmoji(countryCode),
+        elo: chosen.elo,
+        rankTitle: chosen.rankTitle || resolvedRank.title,
+        badges: [],
+        avatarUrl: chosen.avatarUrl || IMAGES.avatar_lin,
+        bio: '',
+        winRate: chosen.winRate ?? 52,
+        totalGames: chosen.totalGames ?? 20,
+        preferredGames: [options.gameType],
+      };
+    });
   } catch {
-    // Queue empty or unavailable; caller will fall back to botPool after timeout.
-    return null;
+    return [];
   }
+}
+
+/**
+ * Legacy single-candidate helper kept for compatibility.
+ */
+export async function findEligibleHumanOpponent(options: {
+  myUid?: string | null;
+  gameType: GameType;
+  playerElo: number;
+  recentOpponents: readonly string[];
+  winStreak?: number;
+  lossStreak?: number;
+  recentNetScore?: number;
+  occupied?: OccupiedIdentitySet;
+}): Promise<BotPoolProfile | null> {
+  const all = await findEligibleHumanCandidates(options);
+  return all[0] ?? null;
 }

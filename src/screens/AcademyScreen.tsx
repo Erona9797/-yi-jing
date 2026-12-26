@@ -152,11 +152,11 @@ export function AcademyScreen({
 
   return (
     <div className="flex flex-col gap-3.5 sm:gap-4">
-      {/* 1. Compact Horizontal 8-Game Switcher Rail */}
+      {/* 1. Balanced 8-Game Switcher Grid (2x4 mobile, 4x2 tablet/desktop — zero orphans or clipping) */}
       <nav
         aria-label={t('academy.selectGameTitle')}
         ref={gameStripRef}
-        className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-0.5"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2"
       >
         {GAME_ORDER.map((g) => {
           const m = GAME_META[g];
@@ -175,7 +175,7 @@ export function AcademyScreen({
                 setRulesSubTab('basics');
                 setActiveStage('rules');
               }}
-              className={`shrink-0 snap-start min-h-[42px] px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+              className={`w-full min-h-[42px] px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-2 min-w-0 ${
                 active
                   ? 'btn-imperial-walnut'
                   : 'bg-surface border border-line/90 text-ink hover:border-[#B98635]'
@@ -190,7 +190,9 @@ export function AcademyScreen({
               >
                 {gShort.slice(0, 1)}
               </span>
-              <span className="font-label text-[13px] leading-tight">{gName}</span>
+              <span className="font-label text-[12.5px] sm:text-[13px] leading-tight truncate">
+                {gName}
+              </span>
             </button>
           );
         })}

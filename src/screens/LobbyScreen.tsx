@@ -255,6 +255,7 @@ export function LobbyScreen({
                   <ResilientImage
                     src={meta.imageUrl}
                     alt={gameName}
+                    fetchPriority="high"
                     className="w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full object-cover border border-[#FFF4D6]/60"
                   />
                 </div>

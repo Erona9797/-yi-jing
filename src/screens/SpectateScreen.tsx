@@ -40,6 +40,10 @@ import {
   type SpectateLobbyRoom,
 } from '../services/spectateService';
 import type { GameType, UserSettings } from '../types';
+import {
+  clearOccupancyForScope,
+  setOccupancyForScope,
+} from '../utils/activeMatchOccupancy';
 import { soundEngine } from '../utils/sound';
 
 interface SpectateHeaderProps {
@@ -276,6 +280,42 @@ export function SpectateScreen({
   }, []);
 
   useEffect(() => () => clearImpactTimers(), [clearImpactTimers]);
+
+  // Register the currently watched live match's two seats in global occupancy so neither player
+  // can be matched into a second simultaneous game while this live board is still playing.
+  useEffect(() => {
+    if (selectedRoom && match && !match.finished) {
+      setOccupancyForScope('spectate-watch', [
+        {
+          matchKey: selectedRoom.id,
+          gameType: selectedRoom.gameType,
+          players: [
+            {
+              id: selectedRoom.bottomPlayer.id,
+              nickname: selectedRoom.bottomPlayer.name,
+              avatarUrl: selectedRoom.bottomPlayer.avatar,
+            },
+            {
+              id: selectedRoom.topPlayer.id,
+              nickname: selectedRoom.topPlayer.name,
+              avatarUrl: selectedRoom.topPlayer.avatar,
+            },
+          ],
+        },
+      ]);
+    } else {
+      clearOccupancyForScope('spectate-watch');
+    }
+  }, [selectedRoom, match?.finished]);
+
+  // Release spectator occupancy cleanly when leaving the Spectate screen
+  useEffect(
+    () => () => {
+      clearOccupancyForScope('spectate-lobby');
+      clearOccupancyForScope('spectate-watch');
+    },
+    []
+  );
 
   const handleEnterRoom = (room: SpectateLobbyRoom) => {
     clearImpactTimers();

@@ -323,7 +323,7 @@ export function ProfileScreen({
                   key={g}
                   type="button"
                   onClick={() => setBadgeGameScope(g)}
-                  className={`min-h-[38px] px-2.5 py-1.5 rounded-xl font-label text-[12px] flex items-center justify-between gap-1.5 cursor-pointer transition-all ${
+                  className={`min-h-[38px] px-[clamp(8px,2.4vw,12px)] py-1.5 rounded-xl font-label text-[clamp(11px,2.9vw,13px)] flex items-center justify-between gap-1.5 cursor-pointer transition-all ${
                     active
                       ? 'btn-imperial-walnut font-semibold'
                       : 'imperial-card text-ink-2 hover:text-ink'
@@ -333,7 +333,7 @@ export function ProfileScreen({
                     {t(`games.${g}.shortName`, { defaultValue: GAME_META[g].shortName })}
                   </span>
                   <span
-                    className={`tabular-nums text-[11px] shrink-0 ${
+                    className={`tabular-nums text-[clamp(10px,2.6vw,11.5px)] shrink-0 ${
                       active ? 'text-[#FCE2A6]' : 'text-ink-2/80'
                     }`}
                   >
@@ -344,15 +344,15 @@ export function ProfileScreen({
             })}
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
             {(['all', 'combat', 'milestone', 'habit'] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setBadgeCategory(cat)}
-                className={`min-h-[36px] px-3.5 py-1.5 rounded-xl font-label text-label-md whitespace-nowrap cursor-pointer transition-all ${
+                className={`min-h-[38px] w-full px-[clamp(6px,2vw,10px)] py-1.5 rounded-xl font-label text-[clamp(11px,2.9vw,13px)] text-center truncate cursor-pointer transition-all ${
                   badgeCategory === cat
-                    ? 'btn-imperial-walnut'
+                    ? 'btn-imperial-walnut font-semibold'
                     : 'imperial-card text-ink-2 hover:text-ink'
                 }`}
               >
@@ -407,14 +407,14 @@ export function ProfileScreen({
           )}
         </div>
 
-        {/* Game Filter Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        {/* Game Filter Grid (9 items = exact 3x3 on mobile/tablet, 1x9 on desktop — zero orphans) */}
+        <div className="grid grid-cols-3 lg:grid-cols-9 gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setRecordFilter('all')}
-            className={`min-h-[38px] px-3.5 py-1.5 rounded-xl font-label text-label-md whitespace-nowrap cursor-pointer transition-all ${
+            className={`min-h-[38px] w-full px-2 py-1.5 rounded-xl font-label text-[12px] sm:text-label-md text-center truncate cursor-pointer transition-all ${
               recordFilter === 'all'
-                ? 'btn-imperial-walnut'
+                ? 'btn-imperial-walnut font-semibold'
                 : 'imperial-card text-ink-2 hover:text-ink'
             }`}
           >
@@ -425,9 +425,9 @@ export function ProfileScreen({
               key={g}
               type="button"
               onClick={() => setRecordFilter(g)}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl font-label text-label-md whitespace-nowrap cursor-pointer transition-all ${
+              className={`min-h-[38px] w-full px-2 py-1.5 rounded-xl font-label text-[12px] sm:text-label-md text-center truncate cursor-pointer transition-all ${
                 recordFilter === g
-                  ? 'btn-imperial-walnut'
+                  ? 'btn-imperial-walnut font-semibold'
                   : 'imperial-card text-ink-2 hover:text-ink'
               }`}
             >

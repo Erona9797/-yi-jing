@@ -66,15 +66,17 @@ export default defineConfig(() => {
                 },
               },
             },
-            // Cache board textures and avatar images with stale-while-revalidate
+            // Cache board textures, Vite-bundled images, and avatar assets CacheFirst for instant display
             {
-              urlPattern: /\/(?:src\/assets\/images|assets\/avatars)\/.*\.(?:png|jpe?g|webp|svg)$/i,
-              handler: 'StaleWhileRevalidate',
+              urlPattern: ({url}) =>
+                !url.pathname.startsWith('/assets/aistudio/') &&
+                /\/(?:assets|src\/assets\/images)\/.*\.(?:png|jpe?g|webp|svg)$/i.test(url.pathname),
+              handler: 'CacheFirst',
               options: {
-                cacheName: 'yijing-board-assets',
+                cacheName: 'yijing-board-assets-v2',
                 expiration: {
-                  maxEntries: 160,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                  maxEntries: 260,
+                  maxAgeSeconds: 60 * 60 * 24 * 60,
                 },
                 cacheableResponse: {
                   statuses: [0, 200],

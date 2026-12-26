@@ -1,8 +1,18 @@
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
-import { BOT_POOL, type BotPoolProfile } from '../data/botPool';
+import { BOT_POOL, getBotGameElo, type BotPoolProfile } from '../data/botPool';
 import { GAME_META, IMAGES } from '../data/initialData';
 import { db } from '../firebase';
 import type { GameType } from '../types';
+import {
+  addIdentityToOccupiedSet,
+  createEmptyOccupiedSet,
+  fetchRemoteLiveOccupiedIdentities,
+  getOccupiedIdentitySnapshot,
+  isIdentityInOccupiedSet,
+  setOccupancyForScope,
+  type OccupiedIdentity,
+  type OccupiedIdentitySet,
+} from '../utils/activeMatchOccupancy';
 import { resolveRankByElo } from '../utils/eloRanking';
 
 export interface SpectateSeatPlayer {
@@ -97,32 +107,61 @@ function countryCodeToFlag(code?: string): string {
   );
 }
 
-function botToSeatPlayer(bot: BotPoolProfile, sideLabel: string): SpectateSeatPlayer {
+function botToSeatPlayer(
+  bot: BotPoolProfile,
+  gameType: GameType,
+  sideLabel: string
+): SpectateSeatPlayer {
+  const effectiveElo = getBotGameElo(bot, gameType);
   return {
     id: bot.id,
     name: bot.nickname,
     flag: bot.flag,
     countryCode: bot.countryCode,
-    rankTitle: bot.rankTitle || resolveRankByElo(bot.elo).title,
-    elo: bot.elo,
+    rankTitle: resolveRankByElo(effectiveElo).title,
+    elo: effectiveElo,
     avatar: bot.avatarUrl,
     sideLabel,
   };
 }
 
+function seatToOccupiedIdentity(seat: SpectateSeatPlayer): OccupiedIdentity {
+  return {
+    id: seat.id,
+    nickname: seat.name,
+    avatarUrl: seat.avatar,
+  };
+}
+
+function registerSpectateLobbyOccupancy(rooms: SpectateLobbyRoom[]): void {
+  setOccupancyForScope(
+    'spectate-lobby',
+    rooms.map((room) => ({
+      matchKey: room.id,
+      gameType: room.gameType,
+      players: [
+        seatToOccupiedIdentity(room.bottomPlayer),
+        seatToOccupiedIdentity(room.topPlayer),
+      ],
+    }))
+  );
+}
+
 /**
- * Picks two distinct bots from BOT_POOL for an exhibition match,
- * matching close Elo ratings so the duel feels competitive while
- * supporting varied rank tiers across a 10-table lobby.
+ * Picks two strictly distinct, unoccupied bots from BOT_POOL for an exhibition match.
+ * Enforces 3-way exclusivity (id + normalized nickname + avatarUrl) against `occupied`
+ * so the exact same person never appears in two concurrent matches across any game types.
  */
 function pickMatchedBotPair(
   gameType: GameType,
-  usedBotIds: Set<string>,
+  occupied: OccupiedIdentitySet,
   minElo = 1100
-): [BotPoolProfile, BotPoolProfile] {
-  const tierPool = BOT_POOL.filter((b) => b.elo >= minElo && !usedBotIds.has(b.id));
-  const fallbackPool = BOT_POOL.filter((b) => !usedBotIds.has(b.id));
-  const workingPool = tierPool.length >= 2 ? tierPool : fallbackPool.length >= 2 ? fallbackPool : BOT_POOL;
+): [BotPoolProfile, BotPoolProfile] | null {
+  const available = BOT_POOL.filter((b) => !isIdentityInOccupiedSet(occupied, b));
+  if (available.length < 2) return null;
+
+  const tierPool = available.filter((b) => getBotGameElo(b, gameType) >= minElo);
+  const workingPool = tierPool.length >= 2 ? tierPool : available;
 
   const specialists = shuffled(
     workingPool.filter((b) => b.preferredGames.includes(gameType))
@@ -133,26 +172,47 @@ function pickMatchedBotPair(
 
   const ordered = [...specialists, ...others];
   const first = ordered[0];
-  const secondCandidates = ordered.slice(1).sort((a, b) => {
-    const diffA = Math.abs(a.elo - first.elo);
-    const diffB = Math.abs(b.elo - first.elo);
+  if (!first) return null;
+
+  // Reserve `first` immediately before choosing `second` so both seats are guaranteed distinct
+  // on id, normalized nickname, AND avatarUrl.
+  addIdentityToOccupiedSet(occupied, first);
+
+  const firstElo = getBotGameElo(first, gameType);
+  const remainingFromWorking = ordered
+    .slice(1)
+    .filter((b) => !isIdentityInOccupiedSet(occupied, b));
+  const remainingPool =
+    remainingFromWorking.length > 0
+      ? remainingFromWorking
+      : available.filter((b) => !isIdentityInOccupiedSet(occupied, b));
+
+  if (remainingPool.length === 0) return null;
+
+  const secondCandidates = [...remainingPool].sort((a, b) => {
+    const diffA = Math.abs(getBotGameElo(a, gameType) - firstElo);
+    const diffB = Math.abs(getBotGameElo(b, gameType) - firstElo);
     return diffA - diffB;
   });
   const closePool = secondCandidates.slice(0, Math.min(5, secondCandidates.length));
-  const second = closePool[Math.floor(Math.random() * closePool.length)] ?? ordered[1] ?? first;
+  const second = closePool[Math.floor(Math.random() * closePool.length)] ?? secondCandidates[0];
+  if (!second) return null;
 
-  usedBotIds.add(first.id);
-  usedBotIds.add(second.id);
+  addIdentityToOccupiedSet(occupied, second);
   return [first, second];
 }
 
 export function createExhibitionRoomForGame(
   gameType: GameType,
-  usedBotIds: Set<string> = new Set(),
+  occupied: OccupiedIdentitySet = createEmptyOccupiedSet(),
   tableIndex = 1,
   minElo = 1200
-): SpectateLobbyRoom {
-  const [bottomBot, topBot] = pickMatchedBotPair(gameType, usedBotIds, minElo);
+): SpectateLobbyRoom | null {
+  const pair = pickMatchedBotPair(gameType, occupied, minElo);
+  if (!pair) return null;
+  const [bottomBot, topBot] = pair;
+  const bottomElo = getBotGameElo(bottomBot, gameType);
+  const topElo = getBotGameElo(topBot, gameType);
   const labels = SIDE_LABELS[gameType];
   const initialPlies = randomInt(10, 25);
   const viewers = randomInt(8, 92);
@@ -164,12 +224,12 @@ export function createExhibitionRoomForGame(
     source: 'exhibition',
     gameType,
     tableName: `${tableIndex} 號桌・${titleBase}`,
-    tag: bottomBot.elo >= 1800 || topBot.elo >= 1800 ? '高段焦點局' : '段位對弈',
+    tag: bottomElo >= 1800 || topElo >= 1800 ? '高段焦點局' : '段位對弈',
     viewers,
     initialPlies,
     currentRound: Math.max(1, Math.ceil(initialPlies / 2)),
-    bottomPlayer: botToSeatPlayer(bottomBot, labels.first),
-    topPlayer: botToSeatPlayer(topBot, labels.second),
+    bottomPlayer: botToSeatPlayer(bottomBot, gameType, labels.first),
+    topPlayer: botToSeatPlayer(topBot, gameType, labels.second),
   };
 }
 
@@ -277,40 +337,76 @@ export async function fetchHybridSpectateRoomsForGame(
   targetCount = 10
 ): Promise<SpectateLobbyRoom[]> {
   const liveRooms: SpectateLobbyRoom[] = [];
-  try {
-    const q = query(
-      collection(db, 'liveMatches'),
-      where('isPublic', '==', true),
-      where('status', '==', 'playing'),
-      where('gameType', '==', gameType),
-      limit(targetCount)
-    );
-    const snap = await getDocs(q);
-    snap.docs.forEach((docSnap, idx) => {
-      const parsed = parseLiveMatchDoc(docSnap.id, docSnap.data() as RawLiveMatchDoc, idx);
-      if (parsed) liveRooms.push(parsed);
-    });
-  } catch {
-    // Gracefully fall back if liveMatches is empty or composite index is unavailable
+  const [remoteIdentities] = await Promise.all([
+    fetchRemoteLiveOccupiedIdentities(),
+    (async () => {
+      try {
+        const q = query(
+          collection(db, 'liveMatches'),
+          where('isPublic', '==', true),
+          where('status', '==', 'playing'),
+          where('gameType', '==', gameType),
+          limit(targetCount)
+        );
+        const snap = await getDocs(q);
+        snap.docs.forEach((docSnap, idx) => {
+          const parsed = parseLiveMatchDoc(docSnap.id, docSnap.data() as RawLiveMatchDoc, idx);
+          if (parsed) liveRooms.push(parsed);
+        });
+      } catch {
+        // Gracefully fall back if liveMatches is empty or composite index is unavailable
+      }
+    })(),
+  ]);
+
+  // First validate fetched liveRooms against local active matches (player-match, spectate-watch)
+  // and against each other so no person appears twice.
+  const occupied = getOccupiedIdentitySnapshot({
+    excludeScopes: ['spectate-lobby', 'remote-live'],
+  });
+  const rooms: SpectateLobbyRoom[] = [];
+
+  for (const liveRoom of liveRooms) {
+    if (rooms.length >= targetCount) break;
+    const bottomIdentity = seatToOccupiedIdentity(liveRoom.bottomPlayer);
+    const topIdentity = seatToOccupiedIdentity(liveRoom.topPlayer);
+    if (isIdentityInOccupiedSet(occupied, bottomIdentity)) continue;
+    const tempWithBottom = createEmptyOccupiedSet();
+    addIdentityToOccupiedSet(tempWithBottom, bottomIdentity);
+    if (isIdentityInOccupiedSet(tempWithBottom, topIdentity)) continue;
+    if (isIdentityInOccupiedSet(occupied, topIdentity)) continue;
+
+    addIdentityToOccupiedSet(occupied, bottomIdentity);
+    addIdentityToOccupiedSet(occupied, topIdentity);
+    rooms.push(liveRoom);
   }
 
-  const rooms: SpectateLobbyRoom[] = liveRooms.slice(0, targetCount);
-  const usedBotIds = new Set<string>();
+  // Merge all cross-game remote live seats before picking exhibition bot pairs so nobody
+  // playing a live match in ANY of the 8 games is seated in an exhibition table.
+  for (const remoteId of remoteIdentities) {
+    addIdentityToOccupiedSet(occupied, remoteId);
+  }
+
   // Mix top-tier grandmaster tables at the top with varied mid-high tier tables below
   const minEloSchedule = [1950, 1850, 1750, 1650, 1550, 1450, 1350, 1250, 1150, 1050];
 
   while (rooms.length < targetCount) {
     const idx = rooms.length;
     const minElo = minEloSchedule[idx % minEloSchedule.length] ?? 1200;
-    rooms.push(createExhibitionRoomForGame(gameType, usedBotIds, idx + 1, minElo));
+    const created = createExhibitionRoomForGame(gameType, occupied, idx + 1, minElo);
+    if (!created) break;
+    rooms.push(created);
   }
 
-  return rooms.sort((a, b) => {
+  const sortedRooms = rooms.sort((a, b) => {
     if (a.source !== b.source) return a.source === 'live' ? -1 : 1;
     const avgA = (a.bottomPlayer.elo + a.topPlayer.elo) / 2;
     const avgB = (b.bottomPlayer.elo + b.topPlayer.elo) / 2;
     return avgB - avgA;
   });
+
+  registerSpectateLobbyOccupancy(sortedRooms);
+  return sortedRooms;
 }
 
 /**
@@ -319,26 +415,56 @@ export async function fetchHybridSpectateRoomsForGame(
  */
 export async function fetchHybridSpectateRooms(targetCount = 10): Promise<SpectateLobbyRoom[]> {
   const liveRooms: SpectateLobbyRoom[] = [];
-  try {
-    const q = query(
-      collection(db, 'liveMatches'),
-      where('isPublic', '==', true),
-      where('status', '==', 'playing'),
-      limit(targetCount)
-    );
-    const snap = await getDocs(q);
-    snap.docs.forEach((docSnap, idx) => {
-      const parsed = parseLiveMatchDoc(docSnap.id, docSnap.data() as RawLiveMatchDoc, idx);
-      if (parsed) liveRooms.push(parsed);
-    });
-  } catch {
-    // Gracefully fall back to exhibition tables
+  const [remoteIdentities] = await Promise.all([
+    fetchRemoteLiveOccupiedIdentities(),
+    (async () => {
+      try {
+        const q = query(
+          collection(db, 'liveMatches'),
+          where('isPublic', '==', true),
+          where('status', '==', 'playing'),
+          limit(targetCount)
+        );
+        const snap = await getDocs(q);
+        snap.docs.forEach((docSnap, idx) => {
+          const parsed = parseLiveMatchDoc(docSnap.id, docSnap.data() as RawLiveMatchDoc, idx);
+          if (parsed) liveRooms.push(parsed);
+        });
+      } catch {
+        // Gracefully fall back to exhibition tables
+      }
+    })(),
+  ]);
+
+  const occupied = getOccupiedIdentitySnapshot({
+    excludeScopes: ['spectate-lobby', 'remote-live'],
+  });
+  const rooms: SpectateLobbyRoom[] = [];
+
+  for (const liveRoom of liveRooms) {
+    if (rooms.length >= targetCount) break;
+    const bottomIdentity = seatToOccupiedIdentity(liveRoom.bottomPlayer);
+    const topIdentity = seatToOccupiedIdentity(liveRoom.topPlayer);
+    if (isIdentityInOccupiedSet(occupied, bottomIdentity)) continue;
+    const tempWithBottom = createEmptyOccupiedSet();
+    addIdentityToOccupiedSet(tempWithBottom, bottomIdentity);
+    if (isIdentityInOccupiedSet(tempWithBottom, topIdentity)) continue;
+    if (isIdentityInOccupiedSet(occupied, topIdentity)) continue;
+
+    addIdentityToOccupiedSet(occupied, bottomIdentity);
+    addIdentityToOccupiedSet(occupied, topIdentity);
+    rooms.push(liveRoom);
   }
 
-  const rooms: SpectateLobbyRoom[] = liveRooms.slice(0, targetCount);
-  if (rooms.length >= targetCount) return rooms;
+  if (rooms.length >= targetCount) {
+    registerSpectateLobbyOccupancy(rooms);
+    return rooms;
+  }
 
-  const usedBotIds = new Set<string>();
+  for (const remoteId of remoteIdentities) {
+    addIdentityToOccupiedSet(occupied, remoteId);
+  }
+
   const representedGames = new Set<GameType>(rooms.map((r) => r.gameType));
   const missingFlagships = DEFAULT_SPECTATE_LINEUP.filter((g) => !representedGames.has(g));
   const fillQueue: GameType[] = [...missingFlagships, ...DEFAULT_SPECTATE_LINEUP, 'shogi', 'checkers'];
@@ -348,15 +474,21 @@ export async function fetchHybridSpectateRooms(targetCount = 10): Promise<Specta
     const nextGame = fillQueue[queueIdx % fillQueue.length];
     queueIdx++;
     const minElo = queueIdx <= 4 ? 1750 : 1350;
-    rooms.push(createExhibitionRoomForGame(nextGame, usedBotIds, rooms.length + 1, minElo));
+    const created = createExhibitionRoomForGame(nextGame, occupied, rooms.length + 1, minElo);
+    if (!created) break;
+    rooms.push(created);
   }
 
+  registerSpectateLobbyOccupancy(rooms);
   return rooms;
 }
 
-/** Pick a random spectator handle from BOT_POOL for ambient audience cheers. */
+/** Pick a random spectator handle from BOT_POOL for ambient audience cheers, excluding all active match players. */
 export function pickRandomSpectatorHandle(excludeIds: string[] = []): { name: string; flag: string } {
-  const candidates = BOT_POOL.filter((b) => !excludeIds.includes(b.id));
+  const occupied = getOccupiedIdentitySnapshot({
+    extraIdentities: excludeIds.map((id) => ({ id })),
+  });
+  const candidates = BOT_POOL.filter((b) => !isIdentityInOccupiedSet(occupied, b));
   const pool = candidates.length > 0 ? candidates : BOT_POOL;
   const picked = pool[Math.floor(Math.random() * pool.length)];
   return { name: picked.nickname, flag: picked.flag };

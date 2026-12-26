@@ -144,11 +144,11 @@ export function MatchHeader({
           className="w-[3px] h-7 rounded-full bg-gradient-to-b from-[#E5BC64] via-[#B88028] to-[#8C5B14] shrink-0"
         />
         <div className="flex flex-col min-w-0">
-          <h1 className="font-serif text-[17px] sm:text-[19px] font-bold tracking-[0.06em] text-[#231507] truncate leading-tight">
+          <h1 className="font-serif text-[clamp(15.5px,4.2vw,19.5px)] font-bold tracking-[0.06em] text-[#231507] truncate leading-tight">
             {resolvedTitle}
           </h1>
           {timeControlText && (
-            <span className="font-label text-[11px] text-[#855C22] tabular-nums truncate">
+            <span className="font-label text-[clamp(10.5px,2.7vw,12px)] text-[#855C22] tabular-nums truncate">
               {timeControlText}
             </span>
           )}
@@ -271,7 +271,7 @@ export function PlayerStrip({
 
   return (
     <section
-      className={`relative rounded-2xl px-3 py-1 sm:px-3.5 sm:py-1.5 flex items-center justify-between gap-2 border-2 transition-all duration-150 ${
+      className={`relative rounded-2xl px-[clamp(9px,2.8vw,14px)] py-[clamp(5px,1.4vw,7px)] flex items-center justify-between gap-[clamp(6px,2vw,10px)] border-2 transition-all duration-150 ${
         isTimeCritical
           ? `border-[#DC2626] bg-gradient-to-r from-[#FFFDF9] via-[#FDF5E3] to-[#F5E5C3]/75 ${stripUrgentClass}`
           : isActiveTurn
@@ -279,17 +279,20 @@ export function PlayerStrip({
           : 'imperial-card border-line'
       }`}
     >
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-[clamp(7px,2.2vw,10px)] min-w-0">
         <ResilientImage
           src={avatarUrl}
           alt={avatarAlt}
-          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover shrink-0 border-2 ${
+          fetchPriority="high"
+          className={`w-[clamp(30px,8vw,36px)] h-[clamp(30px,8vw,36px)] rounded-full object-cover shrink-0 border-2 ${
             isActiveTurn ? 'border-[#D5A14B] shadow-sm' : 'border-line'
           }`}
         />
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-title text-title-md text-ink truncate">{nameLine}</span>
+            <span className="font-title text-[clamp(12.5px,3.4vw,15.5px)] font-semibold leading-snug text-ink truncate">
+              {nameLine}
+            </span>
             {badges && badges.length > 0 && (
               <span className="inline-flex items-center gap-0.5 shrink-0">
                 {badges.slice(0, 3).map((b) => (
@@ -305,7 +308,7 @@ export function PlayerStrip({
                 onClick={stripEval.onInspect}
                 title={stripEval.evaluation?.dynamicHighlight || '點擊查看動態子力估值明細'}
                 aria-label={`目前子力領先 +${formatLeadNumber(leadValue)} 分，點擊查看動態子力估值明細`}
-                className={`shrink-0 inline-flex items-center px-1.5 py-[1px] rounded-md font-mono text-[12px] sm:text-[13px] font-bold tabular-nums leading-tight border transition-all cursor-pointer active:scale-95 ${
+                className={`shrink-0 inline-flex items-center px-1.5 py-[1px] rounded-md font-mono text-[clamp(11px,2.9vw,13px)] font-bold tabular-nums leading-tight border transition-all cursor-pointer active:scale-95 ${
                   stripEval.role === 'player'
                     ? 'bg-[#EEF8F1] border-[#86C99E]/80 text-[#146C35] hover:bg-[#E1F3E7]'
                     : 'bg-[#FBF1E4] border-[#D4A459]/85 text-[#8A4A12] hover:bg-[#F5E4CC]'
@@ -315,14 +318,14 @@ export function PlayerStrip({
               </button>
             )}
           </div>
-          <span className="font-label text-[11px] sm:text-label-md text-ink-2 tabular-nums truncate">
+          <span className="font-label text-[clamp(10.5px,2.7vw,12.5px)] leading-tight text-ink-2 tabular-nums truncate">
             {subLine}
           </span>
         </div>
       </div>
       <div className="flex flex-col items-end gap-0.5 shrink-0">
         <span
-          className={`px-3 py-1 rounded-full font-label text-label-md sm:text-label-lg tabular-nums border ${
+          className={`px-[clamp(9px,2.6vw,13px)] py-1 rounded-full font-label text-[clamp(11.5px,3.1vw,14px)] font-semibold tabular-nums border ${
             isTotalLow
               ? `btn-imperial-walnut border-[#DC2626] ${clockUrgentClass}`
               : isActiveTurn
@@ -334,7 +337,7 @@ export function PlayerStrip({
         </span>
         {isActiveTurn && turnClockText && (
           <span
-            className={`font-label text-[10px] sm:text-[11px] tabular-nums px-2 py-0.5 rounded-full border transition-all ${
+            className={`font-label text-[clamp(9.5px,2.5vw,11.5px)] tabular-nums px-2 py-0.5 rounded-full border transition-all ${
               isTurnLow
                 ? `bg-surface/95 text-ink font-semibold border-[#DC2626] ${clockUrgentClass}`
                 : 'border-transparent text-ink-2 pr-1'
@@ -1210,8 +1213,8 @@ export function MatchLayout({
         <div className="md:col-span-7 lg:col-span-8 flex flex-col items-center gap-1.5 sm:gap-2">
           {board}
 
-          {/* Unified Compact Bottom Bar: Multi-Notice Announcement Area + Prominent Three-Dot Match Menu */}
-          <div className="w-full flex items-center gap-2">
+          {/* Unified Compact Bottom Bar: Fluid Multi-Notice Announcement Area + Prominent Three-Dot Match Menu */}
+          <div className="w-full flex items-center gap-[clamp(6px,1.8vw,10px)]">
             <AnimatePresence mode="wait" initial={false}>
               {incomingDrawOffer ? (
                 <motion.div
@@ -1224,22 +1227,22 @@ export function MatchLayout({
                   className="flex-1 min-w-0 rounded-xl border-2 border-[#C89643] bg-gradient-to-r from-[#FFFDF7] via-[#FBF1DA] to-[#F5E3BD] shadow-md overflow-hidden"
                 >
                   {/* Primary Interactive Row: Incoming Draw Offer */}
-                  <div className="min-h-[42px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-title text-label-md text-[#3D2408] truncate">
+                  <div className="min-h-[clamp(40px,10.5vw,46px)] px-[clamp(8px,2.8vw,14px)] py-[clamp(6px,1.6vw,8px)] flex flex-wrap items-center justify-between gap-x-[clamp(6px,2vw,10px)] gap-y-1.5">
+                    <span className="font-title text-[clamp(11.5px,3.2vw,14px)] font-semibold leading-[1.35] text-[#3D2408] min-w-0 flex-1 break-words">
                       {t('match.drawOfferText', { name: incomingDrawOffer.opponentName })}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={incomingDrawOffer.onAccept}
-                        className="min-h-[32px] px-2.5 py-1 rounded-lg btn-imperial-gold font-label text-label-sm font-bold cursor-pointer whitespace-nowrap"
+                        className="min-h-[34px] px-[clamp(8px,2.4vw,12px)] py-1 rounded-lg btn-imperial-gold font-label text-[clamp(11px,2.9vw,13px)] leading-tight font-bold cursor-pointer whitespace-nowrap"
                       >
                         {t('match.acceptDraw')}
                       </button>
                       <button
                         type="button"
                         onClick={incomingDrawOffer.onDecline}
-                        className="min-h-[32px] px-2.5 py-1 rounded-lg bg-surface border border-line text-ink font-label text-label-sm hover:bg-surface-2 cursor-pointer whitespace-nowrap"
+                        className="min-h-[34px] px-[clamp(8px,2.4vw,12px)] py-1 rounded-lg bg-surface border border-line text-ink font-label text-[clamp(11px,2.9vw,13px)] leading-tight hover:bg-surface-2 cursor-pointer whitespace-nowrap"
                       >
                         {t('match.declineDraw')}
                       </button>
@@ -1256,22 +1259,22 @@ export function MatchLayout({
                         exit={{ opacity: 0, y: -4, transition: { duration: 0.14, ease: OVERLAY_EASE } }}
                         role="status"
                         aria-live="polite"
-                        className={`border-t border-[#C89643]/40 px-3 py-1.5 flex items-center justify-between gap-2 ${
+                        className={`border-t border-[#C89643]/40 px-[clamp(8px,2.8vw,14px)] py-[clamp(5px,1.5vw,8px)] flex items-center justify-between gap-[clamp(6px,1.8vw,10px)] ${
                           focusedInfoNotice.tone === 'warning'
                             ? 'bg-[#FCECE7]/90 text-[#7A2016]'
                             : 'bg-[#FFF9EB]/85 text-[#4A2E0A]'
                         }`}
                       >
-                        <div className="flex items-center gap-1.5 min-w-0">
+                        <div className="flex items-center gap-[clamp(5px,1.6vw,8px)] min-w-0 flex-1">
                           {focusedInfoNotice.icon && (
                             <span
-                              className="material-symbols-outlined text-[15px] shrink-0 opacity-80"
+                              className="material-symbols-outlined text-[clamp(14px,3.8vw,17px)] shrink-0 opacity-80"
                               aria-hidden="true"
                             >
                               {focusedInfoNotice.icon}
                             </span>
                           )}
-                          <span className="font-label text-[12px] sm:text-[12.5px] font-medium tabular-nums leading-snug line-clamp-2">
+                          <span className="font-label text-[clamp(11px,3.05vw,13.5px)] font-medium tabular-nums leading-[1.35] line-clamp-2 break-words">
                             {focusedInfoNotice.text}
                           </span>
                         </div>
@@ -1281,7 +1284,7 @@ export function MatchLayout({
                               type="button"
                               onClick={cycleInfoNotice}
                               aria-label={t('match.switchNotice', { defaultValue: '切換下一則公告' })}
-                              className="h-6 px-1.5 rounded-md border border-[#C89643]/55 bg-surface/90 hover:bg-surface text-[#6B4310] font-mono text-[11px] font-semibold tabular-nums inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors"
+                              className="h-6 px-[clamp(5px,1.6vw,8px)] rounded-md border border-[#C89643]/55 bg-surface/90 hover:bg-surface text-[#6B4310] font-mono text-[clamp(10px,2.6vw,11.5px)] font-semibold tabular-nums inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors"
                             >
                               <span>
                                 {safeActiveInfoIdx + 1}/{infoNotices.length}
@@ -1328,20 +1331,20 @@ export function MatchLayout({
                     return visibleRows.map((notice, idx) => (
                       <div
                         key={notice.id}
-                        className={`px-3 py-1.5 flex items-center justify-between gap-2 ${
+                        className={`px-[clamp(8px,2.8vw,14px)] py-[clamp(5px,1.5vw,8px)] flex items-center justify-between gap-[clamp(6px,1.8vw,10px)] ${
                           idx > 0 ? 'border-t border-[#D4A857]/40 bg-[#FFF9EB]/75' : ''
                         } ${notice.tone === 'warning' ? 'text-[#7A2016]' : 'text-[#4A2E0A]'}`}
                       >
-                        <div className="flex items-center gap-1.5 min-w-0">
+                        <div className="flex items-center gap-[clamp(5px,1.6vw,8px)] min-w-0 flex-1">
                           {notice.icon && (
                             <span
-                              className="material-symbols-outlined text-[15px] shrink-0 opacity-80"
+                              className="material-symbols-outlined text-[clamp(14px,3.8vw,17px)] shrink-0 opacity-80"
                               aria-hidden="true"
                             >
                               {notice.icon}
                             </span>
                           )}
-                          <span className="font-label text-[12px] sm:text-[12.5px] font-medium tabular-nums leading-snug line-clamp-2">
+                          <span className="font-label text-[clamp(11px,3.05vw,13.5px)] font-medium tabular-nums leading-[1.35] line-clamp-2 break-words">
                             {notice.text}
                           </span>
                         </div>
@@ -1351,7 +1354,7 @@ export function MatchLayout({
                               type="button"
                               onClick={cycleInfoNotice}
                               aria-label={t('match.switchNotice', { defaultValue: '切換下一則公告' })}
-                              className="h-6 px-1.5 rounded-md border border-[#C89643]/55 bg-surface/90 hover:bg-surface text-[#6B4310] font-mono text-[11px] font-semibold tabular-nums inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors"
+                              className="h-6 px-[clamp(5px,1.6vw,8px)] rounded-md border border-[#C89643]/55 bg-surface/90 hover:bg-surface text-[#6B4310] font-mono text-[clamp(10px,2.6vw,11.5px)] font-semibold tabular-nums inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors"
                             >
                               <span>
                                 {secondOffset + 2}/{infoNotices.length}
@@ -1386,7 +1389,7 @@ export function MatchLayout({
                   exit={{ opacity: 0, transition: { duration: 0.12, ease: OVERLAY_EASE } }}
                   role="status"
                   aria-live="polite"
-                  className={`flex-1 min-w-0 min-h-[38px] sm:min-h-[42px] px-3 py-1 rounded-xl border flex items-center justify-center gap-2 font-label text-[12px] sm:text-label-md text-center transition-colors duration-150 ${
+                  className={`flex-1 min-w-0 min-h-[clamp(40px,10.5vw,46px)] px-[clamp(8px,2.8vw,14px)] py-[clamp(5px,1.5vw,8px)] rounded-xl border flex items-center justify-center gap-[clamp(6px,1.8vw,10px)] font-label text-[clamp(11.5px,3.2vw,14px)] font-medium text-center transition-colors duration-150 ${
                     focusedInfoNotice
                       ? focusedInfoNotice.tone === 'warning'
                         ? 'bg-[#FCECE7] border-[#D98878]/80 text-[#7A2016]'
@@ -1394,16 +1397,16 @@ export function MatchLayout({
                       : 'bg-surface/80 border-line/70 text-ink-2/85'
                   }`}
                 >
-                  <div className="flex items-center justify-center gap-1.5 min-w-0 flex-1">
+                  <div className="flex items-center justify-center gap-[clamp(5px,1.6vw,8px)] min-w-0 flex-1">
                     {focusedInfoNotice?.icon && (
                       <span
-                        className="material-symbols-outlined text-[15px] shrink-0 opacity-80"
+                        className="material-symbols-outlined text-[clamp(14px,3.8vw,17px)] shrink-0 opacity-80"
                         aria-hidden="true"
                       >
                         {focusedInfoNotice.icon}
                       </span>
                     )}
-                    <span className="line-clamp-2 leading-tight tabular-nums">
+                    <span className="line-clamp-2 leading-[1.35] [text-wrap:balance] break-words tabular-nums">
                       {focusedInfoNotice ? focusedInfoNotice.text : t('match.defaultStatus')}
                     </span>
                   </div>
@@ -1435,13 +1438,13 @@ export function MatchLayout({
                   aria-label={t('match.menu')}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
-                  className={`h-[38px] sm:h-[42px] px-3 sm:px-3.5 rounded-xl border font-label text-label-sm sm:text-label-md font-bold inline-flex items-center gap-1 shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap ${
+                  className={`h-[clamp(40px,10.5vw,46px)] px-[clamp(9px,2.8vw,14px)] rounded-xl border font-label text-[clamp(11.5px,3.1vw,14px)] font-bold inline-flex items-center gap-[clamp(2px,0.8vw,4px)] shadow-md active:scale-95 transition-all cursor-pointer whitespace-nowrap ${
                     menuOpen
                       ? 'bg-[#1D1209] border-[#F0C870] text-[#FFF4D6] ring-2 ring-[#E0B25A]/45'
                       : 'btn-imperial-walnut border-[#E2B969]/80 hover:brightness-110'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  <span className="material-symbols-outlined text-[clamp(17px,4.6vw,20px)]" aria-hidden="true">
                     more_vert
                   </span>
                   <span>{t('match.menuShort')}</span>

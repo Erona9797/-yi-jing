@@ -5,7 +5,7 @@ import { getBaseBadgeId } from '../utils/badgeSystem';
 interface MedalArtProps {
   badgeId: string;
   tier: MedalVisualTier;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'fluid';
   className?: string;
 }
 
@@ -14,6 +14,7 @@ const SIZE_CLASSES: Record<NonNullable<MedalArtProps['size']>, string> = {
   md: 'w-[78px] h-[86px] sm:w-[86px] sm:h-[94px]',
   lg: 'w-[146px] h-[160px]',
   xl: 'w-[214px] h-[234px]',
+  fluid: 'w-full h-full',
 };
 
 interface TierPalette {
@@ -1018,7 +1019,7 @@ export function MedalArt({ badgeId, tier, size = 'md', className = '' }: MedalAr
   const isSilver = tier === 'silver';
   const isBronze = tier === 'bronze';
   const isAnimatedTier = isGold || isSilver;
-  const showRichFX = size !== 'sm';
+  const showRichFX = size !== 'sm' && size !== 'fluid';
 
   return (
     <svg
