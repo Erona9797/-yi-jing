@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatedModal } from '../components/AnimatedOverlay';
 import { BrandLogo } from '../components/BrandLogo';
+import { GameLoreCard } from '../components/GameLoreCard';
 import { useAuth } from '../contexts/AuthContext';
 import { GAME_ORDER } from '../data/initialData';
 import { GENDER_OPTIONS, NATIONALITY_CODES } from '../data/profileOptions';
@@ -29,11 +30,16 @@ export function AuthLoadingSplash({
 }) {
   return (
     <div className="min-h-[100dvh] w-full bg-gradient-to-b from-[#23170E] via-[#171009] to-[#0E0905] text-[#FAF0DD] flex flex-col items-center justify-center p-6">
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-4 w-full max-w-sm">
         <BrandLogo size="xl" customSrc={customLogoUrl} />
         <span className="font-serif text-[26px] font-bold tracking-[0.22em] text-[#F9EBD0]">
           {siteName}
         </span>
+        <GameLoreCard
+          variant="obsidian"
+          context="waiting"
+          className="w-full mt-3"
+        />
       </div>
     </div>
   );

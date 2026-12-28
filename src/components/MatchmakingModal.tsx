@@ -18,6 +18,7 @@ import {
 import { MiniTierMedal } from './MedalArt';
 import { ResilientImage } from './ResilientImage';
 import { AnimatedModal } from './AnimatedOverlay';
+import { GameLoreCard } from './GameLoreCard';
 import { preloadImage } from '../utils/imagePreloader';
 import { useBackHandler } from '../utils/mobileBackNav';
 
@@ -316,7 +317,7 @@ export function MatchmakingModal({
     <AnimatedModal
       open={open}
       backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-[#120A05]/75 backdrop-blur-sm p-4"
-      cardClassName="w-full max-w-md imperial-card rounded-3xl overflow-hidden shadow-2xl border border-[#D4A857]/65"
+      cardClassName="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain imperial-card rounded-3xl shadow-2xl border border-[#D4A857]/65"
       role="dialog"
       ariaLabelledBy="matchmaking-modal-title"
     >
@@ -517,6 +518,13 @@ export function MatchmakingModal({
                   : t('matchmaking.searchingHint')}
               </p>
             </div>
+
+            {/* Single-sentence game origin / rule-trivia strip while waiting */}
+            <GameLoreCard
+              gameType={gameType}
+              context="waiting"
+              refreshKey={`${open}-${gameType}-${retryNonce}`}
+            />
 
             {!matchedOpponent && (
               <button

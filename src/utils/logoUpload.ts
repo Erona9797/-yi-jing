@@ -338,5 +338,92 @@ export async function exportPublishLogoBlob(
   return { blob: fallback, ext: 'jpg', sizeKb: Math.max(1, Math.round(fallback.size / 1024)) };
 }
 
+const POLL_PHOTO_MAX_DIM = 1080;
+const POLL_PHOTO_FALLBACK_DIM = 800;
+const POLL_PHOTO_TARGET_CHARS = 195_000;
+const POLL_PHOTO_HARD_CHARS = 260_000;
+
+function encodePollPhotoCanvas(canvas: HTMLCanvasElement): string {
+  const probeWebp = canvas.toDataURL('image/webp', 0.84);
+  const supportsWebp = probeWebp.startsWith('data:image/webp');
+
+  if (supportsWebp) {
+    if (probeWebp.length <= POLL_PHOTO_TARGET_CHARS) return probeWebp;
+    for (const q of [0.74, 0.64, 0.54, 0.45]) {
+      const candidate = canvas.toDataURL('image/webp', q);
+      if (candidate.length <= POLL_PHOTO_TARGET_CHARS) return candidate;
+    }
+    const lowWebp = canvas.toDataURL('image/webp', 0.4);
+    if (lowWebp.length <= POLL_PHOTO_HARD_CHARS) return lowWebp;
+  }
+
+  for (const q of [0.84, 0.72, 0.6, 0.5, 0.42]) {
+    const candidate = canvas.toDataURL('image/jpeg', q);
+    if (candidate.length <= POLL_PHOTO_TARGET_CHARS) return candidate;
+  }
+  return canvas.toDataURL('image/jpeg', 0.36);
+}
+
+function drawAspectFitCanvas(img: HTMLImageElement, maxDim: number): HTMLCanvasElement | null {
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  if (!srcW || !srcH) return null;
+
+  const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+  const targetW = Math.max(1, Math.round(srcW * scale));
+  const targetH = Math.max(1, Math.round(srcH * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.fillStyle = '#F7F1E5';
+  ctx.fillRect(0, 0, targetW, targetH);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, targetW, targetH);
+  return canvas;
+}
+
+/**
+ * Compresses an admin-attached poll reference photo/screenshot while preserving full aspect ratio
+ * so text and UI details remain sharp while staying well below Firestore document size limits.
+ */
+export async function processPollPhotoFile(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('請選擇圖片檔案（PNG、JPG、WebP）');
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    throw new Error('圖片檔案過大，請選擇 12MB 以內的圖片');
+  }
+
+  const rawDataUrl = await readFileAsDataUrl(file);
+  const img = await loadImage(rawDataUrl);
+
+  const primaryCanvas = drawAspectFitCanvas(img, POLL_PHOTO_MAX_DIM);
+  if (!primaryCanvas) {
+    throw new Error('無法讀取圖片尺寸');
+  }
+
+  const primaryEncoded = encodePollPhotoCanvas(primaryCanvas);
+  if (primaryEncoded.length <= POLL_PHOTO_HARD_CHARS) {
+    return primaryEncoded;
+  }
+
+  const fallbackCanvas = drawAspectFitCanvas(img, POLL_PHOTO_FALLBACK_DIM);
+  if (!fallbackCanvas) {
+    throw new Error('圖片壓縮失敗，請換一張較小的圖片');
+  }
+
+  const fallbackEncoded = encodePollPhotoCanvas(fallbackCanvas);
+  if (fallbackEncoded.length > POLL_PHOTO_HARD_CHARS) {
+    throw new Error('圖片解析度過高，請換一張較精簡的截圖或照片');
+  }
+  return fallbackEncoded;
+}
+
+
 
 

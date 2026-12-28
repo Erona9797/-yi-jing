@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AdminPollsPanel } from '../components/AdminPollsPanel';
 import { BrandLogo } from '../components/BrandLogo';
 import { ResilientImage } from '../components/ResilientImage';
 import { useAuth } from '../contexts/AuthContext';
@@ -15,8 +16,12 @@ import {
   fetchAllPlayersForAdmin,
   updateFeedbackByAdmin,
 } from '../services/feedbackService';
+import {
+  fetchTotalRegisteredUsersCount,
+  subscribeAllPollsForAdmin,
+} from '../services/pollService';
 import { DEFAULT_SITE_CONFIG } from '../services/siteConfigService';
-import { isPlayerRecentlyOnline } from '../services/socialService';
+import { isPermissionDeniedError, isPlayerRecentlyOnline } from '../services/socialService';
 import type {
   BoardTheme,
   FeedbackItem,
@@ -24,6 +29,7 @@ import type {
   GameType,
   PublicPlayerProfile,
   SiteConfig,
+  SitePoll,
 } from '../types';
 import { exportPublishLogoBlob, processLogoFile } from '../utils/logoUpload';
 
@@ -36,7 +42,7 @@ interface AdminScreenProps {
   onSaveSiteConfig: (next: SiteConfig) => Promise<boolean>;
 }
 
-type AdminTab = 'feedback' | 'site' | 'players';
+type AdminTab = 'feedback' | 'polls' | 'site' | 'players';
 
 const BOARD_THEME_OPTIONS: { id: BoardTheme; swatch: string }[] = [
   { id: 'rosewood', swatch: '#DFC29A' },
@@ -87,16 +93,51 @@ export function AdminScreen({
   const [purgeResult, setPurgeResult] = useState<AdminPurgeResult | null>(null);
   const [purgeError, setPurgeError] = useState<string | null>(null);
   const [copiedUid, setCopiedUid] = useState<string | null>(null);
+  // Polls & total registered users state
+  const [adminPolls, setAdminPolls] = useState<SitePoll[]>([]);
+  const [adminPollsError, setAdminPollsError] = useState<string | null>(null);
+  const [totalUsersCount, setTotalUsersCount] = useState<number | null>(null);
+  const [usersCountLoading, setUsersCountLoading] = useState(false);
+
   const authConsoleUrl = useMemo(() => getFirebaseAuthUsersConsoleUrl(), []);
 
   useEffect(() => {
     setDraft(siteConfig);
   }, [siteConfig]);
 
+  const refreshTotalUsersCount = async () => {
+    setUsersCountLoading(true);
+    const count = await fetchTotalRegisteredUsersCount();
+    if (count !== null) {
+      setTotalUsersCount(count);
+    }
+    setUsersCountLoading(false);
+  };
+
+  useEffect(() => {
+    void refreshTotalUsersCount();
+    return subscribeAllPollsForAdmin(
+      (list) => {
+        setAdminPolls(list);
+        setAdminPollsError(null);
+      },
+      (err) => {
+        if (isPermissionDeniedError(err)) {
+          setAdminPollsError(
+            '權限不足：請先將最新版 firestore.rules（含 polls 規則）發布至 Firebase Console。'
+          );
+        } else {
+          setAdminPollsError('無法載入投票列表，請稍後再試。');
+        }
+      }
+    );
+  }, []);
+
   const loadPlayers = async () => {
     setPlayersLoading(true);
     const list = await fetchAllPlayersForAdmin();
     setPlayers(list);
+    setTotalUsersCount((prev) => (prev === null || list.length > prev ? list.length : prev));
     setPlayersLoading(false);
   };
 
@@ -105,6 +146,11 @@ export function AdminScreen({
       void loadPlayers();
     }
   }, [activeTab]);
+
+  const activePollsCount = useMemo(
+    () => adminPolls.filter((p) => p.status === 'active').length,
+    [adminPolls]
+  );
 
   const previewBrand = getLocalizedSiteBrand(t, draft);
 
@@ -363,7 +409,15 @@ export function AdminScreen({
         </div>
 
         {/* Summary Counters */}
-        <div className="grid grid-cols-3 gap-2 shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+          <div className="rounded-xl bg-white/8 border border-[#E9C479]/30 px-3 py-2 text-center">
+            <div className="font-headline text-title-md text-[#FCE2A6] tabular-nums">
+              {totalUsersCount !== null ? totalUsersCount : '—'}
+            </div>
+            <div className="font-label text-[11px] text-[#DFC89E] whitespace-nowrap">
+              全站總用戶
+            </div>
+          </div>
           <div className="rounded-xl bg-white/8 border border-[#E9C479]/30 px-3 py-2 text-center">
             <div className="font-headline text-title-md text-[#FCE2A6] tabular-nums">
               {openCount}
@@ -374,10 +428,10 @@ export function AdminScreen({
           </div>
           <div className="rounded-xl bg-white/8 border border-[#E9C479]/30 px-3 py-2 text-center">
             <div className="font-headline text-title-md text-[#FFF6DE] tabular-nums">
-              {feedbackItems.length}
+              {activePollsCount}
             </div>
             <div className="font-label text-[11px] text-[#DFC89E] whitespace-nowrap">
-              {t('admin.kpiTotalFeedback')}
+              進行中投票
             </div>
           </div>
           <div className="rounded-xl bg-white/8 border border-[#E9C479]/30 px-3 py-2 text-center">
@@ -409,10 +463,10 @@ export function AdminScreen({
         </section>
       )}
 
-      {/* 3-Tab Admin Workspace Switcher */}
+      {/* 4-Tab Admin Workspace Switcher */}
       <nav
         aria-label={t('admin.title')}
-        className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl imperial-card"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl imperial-card"
       >
         {(
           [
@@ -421,18 +475,28 @@ export function AdminScreen({
               icon: 'inbox',
               label: t('admin.tabFeedback'),
               badge: openCount,
+              badgeTone: 'danger' as const,
+            },
+            {
+              id: 'polls' as AdminTab,
+              icon: 'how_to_vote',
+              label: '投票管理',
+              badge: activePollsCount,
+              badgeTone: 'live' as const,
             },
             {
               id: 'site' as AdminTab,
               icon: 'tune',
               label: t('admin.tabSite'),
               badge: 0,
+              badgeTone: 'danger' as const,
             },
             {
               id: 'players' as AdminTab,
               icon: 'groups',
               label: t('admin.tabPlayers'),
               badge: 0,
+              badgeTone: 'danger' as const,
             },
           ] as const
         ).map((tab) => {
@@ -451,7 +515,11 @@ export function AdminScreen({
               <span className="material-symbols-outlined text-[18px] shrink-0">{tab.icon}</span>
               <span className="truncate">{tab.label}</span>
               {tab.badge > 0 && (
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold inline-flex items-center justify-center tabular-nums">
+                <span
+                  className={`min-w-[18px] h-[18px] px-1 rounded-full text-white text-[10px] font-bold inline-flex items-center justify-center tabular-nums ${
+                    tab.badgeTone === 'live' ? 'bg-emerald-600' : 'bg-danger'
+                  }`}
+                >
                   {tab.badge > 99 ? '99+' : tab.badge}
                 </span>
               )}
@@ -662,7 +730,20 @@ export function AdminScreen({
         </div>
       )}
 
-      {/* ==================== TAB 2: WEBSITE CONFIGURATION ==================== */}
+      {/* ==================== TAB 2: POLLS MANAGEMENT & LIVE RESULTS ==================== */}
+      {activeTab === 'polls' && (
+        <AdminPollsPanel
+          adminUid={user?.uid ?? 'admin'}
+          polls={adminPolls}
+          pollsError={adminPollsError}
+          totalUsersCount={totalUsersCount}
+          usersCountLoading={usersCountLoading}
+          onRefreshUsersCount={() => void refreshTotalUsersCount()}
+          formatTimestamp={formatTimestamp}
+        />
+      )}
+
+      {/* ==================== TAB 3: WEBSITE CONFIGURATION ==================== */}
       {activeTab === 'site' && (
         <div className="flex flex-col gap-5">
           {/* Publish / Reset Action Bar */}

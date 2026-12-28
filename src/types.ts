@@ -20,6 +20,7 @@ export type ActiveRoute =
   | 'game-profile'
   | 'cultivation'
   | 'spectate'
+  | 'poll'
   | 'match-xiangqi'
   | 'match-dark-chess'
   | 'match-go'
@@ -345,3 +346,28 @@ export interface FeedbackItem {
   createdAt: string;
   updatedAt: string;
 }
+
+export type PollStatus = 'active' | 'closed';
+
+export interface SitePoll {
+  id: string;
+  title: string;
+  description?: string;
+  imageUrls?: string[];
+  options: string[];
+  allowMultiple: boolean;
+  status: PollStatus;
+  createdByUid: string;
+  createdAt: string;
+  updatedAt: string;
+  closedAt?: string;
+}
+
+export interface PollVote {
+  uid: string;
+  pollId: string;
+  voterName: string;
+  optionIndices: number[];
+  createdAt: string;
+}
+

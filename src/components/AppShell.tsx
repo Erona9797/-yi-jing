@@ -12,6 +12,7 @@ interface AppShellProps {
   activeTab: NavTabId;
   onNavigate: (route: ActiveRoute) => void;
   header: ReactNode;
+  topBanner?: ReactNode;
   children: ReactNode;
   notificationsOpen: boolean;
   onCloseNotifications: () => void;
@@ -49,6 +50,7 @@ export function AppShell({
   activeTab,
   onNavigate,
   header,
+  topBanner,
   children,
   notificationsOpen,
   onCloseNotifications,
@@ -167,6 +169,7 @@ export function AppShell({
         <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-5xl mx-auto flex-1 flex flex-col">
           {header}
           <main className="flex-1 px-page-margin sm:px-5 md:px-6 pt-4 pb-8 sm:pt-6 sm:pb-12 flex flex-col gap-5 sm:gap-6">
+            {topBanner}
             {children}
           </main>
         </div>

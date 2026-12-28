@@ -17,6 +17,7 @@ import {
 import { ChessPieceDefs, ChessPieceG } from '../components/ChessPieceSvg';
 import { formatClock, getBoardWoodColors } from '../components/MatchChrome';
 import { HeaderActionIcon } from '../components/NavTabIcon';
+import { GameLoreCard } from '../components/GameLoreCard';
 import { ResilientImage } from '../components/ResilientImage';
 import { useBackHandler } from '../utils/mobileBackNav';
 import type { DemoPiece } from '../data/academyFullTypes';
@@ -647,13 +648,20 @@ export function SpectateScreen({
 
         {/* 10 Clean VS Matchup Cards: strictly "Player A / Rank VS Player B / Rank" */}
         {roomsLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {Array.from({ length: 10 }, (_, idx) => (
-              <div
-                key={`sk-${idx}`}
-                className="imperial-card rounded-2xl h-[92px] animate-pulse bg-surface-2/60"
-              />
-            ))}
+          <div className="flex flex-col gap-3">
+            <GameLoreCard
+              gameType={lobbyScope === 'current' ? gameType : undefined}
+              context="waiting"
+              refreshKey={`${lobbyScope}-${gameType}`}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {Array.from({ length: 10 }, (_, idx) => (
+                <div
+                  key={`sk-${idx}`}
+                  className="imperial-card rounded-2xl h-[92px] animate-pulse bg-surface-2/60"
+                />
+              ))}
+            </div>
           </div>
         ) : (
           <section
@@ -1146,24 +1154,35 @@ export function SpectateScreen({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Return to 10-table lobby bar */}
-      <div className="imperial-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+      {/* Unified Room Top Bar: Back/Switch Table + Match Info + Play CTA */}
+      <div className="imperial-card rounded-2xl px-3 sm:px-3.5 py-2.5 flex items-center justify-between gap-2.5">
         <button
           type="button"
           onClick={handleLeaveRoom}
-          className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-2 border border-line text-ink hover:bg-primary-soft/60 font-label text-label-md transition-colors cursor-pointer"
+          className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-2 border border-line text-ink hover:bg-primary-soft/60 font-label text-label-sm sm:text-label-md transition-colors cursor-pointer shrink-0"
         >
           <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-          <span>{t('spectate.backToLobby')}</span>
+          <span>{t('spectate.switchTable')}</span>
         </button>
 
-        <div className="flex items-center gap-2.5 font-label text-caption text-ink-2 tabular-nums min-w-0">
+        <div className="flex items-center gap-2 font-label text-caption text-ink-2 tabular-nums min-w-0">
           <span className="truncate text-ink font-semibold">{activeGameName}</span>
           <span aria-hidden="true">·</span>
           <span className="shrink-0 text-gold-deep">
             {t('spectate.viewersCount', { count: liveViewers })}
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={onStartMatch}
+          className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-xl btn-imperial-gold font-label text-label-sm sm:text-label-md active:scale-[0.98] transition-all cursor-pointer shrink-0"
+        >
+          <span className="material-symbols-outlined material-symbols-filled text-[17px]">
+            play_arrow
+          </span>
+          <span className="truncate">{t('spectate.playMyOwn')}</span>
+        </button>
       </div>
 
       {/* Main Broadcast Workspace */}
@@ -1232,29 +1251,6 @@ export function SpectateScreen({
               {formatClock(topClockSec)}
             </span>
           </div>
-
-          {/* Local History Rewind Banner (only visible when inspecting an earlier move while live play continues) */}
-          {!isViewingLive && (
-            <div className="rounded-xl border border-[#D49D43] bg-[#FDF3DC] px-3 py-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 min-w-0 font-label text-caption text-[#7A4908]">
-                <span className="material-symbols-outlined text-[16px] shrink-0">history</span>
-                <span className="truncate font-semibold">
-                  {t('spectate.reviewingPly', {
-                    viewPly: effectiveViewPly,
-                    livePly: match.ply,
-                  })}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setViewPly(null)}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg btn-imperial-walnut font-label text-[11px] shrink-0 inline-flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
-              >
-                <span className="material-symbols-outlined text-[14px]">fast_forward</span>
-                <span>{t('spectate.backToLive')}</span>
-              </button>
-            </div>
-          )}
 
           {/* Live Advantage Bar (Mobile Horizontal) */}
           <div className="sm:hidden flex flex-col gap-1 px-1">
@@ -1734,99 +1730,54 @@ export function SpectateScreen({
           </div>
         </div>
 
-        {/* Right: Live Status & Read-Only Move History Inspection */}
-        <aside className="lg:col-span-5 flex flex-col gap-4">
-          {/* Live Match Status Card (strictly read-only: no pause, speed, or restart controls) */}
-          <div className="imperial-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5">
+        {/* Right: Unified Live Status & Read-Only Move History Card */}
+        <aside className="lg:col-span-5">
+          <div className="imperial-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            {/* Situation Header */}
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-line">
               <span className="font-title text-title-md text-ink truncate">
                 {advantage.label}
               </span>
               <span className="font-label text-caption text-ink-2 tabular-nums shrink-0">
-                {scoreSummary}
+                {scoreSummary} · {t('spectate.totalPlies', { count: match.logs.length })}
               </span>
             </div>
 
-            {!isViewingLive ? (
-              <div
-                role="status"
-                className="rounded-xl border border-[#D49D43] bg-[#FDF3DC] px-3.5 py-2.5 flex items-center justify-between gap-2.5"
-              >
-                <div className="flex flex-col gap-0.5 min-w-0">
-                  <span className="font-label text-label-md font-semibold text-[#7A4908] leading-snug">
-                    {t('spectate.reviewingPly', {
-                      viewPly: effectiveViewPly,
-                      livePly: match.ply,
-                    })}
-                  </span>
-                  <span className="font-body text-caption text-[#8C5E1A] truncate">
-                    {displayedMatch.statusText}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setViewPly(null)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg btn-imperial-walnut font-label text-caption shrink-0 inline-flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
-                >
-                  <span className="material-symbols-outlined text-[15px]">fast_forward</span>
-                  <span>{t('spectate.backToLive')}</span>
-                </button>
-              </div>
-            ) : (
-              <div
-                role="status"
-                className={`min-h-[48px] rounded-xl border px-3.5 py-2 flex items-center justify-between gap-2 font-body text-body-sm ${
-                  match.finished
-                    ? 'bg-[#FBF3E0] border-[#D7B26A] text-[#5B3607]'
-                    : 'bg-primary-soft/45 border-line text-ink'
-                }`}
-              >
-                <span className="leading-snug">{match.statusText}</span>
-                <span className="font-label text-caption text-ink-2 shrink-0 tabular-nums">
-                  {t('spectate.plyCount', { ply: match.ply })}
+            {/* Single Unified Status Line (shows live status OR read-only rewind position, no duplicate button) */}
+            <div
+              role="status"
+              className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 font-body text-body-sm ${
+                !isViewingLive
+                  ? 'border-[#D49D43] bg-[#FDF3DC] text-[#7A4908]'
+                  : match.finished
+                  ? 'bg-[#FBF3E0] border-[#D7B26A] text-[#5B3607]'
+                  : 'bg-primary-soft/45 border-line text-ink'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                {!isViewingLive && (
+                  <span className="material-symbols-outlined text-[16px] shrink-0">history</span>
+                )}
+                <span className="leading-snug truncate">
+                  {!isViewingLive
+                    ? t('spectate.reviewingPly', {
+                        viewPly: effectiveViewPly,
+                        livePly: match.ply,
+                      })
+                    : match.statusText}
                 </span>
               </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-line">
-              <button
-                type="button"
-                onClick={handleLeaveRoom}
-                className="min-h-[44px] py-2.5 px-3 rounded-xl bg-surface-2 border border-line text-ink hover:bg-primary-soft/60 font-label text-label-md inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">swap_horiz</span>
-                <span className="truncate">{t('spectate.switchTable')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={onStartMatch}
-                className="min-h-[44px] py-2.5 px-3 rounded-xl btn-imperial-gold font-label text-label-md inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <span className="material-symbols-outlined material-symbols-filled text-[18px]">
-                  play_arrow
-                </span>
-                <span className="truncate">{t('spectate.playMyOwn')}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Clickable Live Move Notation Card + Local History Scrub Bar */}
-          <div className="imperial-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex flex-col min-w-0">
-                <h3 className="font-headline text-title-md text-ink">{t('spectate.liveLog')}</h3>
-                <span className="font-body text-[11px] text-ink-2 truncate">
-                  {t('spectate.clickLogHint')}
-                </span>
-              </div>
-              <span className="font-label text-caption text-gold-deep tabular-nums shrink-0">
-                {t('spectate.totalPlies', { count: match.logs.length })}
+              <span className="font-label text-caption opacity-80 shrink-0 tabular-nums">
+                {!isViewingLive
+                  ? displayedMatch.statusText
+                  : t('spectate.plyCount', { ply: match.ply })}
               </span>
             </div>
 
+            {/* Clickable Live Move Notation List */}
             <div
               ref={logContainerRef}
-              className="h-[240px] overflow-y-auto overscroll-contain rounded-xl bg-background/80 border border-line px-2.5 pt-2.5 pb-6 flex flex-col gap-1.5"
+              className="h-[260px] overflow-y-auto overscroll-contain rounded-xl bg-background/80 border border-line px-2.5 pt-2.5 pb-6 flex flex-col gap-1.5"
             >
               {match.logs.length === 0 ? (
                 <div className="h-full flex items-center justify-center font-body text-body-md text-ink-2">
@@ -1878,8 +1829,8 @@ export function SpectateScreen({
               )}
             </div>
 
-            {/* Local-Only History Scrub Controls (only rewinds your view; live players keep playing) */}
-            <div className="grid grid-cols-4 gap-1.5 pt-1">
+            {/* Single Local History Scrub Bar (contains the ONE and ONLY "回到現一步" button) */}
+            <div className="grid grid-cols-4 gap-1.5 pt-0.5">
               <button
                 type="button"
                 disabled={effectiveViewPly <= 0}

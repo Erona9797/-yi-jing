@@ -10,6 +10,7 @@ import {
 } from './components/AnimatedOverlay';
 import { AppShell } from './components/AppShell';
 import { IncomingRematchBanner } from './components/IncomingRematchBanner';
+import { LobbyPollBanner } from './components/LobbyPollBanner';
 import { MatchmakingModal } from './components/MatchmakingModal';
 import { HeaderActionIcon, NavTabIcon, type NavIconId } from './components/NavTabIcon';
 import {
@@ -54,12 +55,18 @@ import {
   type LegalPageSlug,
 } from './screens/LegalPageScreen';
 import { LobbyHeader, LobbyScreen } from './screens/LobbyScreen';
+import { PollVoteHeader, PollVoteScreen } from './screens/PollVoteScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SocialScreen, type SocialTab } from './screens/SocialScreen';
 import { SpectateHeader, SpectateScreen } from './screens/SpectateScreen';
 import { AuthLoadingSplash, WelcomeScreen } from './screens/WelcomeScreen';
 import { subscribeAllFeedback } from './services/feedbackService';
+import {
+  hasUserVotedOnPoll,
+  isLocallyMarkedPollVoted,
+  subscribeActivePolls,
+} from './services/pollService';
 import {
   fetchGlobalSiteConfig,
   loadLocalSiteConfig,
@@ -128,6 +135,7 @@ import type {
   MatchRecord,
   PublicPlayerProfile,
   SiteConfig,
+  SitePoll,
 } from './types';
 
 function SimpleTitleHeader({
@@ -245,6 +253,7 @@ const ROUTE_LABEL_MAP: Record<ActiveRoute, string> = {
   'game-profile': '段位與勳章',
   spectate: '現場觀戰',
   cultivation: '潛修閣',
+  poll: '意見投票',
   'match-xiangqi': '中國象棋對戰',
   'match-dark-chess': '暗棋對戰',
   'match-go': '圍棋對戰',
@@ -309,6 +318,11 @@ export default function App() {
   const [siteConfigError, setSiteConfigError] = useState<string | null>(null);
   const [adminFeedbackItems, setAdminFeedbackItems] = useState<FeedbackItem[]>([]);
   const [adminFeedbackError, setAdminFeedbackError] = useState<string | null>(null);
+  const [activePolls, setActivePolls] = useState<SitePoll[]>([]);
+  const [votedPollIds, setVotedPollIds] = useState<Record<string, boolean>>({});
+  const [checkedPollIds, setCheckedPollIds] = useState<Record<string, boolean>>({});
+  const [revealedPollIds, setRevealedPollIds] = useState<Record<string, boolean>>({});
+  const [activePollId, setActivePollId] = useState<string | null>(null);
 
   const [route, setRoute] = useState<ActiveRoute>('lobby');
   const [selectedGame, setSelectedGame] = useState<GameType>('xiangqi');
@@ -638,6 +652,89 @@ export default function App() {
       }
     );
   }, [user, isAdmin]);
+
+  // Subscribe to currently active sitewide polls for signed-in users (shown ONLY when returning to Lobby)
+  useEffect(() => {
+    const uid = user?.uid;
+    if (!uid) {
+      setActivePolls([]);
+      setVotedPollIds({});
+      setCheckedPollIds({});
+      setRevealedPollIds({});
+      setActivePollId(null);
+      return;
+    }
+    return subscribeActivePolls(
+      (polls) => {
+        setActivePolls(polls);
+      },
+      () => {
+        // Silently ignore if polls rules are not yet published or temporarily offline
+      }
+    );
+  }, [user?.uid]);
+
+  // Verify whether the signed-in user has already voted on each active poll (1 read per unseen poll)
+  useEffect(() => {
+    const uid = user?.uid;
+    if (!uid || activePolls.length === 0) return;
+
+    const unchecked = activePolls.filter((poll) => !checkedPollIds[poll.id]);
+    if (unchecked.length === 0) return;
+
+    let cancelled = false;
+    for (const poll of unchecked) {
+      if (isLocallyMarkedPollVoted(uid, poll.id)) {
+        setVotedPollIds((prev) => ({ ...prev, [poll.id]: true }));
+        setCheckedPollIds((prev) => ({ ...prev, [poll.id]: true }));
+        continue;
+      }
+      void hasUserVotedOnPoll(poll.id, uid).then((alreadyVoted) => {
+        if (cancelled) return;
+        if (alreadyVoted) {
+          setVotedPollIds((prev) => ({ ...prev, [poll.id]: true }));
+        }
+        setCheckedPollIds((prev) => ({ ...prev, [poll.id]: true }));
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid, activePolls, checkedPollIds]);
+
+  // Trigger poll visibility once the user visits/returns to Lobby (not during a match/matchmaking).
+  // Once revealed, the top banner stays persistently visible across ALL non-match screens until voted.
+  useEffect(() => {
+    if (!user?.uid) return;
+    if (route !== 'lobby') return;
+    if (matchmakingGame !== null) return;
+    if (activeOnlineMatch && !activeOnlineMatch.finished) return;
+
+    const toReveal = activePolls.filter(
+      (poll) =>
+        checkedPollIds[poll.id] === true &&
+        !votedPollIds[poll.id] &&
+        !revealedPollIds[poll.id]
+    );
+    if (toReveal.length === 0) return;
+
+    setRevealedPollIds((prev) => {
+      const next = { ...prev };
+      for (const p of toReveal) {
+        next[p.id] = true;
+      }
+      return next;
+    });
+  }, [
+    user?.uid,
+    route,
+    matchmakingGame,
+    activeOnlineMatch,
+    activePolls,
+    checkedPollIds,
+    votedPollIds,
+    revealedPollIds,
+  ]);
 
   // Guard admin route if user is not admin, and reset route when signed out
   useEffect(() => {
@@ -2109,6 +2206,14 @@ export default function App() {
         onOpenNotifications={handleOpenNotifications}
         onNavigateSettings={() => navigate('settings')}
       />
+    ) : route === 'poll' ? (
+      <PollVoteHeader
+        onBack={() => {
+          const stack = navHistoryRef.current;
+          const prev = stack[stack.length - 1];
+          navigateBackTo(prev ? prev.route : 'lobby');
+        }}
+      />
     ) : (
       <GameReviewHeader
         onBack={() => navigateBackTo(returnRoute)}
@@ -2172,6 +2277,35 @@ export default function App() {
         }
       : null;
 
+  const pendingRevealedPolls = activePolls.filter(
+    (poll) =>
+      checkedPollIds[poll.id] === true &&
+      !votedPollIds[poll.id] &&
+      revealedPollIds[poll.id] === true
+  );
+  const persistentBannerPoll: SitePoll | null =
+    route !== 'poll' &&
+    !isViewingAnyMatch &&
+    matchmakingGame === null &&
+    !(activeOnlineMatch && !activeOnlineMatch.finished)
+      ? pendingRevealedPolls[0] ?? null
+      : null;
+  const selectedPollForVote: SitePoll | null =
+    (activePollId ? activePolls.find((p) => p.id === activePollId) : null) ??
+    pendingRevealedPolls[0] ??
+    null;
+
+  const handleOpenPollPage = (poll: SitePoll) => {
+    setActivePollId(poll.id);
+    navigate('poll');
+  };
+
+  const handleLeavePollPage = () => {
+    const stack = navHistoryRef.current;
+    const prev = stack[stack.length - 1];
+    navigateBackTo(prev ? prev.route : 'lobby');
+  };
+
   return (
     <MotionConfig reducedMotion="user">
     <RematchContext.Provider value={{ outgoingRematch }}>
@@ -2210,6 +2344,13 @@ export default function App() {
         activeTab={activeTab}
         onNavigate={navigate}
         header={headerNode}
+        topBanner={
+          <LobbyPollBanner
+            poll={persistentBannerPoll}
+            pendingCount={pendingRevealedPolls.length}
+            onGoToVote={handleOpenPollPage}
+          />
+        }
         notificationsOpen={notificationsOpen}
         onCloseNotifications={() => setNotificationsOpen(false)}
         notifications={notifications}
@@ -2230,6 +2371,19 @@ export default function App() {
             activeMatch={activeMatchResumeInfo}
             onResumeActiveMatch={handleResumeActiveMatch}
             onOpenGameHub={handleOpenGameHub}
+          />
+        )}
+        {route === 'poll' && (
+          <PollVoteScreen
+            poll={selectedPollForVote}
+            alreadyVoted={Boolean(selectedPollForVote && votedPollIds[selectedPollForVote.id])}
+            userUid={user.uid}
+            userName={profile.name}
+            onVoted={(pollId) => {
+              setVotedPollIds((prev) => ({ ...prev, [pollId]: true }));
+              setCheckedPollIds((prev) => ({ ...prev, [pollId]: true }));
+            }}
+            onBackToLobby={handleLeavePollPage}
           />
         )}
         {route === 'game-hub' && (

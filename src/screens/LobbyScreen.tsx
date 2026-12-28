@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { AnimatedModal } from '../components/AnimatedOverlay';
 import { GAME_META } from '../data/initialData';
 import { getLocalizedRankTitle, getLocalizedSiteBrand } from '../i18n/gameTerms';
-import type { ActiveRoute, GameProfileStats, GameType, SiteConfig, UserProfile } from '../types';
+import type {
+  ActiveRoute,
+  GameProfileStats,
+  GameType,
+  SiteConfig,
+  UserProfile,
+} from '../types';
 import {
   ActiveMatchResumeCard,
   type ActiveMatchResumeInfo,

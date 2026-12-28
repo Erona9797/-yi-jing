@@ -35,6 +35,7 @@ import {
   CENTER_CARD_MOTION,
   OVERLAY_EASE,
 } from './AnimatedOverlay';
+import { GameLoreCard } from './GameLoreCard';
 import { MiniTierMedal } from './MedalArt';
 import { ResilientImage } from './ResilientImage';
 
@@ -546,13 +547,6 @@ export function MatchResultModal({
       ? 'text-[#16A34A]'
       : 'text-[#B45309]';
 
-  const quoteText =
-    result === 'win'
-      ? t('match.quoteWin')
-      : result === 'loss'
-      ? t('match.quoteLoss')
-      : t('match.quoteDraw');
-
   const signedDelta = eloDelta > 0 ? `+${eloDelta}` : String(eloDelta);
   const resolvedOppRankLabel =
     opponent && oppNewElo !== null
@@ -573,7 +567,7 @@ export function MatchResultModal({
       open={open}
       backdropClassName="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#140D07]/60 backdrop-blur-xs"
       scrollWrapperClassName="min-h-full flex items-center justify-center p-4 py-8"
-      cardClassName="relative w-full max-w-[390px] imperial-card rounded-[28px] px-6 pt-7 pb-8 shadow-[0_24px_60px_rgba(24,14,6,0.42)] flex flex-col gap-5 max-h-[90dvh] overflow-y-auto overscroll-contain"
+      cardClassName="relative w-full max-w-[410px] imperial-card rounded-[28px] px-5 sm:px-6 pt-6 pb-7 shadow-[0_24px_60px_rgba(24,14,6,0.42)] flex flex-col gap-4 max-h-[90dvh] overflow-y-auto overscroll-contain"
       role="dialog"
       ariaLabelledBy="match-result-title"
     >
@@ -641,9 +635,13 @@ export function MatchResultModal({
             >
               {title}
             </h2>
-            <p className="font-serif italic text-[14px] text-ink-2 mt-0.5">
-              {quoteText}
-            </p>
+            <GameLoreCard
+              gameType={gameType}
+              context={result}
+              variant="inline"
+              refreshKey={`${open}-${gameType ?? 'any'}-${result}-${postMatchElo ?? ''}-${eloDelta}`}
+              className="mt-0.5 px-2"
+            />
             {subtitle && (
               <p className="font-body text-[12.5px] text-ink-2/85 leading-snug">
                 {subtitle}

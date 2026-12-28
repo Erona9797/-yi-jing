@@ -719,6 +719,99 @@
         }
       },
       "required": ["uid", "name", "nameLower", "createdAt", "updatedAt"]
+    },
+    "SitePoll": {
+      "title": "SitePoll",
+      "description": "Administrator-published sitewide opinion poll displayed as a lobby popup notification to players who have not yet voted.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "Optional compressed reference photo data URLs (bounded <= 3, each <= 280000 chars) attached by the admin to illustrate the poll."
+        },
+        "options": {
+          "type": "array",
+          "description": "Selectable poll option labels (2..6 strings, each 1..60 chars)."
+        },
+        "allowMultiple": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "closed"]
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "closedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["id", "title", "options", "allowMultiple", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "PollVote": {
+      "title": "PollVote",
+      "description": "Single immutable user ballot for a sitewide poll, keyed by voter UID to enforce one vote per user per poll.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pollId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "voterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "optionIndices": {
+          "type": "array",
+          "description": "Selected option index list (1..6 non-negative integers)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "pollId", "voterName", "optionIndices", "createdAt"]
     }
   },
   "firestore": {
@@ -773,6 +866,14 @@
     "/usernames/{nameKey}": {
       "schema": { "$ref": "#/entities/UsernameReservation" },
       "description": "Globally unique nickname reservation index keyed by SHA-256 hex hash of normalized lowercase nickname; single-document get allowed for pre-signup uniqueness checks, list denied."
+    },
+    "/polls/{pollId}": {
+      "schema": { "$ref": "#/entities/SitePoll" },
+      "description": "Admin-managed sitewide polls; signed-in users can read active polls for lobby notifications, while only the verified admin can publish, close, reopen, or delete polls."
+    },
+    "/polls/{pollId}/votes/{voterUid}": {
+      "schema": { "$ref": "#/entities/PollVote" },
+      "description": "Per-user immutable poll ballots keyed by voter UID; users can read/create only their own ballot on active polls, and only the verified admin can list all ballots for live tallying."
     }
   }
 }

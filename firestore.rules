@@ -416,6 +416,80 @@ service cloud.firestore {
         && data.createdAt is string && data.createdAt.size() <= 64;
     }
 
+    function isValidPoll(data, pollId) {
+      return data.keys().hasAll([
+          'id',
+          'title',
+          'options',
+          'allowMultiple',
+          'status',
+          'createdByUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'description',
+          'imageUrls',
+          'options',
+          'allowMultiple',
+          'status',
+          'createdByUid',
+          'createdAt',
+          'updatedAt',
+          'closedAt'
+        ])
+        && data.id == pollId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && (!('description' in data) || (data.description is string && data.description.size() <= 300))
+        && (
+          !('imageUrls' in data)
+          || (
+            data.imageUrls is list
+            && data.imageUrls.size() <= 3
+            && (data.imageUrls.size() == 0 || (data.imageUrls[0] is string && data.imageUrls[0].size() <= 280000))
+          )
+        )
+        && data.options is list
+        && data.options.size() >= 2
+        && data.options.size() <= 6
+        && data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 60
+        && data.options[1] is string && data.options[1].size() >= 1 && data.options[1].size() <= 60
+        && data.allowMultiple is bool
+        && data.status in ['active', 'closed']
+        && isValidId(data.createdByUid)
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && (!('closedAt' in data) || (data.closedAt is string && data.closedAt.size() <= 64));
+    }
+
+    function isValidPollVote(data, pollId, voterUid) {
+      return data.keys().hasAll([
+          'uid',
+          'pollId',
+          'voterName',
+          'optionIndices',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'pollId',
+          'voterName',
+          'optionIndices',
+          'createdAt'
+        ])
+        && data.uid == voterUid
+        && data.pollId == pollId
+        && data.voterName is string && data.voterName.size() >= 1 && data.voterName.size() <= 40
+        && data.optionIndices is list
+        && data.optionIndices.size() >= 1
+        && data.optionIndices.size() <= 6
+        && data.optionIndices[0] is int
+        && data.optionIndices[0] >= 0
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
     function isValidFeedback(data, feedbackId) {
       return data.keys().hasAll([
           'id',
@@ -731,6 +805,54 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isValidId(nameKey)
         && (isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid));
+    }
+
+    // Admin-published sitewide polls & per-user immutable ballots
+    match /polls/{pollId} {
+      allow get: if isValidId(pollId)
+        && (isAdmin() || (isSignedIn() && resource.data.status == 'active'));
+      allow list: if isAdmin()
+        || (isSignedIn() && resource.data.status == 'active');
+      allow create: if isValidId(pollId)
+        && isAdmin()
+        && isValidPoll(request.resource.data, pollId)
+        && request.resource.data.createdByUid == request.auth.uid
+        && request.resource.data.status == 'active';
+      allow update: if isValidId(pollId)
+        && isAdmin()
+        && isValidPoll(request.resource.data, pollId)
+        && request.resource.data.createdByUid == resource.data.createdByUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.options == resource.data.options
+        && request.resource.data.allowMultiple == resource.data.allowMultiple
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'closedAt',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(pollId) && isAdmin();
+
+      match /votes/{voterUid} {
+        allow get: if isValidId(pollId)
+          && isValidId(voterUid)
+          && (isAdmin() || isOwner(voterUid));
+        allow list: if isValidId(pollId) && isAdmin();
+        allow create: if isValidId(pollId)
+          && isValidId(voterUid)
+          && isOwner(voterUid)
+          && isValidPollVote(request.resource.data, pollId, voterUid)
+          && exists(/databases/$(database)/documents/polls/$(pollId))
+          && get(/databases/$(database)/documents/polls/$(pollId)).data.status == 'active'
+          && request.resource.data.optionIndices[0] < get(/databases/$(database)/documents/polls/$(pollId)).data.options.size()
+          && (
+            get(/databases/$(database)/documents/polls/$(pollId)).data.allowMultiple == true
+            || request.resource.data.optionIndices.size() == 1
+          );
+        allow update: if false;
+        allow delete: if isValidId(pollId)
+          && isValidId(voterUid)
+          && isAdmin();
+      }
     }
   }
 }
