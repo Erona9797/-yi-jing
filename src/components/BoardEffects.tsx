@@ -1323,6 +1323,158 @@ export function CheckThreatHaloSvg({
 }
 
 /**
+ * Unified Go Atari (叫吃) danger highlight that wraps EVERY stone in an
+ * endangered 1-liberty group with connected crimson aura links and individual
+ * red warning rings, plus a single edge-aware group label ("叫吃·N子").
+ */
+export function GoAtariGroupHaloSvg({
+  stones,
+  prefix,
+  radius = 12.5,
+  label = '叫吃!',
+  showLabel = true,
+  boardWidth,
+  boardHeight,
+}: {
+  stones: { x: number; y: number; r: number; c: number }[];
+  prefix: string;
+  radius?: number;
+  label?: string;
+  showLabel?: boolean;
+  boardWidth?: number;
+  boardHeight?: number;
+}) {
+  if (stones.length === 0) return null;
+
+  // Deduplicated orthogonal neighbor links so connected stones form one unmistakable red region
+  const coordMap = new Map<string, { x: number; y: number; r: number; c: number }>();
+  for (const s of stones) {
+    coordMap.set(`${s.r}-${s.c}`, s);
+  }
+  const links: { x1: number; y1: number; x2: number; y2: number; key: string }[] = [];
+  for (const s of stones) {
+    const right = coordMap.get(`${s.r}-${s.c + 1}`);
+    if (right) {
+      links.push({ x1: s.x, y1: s.y, x2: right.x, y2: right.y, key: `h-${s.r}-${s.c}` });
+    }
+    const down = coordMap.get(`${s.r + 1}-${s.c}`);
+    if (down) {
+      links.push({ x1: s.x, y1: s.y, x2: down.x, y2: down.y, key: `v-${s.r}-${s.c}` });
+    }
+  }
+
+  // Pick a clean outer anchor for the single group badge (topmost stone, or bottommost if touching top edge)
+  const avgX = stones.reduce((sum, s) => sum + s.x, 0) / stones.length;
+  const minY = Math.min(...stones.map((s) => s.y));
+  const maxY = Math.max(...stones.map((s) => s.y));
+  const offsetY = radius + 12;
+  const preferBelow = minY - offsetY - 8 < 4;
+  const targetY = preferBelow ? maxY : minY;
+  const edgeStones = stones.filter((s) => Math.abs(s.y - targetY) < 0.5);
+  const anchor = edgeStones.reduce((best, cur) =>
+    Math.abs(cur.x - avgX) < Math.abs(best.x - avgX) ? cur : best
+  );
+
+  const displayLabel =
+    stones.length >= 2 && label === '叫吃!' ? `叫吃·${stones.length}子` : label;
+
+  return (
+    <g pointerEvents="none">
+      {/* 1. Continuous crimson danger glow linking the entire threatened group */}
+      <g className="animate-danger-beacon">
+        {links.map((lk) => (
+          <line
+            key={`glow-${lk.key}`}
+            x1={lk.x1}
+            y1={lk.y1}
+            x2={lk.x2}
+            y2={lk.y2}
+            stroke="#E62E25"
+            strokeOpacity="0.34"
+            strokeWidth={radius * 1.85}
+            strokeLinecap="round"
+          />
+        ))}
+        {stones.map((s) => (
+          <circle
+            key={`aura-${s.r}-${s.c}`}
+            cx={s.x}
+            cy={s.y}
+            r={radius + 4.2}
+            fill={`url(#${prefix}-vfx-crimson)`}
+            opacity="0.78"
+          />
+        ))}
+      </g>
+
+      {/* 2. Crisp red connector bridges between orthogonally adjacent stones */}
+      {links.map((lk) => (
+        <line
+          key={`bridge-${lk.key}`}
+          x1={lk.x1}
+          y1={lk.y1}
+          x2={lk.x2}
+          y2={lk.y2}
+          stroke="#E62E25"
+          strokeOpacity="0.82"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      ))}
+
+      {/* 3. Individual red warning rings on EVERY stone in the group */}
+      {stones.map((s) => (
+        <g key={`ring-${s.r}-${s.c}`} transform={`translate(${s.x}, ${s.y})`}>
+          <circle
+            cx="0"
+            cy="0"
+            r={radius + 1}
+            fill="#E62E25"
+            fillOpacity="0.16"
+          />
+          <circle
+            cx="0"
+            cy="0"
+            r={radius + 1.2}
+            fill="none"
+            stroke="#E62E25"
+            strokeWidth="2.4"
+            className="animate-danger-beacon"
+          />
+          <circle
+            cx="0"
+            cy="0"
+            r={radius + 3.2}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="1.2"
+            strokeOpacity="0.86"
+            strokeDasharray="4 3"
+          />
+        </g>
+      ))}
+
+      {/* 4. Single edge-safe group badge */}
+      {showLabel && displayLabel && (
+        <SvgSmartBadge
+          x={anchor.x}
+          y={anchor.y}
+          label={displayLabel}
+          offsetY={offsetY}
+          preferBelow={preferBelow}
+          fill="#B91C1C"
+          stroke="#FFFFFF"
+          textColor="#FFFFFF"
+          fontSize={9.2}
+          boardWidth={boardWidth}
+          boardHeight={boardHeight}
+        />
+      )}
+    </g>
+  );
+}
+
+/**
  * Glowing crimson threat line linking an attacker (or opposing General) to the threatened King.
  */
 export function ThreatBeamSvg({

@@ -1041,7 +1041,7 @@ export function useAppStore() {
           const newActivity: ActivityItem = {
             id: `act-${Date.now()}`,
             gameType: payload.gameType,
-            text: `${prev.profile.name} · 完成${curGame.shortName}學堂機器人實戰練習（${payload.totalMoves} 手）`,
+            text: `${prev.profile.name} · 完成${curGame.shortName}學堂實戰練習（${payload.totalMoves} 手）`,
             timeAgo: '剛剛',
             createdAt: nowIso,
           };
@@ -1131,13 +1131,13 @@ export function useAppStore() {
               : null;
 
           const isFastWin =
-            payload.result === 'win' && avgSecondsPerMove !== null && avgSecondsPerMove < 5;
+            payload.result === 'win' && avgSecondsPerMove !== null && avgSecondsPerMove < 4;
           const isSlowMatch = avgSecondsPerMove !== null && avgSecondsPerMove > 15;
           const isLowerTierLoss = payload.result === 'loss' && oppMajorIdx < playerMajorIdx;
           const isQuickCollapse = payload.result === 'loss' && payload.totalMoves <= 20;
           const isEarlyDefeat = payload.result === 'loss' && payload.totalMoves < 40;
           const isUnyieldingWin = payload.result === 'win' && prevLossStreak >= 3;
-          const isDeepThinkWin = payload.result === 'win' && payload.totalMoves > 60;
+          const isDeepThinkWin = payload.result === 'win' && payload.totalMoves > 70;
           const isBlitzMatch = payload.totalMoves <= 30;
           const nowHour = new Date().getHours();
           const isNightOwlMatch = nowHour >= 23 || nowHour < 3;
@@ -1224,17 +1224,12 @@ export function useAppStore() {
             };
 
             let nextVal = badge.progressValue;
-            let minTier = badge.tier;
+            const minTier = badge.tier;
 
             if (baseId === 'badge-fast-blade' && isFastWin) {
               nextVal += 1;
             } else if (baseId === 'badge-giant-slayer' && payload.result === 'win' && tierDiff >= 1) {
-              nextVal += 1;
-              if (oppIsMaxTier && BADGE_TIER_ORDER.gold > BADGE_TIER_ORDER[minTier]) {
-                minTier = 'gold';
-              } else if (tierDiff >= 2 && BADGE_TIER_ORDER.silver > BADGE_TIER_ORDER[minTier]) {
-                minTier = 'silver';
-              }
+              nextVal += oppIsMaxTier ? 3 : tierDiff >= 2 ? 2 : 1;
             } else if (baseId === 'badge-unyielding' && isUnyieldingWin) {
               nextVal += 1;
             } else if (baseId === 'badge-comeback' && payload.result === 'win' && payload.wasComeback) {
@@ -1246,12 +1241,7 @@ export function useAppStore() {
               payload.result === 'win' &&
               isHighRankOpponent
             ) {
-              nextVal += 1;
-              if (oppEloVal >= 2100 && BADGE_TIER_ORDER.gold > BADGE_TIER_ORDER[minTier]) {
-                minTier = 'gold';
-              } else if (oppEloVal >= 1800 && BADGE_TIER_ORDER.silver > BADGE_TIER_ORDER[minTier]) {
-                minTier = 'silver';
-              }
+              nextVal += oppEloVal >= 2100 ? 3 : oppEloVal >= 1800 ? 2 : 1;
             } else if (
               baseId === 'badge-dark-chess-god' &&
               payload.gameType === 'dark-chess' &&

@@ -33,10 +33,6 @@ export function LobbyPollBanner({ poll, pendingCount, onGoToVote }: LobbyPollBan
               {/* LINE-style sender badge */}
               <div className="relative shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-[#2B1D10] via-[#1E130A] to-[#120B05] border border-[#D9AA53]/80 text-[#FCE29E] inline-flex items-center justify-center shadow-xs">
                 <Vote className="w-5 h-5" />
-                <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-[#FFFDF8]" />
-                </span>
               </div>
 
               {/* Sender label + Poll Title ONLY */}

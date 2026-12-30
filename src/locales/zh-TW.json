@@ -121,129 +121,129 @@
       "goldReached": "金階達成 ({{value}} {{unit}})",
       "ratio": "{{value}} / {{target}} {{unit}}",
       "allRounderGold": "金階達成 ({{total}} / {{total}} 棋種)",
-      "allRounderSilver": "{{current}} / {{total}} 種達 10 勝",
-      "allRounderBronze": "{{current}} / {{target}} 種達 5 勝",
-      "allRounderLocked": "{{current}} / {{target}} 種達 3 勝"
+      "allRounderSilver": "{{current}} / {{total}} 種達 35 勝",
+      "allRounderBronze": "{{current}} / {{target}} 種達 18 勝",
+      "allRounderLocked": "{{current}} / {{target}} 種達 8 勝"
     },
     "items": {
       "badge-fast-blade": {
         "title": "快刀手",
         "desc": "思考極快、速戰速決獲勝",
-        "bronze": "單局平均每步思考低於 5 秒且獲勝（累計 3 次）",
-        "silver": "累計 15 次",
-        "gold": "累計 50 次",
+        "bronze": "單局平均每步思考低於 4 秒且獲勝（累計 8 次）",
+        "silver": "累計 30 次",
+        "gold": "累計 100 次",
         "unit": "次"
       },
       "badge-giant-slayer": {
         "title": "越級斬將",
         "desc": "擊敗段位或積分比自己高的對手",
-        "bronze": "擊敗高於自己 1 個大段位的對手 1 次",
-        "silver": "累計 5 次（或高 2 段位 1 次）",
-        "gold": "累計 15 次（或擊敗最高段位）",
+        "bronze": "擊敗高於自己 1 個大段位的對手累計 3 次（高 2 段計 2 次、最高段計 3 次）",
+        "silver": "累計 12 次",
+        "gold": "累計 35 次",
         "unit": "次"
       },
       "badge-unyielding": {
         "title": "不屈不撓",
         "desc": "處於大劣勢或連敗後依然死戰到底／逆轉",
-        "bronze": "連敗 3 場後下一場成功獲勝（累計 1 次）",
-        "silver": "累計 5 次",
-        "gold": "累計 15 次",
+        "bronze": "連敗 3 場後下一場成功獲勝（累計 3 次）",
+        "silver": "累計 12 次",
+        "gold": "累計 30 次",
         "unit": "次"
       },
       "badge-comeback": {
         "title": "絕地翻盤",
         "desc": "己方子力大幅落後的情況下逆轉勝",
-        "bronze": "在明顯劣勢下反敗為勝 1 次",
-        "silver": "累計 5 次",
-        "gold": "累計 15 次",
+        "bronze": "在明顯劣勢下反敗為勝累計 3 次",
+        "silver": "累計 12 次",
+        "gold": "累計 30 次",
         "unit": "次"
       },
       "badge-win-streak": {
         "title": "連戰連捷",
         "desc": "勢如破竹的連勝紀錄",
-        "bronze": "達成 3 連勝",
-        "silver": "達成 6 連勝",
-        "gold": "達成 10 連勝",
+        "bronze": "達成 5 連勝",
+        "silver": "達成 10 連勝",
+        "gold": "達成 18 連勝",
         "unit": "連勝"
       },
       "badge-flawless": {
         "title": "無懈可擊",
         "desc": "整場幾乎沒有重大失誤、完全壓制對手",
-        "bronze": "獲勝且己方關鍵大子（如車、后、主將）零損失 1 次",
-        "silver": "累計 5 次",
-        "gold": "累計 15 次",
+        "bronze": "獲勝且己方關鍵大子（如車、后、主將）零損失累計 3 次",
+        "silver": "累計 12 次",
+        "gold": "累計 35 次",
         "unit": "次"
       },
       "badge-all-rounder": {
         "title": "全能棋手",
         "desc": "跨足多種棋類並取得勝利",
-        "bronze": "在 2 種不同棋類各贏得 3 場",
-        "silver": "在 4 種不同棋類各贏得 5 場",
-        "gold": "在全部棋種各贏得 10 場",
+        "bronze": "在 3 種不同棋類各贏得 8 場",
+        "silver": "在 5 種不同棋類各贏得 18 場",
+        "gold": "在全部 8 種棋類各贏得 35 場",
         "unit": "種棋類"
       },
       "badge-ever-victorious": {
         "title": "常勝將軍",
         "desc": "累計總勝場數",
-        "bronze": "累計獲得 10 勝",
-        "silver": "累計獲得 50 勝",
-        "gold": "累計獲得 200 勝",
+        "bronze": "累計獲得 25 勝",
+        "silver": "累計獲得 120 勝",
+        "gold": "累計獲得 400 勝",
         "unit": "勝"
       },
       "badge-endgame-master": {
         "title": "破局大師",
         "desc": "在高階棋手對決與殘局較量中破局取勝",
-        "bronze": "擊敗高階棋手（1500+ 分）1 次",
-        "silver": "累計 5 次（或擊敗 1800+ 分高階棋手 1 次）",
-        "gold": "累計 10 次（或擊敗 2100+ 分頂尖棋手 1 次）",
+        "bronze": "擊敗高階棋手（1500+ 分）累計 3 次（1800+ 計 2 次、2100+ 計 3 次）",
+        "silver": "累計 12 次",
+        "gold": "累計 30 次",
         "unit": "次"
       },
       "badge-dark-chess-god": {
         "title": "暗棋賭神",
         "desc": "暗棋限定趣味運氣成就",
-        "bronze": "開局連續翻出 3 顆己方大子（帥/將/仕/士/相/象）",
-        "silver": "累計達成 5 次",
-        "gold": "累計達成 15 次",
+        "bronze": "開局連續翻出 3 顆己方大子（帥/將/仕/士/相/象）累計 3 次",
+        "silver": "累計達成 10 次",
+        "gold": "累計達成 25 次",
         "unit": "次"
       },
       "badge-perseverance": {
         "title": "持之以恆",
         "desc": "連續登入並完成對局",
-        "bronze": "連續 3 天完成至少 1 局",
-        "silver": "連續 14 天完成至少 1 局",
-        "gold": "連續 30 天完成至少 1 局",
+        "bronze": "連續 7 天完成至少 1 局",
+        "silver": "連續 21 天完成至少 1 局",
+        "gold": "連續 60 天完成至少 1 局",
         "unit": "天"
       },
       "badge-indomitable": {
         "title": "百折不撓",
         "desc": "就算輸棋也不放棄、累計總對局數",
-        "bronze": "累計完成 20 場對局（不論勝負）",
-        "silver": "累計完成 100 場對局",
-        "gold": "累計完成 500 場對局",
+        "bronze": "累計完成 50 場對局（不論勝負）",
+        "silver": "累計完成 250 場對局",
+        "gold": "累計完成 1000 場對局",
         "unit": "局"
       },
       "badge-deep-thinker": {
         "title": "深思熟慮",
         "desc": "喜歡慢慢推演、步步為營的長考玩家",
-        "bronze": "單局總步數超過 60 步並獲勝（累計 3 次）",
-        "silver": "累計 15 次",
-        "gold": "累計 40 次",
+        "bronze": "單局總步數超過 70 步並獲勝（累計 8 次）",
+        "silver": "累計 30 次",
+        "gold": "累計 80 次",
         "unit": "次"
       },
       "badge-night-owl": {
         "title": "夜貓棋士",
         "desc": "深夜時段還在線上下棋",
-        "bronze": "晚上 11 點至凌晨 3 點間完賽 3 局",
-        "silver": "累計 15 局",
-        "gold": "累計 50 局",
+        "bronze": "晚上 11 點至凌晨 3 點間完賽 8 局",
+        "silver": "累計 35 局",
+        "gold": "累計 100 局",
         "unit": "局"
       },
       "badge-worthy-rival": {
         "title": "棋逢對手",
         "desc": "透過雙人同機或好友房與真人切磋",
-        "bronze": "與好友／雙人模式對戰 3 局",
-        "silver": "累計 15 局",
-        "gold": "累計 50 局",
+        "bronze": "與好友／雙人模式對戰 8 局",
+        "silver": "累計 30 局",
+        "gold": "累計 100 局",
         "unit": "局"
       }
     },
@@ -478,11 +478,11 @@
     "legal": {
       "sectionTitle": "法律條款與帳號管理",
       "privacyTitle": "隱私權政策",
-      "privacyDesc": "Firebase 驗證與戰績存檔說明（/privacy）",
+      "privacyDesc": "帳號資料保護與對局紀錄使用說明",
       "termsTitle": "服務條款",
-      "termsDesc": "使用規範與公平競技聲明（/terms）",
+      "termsDesc": "對局規範與公平競技準則",
       "deleteAccountTitle": "刪除帳號",
-      "deleteAccountDesc": "永久清除帳號憑證與全部雲端戰績（/delete-account）"
+      "deleteAccountDesc": "永久刪除帳號與全部對局紀錄"
     }
   },
   "academy": {
@@ -490,7 +490,7 @@
     "fullBoardTag": "全原尺寸棋盤實況演練",
     "practicedCount": "{{done}}/{{total}} 已演練",
     "academySuffix": "{{name}}學堂",
-    "overviewDesc": "循序掌握棋盤規則、棋子走法、經典開局佈局、實戰戰術與殘局技巧，並可隨時開啟 AI 實戰演練。",
+    "overviewDesc": "循序掌握棋盤規則、棋子走法、經典開局佈局、實戰戰術與殘局技巧，並可隨時開啟實戰演練。",
     "progressText": "演練進度 {{done}} / {{total}}（{{pct}}%）",
     "enterHall": "進入{{name}}專館",
     "modules": {
@@ -501,7 +501,7 @@
       "openingsSub": "經典陣型與起手套路",
       "openingsCount": "{{count}} 套經典佈局",
       "practice": "對弈練習",
-      "practiceSub": "AI 實戰對練",
+      "practiceSub": "不計分實戰對練",
       "practiceCount": "不扣分實戰對練",
       "tactics": "經典戰術",
       "tacticsSub": "系統示範與演練",
@@ -512,8 +512,8 @@
       "tacticsEndgame": "戰術殘局"
     },
     "practiceBadge": "練習模式・不影響積分排位",
-    "practiceHeading": "{{name}}・機器人實戰對弈練習",
-    "practiceDesc": "於完整標準「{{boardSpec}}」與 AI 展開對局，涵蓋正統開局與攻防較量；對局結束後可即時進入棋譜複盤，且不影響排位積分（Elo ±0）。",
+    "practiceHeading": "{{name}}・實戰對弈練習",
+    "practiceDesc": "於完整標準「{{boardSpec}}」展開不計分實戰練習，涵蓋正統開局與攻防較量；對局結束後可即時進入棋譜複盤，不影響排位積分。",
     "startPracticeNow": "立即開始對弈練習",
     "winRulesTitle": "開戰前必讀：勝負判定總覽",
     "coachTipsTitle": "名師對弈實戰心法",
@@ -542,14 +542,14 @@
       "openings": "選擇經典開局佈局（點選即示範）",
       "tactics": "選擇經典戰術主題",
       "endgame": "選擇殘局破解題目",
-      "quickPractice": "馬上與機器人對弈練習",
+      "quickPractice": "馬上進行實戰對弈練習",
       "completedBadge": "已完成實戰演練",
       "keyTakeaway": "核心口訣：",
       "tacticsEndgame": "選擇戰術／殘局主題"
     },
     "practiceModes": {
       "guided": "引導實戰演練",
-      "bot": "AI 自由對練"
+      "bot": "自由實戰對練"
     },
     "handbook": {
       "manualTitle": "{{name}}・互動動畫學堂",
@@ -577,8 +577,8 @@
       "ch4Goal": "熟悉規則後，可自由挑選經典開局陣型、中盤實戰戰術或殘局定勝法觀摩。",
       "ch5Num": "第 5 章",
       "ch5Title": "手把手實戰演練",
-      "ch5Desc": "先由教練引導走完一局，再自由與 AI 對練",
-      "ch5Goal": "兩階段銜接實戰：先跟著教練提示走完標準對局，熟悉後再進入不扣分 AI 自由對練。",
+      "ch5Desc": "先由教練引導走完一局，再進入自由實戰對練",
+      "ch5Goal": "兩階段銜接實戰：先跟著教練提示走完標準對局，熟悉後再進入不扣分自由對練。",
       "ch6Num": "附錄",
       "ch6Title": "術語辭典",
       "ch6Desc": "新手常聽棋壇名詞白話解說，需要時隨時翻查",
@@ -590,7 +590,7 @@
       "stepALabel": "步驟 A · 新手首選",
       "stepADesc": "每一步棋盤都會標出推薦落點與解說，陪你從頭到尾完整走完第一局。",
       "stepBLabel": "步驟 B · 自由實戰",
-      "stepBDesc": "已經熟悉走法與勝負規則後，直接和 AI 打完整對局，不計算段位積分。",
+      "stepBDesc": "已經熟悉走法與勝負規則後，直接打完整對局，不計算段位積分。",
       "prevChapter": "上一章",
       "nextChapter": "下一章"
     },
@@ -768,7 +768,7 @@
     "tipGeneral": "多點擊上方「勝率驟降點」回看關鍵局面，思考當時若改走穩健防守或反擊，局勢會如何改寫。",
     "tipKeepSharp": "保持這份中盤敏銳度！下一局可以嘗試挑戰更高一階的對手，進一步鍛鍊殘局收束。",
     "tipEndgameConvert": "面對均勢或微優殘局時，積極製造雙重威脅並主動逼近對方弱點，能把更多和棋轉成勝局。",
-    "initializingAnalysis": "初始化分析 ...",
+    "initializingAnalysis": "正在分析棋局…",
     "playerColLabel": "玩家",
     "performanceColLabel": "表現",
     "qBest": "正著",
@@ -990,8 +990,8 @@
     "email": "電子郵件",
     "password": "密碼",
     "passwordPlaceholder": "至少 6 個字元",
-    "loginAndSync": "登入並同步雲端",
-    "signupAndSync": "建立帳號並同步",
+    "loginAndSync": "登入",
+    "signupAndSync": "建立帳號",
     "errEmailRequired": "請輸入電子郵件。",
     "errPasswordLength": "密碼至少需要 6 個字元。",
     "errNameRequired": "請輸入棋手暱稱。",
@@ -1183,16 +1183,16 @@
     "quickGreet3": "請多指教，一起切磋棋藝！",
     "readLabel": "已讀",
     "playerNotFoundTitle": "查無已註冊棋手帳號",
-    "playerNotFoundDesc": "「{{name}}」目前為電腦對手或尚未註冊帳號，無法直接加為好友。您也可以改用暱稱搜尋其他已註冊棋手。",
+    "playerNotFoundDesc": "目前無法直接加「{{name}}」為好友，對方可能未開放好友申請或尚未啟用社群檔案。",
     "goSearchPlayers": "前往搜尋棋友",
     "searchingPlayer": "正在查詢棋手檔案…",
     "toastRequestSent": "已向 {{name}} 送出好友申請",
     "toastRequestAccepted": "已與 {{name}} 成為棋友！",
     "toastRequestDisallowed": "對方已關閉好友申請功能",
     "toastMsgDisallowed": "無法傳送訊息，對方已限制私訊權限",
-    "toastPermissionHint": "Firebase 權限尚未開放此集合，請先將最新 firestore.rules 發佈至您的 Firebase Console。",
-    "rulesBannerTitle": "需要發佈最新 Firestore 安全規則",
-    "rulesBannerDesc": "請將專案中的 firestore.rules 複製並發佈至 Firebase Console，即可啟用即時好友與聊天同步。"
+    "toastPermissionHint": "好友與聊天連線暫時無法使用，請稍後再試。",
+    "rulesBannerTitle": "社群連線暫時中斷",
+    "rulesBannerDesc": "目前暫時無法同步好友與聊天資料，請稍後再試。"
   },
   "feedback": {
     "sectionTitle": "建議與反饋",
@@ -1210,7 +1210,7 @@
     "submitBtn": "送出建議反饋",
     "submitting": "送出中…",
     "submitSuccess": "感謝您的寶貴意見！我們已收到您的反饋，管理員處理後將在此顯示回覆。",
-    "submitPermissionErr": "目前反饋服務尚未完成權限發佈，請稍後再試或通知管理員更新 Firestore 規則。",
+    "submitPermissionErr": "反饋服務暫時無法使用，請稍後再試。",
     "submitErr": "送出失敗，請檢查網路連線後重試。",
     "myHistoryTitle": "我的反饋與回覆紀錄",
     "adminReplyLabel": "管理員回覆",
@@ -1262,21 +1262,21 @@
   },
   "pwa": {
     "cardTitle": "安裝到手機桌面",
-    "cardDescDirect": "一鍵加入主畫面，享有全螢幕直式對弈體驗",
-    "cardDescIOS": "加入 iPhone / iPad 主畫面，全螢幕快速開啟",
-    "cardDescManual": "將《弈境》加入桌面，像原生 App 一樣全螢幕遊玩",
+    "cardDescDirect": "加入主畫面，隨時點開對弈",
+    "cardDescIOS": "加入 iPhone / iPad 主畫面，隨時開啟",
+    "cardDescManual": "將《弈境》加入桌面，點開即可對弈",
     "installBtn": "立即安裝",
     "guideBtn": "安裝教學",
     "guideTitle": "將《弈境》加入主畫面",
-    "guideSubtitleIOS": "iOS Safari 全螢幕安裝步驟",
+    "guideSubtitleIOS": "iOS Safari 加入主畫面步驟",
     "guideSubtitleGeneral": "瀏覽器安裝步驟",
     "iosStep1": "點擊瀏覽器底部的「分享」按鈕",
     "iosStep2": "向下滑動並點選「加入主畫面」",
-    "iosStep3": "點擊右上角「新增」，即可從桌面全螢幕開啟《弈境》",
+    "iosStep3": "點擊右上角「新增」，即可從桌面開啟《弈境》",
     "generalStep1": "開啟瀏覽器右上角選單（⋮ 或 ⋯）或網址列右側安裝圖示",
-    "generalStep2": "點選「安裝應用程式」或「加入主畫面」即可全螢幕開啟",
+    "generalStep2": "點選「安裝應用程式」或「加入主畫面」即可完成",
     "gotIt": "我知道了",
-    "offlineNotice": "目前處於離線狀態，已載入本機快取資源"
+    "offlineNotice": "目前處於離線狀態"
   },
   "interactiveTutorial": {
     "tabInteractive": "互動學堂・一步步動手學",
@@ -1290,7 +1290,7 @@
     "reset": "重置",
     "next": "下一步",
     "retry": "再練一次",
-    "startPractice": "和 AI 實戰對練",
+    "startPractice": "開始實戰對練",
     "games": {
       "xiangqi": {
         "s1": {
@@ -1473,17 +1473,17 @@
     "selectPieceFirst": "請先點擊棋子，即可查看所有能走的位置！"
   },
   "practiceBot": {
-    "rankLabel": "系統練習 AI",
-    "subLine": "預設對練機器人 · CPU",
+    "rankLabel": "學堂陪練",
+    "subLine": "不計分實戰對練",
     "names": {
-      "xiangqi": "練習機器人 BOT-01",
-      "dark-chess": "練習機器人 BOT-02",
-      "go": "練習機器人 BOT-03",
-      "chess": "練習機器人 BOT-04",
-      "shogi": "練習機器人 BOT-05",
-      "checkers": "練習機器人 BOT-06",
-      "othello": "練習機器人 BOT-07",
-      "gomoku": "練習機器人 BOT-08"
+      "xiangqi": "象棋陪練員",
+      "dark-chess": "暗棋陪練員",
+      "go": "圍棋陪練員",
+      "chess": "西洋棋陪練員",
+      "shogi": "將棋陪練員",
+      "checkers": "跳棋陪練員",
+      "othello": "黑白棋陪練員",
+      "gomoku": "五子棋陪練員"
     }
   },
   "rematch": {

@@ -101,7 +101,7 @@ export function LegalPageScreen({
   > = {
     privacy: {
       title: '隱私權政策',
-      subtitle: '個人資料保護與 Firebase 資料使用說明',
+      subtitle: '個人資料保護與帳號資料使用說明',
       enTitle: 'Privacy Policy',
       icon: 'shield',
     },
@@ -113,7 +113,7 @@ export function LegalPageScreen({
     },
     'delete-account': {
       title: '刪除帳號與資料',
-      subtitle: '永久清除帳號憑證、雲端戰績與棋譜紀錄',
+      subtitle: '永久清除帳號資料、戰績與棋譜紀錄',
       enTitle: 'Account & Data Deletion',
       icon: 'person_remove',
     },
@@ -307,7 +307,7 @@ export function LegalPageScreen({
                 一、條款同意與服務內容
               </h2>
               <p className="text-ink-2">
-                當您註冊、登入或使用《{siteName}》（以下簡稱「本應用」），即表示您已閱讀、理解並同意遵守本服務條款。本應用提供八大經典棋類之線上對弈、AI 切磋、學堂教學、現場觀戰與棋譜複盤等娛樂與學習服務。
+                當您註冊、登入或使用《{siteName}》（以下簡稱「本應用」），即表示您已閱讀、理解並同意遵守本服務條款。本應用提供八大經典棋類之線上對弈、實戰切磋、學堂教學、現場觀戰與棋譜複盤等娛樂與學習服務。
               </p>
             </section>
 
@@ -551,7 +551,7 @@ export function LegalPageScreen({
               ) : (
                 <div className="rounded-xl bg-surface-2/70 border border-line p-4 flex flex-col gap-3">
                   <p className="font-body text-body-md text-ink-2">
-                    您目前尚未登入。若要立即自助刪除帳號，請先返回《{siteName}》登入原帳號，並前往<strong>「設定 → 刪除帳號」</strong>即可一鍵完成永久清除。
+                    您目前尚未登入。若要立即自助刪除帳號，請先返回《{siteName}》登入原帳號，並前往<strong>「設定 → 刪除帳號」</strong>即可直接完成永久清除。
                   </p>
                   <button
                     type="button"

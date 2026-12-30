@@ -1237,7 +1237,7 @@ export function FullBoardDemoPlayer({
               ? 'play_circle'
               : 'menu_book'
             : practiceFeedback.tone === 'success'
-            ? 'auto_awesome'
+            ? 'check_circle'
             : practiceFeedback.tone === 'error'
             ? 'error_outline'
             : 'touch_app'}

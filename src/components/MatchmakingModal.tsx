@@ -486,7 +486,7 @@ export function MatchmakingModal({
               ) : (
                 <div className="flex flex-col items-center text-center gap-2 min-w-0">
                   <div className="relative w-16 h-16 rounded-full bg-surface-2 border-2 border-dashed border-[#C89B4C]/70 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[28px] text-[#9A6B22] animate-pulse">
+                    <span className="material-symbols-outlined text-[28px] text-[#9A6B22]">
                       person_search
                     </span>
                   </div>

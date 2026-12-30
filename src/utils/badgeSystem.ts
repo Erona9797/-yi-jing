@@ -183,12 +183,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'bolt',
     title: '快刀手',
     description: '思考極快、速戰速決獲勝',
-    bronzeReq: '單局平均每步思考低於 5 秒且獲勝（累計 3 次）',
-    silverReq: '累計 15 次',
-    goldReq: '累計 50 次',
-    bronzeTarget: 3,
-    silverTarget: 15,
-    goldTarget: 50,
+    bronzeReq: '單局平均每步思考低於 4 秒且獲勝（累計 8 次）',
+    silverReq: '累計 30 次',
+    goldReq: '累計 100 次',
+    bronzeTarget: 8,
+    silverTarget: 30,
+    goldTarget: 100,
     progressUnit: '次',
     initialProgress: 0,
   },
@@ -199,12 +199,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'swords',
     title: '越級斬將',
     description: '擊敗段位或積分比自己高的對手',
-    bronzeReq: '擊敗高於自己 1 個大段位的對手 1 次',
-    silverReq: '累計 5 次（或高 2 段位 1 次）',
-    goldReq: '累計 15 次（或擊敗最高段位）',
-    bronzeTarget: 1,
-    silverTarget: 5,
-    goldTarget: 15,
+    bronzeReq: '擊敗高於自己 1 個大段位的對手累計 3 次（高 2 段計 2 次、最高段計 3 次）',
+    silverReq: '累計 12 次',
+    goldReq: '累計 35 次',
+    bronzeTarget: 3,
+    silverTarget: 12,
+    goldTarget: 35,
     progressUnit: '次',
     initialProgress: 0,
   },
@@ -215,12 +215,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'shield',
     title: '不屈不撓',
     description: '處於大劣勢或連敗後依然死戰到底／逆轉',
-    bronzeReq: '連敗 3 場後下一場成功獲勝（累計 1 次）',
-    silverReq: '累計 5 次',
-    goldReq: '累計 15 次',
-    bronzeTarget: 1,
-    silverTarget: 5,
-    goldTarget: 15,
+    bronzeReq: '連敗 3 場後下一場成功獲勝（累計 3 次）',
+    silverReq: '累計 12 次',
+    goldReq: '累計 30 次',
+    bronzeTarget: 3,
+    silverTarget: 12,
+    goldTarget: 30,
     progressUnit: '次',
     initialProgress: 0,
   },
@@ -231,12 +231,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'trending_up',
     title: '絕地翻盤',
     description: '己方子力大幅落後的情況下逆轉勝',
-    bronzeReq: '在明顯劣勢下反敗為勝 1 次',
-    silverReq: '累計 5 次',
-    goldReq: '累計 15 次',
-    bronzeTarget: 1,
-    silverTarget: 5,
-    goldTarget: 15,
+    bronzeReq: '在明顯劣勢下反敗為勝累計 3 次',
+    silverReq: '累計 12 次',
+    goldReq: '累計 30 次',
+    bronzeTarget: 3,
+    silverTarget: 12,
+    goldTarget: 30,
     progressUnit: '次',
     initialProgress: 0,
   },
@@ -247,12 +247,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'local_fire_department',
     title: '連戰連捷',
     description: '勢如破竹的連勝紀錄',
-    bronzeReq: '達成 3 連勝',
-    silverReq: '達成 6 連勝',
-    goldReq: '達成 10 連勝',
-    bronzeTarget: 3,
-    silverTarget: 6,
-    goldTarget: 10,
+    bronzeReq: '達成 5 連勝',
+    silverReq: '達成 10 連勝',
+    goldReq: '達成 18 連勝',
+    bronzeTarget: 5,
+    silverTarget: 10,
+    goldTarget: 18,
     progressUnit: '連勝',
     initialProgress: 0,
   },
@@ -263,12 +263,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'verified',
     title: '無懈可擊',
     description: '整場幾乎沒有重大失誤、完全壓制對手',
-    bronzeReq: '獲勝且己方關鍵大子（如車、后、主將）零損失 1 次',
-    silverReq: '累計 5 次',
-    goldReq: '累計 15 次',
-    bronzeTarget: 1,
-    silverTarget: 5,
-    goldTarget: 15,
+    bronzeReq: '獲勝且己方關鍵大子（如車、后、主將）零損失累計 3 次',
+    silverReq: '累計 12 次',
+    goldReq: '累計 35 次',
+    bronzeTarget: 3,
+    silverTarget: 12,
+    goldTarget: 35,
     progressUnit: '次',
     initialProgress: 0,
   },
@@ -282,11 +282,11 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'public',
     title: '全能棋手',
     description: '跨足多種棋類並取得勝利',
-    bronzeReq: '在 2 種不同棋類各贏得 3 場',
-    silverReq: '在 4 種不同棋類各贏得 5 場',
-    goldReq: '在全部棋種各贏得 10 場',
-    bronzeTarget: 2,
-    silverTarget: 4,
+    bronzeReq: '在 3 種不同棋類各贏得 8 場',
+    silverReq: '在 5 種不同棋類各贏得 18 場',
+    goldReq: '在全部 8 種棋類各贏得 35 場',
+    bronzeTarget: 3,
+    silverTarget: 5,
     goldTarget: 8,
     progressUnit: '種棋類',
     initialProgress: 0,
@@ -298,12 +298,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'military_tech',
     title: '常勝將軍',
     description: '累計總勝場數',
-    bronzeReq: '累計獲得 10 勝',
-    silverReq: '累計獲得 50 勝',
-    goldReq: '累計獲得 200 勝',
-    bronzeTarget: 10,
-    silverTarget: 50,
-    goldTarget: 200,
+    bronzeReq: '累計獲得 25 勝',
+    silverReq: '累計獲得 120 勝',
+    goldReq: '累計獲得 400 勝',
+    bronzeTarget: 25,
+    silverTarget: 120,
+    goldTarget: 400,
     progressUnit: '勝',
     initialProgress: 0,
   },
@@ -314,12 +314,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'psychology',
     title: '破局大師',
     description: '在高階棋手對決與殘局較量中破局取勝',
-    bronzeReq: '擊敗高階棋手（1500+ 分）1 次',
-    silverReq: '累計 5 次（或擊敗 1800+ 分高階棋手 1 次）',
-    goldReq: '累計 10 次（或擊敗 2100+ 分頂尖棋手 1 次）',
-    bronzeTarget: 1,
-    silverTarget: 5,
-    goldTarget: 10,
+    bronzeReq: '擊敗高階棋手（1500+ 分）累計 3 次（1800+ 計 2 次、2100+ 計 3 次）',
+    silverReq: '累計 12 次',
+    goldReq: '累計 30 次',
+    bronzeTarget: 3,
+    silverTarget: 12,
+    goldTarget: 30,
     progressUnit: '次',
     initialProgress: 0,
   },
@@ -330,12 +330,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'casino',
     title: '暗棋賭神',
     description: '暗棋限定趣味運氣成就',
-    bronzeReq: '開局連續翻出 3 顆己方大子（帥/將/仕/士/相/象）',
-    silverReq: '累計達成 5 次',
-    goldReq: '累計達成 15 次',
-    bronzeTarget: 1,
-    silverTarget: 5,
-    goldTarget: 15,
+    bronzeReq: '開局連續翻出 3 顆己方大子（帥/將/仕/士/相/象）累計 3 次',
+    silverReq: '累計達成 10 次',
+    goldReq: '累計達成 25 次',
+    bronzeTarget: 3,
+    silverTarget: 10,
+    goldTarget: 25,
     progressUnit: '次',
     initialProgress: 0,
   },
@@ -348,12 +348,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'calendar_month',
     title: '持之以恆',
     description: '連續登入並完成對局',
-    bronzeReq: '連續 3 天完成至少 1 局',
-    silverReq: '連續 14 天完成至少 1 局',
-    goldReq: '連續 30 天完成至少 1 局',
-    bronzeTarget: 3,
-    silverTarget: 14,
-    goldTarget: 30,
+    bronzeReq: '連續 7 天完成至少 1 局',
+    silverReq: '連續 21 天完成至少 1 局',
+    goldReq: '連續 60 天完成至少 1 局',
+    bronzeTarget: 7,
+    silverTarget: 21,
+    goldTarget: 60,
     progressUnit: '天',
     initialProgress: 0,
   },
@@ -364,12 +364,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'workspace_premium',
     title: '百折不撓',
     description: '就算輸棋也不放棄、累計總對局數',
-    bronzeReq: '累計完成 20 場對局（不論勝負）',
-    silverReq: '累計完成 100 場對局',
-    goldReq: '累計完成 500 場對局',
-    bronzeTarget: 20,
-    silverTarget: 100,
-    goldTarget: 500,
+    bronzeReq: '累計完成 50 場對局（不論勝負）',
+    silverReq: '累計完成 250 場對局',
+    goldReq: '累計完成 1000 場對局',
+    bronzeTarget: 50,
+    silverTarget: 250,
+    goldTarget: 1000,
     progressUnit: '局',
     initialProgress: 0,
   },
@@ -380,12 +380,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'hourglass_top',
     title: '深思熟慮',
     description: '喜歡慢慢推演、步步為營的長考玩家',
-    bronzeReq: '單局總步數超過 60 步並獲勝（累計 3 次）',
-    silverReq: '累計 15 次',
-    goldReq: '累計 40 次',
-    bronzeTarget: 3,
-    silverTarget: 15,
-    goldTarget: 40,
+    bronzeReq: '單局總步數超過 70 步並獲勝（累計 8 次）',
+    silverReq: '累計 30 次',
+    goldReq: '累計 80 次',
+    bronzeTarget: 8,
+    silverTarget: 30,
+    goldTarget: 80,
     progressUnit: '次',
     initialProgress: 0,
   },
@@ -396,12 +396,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'dark_mode',
     title: '夜貓棋士',
     description: '深夜時段還在線上下棋',
-    bronzeReq: '晚上 11 點至凌晨 3 點間完賽 3 局',
-    silverReq: '累計 15 局',
-    goldReq: '累計 50 局',
-    bronzeTarget: 3,
-    silverTarget: 15,
-    goldTarget: 50,
+    bronzeReq: '晚上 11 點至凌晨 3 點間完賽 8 局',
+    silverReq: '累計 35 局',
+    goldReq: '累計 100 局',
+    bronzeTarget: 8,
+    silverTarget: 35,
+    goldTarget: 100,
     progressUnit: '局',
     initialProgress: 0,
   },
@@ -412,12 +412,12 @@ export const BADGE_CATALOG: BadgeTemplate[] = [
     icon: 'groups',
     title: '棋逢對手',
     description: '透過雙人同機或好友房與真人切磋',
-    bronzeReq: '與好友／雙人模式對戰 3 局',
-    silverReq: '累計 15 局',
-    goldReq: '累計 50 局',
-    bronzeTarget: 3,
-    silverTarget: 15,
-    goldTarget: 50,
+    bronzeReq: '與好友／雙人模式對戰 8 局',
+    silverReq: '累計 30 局',
+    goldReq: '累計 100 局',
+    bronzeTarget: 8,
+    silverTarget: 30,
+    goldTarget: 100,
     progressUnit: '局',
     initialProgress: 0,
   },
@@ -577,10 +577,10 @@ export function demoteBadgeOneTier(
   if (getBaseBadgeId(badge.id) === 'badge-all-rounder') {
     progressText =
       toTier === 'silver'
-        ? `${nextProgress} / 8 種達 10 勝`
+        ? `${nextProgress} / 8 種達 35 勝`
         : toTier === 'bronze'
-        ? `${nextProgress} / 4 種達 5 勝`
-        : `0 / 2 種達 3 勝`;
+        ? `${nextProgress} / 5 種達 18 勝`
+        : `0 / 3 種達 8 勝`;
   }
 
   return {
@@ -612,21 +612,21 @@ export function syncStatDrivenBadges(
   const activeGameType = options?.activeGameType;
   const allGames = ALL_BADGE_GAME_TYPES.map((g) => gameStats[g]).filter(Boolean);
 
-  const gamesWith10Wins = allGames.filter((g) => g.wins >= 10).length;
-  const gamesWith5Wins = allGames.filter((g) => g.wins >= 5).length;
-  const gamesWith3Wins = allGames.filter((g) => g.wins >= 3).length;
+  const gamesWith35Wins = allGames.filter((g) => g.wins >= 35).length;
+  const gamesWith18Wins = allGames.filter((g) => g.wins >= 18).length;
+  const gamesWith8Wins = allGames.filter((g) => g.wins >= 8).length;
 
   let allRounderTier: BadgeTier = 'locked';
-  let allRounderProgress = gamesWith3Wins;
-  if (gamesWith10Wins >= allGames.length) {
+  let allRounderProgress = gamesWith8Wins;
+  if (gamesWith35Wins >= allGames.length) {
     allRounderTier = 'gold';
-    allRounderProgress = gamesWith10Wins;
-  } else if (gamesWith5Wins >= 4) {
+    allRounderProgress = gamesWith35Wins;
+  } else if (gamesWith18Wins >= 5) {
     allRounderTier = 'silver';
-    allRounderProgress = gamesWith5Wins;
-  } else if (gamesWith3Wins >= 2) {
+    allRounderProgress = gamesWith18Wins;
+  } else if (gamesWith8Wins >= 3) {
     allRounderTier = 'bronze';
-    allRounderProgress = gamesWith3Wins;
+    allRounderProgress = gamesWith8Wins;
   }
 
   return badges.map((badge) => {
@@ -657,10 +657,10 @@ export function syncStatDrivenBadges(
         tier === 'gold'
           ? `金階達成 (${allGames.length} / ${allGames.length} 棋種)`
           : tier === 'silver'
-          ? `${gamesWith10Wins} / ${allGames.length} 種達 10 勝`
+          ? `${gamesWith35Wins} / ${allGames.length} 種達 35 勝`
           : tier === 'bronze'
-          ? `${gamesWith5Wins} / 4 種達 5 勝`
-          : `${gamesWith3Wins} / 2 種達 3 勝`;
+          ? `${gamesWith18Wins} / 5 種達 18 勝`
+          : `${gamesWith8Wins} / 3 種達 8 勝`;
       return {
         ...badge,
         progressValue: allRounderProgress,

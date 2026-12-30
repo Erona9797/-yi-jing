@@ -1665,6 +1665,7 @@ export interface SpectateThreatMarker {
   c: number;
   label: string;
   attackers: { r: number; c: number }[];
+  groupStones?: { r: number; c: number }[];
 }
 
 export function getSpectateCheckRings(
@@ -1719,7 +1720,13 @@ export function getSpectateCheckRings(
         const grp = getGroupAndLiberties(state.goBoard, r, c);
         for (const s of grp.stones) visited.add(`${s.r},${s.c}`);
         if (grp.liberties === 1 && grp.stones.length >= 2) {
-          rings.push({ r: grp.stones[0].r, c: grp.stones[0].c, label: '叫吃!', attackers: [] });
+          rings.push({
+            r: grp.stones[0].r,
+            c: grp.stones[0].c,
+            label: '叫吃!',
+            attackers: [],
+            groupStones: grp.stones.map((s) => ({ r: s.r, c: s.c })),
+          });
         }
       }
     }

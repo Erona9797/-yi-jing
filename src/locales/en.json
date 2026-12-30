@@ -121,129 +121,129 @@
       "goldReached": "Gold Mastered ({{value}} {{unit}})",
       "ratio": "{{value}} / {{target}} {{unit}}",
       "allRounderGold": "Gold Mastered ({{total}} / {{total}} boards)",
-      "allRounderSilver": "{{current}} / {{total}} boards with 10 wins",
-      "allRounderBronze": "{{current}} / {{target}} boards with 5 wins",
-      "allRounderLocked": "{{current}} / {{target}} boards with 3 wins"
+      "allRounderSilver": "{{current}} / {{total}} boards with 35 wins",
+      "allRounderBronze": "{{current}} / {{target}} boards with 18 wins",
+      "allRounderLocked": "{{current}} / {{target}} boards with 8 wins"
     },
     "items": {
       "badge-fast-blade": {
         "title": "Swift Blade",
         "desc": "Razor-fast intuition that ends battles before foes can react",
-        "bronze": "Win with an average of under 5s per move (3 times)",
-        "silver": "Achieve 15 times",
-        "gold": "Achieve 50 times",
+        "bronze": "Win with an average of under 4s per move (8 times)",
+        "silver": "Achieve 30 times",
+        "gold": "Achieve 100 times",
         "unit": "wins"
       },
       "badge-giant-slayer": {
         "title": "Giant Slayer",
         "desc": "Topple higher-ranked commanders against the odds",
-        "bronze": "Defeat an opponent at least 1 full realm above you (1 time)",
-        "silver": "5 times total (or defeat 1 foe 2 realms higher)",
-        "gold": "15 times total (or defeat the highest realm)",
+        "bronze": "Defeat foes at least 1 realm above you 3 times (+2 realms = 2×, top realm = 3×)",
+        "silver": "Achieve 12 times",
+        "gold": "Achieve 35 times",
         "unit": "wins"
       },
       "badge-unyielding": {
         "title": "Unyielding Spirit",
         "desc": "Stand unbroken through losing streaks and fight back to victory",
-        "bronze": "Win the very next match after a 3-game losing streak (1 time)",
-        "silver": "Achieve 5 times",
-        "gold": "Achieve 15 times",
+        "bronze": "Win the very next match after a 3-game losing streak (3 times)",
+        "silver": "Achieve 12 times",
+        "gold": "Achieve 30 times",
         "unit": "times"
       },
       "badge-comeback": {
         "title": "Miracle Reversal",
         "desc": "Overturn certain defeat when gravely down in material",
-        "bronze": "Win from a clearly losing position (1 time)",
-        "silver": "Achieve 5 times",
-        "gold": "Achieve 15 times",
+        "bronze": "Win from a clearly losing position (3 times)",
+        "silver": "Achieve 12 times",
+        "gold": "Achieve 30 times",
         "unit": "times"
       },
       "badge-win-streak": {
         "title": "Relentless Surge",
         "desc": "An unstoppable chain of consecutive victories",
-        "bronze": "Reach a 3-win streak",
-        "silver": "Reach a 6-win streak",
-        "gold": "Reach a 10-win streak",
+        "bronze": "Reach a 5-win streak",
+        "silver": "Reach a 10-win streak",
+        "gold": "Reach an 18-win streak",
         "unit": "streak"
       },
       "badge-flawless": {
         "title": "Impenetrable",
         "desc": "Command the entire match with airtight precision and zero blunders",
-        "bronze": "Win without losing any key major piece (Chariot, Queen, etc.) once",
-        "silver": "Achieve 5 times",
-        "gold": "Achieve 15 times",
+        "bronze": "Win without losing any key major piece (Chariot, Queen, etc.) 3 times",
+        "silver": "Achieve 12 times",
+        "gold": "Achieve 35 times",
         "unit": "times"
       },
       "badge-all-rounder": {
         "title": "Polymath of the Board",
         "desc": "Prove your mastery across multiple classical board traditions",
-        "bronze": "Win 3 games each across 2 different boards",
-        "silver": "Win 5 games each across 4 different boards",
-        "gold": "Win 10 games each across all 8 boards",
+        "bronze": "Win 8 games each across 3 different boards",
+        "silver": "Win 18 games each across 5 different boards",
+        "gold": "Win 35 games each across all 8 boards",
         "unit": "boards"
       },
       "badge-ever-victorious": {
         "title": "Ever-Victorious",
         "desc": "A veteran commander forged through countless triumphs",
-        "bronze": "Accumulate 10 total wins",
-        "silver": "Accumulate 50 total wins",
-        "gold": "Accumulate 200 total wins",
+        "bronze": "Accumulate 25 total wins",
+        "silver": "Accumulate 120 total wins",
+        "gold": "Accumulate 400 total wins",
         "unit": "wins"
       },
       "badge-endgame-master": {
         "title": "Deadlock Breaker",
         "desc": "Break through tough endgames and defeat high-rank players",
-        "bronze": "Defeat a high-rank player (1500+ Elo) 1 time",
-        "silver": "5 wins total (or defeat an 1800+ Elo player once)",
-        "gold": "10 wins total (or defeat a 2100+ Elo elite player once)",
+        "bronze": "Defeat high-rank players (1500+ Elo) 3 times (1800+ = 2×, 2100+ = 3×)",
+        "silver": "Achieve 12 times",
+        "gold": "Achieve 30 times",
         "unit": "wins"
       },
       "badge-dark-chess-god": {
         "title": "Fortune of Banqi",
         "desc": "Blessed opening luck exclusive to hidden-piece Dark Chess",
-        "bronze": "Reveal 3 allied high pieces (General/Advisor/Elephant) in a row at start",
-        "silver": "Achieve 5 times",
-        "gold": "Achieve 15 times",
+        "bronze": "Reveal 3 allied high pieces (General/Advisor/Elephant) in a row at start (3 times)",
+        "silver": "Achieve 10 times",
+        "gold": "Achieve 25 times",
         "unit": "times"
       },
       "badge-perseverance": {
         "title": "Steadfast Discipline",
         "desc": "Return to the board day after day without breaking stride",
-        "bronze": "Complete at least 1 match for 3 consecutive days",
-        "silver": "Complete at least 1 match for 14 consecutive days",
-        "gold": "Complete at least 1 match for 30 consecutive days",
+        "bronze": "Complete at least 1 match for 7 consecutive days",
+        "silver": "Complete at least 1 match for 21 consecutive days",
+        "gold": "Complete at least 1 match for 60 consecutive days",
         "unit": "days"
       },
       "badge-indomitable": {
         "title": "Tempered Steel",
         "desc": "Never surrender to setbacks — forged by sheer volume of battle",
-        "bronze": "Complete 20 total matches (win or lose)",
-        "silver": "Complete 100 total matches",
-        "gold": "Complete 500 total matches",
+        "bronze": "Complete 50 total matches (win or lose)",
+        "silver": "Complete 250 total matches",
+        "gold": "Complete 1000 total matches",
         "unit": "games"
       },
       "badge-deep-thinker": {
         "title": "Deep Strategist",
         "desc": "Patient calculation and iron nerve across marathon battles",
-        "bronze": "Win a match exceeding 60 total moves (3 times)",
-        "silver": "Achieve 15 times",
-        "gold": "Achieve 40 times",
+        "bronze": "Win a match exceeding 70 total moves (8 times)",
+        "silver": "Achieve 30 times",
+        "gold": "Achieve 80 times",
         "unit": "times"
       },
       "badge-night-owl": {
         "title": "Midnight Tactician",
         "desc": "Waging quiet strategic duels under the late-night moon",
-        "bronze": "Finish 3 matches between 11:00 PM and 3:00 AM",
-        "silver": "Accumulate 15 late-night matches",
-        "gold": "Accumulate 50 late-night matches",
+        "bronze": "Finish 8 matches between 11:00 PM and 3:00 AM",
+        "silver": "Accumulate 35 late-night matches",
+        "gold": "Accumulate 100 late-night matches",
         "unit": "games"
       },
       "badge-worthy-rival": {
         "title": "Worthy Adversary",
         "desc": "Sharpen your craft head-to-head against human rivals and friends",
-        "bronze": "Play 3 friend or 2-player matches",
-        "silver": "Accumulate 15 matches",
-        "gold": "Accumulate 50 matches",
+        "bronze": "Play 8 friend or 2-player matches",
+        "silver": "Accumulate 30 matches",
+        "gold": "Accumulate 100 matches",
         "unit": "games"
       }
     },
@@ -478,11 +478,11 @@
     "legal": {
       "sectionTitle": "Legal & Account Management",
       "privacyTitle": "Privacy Policy",
-      "privacyDesc": "Firebase auth & match archive disclosures (/privacy)",
+      "privacyDesc": "Account privacy and match record disclosures",
       "termsTitle": "Terms of Service",
-      "termsDesc": "Usage guidelines & fair-play policy (/terms)",
+      "termsDesc": "Platform rules and fair-play standards",
       "deleteAccountTitle": "Delete Account",
-      "deleteAccountDesc": "Permanently remove credentials and cloud records (/delete-account)"
+      "deleteAccountDesc": "Permanently delete your account and match history"
     }
   },
   "academy": {
@@ -490,7 +490,7 @@
     "fullBoardTag": "Full-Size Interactive Board Drills",
     "practicedCount": "{{done}}/{{total}} done",
     "academySuffix": "{{name}} Academy",
-    "overviewDesc": "Build mastery step by step: learn core rules, test every piece on a standard board, play guided openings, study tactics and endgames, and spar with the AI anytime.",
+    "overviewDesc": "Build mastery step by step: learn core rules, explore every piece, study classical openings and endgames, and practice full games anytime.",
     "progressText": "Progress {{done}} / {{total}} ({{pct}}%)",
     "enterHall": "Open {{name}} Hall",
     "modules": {
@@ -501,7 +501,7 @@
       "openingsSub": "Classic formations & setups",
       "openingsCount": "{{count}} classic openings",
       "practice": "Bot Practice",
-      "practiceSub": "Unrated AI Sparring",
+      "practiceSub": "Unrated Practice",
       "practiceCount": "Unrated live sparring",
       "tactics": "Tactics",
       "tacticsSub": "Interactive winning motifs",
@@ -512,8 +512,8 @@
       "tacticsEndgame": "Tactics & Endgames"
     },
     "practiceBadge": "Practice Mode · Unrated (Elo ±0)",
-    "practiceHeading": "{{name}} · Bot Sparring Practice",
-    "practiceDesc": "Play a full match on the standard {{boardSpec}} against an adaptive AI featuring classical openings and tactical defense. Review every move afterward with zero Elo impact (Elo ±0).",
+    "practiceHeading": "{{name}} · Practice Match",
+    "practiceDesc": "Play an unrated match on the standard {{boardSpec}} covering classical openings and tactics. Review every move afterward with no impact on your rating.",
     "startPracticeNow": "Start Bot Practice",
     "winRulesTitle": "Before You Play: Win Conditions",
     "coachTipsTitle": "Master Sparring Tips",
@@ -542,14 +542,14 @@
       "openings": "Pick a Classic Opening",
       "tactics": "Pick a Tactical Motif",
       "endgame": "Pick an Endgame Puzzle",
-      "quickPractice": "Spar with Bot Now",
+      "quickPractice": "Start Practice Match",
       "completedBadge": "Completed",
       "keyTakeaway": "Key Takeaway: ",
       "tacticsEndgame": "Select Tactics / Endgame"
     },
     "practiceModes": {
       "guided": "Guided First Game",
-      "bot": "AI Sparring"
+      "bot": "Free Sparring"
     },
     "handbook": {
       "manualTitle": "{{name}} · Interactive Animated Academy",
@@ -577,8 +577,8 @@
       "ch4Goal": "Browse classic opening setups, tactical combinations, and endgame techniques at your own pace.",
       "ch5Num": "Chapter 5",
       "ch5Title": "Guided & Free Practice",
-      "ch5Desc": "Play a coached walkthrough first, then unranked AI matches",
-      "ch5Goal": "Bridge from theory to play: follow step-by-step coach hints first, then spar freely against AI.",
+      "ch5Desc": "Complete a coached walkthrough first, then play unrated practice matches",
+      "ch5Goal": "Bridge from theory to play: follow step-by-step coach hints first, then practice freely with no rating risk.",
       "ch6Num": "Appendix",
       "ch6Title": "Glossary",
       "ch6Desc": "Plain-language explanations of common board game terms",
@@ -590,7 +590,7 @@
       "stepALabel": "Step A · Best for Beginners",
       "stepADesc": "Highlights recommended moves and explanations at every turn through a full starter game.",
       "stepBLabel": "Step B · Free Sparring",
-      "stepBDesc": "Play a full unranked match against AI once you are comfortable with the rules.",
+      "stepBDesc": "Once you are comfortable with the rules, play a full unrated match.",
       "prevChapter": "Previous",
       "nextChapter": "Next Chapter"
     },
@@ -768,7 +768,7 @@
     "tipGeneral": "Click the sharpest win-rate drop above to inspect the board and visualize a calmer defensive alternative.",
     "tipKeepSharp": "Great tactical sharpness! Try stepping up to a stronger opponent to sharpen endgame conversion.",
     "tipEndgameConvert": "In equal or slightly better endgames, create dual threats and target fixed weaknesses to convert draws into wins.",
-    "initializingAnalysis": "Initializing analysis ...",
+    "initializingAnalysis": "Analyzing game…",
     "playerColLabel": "Player",
     "performanceColLabel": "Score",
     "qBest": "Best",
@@ -990,8 +990,8 @@
     "email": "Email",
     "password": "Password",
     "passwordPlaceholder": "At least 6 characters",
-    "loginAndSync": "Sign In & Sync",
-    "signupAndSync": "Create Account & Sync",
+    "loginAndSync": "Sign In",
+    "signupAndSync": "Create Account",
     "errEmailRequired": "Please enter your email address.",
     "errPasswordLength": "Password must be at least 6 characters.",
     "errNameRequired": "Please enter your display name.",
@@ -1183,16 +1183,16 @@
     "quickGreet3": "Looking forward to playing together!",
     "readLabel": "Read",
     "playerNotFoundTitle": "Registered Account Not Found",
-    "playerNotFoundDesc": "\"{{name}}\" is an AI opponent or not yet a registered player. Try searching registered players by nickname.",
+    "playerNotFoundDesc": "Unable to add \"{{name}}\" right now. This player may not accept friend requests or has no public profile.",
     "goSearchPlayers": "Find Players",
     "searchingPlayer": "Loading player profile…",
     "toastRequestSent": "Friend request sent to {{name}}",
     "toastRequestAccepted": "You and {{name}} are now friends!",
     "toastRequestDisallowed": "This player has disabled friend requests",
     "toastMsgDisallowed": "Cannot send message due to recipient privacy settings",
-    "toastPermissionHint": "Please publish the updated firestore.rules to your Firebase Console to enable live friends & chat.",
-    "rulesBannerTitle": "Publish Updated Firestore Rules",
-    "rulesBannerDesc": "Copy firestore.rules into your Firebase Console and publish to unlock real-time friends and chat."
+    "toastPermissionHint": "Friends and chat are temporarily unavailable. Please try again later.",
+    "rulesBannerTitle": "Community Connection Interrupted",
+    "rulesBannerDesc": "Unable to sync friends and chat right now. Please try again shortly."
   },
   "feedback": {
     "sectionTitle": "Suggestions & Feedback",
@@ -1210,7 +1210,7 @@
     "submitBtn": "Submit Feedback",
     "submitting": "Submitting…",
     "submitSuccess": "Thank you! Your feedback has been sent to the administrator.",
-    "submitPermissionErr": "Feedback submission requires updated Firestore rules. Please try again later.",
+    "submitPermissionErr": "Feedback is temporarily unavailable. Please try again later.",
     "submitErr": "Could not submit feedback. Please check your connection and try again.",
     "myHistoryTitle": "My Submissions & Replies",
     "adminReplyLabel": "Admin Reply",
@@ -1262,21 +1262,21 @@
   },
   "pwa": {
     "cardTitle": "Install on Home Screen",
-    "cardDescDirect": "One tap to install for a full-screen portrait app experience",
-    "cardDescIOS": "Add to iPhone / iPad Home Screen for full-screen launch",
-    "cardDescManual": "Add Yijing to your home screen for a native full-screen feel",
+    "cardDescDirect": "Add to your home screen for quick access anytime",
+    "cardDescIOS": "Add to your iPhone or iPad home screen",
+    "cardDescManual": "Add Yijing to your home screen and open with a tap",
     "installBtn": "Install",
     "guideBtn": "How to Install",
     "guideTitle": "Add Yijing to Home Screen",
-    "guideSubtitleIOS": "iOS Safari Full-Screen Setup",
+    "guideSubtitleIOS": "Add to Home Screen on iOS Safari",
     "guideSubtitleGeneral": "Browser Installation Steps",
     "iosStep1": "Tap the Share button at the bottom of Safari",
     "iosStep2": "Scroll down and tap \"Add to Home Screen\"",
-    "iosStep3": "Tap \"Add\" in the top-right to launch Yijing full-screen",
+    "iosStep3": "Tap \"Add\" in the top-right to open Yijing from your home screen",
     "generalStep1": "Open your browser menu (⋮ or ⋯) or the install icon in the address bar",
-    "generalStep2": "Select \"Install App\" or \"Add to Home Screen\" for full-screen play",
+    "generalStep2": "Select \"Install App\" or \"Add to Home Screen\" to finish",
     "gotIt": "Got It",
-    "offlineNotice": "Offline mode — using locally cached resources"
+    "offlineNotice": "You are currently offline"
   },
   "interactiveTutorial": {
     "tabInteractive": "Interactive Tutorial",
@@ -1290,7 +1290,7 @@
     "reset": "Reset",
     "next": "Next",
     "retry": "Practice Again",
-    "startPractice": "Practice vs AI",
+    "startPractice": "Start Practice Match",
     "games": {
       "xiangqi": {
         "s1": {
@@ -1473,17 +1473,17 @@
     "selectPieceFirst": "Tap a piece first to reveal all of its legal moves!"
   },
   "practiceBot": {
-    "rankLabel": "Practice CPU",
-    "subLine": "Default Sparring Bot · CPU",
+    "rankLabel": "Academy Sparring",
+    "subLine": "Unrated Practice Match",
     "names": {
-      "xiangqi": "Practice Bot BOT-01",
-      "dark-chess": "Practice Bot BOT-02",
-      "go": "Practice Bot BOT-03",
-      "chess": "Practice Bot BOT-04",
-      "shogi": "Practice Bot BOT-05",
-      "checkers": "Practice Bot BOT-06",
-      "othello": "Practice Bot BOT-07",
-      "gomoku": "Practice Bot BOT-08"
+      "xiangqi": "Xiangqi Sparring Partner",
+      "dark-chess": "Banqi Sparring Partner",
+      "go": "Go Sparring Partner",
+      "chess": "Chess Sparring Partner",
+      "shogi": "Shogi Sparring Partner",
+      "checkers": "Checkers Sparring Partner",
+      "othello": "Othello Sparring Partner",
+      "gomoku": "Gomoku Sparring Partner"
     }
   },
   "rematch": {

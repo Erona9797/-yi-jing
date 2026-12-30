@@ -75,7 +75,7 @@ export function getLocalizedRankTitle(
   fallbackElo?: number
 ): string {
   if (isPracticeBotRankTitle(storedRankTitle)) {
-    return t('practiceBot.rankLabel', { defaultValue: '系統練習 AI' });
+    return t('practiceBot.rankLabel', { defaultValue: '學堂陪練' });
   }
   if (typeof fallbackElo === 'number' && Number.isFinite(fallbackElo)) {
     return getLocalizedRankByElo(t, fallbackElo);
@@ -150,12 +150,12 @@ export function getLocalizedBadge(t: TFunction, badge: RankBadge): LocalizedBadg
     } else if (badge.tier === 'bronze') {
       progressText = t('badges.progress.allRounderBronze', {
         current: badge.progressValue,
-        target: 4,
+        target: 5,
       });
     } else {
       progressText = t('badges.progress.allRounderLocked', {
         current: badge.progressValue,
-        target: 2,
+        target: 3,
       });
     }
   } else if (badge.tier === 'gold') {

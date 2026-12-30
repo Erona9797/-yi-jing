@@ -545,8 +545,8 @@ export function AcademyScreen({
                     : 'text-ink-2 hover:text-ink hover:bg-surface-2/60'
                 }`}
               >
-                <span className="material-symbols-outlined text-[17px]">smart_toy</span>
-                <span>{t('academy.practiceModes.bot', { defaultValue: 'AI 不扣分對練' })}</span>
+                <span className="material-symbols-outlined text-[17px]">swords</span>
+                <span>{t('academy.practiceModes.bot', { defaultValue: '自由實戰對練' })}</span>
               </button>
             </div>
 
@@ -703,7 +703,7 @@ export function AcademyScreen({
             onClick={() => onStartPractice(selectedGame)}
             className="min-h-[44px] px-4 py-2 rounded-xl btn-imperial-gold font-label text-label-md font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
-            <span className="material-symbols-outlined text-[18px]">smart_toy</span>
+            <span className="material-symbols-outlined text-[18px]">play_arrow</span>
             <span>{t('academy.startPracticeNow')}</span>
           </button>
         )}

@@ -5,6 +5,7 @@ import {
   CheckThreatHaloSvg,
   getBoardFitClass,
   getSlideDurationMs,
+  GoAtariGroupHaloSvg,
   MoveArcTrailSvg,
   OrnateBoardFrame,
   RippleBurstSvg,
@@ -1625,15 +1626,29 @@ export function SpectateScreen({
                             />
                           );
                         })}
-                        <CheckThreatHaloSvg
-                          x={targetPt.x}
-                          y={targetPt.y}
-                          prefix="sp"
-                          radius={pieceRadius + 2.5}
-                          label={ring.label}
-                          boardWidth={spec.svgW}
-                          boardHeight={spec.svgH}
-                        />
+                        {ring.groupStones && ring.groupStones.length > 0 ? (
+                          <GoAtariGroupHaloSvg
+                            stones={ring.groupStones.map((s) => {
+                              const p = getCoord(s.r, s.c);
+                              return { r: s.r, c: s.c, x: p.x, y: p.y };
+                            })}
+                            prefix="sp"
+                            radius={pieceRadius + 2.5}
+                            label={ring.label}
+                            boardWidth={spec.svgW}
+                            boardHeight={spec.svgH}
+                          />
+                        ) : (
+                          <CheckThreatHaloSvg
+                            x={targetPt.x}
+                            y={targetPt.y}
+                            prefix="sp"
+                            radius={pieceRadius + 2.5}
+                            label={ring.label}
+                            boardWidth={spec.svgW}
+                            boardHeight={spec.svgH}
+                          />
+                        )}
                       </g>
                     );
                   })}

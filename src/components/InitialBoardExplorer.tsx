@@ -2632,8 +2632,8 @@ export function InitialBoardExplorer({
                   onClick={() => onStartPractice(gameType)}
                   className="w-full py-3 px-4 rounded-xl bg-primary text-on-primary hover:opacity-95 transition-opacity font-label text-label-lg inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[20px]">smart_toy</span>
-                  <span>看懂了！馬上跟機器人實戰一盤</span>
+                  <span className="material-symbols-outlined text-[20px]">swords</span>
+                  <span>看懂了！馬上實戰練習一盤</span>
                 </button>
               </div>
             </>

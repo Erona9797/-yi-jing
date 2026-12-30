@@ -121,129 +121,129 @@
       "goldReached": "Đạt bậc Vàng ({{value}} {{unit}})",
       "ratio": "{{value}} / {{target}} {{unit}}",
       "allRounderGold": "Đạt bậc Vàng ({{total}} / {{total}} môn)",
-      "allRounderSilver": "{{current}} / {{total}} môn đạt 10 thắng",
-      "allRounderBronze": "{{current}} / {{target}} môn đạt 5 thắng",
-      "allRounderLocked": "{{current}} / {{target}} môn đạt 3 thắng"
+      "allRounderSilver": "{{current}} / {{total}} môn đạt 35 thắng",
+      "allRounderBronze": "{{current}} / {{target}} môn đạt 18 thắng",
+      "allRounderLocked": "{{current}} / {{target}} môn đạt 8 thắng"
     },
     "items": {
       "badge-fast-blade": {
         "title": "Khoái Đao Thủ",
         "desc": "Tư duy chớp nhoáng, tốc chiến tốc thắng",
-        "bronze": "Thắng ván với trung bình dưới 5 giây/nước (3 lần)",
-        "silver": "Tích lũy 15 lần",
-        "gold": "Tích lũy 50 lần",
+        "bronze": "Thắng ván với trung bình dưới 4 giây/nước (8 lần)",
+        "silver": "Tích lũy 30 lần",
+        "gold": "Tích lũy 100 lần",
         "unit": "lần"
       },
       "badge-giant-slayer": {
         "title": "Vượt Cấp Trảm Tướng",
         "desc": "Đánh bại đối thủ có đẳng cấp hoặc Elo cao hơn mình",
-        "bronze": "Thắng đối thủ cao hơn 1 đại cảnh giới (1 lần)",
-        "silver": "Tích lũy 5 lần (hoặc thắng cao hơn 2 cảnh giới 1 lần)",
-        "gold": "Tích lũy 15 lần (hoặc đánh bại cảnh giới cao nhất)",
+        "bronze": "Thắng đối thủ cao hơn 1 đại cảnh giới tích lũy 3 lần (+2 cảnh giới = 2×, cao nhất = 3×)",
+        "silver": "Tích lũy 12 lần",
+        "gold": "Tích lũy 35 lần",
         "unit": "lần"
       },
       "badge-unyielding": {
         "title": "Bất Khuất Bất Nao",
         "desc": "Dù trải qua chuỗi thua vẫn kiên cường chiến đấu và giành thắng lợi",
-        "bronze": "Thắng ngay ván kế tiếp sau chuỗi 3 trận thua (1 lần)",
-        "silver": "Tích lũy 5 lần",
-        "gold": "Tích lũy 15 lần",
+        "bronze": "Thắng ngay ván kế tiếp sau chuỗi 3 trận thua (3 lần)",
+        "silver": "Tích lũy 12 lần",
+        "gold": "Tích lũy 30 lần",
         "unit": "lần"
       },
       "badge-comeback": {
         "title": "Tuyệt Địa Phản Bàn",
         "desc": "Lật ngược thế cờ ngoạn mục khi bị dẫn sâu về lực lượng",
-        "bronze": "Lội ngược dòng thắng từ thế kém rõ rệt (1 lần)",
-        "silver": "Tích lũy 5 lần",
-        "gold": "Tích lũy 15 lần",
+        "bronze": "Lội ngược dòng thắng từ thế kém rõ rệt (3 lần)",
+        "silver": "Tích lũy 12 lần",
+        "gold": "Tích lũy 30 lần",
         "unit": "lần"
       },
       "badge-win-streak": {
         "title": "Liên Chiến Liên Tiệp",
         "desc": "Chuỗi chiến thắng liên tiếp như chẻ tre",
-        "bronze": "Đạt chuỗi 3 trận thắng liên tiếp",
-        "silver": "Đạt chuỗi 6 trận thắng liên tiếp",
-        "gold": "Đạt chuỗi 10 trận thắng liên tiếp",
+        "bronze": "Đạt chuỗi 5 trận thắng liên tiếp",
+        "silver": "Đạt chuỗi 10 trận thắng liên tiếp",
+        "gold": "Đạt chuỗi 18 trận thắng liên tiếp",
         "unit": "chuỗi thắng"
       },
       "badge-flawless": {
         "title": "Vô Giải Khả Kích",
         "desc": "Cả ván không mắc sai lầm lớn, áp đảo hoàn toàn đối phương",
-        "bronze": "Thắng mà không mất quân chủ lực nào (Xe, Hậu, Tướng...) 1 lần",
-        "silver": "Tích lũy 5 lần",
-        "gold": "Tích lũy 15 lần",
+        "bronze": "Thắng mà không mất quân chủ lực nào (Xe, Hậu, Tướng...) 3 lần",
+        "silver": "Tích lũy 12 lần",
+        "gold": "Tích lũy 35 lần",
         "unit": "lần"
       },
       "badge-all-rounder": {
         "title": "Kỳ Thủ Toàn Năng",
         "desc": "Chinh phục nhiều môn cờ khác nhau và liên tiếp giành thắng lợi",
-        "bronze": "Thắng 3 ván ở 2 môn cờ khác nhau",
-        "silver": "Thắng 5 ván ở 4 môn cờ khác nhau",
-        "gold": "Thắng 10 ván ở toàn bộ 8 môn cờ",
+        "bronze": "Thắng 8 ván ở 3 môn cờ khác nhau",
+        "silver": "Thắng 18 ván ở 5 môn cờ khác nhau",
+        "gold": "Thắng 35 ván ở toàn bộ 8 môn cờ",
         "unit": "môn cờ"
       },
       "badge-ever-victorious": {
         "title": "Thường Thắng Tướng Quân",
         "desc": "Tích lũy tổng số trận thắng qua mọi kỳ đài",
-        "bronze": "Tích lũy 10 trận thắng",
-        "silver": "Tích lũy 50 trận thắng",
-        "gold": "Tích lũy 200 trận thắng",
+        "bronze": "Tích lũy 25 trận thắng",
+        "silver": "Tích lũy 120 trận thắng",
+        "gold": "Tích lũy 400 trận thắng",
         "unit": "thắng"
       },
       "badge-endgame-master": {
         "title": "Phá Cục Đại Sư",
         "desc": "Chinh phục cờ tàn hóc búa và vượt qua các kỳ thủ cao cấp",
-        "bronze": "Đánh bại kỳ thủ cao cấp (1500+ Elo) 1 lần",
-        "silver": "Tích lũy 5 trận thắng (hoặc thắng kỳ thủ 1800+ Elo 1 lần)",
-        "gold": "Tích lũy 10 trận thắng (hoặc thắng cao thủ 2100+ Elo 1 lần)",
+        "bronze": "Đánh bại kỳ thủ cao cấp (1500+ Elo) tích lũy 3 lần (1800+ = 2×, 2100+ = 3×)",
+        "silver": "Tích lũy 12 lần",
+        "gold": "Tích lũy 30 lần",
         "unit": "lần"
       },
       "badge-dark-chess-god": {
         "title": "Đổ Thần Cờ Úp",
         "desc": "Thành tựu vận may huyền thoại dành riêng cho Cờ Úp",
-        "bronze": "Mở màn lật liên tiếp 3 đại quân phe mình (Tướng/Sĩ/Tượng)",
-        "silver": "Tích lũy 5 lần",
-        "gold": "Tích lũy 15 lần",
+        "bronze": "Mở màn lật liên tiếp 3 đại quân phe mình (Tướng/Sĩ/Tượng) 3 lần",
+        "silver": "Tích lũy 10 lần",
+        "gold": "Tích lũy 25 lần",
         "unit": "lần"
       },
       "badge-perseverance": {
         "title": "Trì Chí Dĩ Hằng",
         "desc": "Đăng nhập đều đặn và hoàn thành ván đấu mỗi ngày",
-        "bronze": "3 ngày liên tiếp hoàn thành ít nhất 1 ván",
-        "silver": "14 ngày liên tiếp hoàn thành ít nhất 1 ván",
-        "gold": "30 ngày liên tiếp hoàn thành ít nhất 1 ván",
+        "bronze": "7 ngày liên tiếp hoàn thành ít nhất 1 ván",
+        "silver": "21 ngày liên tiếp hoàn thành ít nhất 1 ván",
+        "gold": "60 ngày liên tiếp hoàn thành ít nhất 1 ván",
         "unit": "ngày"
       },
       "badge-indomitable": {
         "title": "Bách Chiết Bất Nao",
         "desc": "Thua không nản chí, kiên trì tích lũy tổng số ván đấu",
-        "bronze": "Hoàn thành tổng cộng 20 ván đấu (bất kể thắng thua)",
-        "silver": "Hoàn thành tổng cộng 100 ván đấu",
-        "gold": "Hoàn thành tổng cộng 500 ván đấu",
+        "bronze": "Hoàn thành tổng cộng 50 ván đấu (bất kể thắng thua)",
+        "silver": "Hoàn thành tổng cộng 250 ván đấu",
+        "gold": "Hoàn thành tổng cộng 1000 ván đấu",
         "unit": "ván"
       },
       "badge-deep-thinker": {
         "title": "Thâm Tư Thục Lự",
         "desc": "Kỳ thủ trầm tĩnh, tính sâu từng bước trong các trận trường kỳ",
-        "bronze": "Thắng ván đấu dài hơn 60 nước (3 lần)",
-        "silver": "Tích lũy 15 lần",
-        "gold": "Tích lũy 40 lần",
+        "bronze": "Thắng ván đấu dài hơn 70 nước (8 lần)",
+        "silver": "Tích lũy 30 lần",
+        "gold": "Tích lũy 80 lần",
         "unit": "lần"
       },
       "badge-night-owl": {
         "title": "Kỳ Sĩ Đêm Khuya",
         "desc": "Miệt mài luận cờ giữa màn đêm tĩnh lặng",
-        "bronze": "Hoàn thành 3 ván trong khung 23:00 – 03:00",
-        "silver": "Tích lũy 15 ván",
-        "gold": "Tích lũy 50 ván",
+        "bronze": "Hoàn thành 8 ván trong khung 23:00 – 03:00",
+        "silver": "Tích lũy 35 ván",
+        "gold": "Tích lũy 100 ván",
         "unit": "ván"
       },
       "badge-worthy-rival": {
         "title": "Kỳ Phùng Địch Thủ",
         "desc": "Giao đấu trực tiếp cùng bạn bè hoặc đối thủ ngang tài",
-        "bronze": "Đấu chế độ Bạn bè / 2 người 3 ván",
-        "silver": "Tích lũy 15 ván",
-        "gold": "Tích lũy 50 ván",
+        "bronze": "Đấu chế độ Bạn bè / 2 người 8 ván",
+        "silver": "Tích lũy 30 ván",
+        "gold": "Tích lũy 100 ván",
         "unit": "ván"
       }
     },
@@ -478,11 +478,11 @@
     "legal": {
       "sectionTitle": "Pháp lý & quản lý tài khoản",
       "privacyTitle": "Chính sách quyền riêng tư",
-      "privacyDesc": "Xác thực Firebase và lưu trữ chiến tích (/privacy)",
+      "privacyDesc": "Bảo mật tài khoản và lưu trữ lịch sử ván đấu",
       "termsTitle": "Điều khoản dịch vụ",
-      "termsDesc": "Quy định sử dụng và chơi công bằng (/terms)",
+      "termsDesc": "Quy định sử dụng và nguyên tắc thi đấu công bằng",
       "deleteAccountTitle": "Xóa tài khoản",
-      "deleteAccountDesc": "Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu đám mây (/delete-account)"
+      "deleteAccountDesc": "Xóa vĩnh viễn tài khoản và toàn bộ lịch sử ván đấu"
     }
   },
   "academy": {
@@ -490,7 +490,7 @@
     "fullBoardTag": "Luyện tập trên bàn cờ chuẩn kích thước thật",
     "practicedCount": "{{done}}/{{total}} đã luyện",
     "academySuffix": "Học Viện {{name}}",
-    "overviewDesc": "Làm chủ từng môn cờ theo lộ trình bài bản: nắm luật cơ bản, thử di chuyển quân, học khai cuộc kinh điển, chiến thuật, cờ tàn và đấu tập cùng AI bất cứ lúc nào.",
+    "overviewDesc": "Nắm vững từng bước: luật chơi cơ bản, nước đi của từng quân cờ, khai cuộc kinh điển, chiến thuật, tàn cuộc và luyện tập thực chiến.",
     "progressText": "Tiến độ {{done}} / {{total}} ({{pct}}%)",
     "enterHall": "Vào {{name}} Quán",
     "modules": {
@@ -501,7 +501,7 @@
       "openingsSub": "Trận hình & thế mở màn",
       "openingsCount": "{{count}} thế khai cuộc chuẩn",
       "practice": "Đấu tập AI",
-      "practiceSub": "Đấu tập cùng AI",
+      "practiceSub": "Luyện tập không tính điểm",
       "practiceCount": "Thực chiến không trừ điểm",
       "tactics": "Chiến thuật",
       "tacticsSub": "Đòn phối hợp & sát chiêu",
@@ -512,8 +512,8 @@
       "tacticsEndgame": "Chiến Thuật & Tàn Cuộc"
     },
     "practiceBadge": "Chế độ luyện tập · Không tính Elo",
-    "practiceHeading": "{{name}} · Đấu Tập Thực Chiến Với AI",
-    "practiceDesc": "Thi đấu trọn ván trên bàn chuẩn «{{boardSpec}}» với AI có khai cuộc bài bản và công thủ sắc bén. Xem lại kỳ phổ ngay sau ván mà không ảnh hưởng điểm xếp hạng (Elo ±0).",
+    "practiceHeading": "{{name}} · Ván luyện tập thực chiến",
+    "practiceDesc": "Thi đấu luyện tập không tính điểm trên bàn cờ chuẩn {{boardSpec}} và xem lại từng nước đi sau ván mà không ảnh hưởng xếp hạng.",
     "startPracticeNow": "Bắt đầu đấu tập ngay",
     "winRulesTitle": "Cần nhớ trước khi vào trận: Điều kiện thắng thua",
     "coachTipsTitle": "Tâm pháp thực chiến của danh sư",
@@ -542,14 +542,14 @@
       "openings": "Chọn thế khai cuộc kinh điển",
       "tactics": "Chọn chủ đề chiến thuật",
       "endgame": "Chọn thế cờ tàn",
-      "quickPractice": "Đấu tập với AI ngay",
+      "quickPractice": "Bắt đầu luyện tập ngay",
       "completedBadge": "Đã hoàn thành",
       "keyTakeaway": "Khẩu quyết: ",
       "tacticsEndgame": "Chọn chủ đề chiến thuật / tàn cuộc"
     },
     "practiceModes": {
       "guided": "Thực Chiến Có Hướng Dẫn",
-      "bot": "Luyện Đấu AI"
+      "bot": "Luyện tập tự do"
     },
     "handbook": {
       "manualTitle": "{{name}} · Học viện hoạt ảnh tương tác",
@@ -577,8 +577,8 @@
       "ch4Goal": "Tự do chọn xem các thế khai cuộc kinh điển, đòn chiến thuật trung cuộc và kỹ thuật tàn cuộc.",
       "ch5Num": "Chương 5",
       "ch5Title": "Thực chiến có hướng dẫn",
-      "ch5Desc": "Chơi ván hướng dẫn từng bước, rồi đấu tự do với AI",
-      "ch5Goal": "Đi trọn một ván cùng huấn luyện viên trước khi chuyển sang luyện tự do với AI.",
+      "ch5Desc": "Hoàn thành ván hướng dẫn trước, sau đó chuyển sang luyện tập tự do",
+      "ch5Goal": "Chuyển sang thực chiến: làm theo hướng dẫn từng bước trước, sau đó tự do luyện tập không lo mất điểm.",
       "ch6Num": "Phụ lục",
       "ch6Title": "Từ điển thuật ngữ",
       "ch6Desc": "Giải thích dễ hiểu các thuật ngữ cờ thường gặp khi cần tra cứu",
@@ -590,7 +590,7 @@
       "stepALabel": "Bước A · Dành cho người mới",
       "stepADesc": "Gợi ý nước đi và giải thích ở mỗi lượt giúp bạn hoàn thành ván đầu tiên.",
       "stepBLabel": "Bước B · Đấu tự do",
-      "stepBDesc": "Đấu trọn ván với AI không tính điểm xếp hạng sau khi đã quen luật.",
+      "stepBDesc": "Khi đã quen luật chơi, hãy đánh trọn một ván không tính điểm xếp hạng.",
       "prevChapter": "Chương trước",
       "nextChapter": "Chương tiếp"
     },
@@ -768,7 +768,7 @@
     "tipGeneral": "Nhấn vào điểm tụt tỷ lệ thắng mạnh nhất ở trên để xem lại bàn cờ và tìm phương án phòng thủ chắc hơn.",
     "tipKeepSharp": "Phong độ chiến thuật rất sắc bén! Hãy thử thách đối thủ cấp cao hơn ở ván tới.",
     "tipEndgameConvert": "Ở cờ tàn cân bằng, hãy tạo đe dọa kép nhắm vào điểm yếu đối thủ để biến hòa thành thắng.",
-    "initializingAnalysis": "Đang khởi tạo phân tích ...",
+    "initializingAnalysis": "Đang phân tích ván đấu…",
     "playerColLabel": "Kỳ thủ",
     "performanceColLabel": "Điểm",
     "qBest": "Nước chuẩn",
@@ -990,8 +990,8 @@
     "email": "Email",
     "password": "Mật khẩu",
     "passwordPlaceholder": "Ít nhất 6 ký tự",
-    "loginAndSync": "Đăng nhập & Đồng bộ",
-    "signupAndSync": "Tạo tài khoản & Đồng bộ",
+    "loginAndSync": "Đăng nhập",
+    "signupAndSync": "Tạo tài khoản",
     "errEmailRequired": "Vui lòng nhập địa chỉ email.",
     "errPasswordLength": "Mật khẩu cần ít nhất 6 ký tự.",
     "errNameRequired": "Vui lòng nhập tên kỳ thủ.",
@@ -1183,16 +1183,16 @@
     "quickGreet3": "Rất vui được giao lưu cùng bạn!",
     "readLabel": "Đã đọc",
     "playerNotFoundTitle": "Không tìm thấy tài khoản",
-    "playerNotFoundDesc": "«{{name}}» là đối thủ AI hoặc chưa đăng ký tài khoản. Bạn có thể tìm kỳ thủ khác theo biệt danh.",
+    "playerNotFoundDesc": "Hiện chưa thể kết bạn trực tiếp với \"{{name}}\". Người chơi này có thể chưa mở lời mời kết bạn hoặc chưa kích hoạt hồ sơ công khai.",
     "goSearchPlayers": "Tìm kỳ hữu",
     "searchingPlayer": "Đang tải hồ sơ…",
     "toastRequestSent": "Đã gửi lời mời kết bạn tới {{name}}",
     "toastRequestAccepted": "Bạn và {{name}} đã trở thành kỳ hữu!",
     "toastRequestDisallowed": "Người này không nhận lời mời kết bạn",
     "toastMsgDisallowed": "Không thể gửi do cài đặt quyền riêng tư của đối phương",
-    "toastPermissionHint": "Hãy phát hành firestore.rules mới nhất lên Firebase Console để kích hoạt.",
-    "rulesBannerTitle": "Cần cập nhật quy tắc Firestore",
-    "rulesBannerDesc": "Sao chép firestore.rules lên Firebase Console để bật tính năng bạn bè và trò chuyện trực tuyến."
+    "toastPermissionHint": "Kết nối bạn bè và trò chuyện tạm thời gián đoạn. Vui lòng thử lại sau.",
+    "rulesBannerTitle": "Kết nối cộng đồng tạm gián đoạn",
+    "rulesBannerDesc": "Hiện không thể đồng bộ bạn bè và trò chuyện. Vui lòng thử lại sau ít phút."
   },
   "feedback": {
     "sectionTitle": "Góp ý & Phản hồi",
@@ -1210,7 +1210,7 @@
     "submitBtn": "Gửi góp ý",
     "submitting": "Đang gửi…",
     "submitSuccess": "Cảm ơn bạn! Góp ý đã được gửi đến quản trị viên.",
-    "submitPermissionErr": "Cần cập nhật quy tắc Firestore mới để gửi góp ý. Vui lòng thử lại sau.",
+    "submitPermissionErr": "Dịch vụ góp ý tạm thời không khả dụng. Vui lòng thử lại sau.",
     "submitErr": "Gửi thất bại, vui lòng kiểm tra kết nối và thử lại.",
     "myHistoryTitle": "Lịch sử góp ý & phản hồi",
     "adminReplyLabel": "Phản hồi của quản trị viên",
@@ -1262,21 +1262,21 @@
   },
   "pwa": {
     "cardTitle": "Cài đặt lên màn hình chính",
-    "cardDescDirect": "Chạm một lần để cài đặt và chơi toàn màn hình dọc",
-    "cardDescIOS": "Thêm vào Màn hình chính iPhone / iPad để mở toàn màn hình",
-    "cardDescManual": "Thêm Dịch Cảnh vào màn hình chính như ứng dụng gốc",
+    "cardDescDirect": "Thêm vào màn hình chính để mở nhanh bất cứ lúc nào",
+    "cardDescIOS": "Thêm vào màn hình chính iPhone / iPad",
+    "cardDescManual": "Thêm 《弈境》 vào màn hình chính để vào ván ngay",
     "installBtn": "Cài đặt",
     "guideBtn": "Hướng dẫn",
     "guideTitle": "Thêm Dịch Cảnh vào Màn hình chính",
-    "guideSubtitleIOS": "Hướng dẫn cài đặt toàn màn hình trên iOS Safari",
+    "guideSubtitleIOS": "Thêm vào màn hình chính trên iOS Safari",
     "guideSubtitleGeneral": "Hướng dẫn cài đặt trên trình duyệt",
     "iosStep1": "Chạm nút Chia sẻ ở thanh dưới cùng của Safari",
     "iosStep2": "Cuộn xuống và chọn \"Thêm vào Màn hình chính\"",
-    "iosStep3": "Chạm \"Thêm\" ở góc trên bên phải để mở toàn màn hình",
+    "iosStep3": "Nhấn \"Thêm\" ở góc trên bên phải để mở 《弈境》 từ màn hình chính",
     "generalStep1": "Mở menu trình duyệt (⋮ hoặc ⋯) hoặc biểu tượng cài đặt trên thanh địa chỉ",
-    "generalStep2": "Chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\"",
+    "generalStep2": "Chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\" để hoàn tất",
     "gotIt": "Đã hiểu",
-    "offlineNotice": "Đang ngoại tuyến — sử dụng tài nguyên đã lưu đệm"
+    "offlineNotice": "Hiện đang ngoại tuyến"
   },
   "interactiveTutorial": {
     "tabInteractive": "Học Tương Tác Từng Bước",
@@ -1290,7 +1290,7 @@
     "reset": "Làm lại",
     "next": "Tiếp",
     "retry": "Luyện lại",
-    "startPractice": "Đấu tập với AI",
+    "startPractice": "Bắt đầu luyện tập",
     "games": {
       "xiangqi": {
         "s1": {
@@ -1473,17 +1473,17 @@
     "selectPieceFirst": "Hãy chạm vào quân cờ trước để hiện tất cả các nước đi hợp lệ!"
   },
   "practiceBot": {
-    "rankLabel": "AI Luyện Tập CPU",
-    "subLine": "Bot Luyện Tập Mặc Định · CPU",
+    "rankLabel": "Luyện tập",
+    "subLine": "Ván luyện tập không tính điểm",
     "names": {
-      "xiangqi": "Bot Luyện Tập BOT-01",
-      "dark-chess": "Bot Luyện Tập BOT-02",
-      "go": "Bot Luyện Tập BOT-03",
-      "chess": "Bot Luyện Tập BOT-04",
-      "shogi": "Bot Luyện Tập BOT-05",
-      "checkers": "Bot Luyện Tập BOT-06",
-      "othello": "Bot Luyện Tập BOT-07",
-      "gomoku": "Bot Luyện Tập BOT-08"
+      "xiangqi": "Đối Thủ Luyện Tập · Cờ Tướng",
+      "dark-chess": "Đối Thủ Luyện Tập · Cờ Úp",
+      "go": "Đối Thủ Luyện Tập · Cờ Vây",
+      "chess": "Đối Thủ Luyện Tập · Cờ Vua",
+      "shogi": "Đối Thủ Luyện Tập · Shogi",
+      "checkers": "Đối Thủ Luyện Tập · Cờ Đam",
+      "othello": "Đối Thủ Luyện Tập · Othello",
+      "gomoku": "Đối Thủ Luyện Tập · Cờ Caro"
     }
   },
   "rematch": {

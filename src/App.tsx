@@ -2585,10 +2585,7 @@ export default function App() {
             onClick={handleResumeActiveMatch}
             className="fixed bottom-20 lg:bottom-6 right-4 z-40 flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-gradient-to-r from-[#2B1D10] via-[#1E130A] to-[#2B1D10] border border-[#D7A64E]/80 text-[#FCE4A6] shadow-[0_10px_28px_rgba(20,11,3,0.45)] hover:brightness-110 active:scale-95 transition cursor-pointer"
           >
-            <span className="relative flex h-2.5 w-2.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
-            </span>
+            <span className="inline-flex rounded-full h-2 w-2 bg-[#E5B85B] shrink-0" />
             <span className="text-[12px] sm:text-[13px] font-semibold tracking-wide whitespace-nowrap">
               {t('match.activeBannerPrefix', {
                 name: t(`games.${activeOnlineMatch.gameType}.name`),

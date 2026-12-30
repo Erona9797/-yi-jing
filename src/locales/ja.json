@@ -121,129 +121,129 @@
       "goldReached": "金階達成 ({{value}} {{unit}})",
       "ratio": "{{value}} / {{target}} {{unit}}",
       "allRounderGold": "金階達成 ({{total}} / {{total}} 棋種)",
-      "allRounderSilver": "{{current}} / {{total}} 種で10勝達成",
-      "allRounderBronze": "{{current}} / {{target}} 種で5勝達成",
-      "allRounderLocked": "{{current}} / {{target}} 種で3勝達成"
+      "allRounderSilver": "{{current}} / {{total}} 種で35勝達成",
+      "allRounderBronze": "{{current}} / {{target}} 種で18勝達成",
+      "allRounderLocked": "{{current}} / {{target}} 種で8勝達成"
     },
     "items": {
       "badge-fast-blade": {
         "title": "快刀乱麻",
         "desc": "電光石火の読みで速攻勝利を収める",
-        "bronze": "1局平均1手5秒以内で勝利（累計3回）",
-        "silver": "累計15回達成",
-        "gold": "累計50回達成",
+        "bronze": "1局平均1手4秒以内で勝利（累計8回）",
+        "silver": "累計30回達成",
+        "gold": "累計100回達成",
         "unit": "回"
       },
       "badge-giant-slayer": {
         "title": "下剋上",
         "desc": "格上の段位・高レート強豪を打ち破る",
-        "bronze": "1階級以上格上の相手に1勝",
-        "silver": "累計5勝（または2階級格上に1勝）",
-        "gold": "累計15勝（または最高段位に勝利）",
+        "bronze": "1階級以上格上の相手に累計3勝（2階級差は2回分・最高段位は3回分）",
+        "silver": "累計12回達成",
+        "gold": "累計35回達成",
         "unit": "回"
       },
       "badge-unyielding": {
         "title": "不屈不撓",
         "desc": "連敗や苦境にも折れず戦い抜き勝利を掴む",
-        "bronze": "3連敗の直後に勝利を挙げる（累計1回）",
-        "silver": "累計5回達成",
-        "gold": "累計15回達成",
+        "bronze": "3連敗の直後に勝利を挙げる（累計3回）",
+        "silver": "累計12回達成",
+        "gold": "累計30回達成",
         "unit": "回"
       },
       "badge-comeback": {
         "title": "起死回生",
         "desc": "絶望的な駒損・大劣勢から盤面を覆す",
-        "bronze": "明らかな劣勢局面から逆転勝利1回",
-        "silver": "累計5回達成",
-        "gold": "累計15回達成",
+        "bronze": "明らかな劣勢局面から逆転勝利（累計3回）",
+        "silver": "累計12回達成",
+        "gold": "累計30回達成",
         "unit": "回"
       },
       "badge-win-streak": {
         "title": "連戦連勝",
         "desc": "破竹の勢いで白星を重ね続ける連勝記録",
-        "bronze": "3連勝を達成",
-        "silver": "6連勝を達成",
-        "gold": "10連勝を達成",
+        "bronze": "5連勝を達成",
+        "silver": "10連勝を達成",
+        "gold": "18連勝を達成",
         "unit": "連勝"
       },
       "badge-flawless": {
         "title": "完全無欠",
         "desc": "致命的な悪手なく相手を完封する圧勝劇",
-        "bronze": "主力大駒（車・クイーン・飛車等）を失わず勝利1回",
-        "silver": "累計5回達成",
-        "gold": "累計15回達成",
+        "bronze": "主力大駒（車・クイーン・飛車等）を失わず勝利（累計3回）",
+        "silver": "累計12回達成",
+        "gold": "累計35回達成",
         "unit": "回"
       },
       "badge-all-rounder": {
         "title": "万能棋士",
         "desc": "数多の盤上競技を制覇する博識の使い手",
-        "bronze": "2種以上の棋種で各3勝",
-        "silver": "4種以上の棋種で各5勝",
-        "gold": "全8棋種で各10勝",
+        "bronze": "3種以上の棋種で各8勝",
+        "silver": "5種以上の棋種で各18勝",
+        "gold": "全8棋種で各35勝",
         "unit": "棋種"
       },
       "badge-ever-victorious": {
         "title": "常勝将軍",
         "desc": "幾多の戦場を駆け抜けた累計白星の証",
-        "bronze": "累計10勝を達成",
-        "silver": "累計50勝を達成",
-        "gold": "累計200勝を達成",
+        "bronze": "累計25勝を達成",
+        "silver": "累計120勝を達成",
+        "gold": "累計400勝を達成",
         "unit": "勝"
       },
       "badge-endgame-master": {
         "title": "破局の達人",
         "desc": "難解な終盤戦や上位棋士との対局を制する極み",
-        "bronze": "上位棋士（1500+点）に1勝",
-        "silver": "累計5勝（または1800+点の上位棋士に1勝）",
-        "gold": "累計10勝（または2100+点の頂点棋士に1勝）",
+        "bronze": "上位棋士（1500+点）に累計3勝（1800+は2回分・2100+は3回分）",
+        "silver": "累計12回達成",
+        "gold": "累計30回達成",
         "unit": "回"
       },
       "badge-dark-chess-god": {
         "title": "暗棋の勝負師",
         "desc": "暗棋ならではの神がかった豪運を宿す証",
-        "bronze": "序盤に自軍の大駒（帥/将/仕/士/相/象）を3連続でめくる",
-        "silver": "累計5回達成",
-        "gold": "累計15回達成",
+        "bronze": "序盤に自軍の大駒（帥/将/仕/士/相/象）を3連続でめくる（累計3回）",
+        "silver": "累計10回達成",
+        "gold": "累計25回達成",
         "unit": "回"
       },
       "badge-perseverance": {
         "title": "不断の精進",
         "desc": "一日も欠かさず盤に向かい続ける修練の証",
-        "bronze": "3日連続で1局以上完走",
-        "silver": "14日連続で1局以上完走",
-        "gold": "30日連続で1局以上完走",
+        "bronze": "7日連続で1局以上完走",
+        "silver": "21日連続で1局以上完走",
+        "gold": "60日連続で1局以上完走",
         "unit": "日"
       },
       "badge-indomitable": {
         "title": "百折不撓",
         "desc": "勝敗を超え、幾度敗れても盤上に挑み続ける魂",
-        "bronze": "累計20局を完走（勝敗不問）",
-        "silver": "累計100局を完走",
-        "gold": "累計500局を完走",
+        "bronze": "累計50局を完走（勝敗不問）",
+        "silver": "累計250局を完走",
+        "gold": "累計1000局を完走",
         "unit": "局"
       },
       "badge-deep-thinker": {
         "title": "深謀遠慮",
         "desc": "一手一手深く読み切り、長手数の熱戦を制する",
-        "bronze": "60手以上の長局を制して勝利（累計3回）",
-        "silver": "累計15回達成",
-        "gold": "累計40回達成",
+        "bronze": "70手以上の長局を制して勝利（累計8回）",
+        "silver": "累計30回達成",
+        "gold": "累計80回達成",
         "unit": "回"
       },
       "badge-night-owl": {
         "title": "深夜の棋士",
         "desc": "静寂の丑三つ時に一人盤と向き合う夜更かしの達人",
-        "bronze": "23時〜翌3時の間に3局完走",
-        "silver": "累計15局達成",
-        "gold": "累計50局達成",
+        "bronze": "23時〜翌3時の間に8局完走",
+        "silver": "累計35局達成",
+        "gold": "累計100局達成",
         "unit": "局"
       },
       "badge-worthy-rival": {
         "title": "好敵手",
         "desc": "友人や対局相手と盤を挟み、切磋琢磨する喜び",
-        "bronze": "フレンド・2人対局を3局完走",
-        "silver": "累計15局達成",
-        "gold": "累計50局達成",
+        "bronze": "フレンド・2人対局を8局完走",
+        "silver": "累計30局達成",
+        "gold": "累計100局達成",
         "unit": "局"
       }
     },
@@ -478,11 +478,11 @@
     "legal": {
       "sectionTitle": "利用規約・アカウント管理",
       "privacyTitle": "プライバシーポリシー",
-      "privacyDesc": "Firebase認証と対局記録の取り扱い（/privacy）",
+      "privacyDesc": "アカウント保護と対局記録の取り扱い",
       "termsTitle": "利用規約",
-      "termsDesc": "利用ルールとフェアプレイ規定（/terms）",
+      "termsDesc": "利用規約とフェアプレー方針",
       "deleteAccountTitle": "アカウント削除",
-      "deleteAccountDesc": "アカウント情報とクラウド戦績を完全削除（/delete-account）"
+      "deleteAccountDesc": "アカウントとすべての対局記録を完全に削除"
     }
   },
   "academy": {
@@ -490,7 +490,7 @@
     "fullBoardTag": "実寸大ボード実践演習",
     "practicedCount": "{{done}}/{{total}} 完了",
     "academySuffix": "{{name}}道場",
-    "overviewDesc": "盤面ルールや駒の動き、古典定跡、実戦手筋、終盤の寄せを段階的に学び、いつでも AI と実戦練習ができます。",
+    "overviewDesc": "基本ルール、駒の動き、定跡、戦術、終盤の技術を段階的に学び、いつでも実戦練習ができます。",
     "progressText": "進捗 {{done}} / {{total}}（{{pct}}%）",
     "enterHall": "{{name}}館へ",
     "modules": {
@@ -501,7 +501,7 @@
       "openingsSub": "定番陣形と定跡",
       "openingsCount": "{{count}} 種の定番布石",
       "practice": "AI対局練習",
-      "practiceSub": "AI 実戦練習",
+      "practiceSub": "レート対象外の実戦練習",
       "practiceCount": "レート変動なし",
       "tactics": "実戦手筋",
       "tacticsSub": "決め手と攻防パターン",
@@ -512,8 +512,8 @@
       "tacticsEndgame": "戦術・終盤"
     },
     "practiceBadge": "練習モード・レート変動なし",
-    "practiceHeading": "{{name}}・AI実戦練習",
-    "practiceDesc": "標準盤面「{{boardSpec}}」で定跡と攻防を備えた AI と実戦練習を行います。終局後は棋譜検討へ進めます（レート変動なし・Elo ±0）。",
+    "practiceHeading": "{{name}}・実戦練習対局",
+    "practiceDesc": "標準の「{{boardSpec}}」でレート変動なしの実戦練習を行います。対局後はすぐに棋譜を振り返れます。",
     "startPracticeNow": "今すぐAIと練習する",
     "winRulesTitle": "対局前チェック：勝敗条件",
     "coachTipsTitle": "師範の実戦アドバイス",
@@ -542,14 +542,14 @@
       "openings": "定番の序盤布石を選択",
       "tactics": "実戦手筋を選択",
       "endgame": "終盤課題を選択",
-      "quickPractice": "今すぐAIと練習対局",
+      "quickPractice": "今すぐ実戦練習する",
       "completedBadge": "演習完了",
       "keyTakeaway": "ポイント：",
       "tacticsEndgame": "戦術・終盤テーマを選択"
     },
     "practiceModes": {
       "guided": "ガイド付き実践",
-      "bot": "AI 自由対局"
+      "bot": "自由実戦練習"
     },
     "handbook": {
       "manualTitle": "{{name}}・インタラクティブ動画学堂",
@@ -577,8 +577,8 @@
       "ch4Goal": "ルールに慣れたら、序盤の構えや手筋、終盤の決め手を自由に選んで観賞できます。",
       "ch5Num": "第 5 章",
       "ch5Title": "実践ガイドとAI対局",
-      "ch5Desc": "コーチ案内で1局指した後、自由にAIと練習",
-      "ch5Goal": "まずは手取り足取りの案内対局で流れを掴み、慣れたらレーティングなしのAI対局へ。",
+      "ch5Desc": "ガイド付き対局を終えたあと、自由に対局練習へ進みます",
+      "ch5Goal": "まずガイドに沿って1局指し切り、慣れたらレート変動なしの自由練習に挑戦しましょう。",
       "ch6Num": "付録",
       "ch6Title": "用語辞典",
       "ch6Desc": "よく使われる用語を分かりやすく解説、いつでも参照可能",
@@ -590,7 +590,7 @@
       "stepALabel": "ステップ A · 初心者向け",
       "stepADesc": "毎手の推奨位置と理由を表示しながら、最初の1局を最後まで案内します。",
       "stepBLabel": "ステップ B · 自由対局",
-      "stepBDesc": "ルールに慣れたらAIと本番形式で自由に対局（段位変動なし）。",
+      "stepBDesc": "ルールと勝敗が分かったら、レート対象外の通常対局で実戦感覚を養いましょう。",
       "prevChapter": "前の章",
       "nextChapter": "次の章"
     },
@@ -768,7 +768,7 @@
     "tipGeneral": "上の勝率グラフで急落した手をクリックし、別の受けや反撃手を盤面上で確かめてみましょう。",
     "tipKeepSharp": "素晴らしい切れ味でした！次はワンランク上の相手で終盤の寄せをさらに磨きましょう。",
     "tipEndgameConvert": "互角の終盤では相手の弱点に二重の狙いを作ると、引き分けを勝ちへ引き寄せやすくなります。",
-    "initializingAnalysis": "解析を初期化中 ...",
+    "initializingAnalysis": "対局を解析中…",
     "playerColLabel": "棋士",
     "performanceColLabel": "評価",
     "qBest": "最善",
@@ -990,8 +990,8 @@
     "email": "メールアドレス",
     "password": "パスワード",
     "passwordPlaceholder": "6文字以上",
-    "loginAndSync": "ログインして同期",
-    "signupAndSync": "アカウント作成して同期",
+    "loginAndSync": "ログイン",
+    "signupAndSync": "アカウント作成",
     "errEmailRequired": "メールアドレスを入力してください。",
     "errPasswordLength": "パスワードは6文字以上必要です。",
     "errNameRequired": "対局者名を入力してください。",
@@ -1183,16 +1183,16 @@
     "quickGreet3": "よろしくお願いします！",
     "readLabel": "既読",
     "playerNotFoundTitle": "登録アカウントが見つかりません",
-    "playerNotFoundDesc": "「{{name}}」はAI相手または未登録のため直接追加できません。名前検索から他の棋士を探せます。",
+    "playerNotFoundDesc": "現在「{{name}}」をフレンドに追加できません。申請を受け付けていないか、公開プロフィールがありません。",
     "goSearchPlayers": "棋士を検索",
     "searchingPlayer": "プロフィールを読み込み中…",
     "toastRequestSent": "{{name}}さんにフレンド申請を送りました",
     "toastRequestAccepted": "{{name}}さんとフレンドになりました！",
     "toastRequestDisallowed": "相手はフレンド申請を受け付けていません",
     "toastMsgDisallowed": "相手のプライバシー設定により送信できません",
-    "toastPermissionHint": "最新の firestore.rules を Firebase Console に公開すると有効になります。",
-    "rulesBannerTitle": "Firestore ルールの公開が必要です",
-    "rulesBannerDesc": "プロジェクトの firestore.rules を Firebase Console に公開してリアルタイム機能を有効にしてください。"
+    "toastPermissionHint": "フレンド・チャット接続が一時的に利用できません。しばらくしてから再度お試しください。",
+    "rulesBannerTitle": "コミュニティ接続が一時中断しています",
+    "rulesBannerDesc": "現在フレンドとチャットの同期ができません。時間をおいて再度お試しください。"
   },
   "feedback": {
     "sectionTitle": "ご意見・フィードバック",
@@ -1210,7 +1210,7 @@
     "submitBtn": "フィードバックを送信",
     "submitting": "送信中…",
     "submitSuccess": "ご意見ありがとうございます！管理者へ送信されました。",
-    "submitPermissionErr": "現在フィードバック権限が未公開です。管理者がルールを更新した後に再度お試しください。",
+    "submitPermissionErr": "ご意見の送信が一時的に利用できません。しばらくしてから再度お試しください。",
     "submitErr": "送信に失敗しました。通信環境をご確認のうえ再試行してください。",
     "myHistoryTitle": "自分の送信・返信履歴",
     "adminReplyLabel": "管理者からの返信",
@@ -1262,21 +1262,21 @@
   },
   "pwa": {
     "cardTitle": "ホーム画面にインストール",
-    "cardDescDirect": "ワンタップで追加し、全画面の縦向きアプリとして対局",
-    "cardDescIOS": "iPhone / iPad のホーム画面に追加して全画面で起動",
-    "cardDescManual": "ホーム画面に追加してネイティブアプリのように全画面で対局",
+    "cardDescDirect": "ホーム画面に追加してすぐに対局できます",
+    "cardDescIOS": "iPhone / iPad のホーム画面に追加",
+    "cardDescManual": "《弈境》をホーム画面に追加してすぐ開けます",
     "installBtn": "インストール",
     "guideBtn": "手順を見る",
     "guideTitle": "「弈境」をホーム画面に追加",
-    "guideSubtitleIOS": "iOS Safari 全画面インストール手順",
+    "guideSubtitleIOS": "iOS Safari ホーム画面への追加手順",
     "guideSubtitleGeneral": "ブラウザからのインストール手順",
     "iosStep1": "Safari 下部の「共有」ボタンをタップ",
     "iosStep2": "下にスクロールして「ホーム画面に追加」を選択",
-    "iosStep3": "右上の「追加」をタップすると全画面で起動できます",
+    "iosStep3": "右上の「追加」をタップするとホーム画面から《弈境》を開けます",
     "generalStep1": "ブラウザのメニュー（⋮ / ⋯）またはアドレスバーのインストールアイコンを開く",
-    "generalStep2": "「アプリをインストール」または「ホーム画面に追加」を選択",
+    "generalStep2": "「アプリをインストール」または「ホーム画面に追加」を選択して完了",
     "gotIt": "了解",
-    "offlineNotice": "オフライン状態です（キャッシュされたリソースを使用中）"
+    "offlineNotice": "現在オフラインです"
   },
   "interactiveTutorial": {
     "tabInteractive": "インタラクティブ入門",
@@ -1290,7 +1290,7 @@
     "reset": "リセット",
     "next": "次へ",
     "retry": "もう一度練習",
-    "startPractice": "AIと実戦練習",
+    "startPractice": "実戦練習を始める",
     "games": {
       "xiangqi": {
         "s1": {
@@ -1473,17 +1473,17 @@
     "selectPieceFirst": "先に駒をタップすると、進める場所がすべて光ります！"
   },
   "practiceBot": {
-    "rankLabel": "練習CPU",
-    "subLine": "標準練習ロボット · CPU",
+    "rankLabel": "道場練習",
+    "subLine": "レート対象外の実戦練習",
     "names": {
-      "xiangqi": "練習ロボット BOT-01",
-      "dark-chess": "練習ロボット BOT-02",
-      "go": "練習ロボット BOT-03",
-      "chess": "練習ロボット BOT-04",
-      "shogi": "練習ロボット BOT-05",
-      "checkers": "練習ロボット BOT-06",
-      "othello": "練習ロボット BOT-07",
-      "gomoku": "練習ロボット BOT-08"
+      "xiangqi": "シャンチー練習対局相手",
+      "dark-chess": "暗棋練習対局相手",
+      "go": "囲碁練習対局相手",
+      "chess": "チェス練習対局相手",
+      "shogi": "将棋練習対局相手",
+      "checkers": "チェッカー練習対局相手",
+      "othello": "オセロ練習対局相手",
+      "gomoku": "五目並べ練習対局相手"
     }
   },
   "rematch": {

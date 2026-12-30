@@ -10,87 +10,52 @@ function svgDataUri(svg: string): string {
 }
 
 /**
- * Default mechanical robot avatar used uniformly by all Practice AI bots
- * so Practice Mode is immediately distinct from Ranked/Match human-substitute opponents.
+ * Classical academy sparring emblem used uniformly by Practice Mode opponents
+ * so Practice Mode is distinct from Ranked opponents while matching the
+ * ink-and-gold visual craft of 《弈境》.
  */
 export const DEFAULT_PRACTICE_BOT_AVATAR = svgDataUri(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="rb-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1E293B"/>
-      <stop offset="55%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#090E1A"/>
+    <linearGradient id="ac-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2C1D11"/>
+      <stop offset="55%" stop-color="#1B120B"/>
+      <stop offset="100%" stop-color="#110A05"/>
     </linearGradient>
-    <linearGradient id="rb-metal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#E2E8F0"/>
-      <stop offset="50%" stop-color="#94A3B8"/>
-      <stop offset="100%" stop-color="#475569"/>
+    <linearGradient id="ac-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7DFA4"/>
+      <stop offset="50%" stop-color="#D4A44C"/>
+      <stop offset="100%" stop-color="#9A6B22"/>
     </linearGradient>
-    <linearGradient id="rb-visor" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#0B192C"/>
-      <stop offset="50%" stop-color="#162E4D"/>
-      <stop offset="100%" stop-color="#0B192C"/>
-    </linearGradient>
-    <radialGradient id="rb-eye" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#E0F2FE"/>
-      <stop offset="45%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+    <radialGradient id="ac-glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#F5D78E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1B120B" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="128" height="128" fill="url(#rb-bg)"/>
-  <!-- Subtle circuit grid lines -->
-  <g stroke="#38BDF8" stroke-opacity="0.16" stroke-width="1.2" fill="none">
-    <path d="M10 24 H28 L34 30"/>
-    <path d="M118 24 H100 L94 30"/>
-    <path d="M10 104 H26 L32 98"/>
-    <path d="M118 104 H102 L96 98"/>
-    <circle cx="10" cy="24" r="2" fill="#38BDF8"/>
-    <circle cx="118" cy="24" r="2" fill="#38BDF8"/>
+  <rect width="128" height="128" fill="url(#ac-bg)"/>
+  <rect width="128" height="128" fill="url(#ac-glow)"/>
+  <circle cx="64" cy="64" r="50" fill="none" stroke="url(#ac-gold)" stroke-width="2.5" stroke-opacity="0.85"/>
+  <circle cx="64" cy="64" r="43" fill="none" stroke="url(#ac-gold)" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.5"/>
+  <g stroke="url(#ac-gold)" stroke-opacity="0.28" stroke-width="1.2">
+    <line x1="36" y1="46" x2="92" y2="46"/>
+    <line x1="36" y1="82" x2="92" y2="82"/>
+    <line x1="46" y1="36" x2="46" y2="92"/>
+    <line x1="82" y1="36" x2="82" y2="92"/>
   </g>
-  <!-- Antenna -->
-  <line x1="64" y1="18" x2="64" y2="34" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="64" cy="15" r="5.5" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.5"/>
-  <!-- Neck & shoulders -->
-  <rect x="52" y="92" width="24" height="12" rx="3" fill="#475569" stroke="#CBD5E1" stroke-width="1.5"/>
-  <path d="M24 128 C26 108 40 101 64 101 C88 101 102 108 104 128 Z" fill="#334155" stroke="#94A3B8" stroke-width="2"/>
-  <rect x="50" y="109" width="28" height="10" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
-  <circle cx="57" cy="114" r="2.2" fill="#38BDF8"/>
-  <circle cx="64" cy="114" r="2.2" fill="#FACC15"/>
-  <circle cx="71" cy="114" r="2.2" fill="#38BDF8"/>
-  <!-- Ear bolts -->
-  <rect x="20" y="54" width="10" height="24" rx="4" fill="#64748B" stroke="#CBD5E1" stroke-width="1.5"/>
-  <rect x="98" y="54" width="10" height="24" rx="4" fill="#64748B" stroke="#CBD5E1" stroke-width="1.5"/>
-  <!-- Robot Head Chassis -->
-  <rect x="28" y="34" width="72" height="60" rx="16" fill="url(#rb-metal)" stroke="#F8FAFC" stroke-width="2"/>
-  <rect x="33" y="39" width="62" height="50" rx="12" fill="#1E293B"/>
-  <!-- Visor Screen -->
-  <rect x="38" y="47" width="52" height="22" rx="7" fill="url(#rb-visor)" stroke="#38BDF8" stroke-width="1.6"/>
-  <!-- Glowing Optic Eyes -->
-  <circle cx="52" cy="58" r="6" fill="url(#rb-eye)"/>
-  <circle cx="76" cy="58" r="6" fill="url(#rb-eye)"/>
-  <circle cx="50.5" cy="56.5" r="1.8" fill="#FFFFFF"/>
-  <circle cx="74.5" cy="56.5" r="1.8" fill="#FFFFFF"/>
-  <!-- Digital Speaker Grille Mouth -->
-  <rect x="46" y="75" width="36" height="8" rx="3" fill="#0F172A" stroke="#64748B" stroke-width="1.2"/>
-  <g stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round">
-    <line x1="53" y1="77" x2="53" y2="81"/>
-    <line x1="58.5" y1="77" x2="58.5" y2="81"/>
-    <line x1="64" y1="77" x2="64" y2="81"/>
-    <line x1="69.5" y1="77" x2="69.5" y2="81"/>
-    <line x1="75" y1="77" x2="75" y2="81"/>
-  </g>
+  <rect x="40" y="40" width="48" height="48" rx="10" fill="#23160C" stroke="url(#ac-gold)" stroke-width="2.2"/>
+  <text x="64" y="75" text-anchor="middle" font-family="Georgia, 'Noto Serif TC', serif" font-size="34" font-weight="700" fill="url(#ac-gold)">練</text>
 </svg>
 `);
 
 export const PRACTICE_BOT_DEFAULT_NAMES: Record<GameType, string> = {
-  xiangqi: '練習機器人 BOT-01',
-  'dark-chess': '練習機器人 BOT-02',
-  go: '練習機器人 BOT-03',
-  chess: '練習機器人 BOT-04',
-  shogi: '練習機器人 BOT-05',
-  checkers: '練習機器人 BOT-06',
-  othello: '練習機器人 BOT-07',
-  gomoku: '練習機器人 BOT-08',
+  xiangqi: '象棋陪練員',
+  'dark-chess': '暗棋陪練員',
+  go: '圍棋陪練員',
+  chess: '西洋棋陪練員',
+  shogi: '將棋陪練員',
+  checkers: '跳棋陪練員',
+  othello: '黑白棋陪練員',
+  gomoku: '五子棋陪練員',
 };
 
 export const PRACTICE_BOT_CODE_BY_GAME: Record<GameType, string> = {
@@ -160,8 +125,8 @@ export function getPracticeBotIdentity(
     id: `practice-bot-${gameType}`,
     name: t(`practiceBot.names.${gameType}`, { defaultValue: defaultName }),
     avatarUrl: DEFAULT_PRACTICE_BOT_AVATAR,
-    rankLabel: t('practiceBot.rankLabel', { defaultValue: '系統練習 AI' }),
-    subLineBase: t('practiceBot.subLine', { defaultValue: '預設對練機器人 · CPU' }),
+    rankLabel: t('practiceBot.rankLabel', { defaultValue: '學堂陪練' }),
+    subLineBase: t('practiceBot.subLine', { defaultValue: '不計分實戰對練' }),
     sparringElo,
     skillProfile: resolvePracticeBotSkillProfile(playerElo),
   };
@@ -172,14 +137,24 @@ const PRACTICE_BOT_NAME_PATTERNS = [
   /BOT-0[1-8]/i,
   /練習機器人/,
   /练习机器人/,
+  /陪練員/,
+  /陪练员/,
   /Practice Bot/i,
+  /Sparring Partner/i,
   /練習ロボット/,
+  /練習対局相手/,
   /연습 로봇/,
+  /연습 대국 상대/,
   /Bot Luyện Tập/i,
+  /Đối Thủ Luyện Tập/i,
   /Учебный бот/i,
+  /Спарринг-партнёр/i,
   /Bot de Práctica/i,
+  /Compañero de Práctica/i,
   /Bot d’Entraînement/i,
+  /Partenaire d’Entraînement/i,
   /Übungs-Bot/i,
+  /Übungspartner/i,
 ];
 
 export function isPracticeBotIdentity(uid?: string | null, name?: string | null): boolean {
@@ -192,11 +167,21 @@ export function isPracticeBotRankTitle(rankTitle?: string | null): boolean {
   if (!rankTitle) return false;
   const trimmed = rankTitle.trim();
   return (
+    trimmed.includes('學堂陪練') ||
+    trimmed.includes('学堂陪练') ||
     trimmed.includes('練習 AI') ||
     trimmed.includes('练习 AI') ||
+    /Academy\s*Sparring/i.test(trimmed) ||
     /Practice\s*CPU/i.test(trimmed) ||
     /練習CPU/i.test(trimmed) ||
+    /道場練習/i.test(trimmed) ||
     /연습\s*CPU/i.test(trimmed) ||
+    /아카데미\s*연습/i.test(trimmed) ||
+    /Luyện tập/i.test(trimmed) ||
+    /Учебный/i.test(trimmed) ||
+    /Práctica/i.test(trimmed) ||
+    /Entraînement/i.test(trimmed) ||
+    /Training/i.test(trimmed) ||
     /CPU/i.test(trimmed)
   );
 }

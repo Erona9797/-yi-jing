@@ -1271,8 +1271,8 @@ export function GuidedPlaythroughPlayer({
                   onClick={() => onStartPractice(gameType)}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-primary text-on-primary hover:opacity-95 transition-opacity font-label text-label-md inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <span className="material-symbols-outlined text-[18px]">smart_toy</span>
-                  <span>馬上跟機器人實戰一盤</span>
+                  <span className="material-symbols-outlined text-[18px]">swords</span>
+                  <span>馬上實戰練習一盤</span>
                 </button>
                 <button
                   type="button"

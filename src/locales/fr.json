@@ -121,129 +121,129 @@
       "goldReached": "Or atteint ({{value}} {{unit}})",
       "ratio": "{{value}} / {{target}} {{unit}}",
       "allRounderGold": "Or atteint ({{total}} / {{total}} jeux)",
-      "allRounderSilver": "{{current}} / {{total}} jeux à 10 victoires",
-      "allRounderBronze": "{{current}} / {{target}} jeux à 5 victoires",
-      "allRounderLocked": "{{current}} / {{target}} jeux à 3 victoires"
+      "allRounderSilver": "{{current}} / {{total}} jeux à 35 victoires",
+      "allRounderBronze": "{{current}} / {{target}} jeux à 18 victoires",
+      "allRounderLocked": "{{current}} / {{target}} jeux à 8 victoires"
     },
     "items": {
       "badge-fast-blade": {
         "title": "Lame Fulgurante",
         "desc": "Instinct d'éclair qui tranche le duel avant toute riposte",
-        "bronze": "Gagner avec moins de 5 s de moyenne par coup (3 fois)",
-        "silver": "Atteindre 15 fois",
-        "gold": "Atteindre 50 fois",
+        "bronze": "Gagner avec moins de 4 s de moyenne par coup (8 fois)",
+        "silver": "Atteindre 30 fois",
+        "gold": "Atteindre 100 fois",
         "unit": "fois"
       },
       "badge-giant-slayer": {
         "title": "Tueur de Géants",
         "desc": "Terrasser un adversaire d'un rang ou d'un Elo supérieur",
-        "bronze": "Vaincre un rival d'au moins 1 degré supérieur (1 fois)",
-        "silver": "5 fois au total (ou 1 fois à 2 degrés d'écart)",
-        "gold": "15 fois au total (ou vaincre le rang suprême)",
+        "bronze": "Vaincre des rivaux d'au moins 1 degré supérieur 3 fois (+2 degrés = 2×, rang suprême = 3×)",
+        "silver": "Atteindre 12 fois",
+        "gold": "Atteindre 35 fois",
         "unit": "fois"
       },
       "badge-unyielding": {
         "title": "Indomptable",
         "desc": "Rester debout après la défaite et reconquérir la victoire",
-        "bronze": "Gagner juste après 3 défaites consécutives (1 fois)",
-        "silver": "Atteindre 5 fois",
-        "gold": "Atteindre 15 fois",
+        "bronze": "Gagner juste après 3 défaites consécutives (3 fois)",
+        "silver": "Atteindre 12 fois",
+        "gold": "Atteindre 30 fois",
         "unit": "fois"
       },
       "badge-comeback": {
         "title": "Renversement In Extremis",
         "desc": "Retourner une défaite annoncée malgré un lourd déficit matériel",
-        "bronze": "L'emporter depuis une nette infériorité (1 fois)",
-        "silver": "Atteindre 5 fois",
-        "gold": "Atteindre 15 fois",
+        "bronze": "L'emporter depuis une nette infériorité (3 fois)",
+        "silver": "Atteindre 12 fois",
+        "gold": "Atteindre 30 fois",
         "unit": "fois"
       },
       "badge-win-streak": {
         "title": "Marche Triomphale",
         "desc": "Une série irrésistible de victoires enchaînées",
-        "bronze": "Enchaîner 3 victoires",
-        "silver": "Enchaîner 6 victoires",
-        "gold": "Enchaîner 10 victoires",
+        "bronze": "Enchaîner 5 victoires",
+        "silver": "Enchaîner 10 victoires",
+        "gold": "Enchaîner 18 victoires",
         "unit": "série"
       },
       "badge-flawless": {
         "title": "Sans Faille",
         "desc": "Maîtrise hermétique sans la moindre fissure tactique",
-        "bronze": "Gagner sans perdre aucune pièce majeure clé (Tour, Dame, etc.) 1 fois",
-        "silver": "Atteindre 5 fois",
-        "gold": "Atteindre 15 fois",
+        "bronze": "Gagner sans perdre aucune pièce majeure clé (Tour, Dame, etc.) 3 fois",
+        "silver": "Atteindre 12 fois",
+        "gold": "Atteindre 35 fois",
         "unit": "fois"
       },
       "badge-all-rounder": {
         "title": "Maître Universel",
         "desc": "Triompher à travers plusieurs grandes traditions de plateau",
-        "bronze": "3 victoires dans 2 jeux différents",
-        "silver": "5 victoires dans 4 jeux différents",
-        "gold": "10 victoires dans les 8 jeux",
+        "bronze": "8 victoires dans 3 jeux différents",
+        "silver": "18 victoires dans 5 jeux différents",
+        "gold": "35 victoires dans les 8 jeux",
         "unit": "jeux"
       },
       "badge-ever-victorious": {
         "title": "Général Invaincu",
         "desc": "Un palmarès forgé par d'innombrables triomphes",
-        "bronze": "Cumuler 10 victoires",
-        "silver": "Cumuler 50 victoires",
-        "gold": "Cumuler 200 victoires",
+        "bronze": "Cumuler 25 victoires",
+        "silver": "Cumuler 120 victoires",
+        "gold": "Cumuler 400 victoires",
         "unit": "victoires"
       },
       "badge-endgame-master": {
         "title": "Briseur d'Impasse",
         "desc": "Dompter les finales redoutables et vaincre les joueurs de haut rang",
-        "bronze": "Vaincre un joueur de haut rang (1500+ Elo) 1 fois",
-        "silver": "5 victoires au total (ou vaincre un joueur 1800+ Elo 1 fois)",
-        "gold": "10 victoires au total (ou vaincre un joueur d'élite 2100+ Elo 1 fois)",
+        "bronze": "Vaincre des joueurs de haut rang (1500+ Elo) 3 fois (1800+ = 2×, 2100+ = 3×)",
+        "silver": "Atteindre 12 fois",
+        "gold": "Atteindre 30 fois",
         "unit": "fois"
       },
       "badge-dark-chess-god": {
         "title": "Souverain du Hasard",
         "desc": "Chance légendaire réservée au Banqi à pièces cachées",
-        "bronze": "Révéler 3 pièces majeures alliées d'affilée à l'ouverture",
-        "silver": "Atteindre 5 fois",
-        "gold": "Atteindre 15 fois",
+        "bronze": "Révéler 3 pièces majeures alliées d'affilée à l'ouverture (3 fois)",
+        "silver": "Atteindre 10 fois",
+        "gold": "Atteindre 25 fois",
         "unit": "fois"
       },
       "badge-perseverance": {
         "title": "Persévérance",
         "desc": "Revenir au plateau jour après jour avec constance",
-        "bronze": "Jouer au moins 1 partie 3 jours de suite",
-        "silver": "Jouer au moins 1 partie 14 jours de suite",
-        "gold": "Jouer au moins 1 partie 30 jours de suite",
+        "bronze": "Jouer au moins 1 partie 7 jours de suite",
+        "silver": "Jouer au moins 1 partie 21 jours de suite",
+        "gold": "Jouer au moins 1 partie 60 jours de suite",
         "unit": "jours"
       },
       "badge-indomitable": {
         "title": "À Toute Épreuve",
         "desc": "Ne jamais fléchir face à l'échec et forger son art par l'endurance",
-        "bronze": "Terminer 20 parties au total (quel que soit l'issue)",
-        "silver": "Terminer 100 parties au total",
-        "gold": "Terminer 500 parties au total",
+        "bronze": "Terminer 50 parties au total (quel que soit l'issue)",
+        "silver": "Terminer 250 parties au total",
+        "gold": "Terminer 1000 parties au total",
         "unit": "parties"
       },
       "badge-deep-thinker": {
         "title": "Esprit Profond",
         "desc": "Calcul patient et sang-froid dans les longs combats stratégiques",
-        "bronze": "Gagner une partie de plus de 60 coups (3 fois)",
-        "silver": "Atteindre 15 fois",
-        "gold": "Atteindre 40 fois",
+        "bronze": "Gagner une partie de plus de 70 coups (8 fois)",
+        "silver": "Atteindre 30 fois",
+        "gold": "Atteindre 80 fois",
         "unit": "fois"
       },
       "badge-night-owl": {
         "title": "Stratège de Minuit",
         "desc": "Livrer de silencieux duels sous la lune tardive",
-        "bronze": "Terminer 3 parties entre 23h00 et 03h00",
-        "silver": "Cumuler 15 parties nocturnes",
-        "gold": "Cumuler 50 parties nocturnes",
+        "bronze": "Terminer 8 parties entre 23h00 et 03h00",
+        "silver": "Cumuler 35 parties nocturnes",
+        "gold": "Cumuler 100 parties nocturnes",
         "unit": "parties"
       },
       "badge-worthy-rival": {
         "title": "Adversaire de Taille",
         "desc": "Croiser le fer en duel direct avec des amis et rivaux humains",
-        "bronze": "Jouer 3 parties entre amis ou à 2 joueurs",
-        "silver": "Cumuler 15 parties",
-        "gold": "Cumuler 50 parties",
+        "bronze": "Jouer 8 parties entre amis ou à 2 joueurs",
+        "silver": "Cumuler 30 parties",
+        "gold": "Cumuler 100 parties",
         "unit": "parties"
       }
     },
@@ -478,11 +478,11 @@
     "legal": {
       "sectionTitle": "Mentions légales et compte",
       "privacyTitle": "Politique de confidentialité",
-      "privacyDesc": "Authentification Firebase et archivage des parties (/privacy)",
+      "privacyDesc": "Protection du compte et gestion des parties",
       "termsTitle": "Conditions d'utilisation",
-      "termsDesc": "Règles d'usage et fair-play (/terms)",
+      "termsDesc": "Règles d’utilisation et fair-play",
       "deleteAccountTitle": "Supprimer le compte",
-      "deleteAccountDesc": "Effacer définitivement le compte et les archives cloud (/delete-account)"
+      "deleteAccountDesc": "Supprimer définitivement le compte et l’historique"
     }
   },
   "academy": {
@@ -490,7 +490,7 @@
     "fullBoardTag": "Exercices sur plateau grandeur réelle",
     "practicedCount": "{{done}}/{{total}} faits",
     "academySuffix": "Académie {{name}}",
-    "overviewDesc": "Progressez étape par étape : maîtrisez les règles essentielles, essayez chaque pièce, étudiez les ouvertures, la tactique et les finales, puis entraînez-vous contre l’IA.",
+    "overviewDesc": "Progressez étape par étape : règles essentielles, mouvement des pièces, ouvertures classiques, tactique, finales et parties d’entraînement.",
     "progressText": "Progrès {{done}} / {{total}} ({{pct}}%)",
     "enterHall": "Salle {{name}}",
     "modules": {
@@ -501,7 +501,7 @@
       "openingsSub": "Formations & schémas classiques",
       "openingsCount": "{{count}} ouvertures classiques",
       "practice": "Match IA",
-      "practiceSub": "Entraînement IA",
+      "practiceSub": "Entraînement non classé",
       "practiceCount": "Entraînement non classé",
       "tactics": "Tactique",
       "tacticsSub": "Motifs gagnants interactifs",
@@ -512,8 +512,8 @@
       "tacticsEndgame": "Tactique & Finales"
     },
     "practiceBadge": "Mode entraînement · Non classé (Elo ±0)",
-    "practiceHeading": "{{name}} · Entraînement contre l'IA",
-    "practiceDesc": "Disputez une partie complète sur le plateau standard « {{boardSpec}} » face à une IA tactique jouant des ouvertures classiques. Analysez vos coups ensuite sans impact Elo (Elo ±0).",
+    "practiceHeading": "{{name}} · Partie d’entraînement",
+    "practiceDesc": "Jouez une partie non classée sur le plateau standard {{boardSpec}} et analysez chaque coup ensuite sans impact sur votre classement.",
     "startPracticeNow": "Lancer l'entraînement",
     "winRulesTitle": "Avant de jouer : conditions de victoire",
     "coachTipsTitle": "Conseils de maître",
@@ -542,14 +542,14 @@
       "openings": "Choisir une ouverture classique",
       "tactics": "Choisir un thème tactique",
       "endgame": "Choisir une finale",
-      "quickPractice": "S'entraîner avec l'IA",
+      "quickPractice": "Lancer un entraînement",
       "completedBadge": "Terminé",
       "keyTakeaway": "À retenir : ",
       "tacticsEndgame": "Choisir tactique / finale"
     },
     "practiceModes": {
       "guided": "Partie Guidée",
-      "bot": "Entraînement IA"
+      "bot": "Entraînement libre"
     },
     "handbook": {
       "manualTitle": "{{name}} · Académie animée interactive",
@@ -577,8 +577,8 @@
       "ch4Goal": "Explorez à votre rythme les ouvertures classiques, tactiques de milieu de partie et techniques de finale.",
       "ch5Num": "Chapitre 5",
       "ch5Title": "Pratique accompagnée",
-      "ch5Desc": "Partie guidée pas à pas, puis entraînement libre IA",
-      "ch5Goal": "Jouez d’abord une partie guidée puis entraînez-vous librement contre l’IA.",
+      "ch5Desc": "Jouez d’abord une partie guidée, puis passez à l’entraînement libre",
+      "ch5Goal": "Passez à la pratique : suivez d’abord les conseils pas à pas, puis jouez librement sans enjeu de classement.",
       "ch6Num": "Annexe",
       "ch6Title": "Glossaire",
       "ch6Desc": "Définitions simples des termes courants à consulter à tout moment",
@@ -590,7 +590,7 @@
       "stepALabel": "Étape A · Idéal pour débuter",
       "stepADesc": "Indique le coup conseillé et son explication à chaque tour d’une partie complète.",
       "stepBLabel": "Étape B · Entraînement libre",
-      "stepBDesc": "Affrontez l’IA en partie complète sans impact sur votre classement.",
+      "stepBDesc": "Une fois les règles acquises, jouez une partie complète non classée.",
       "prevChapter": "Précédent",
       "nextChapter": "Suivant"
     },
@@ -768,7 +768,7 @@
     "tipGeneral": "Cliquez sur la chute de probabilité ci-dessus pour chercher une défense plus calme.",
     "tipKeepSharp": "Superbe lucidité tactique ! Tentez un adversaire plus fort pour affiner vos finales.",
     "tipEndgameConvert": "En finale égale, créez des menaces doubles sur les faiblesses pour convertir la nulle en gain.",
-    "initializingAnalysis": "Initialisation de l’analyse ...",
+    "initializingAnalysis": "Analyse de la partie…",
     "playerColLabel": "Joueur",
     "performanceColLabel": "Score",
     "qBest": "Meilleur",
@@ -990,8 +990,8 @@
     "email": "E-mail",
     "password": "Mot de passe",
     "passwordPlaceholder": "6 caractères minimum",
-    "loginAndSync": "Se connecter & synchroniser",
-    "signupAndSync": "Créer & synchroniser",
+    "loginAndSync": "Se connecter",
+    "signupAndSync": "Créer un compte",
     "errEmailRequired": "Veuillez saisir votre adresse e-mail.",
     "errPasswordLength": "Le mot de passe doit contenir au moins 6 caractères.",
     "errNameRequired": "Veuillez saisir votre nom de joueur.",
@@ -1183,16 +1183,16 @@
     "quickGreet3": "Ravi de jouer avec vous !",
     "readLabel": "Lu",
     "playerNotFoundTitle": "Compte introuvable",
-    "playerNotFoundDesc": "« {{name}} » est une IA ou n'est pas encore inscrit. Recherchez d'autres joueurs par pseudo.",
+    "playerNotFoundDesc": "Impossible d’ajouter « {{name}} » pour le moment. Ce joueur n’accepte peut-être pas les demandes ou n’a pas de profil public.",
     "goSearchPlayers": "Rechercher",
     "searchingPlayer": "Chargement du profil…",
     "toastRequestSent": "Demande envoyée à {{name}}",
     "toastRequestAccepted": "Vous êtes maintenant ami avec {{name}} !",
     "toastRequestDisallowed": "Ce joueur n'accepte pas les demandes d'ami",
     "toastMsgDisallowed": "Impossible d'envoyer selon les réglages du destinataire",
-    "toastPermissionHint": "Publiez le fichier firestore.rules mis à jour dans Firebase Console.",
-    "rulesBannerTitle": "Publier les règles Firestore",
-    "rulesBannerDesc": "Publiez firestore.rules dans votre Firebase Console pour activer les amis et le chat en direct."
+    "toastPermissionHint": "Les amis et le chat sont temporairement indisponibles. Veuillez réessayer plus tard.",
+    "rulesBannerTitle": "Connexion sociale interrompue",
+    "rulesBannerDesc": "Impossible de synchroniser les amis et le chat pour le moment. Veuillez réessayer bientôt."
   },
   "feedback": {
     "sectionTitle": "Suggestions et retours",
@@ -1210,7 +1210,7 @@
     "submitBtn": "Envoyer le retour",
     "submitting": "Envoi…",
     "submitSuccess": "Merci ! Votre retour a bien été transmis à l’administrateur.",
-    "submitPermissionErr": "Les règles Firestore doivent être mises à jour avant l’envoi. Veuillez réessayer plus tard.",
+    "submitPermissionErr": "L’envoi d’avis est temporairement indisponible. Veuillez réessayer plus tard.",
     "submitErr": "Échec de l’envoi. Vérifiez votre connexion et réessayez.",
     "myHistoryTitle": "Mes retours et réponses",
     "adminReplyLabel": "Réponse de l’administrateur",
@@ -1262,21 +1262,21 @@
   },
   "pwa": {
     "cardTitle": "Installer sur l’écran d’accueil",
-    "cardDescDirect": "Installation en un geste pour jouer en plein écran portrait",
-    "cardDescIOS": "Ajouter à l’écran d’accueil iPhone / iPad en plein écran",
-    "cardDescManual": "Ajoutez Yijing à l’accueil pour un confort plein écran",
+    "cardDescDirect": "Ajoutez-la à votre écran d’accueil pour y accéder rapidement",
+    "cardDescIOS": "Ajoutez-la à l’écran d’accueil de votre iPhone ou iPad",
+    "cardDescManual": "Ajoutez Yijing à votre écran d’accueil pour ouvrir la partie d’un geste",
     "installBtn": "Installer",
     "guideBtn": "Guide",
     "guideTitle": "Ajouter Yijing à l’écran d’accueil",
-    "guideSubtitleIOS": "Installation plein écran sur iOS Safari",
+    "guideSubtitleIOS": "Ajout à l’écran d’accueil sur iOS Safari",
     "guideSubtitleGeneral": "Étapes d’installation du navigateur",
     "iosStep1": "Touchez le bouton Partager en bas de Safari",
     "iosStep2": "Faites défiler et touchez « Sur l’écran d’accueil »",
-    "iosStep3": "Touchez « Ajouter » en haut à droite pour lancer en plein écran",
+    "iosStep3": "Touchez « Ajouter » en haut à droite pour ouvrir Yijing depuis l’écran d’accueil",
     "generalStep1": "Ouvrez le menu du navigateur (⋮ ou ⋯) ou l’icône d’installation",
-    "generalStep2": "Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil »",
+    "generalStep2": "Sélectionnez « Installer l’application » ou « Sur l’écran d’accueil » pour terminer",
     "gotIt": "Compris",
-    "offlineNotice": "Mode hors ligne — ressources en cache utilisées"
+    "offlineNotice": "Vous êtes actuellement hors ligne"
   },
   "interactiveTutorial": {
     "tabInteractive": "Tutoriel Interactif",
@@ -1290,7 +1290,7 @@
     "reset": "Réinitialiser",
     "next": "Suivant",
     "retry": "Rejouer",
-    "startPractice": "Jouer contre l’IA",
+    "startPractice": "Commencer l’entraînement",
     "games": {
       "xiangqi": {
         "s1": {
@@ -1473,17 +1473,17 @@
     "selectPieceFirst": "Touchez d’abord une pièce pour afficher tous ses coups légaux !"
   },
   "practiceBot": {
-    "rankLabel": "CPU d’Entraînement",
-    "subLine": "Bot d’Entraînement · CPU",
+    "rankLabel": "Entraînement",
+    "subLine": "Partie d’entraînement non classée",
     "names": {
-      "xiangqi": "Bot d’Entraînement BOT-01",
-      "dark-chess": "Bot d’Entraînement BOT-02",
-      "go": "Bot d’Entraînement BOT-03",
-      "chess": "Bot d’Entraînement BOT-04",
-      "shogi": "Bot d’Entraînement BOT-05",
-      "checkers": "Bot d’Entraînement BOT-06",
-      "othello": "Bot d’Entraînement BOT-07",
-      "gomoku": "Bot d’Entraînement BOT-08"
+      "xiangqi": "Partenaire d’Entraînement · Xiangqi",
+      "dark-chess": "Partenaire d’Entraînement · Banqi",
+      "go": "Partenaire d’Entraînement · Go",
+      "chess": "Partenaire d’Entraînement · Échecs",
+      "shogi": "Partenaire d’Entraînement · Shogi",
+      "checkers": "Partenaire d’Entraînement · Dames",
+      "othello": "Partenaire d’Entraînement · Othello",
+      "gomoku": "Partenaire d’Entraînement · Gomoku"
     }
   },
   "rematch": {

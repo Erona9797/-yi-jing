@@ -151,13 +151,14 @@ export interface EloCalculationResult {
  * Legacy 100-Elo floor has been removed (clamped only at 0 to avoid negative scores).
  *
  * - Expected score: E = 1 / (1 + 10^((opponentElo - playerElo) / 400))
- * - K-factor: 32 (provisional < 30 games & < 2400), 24 (established < 2400), 16 (2400+)
+ * - K-factor (high-stakes competitive scale): 52 (provisional < 30 games & < 2400),
+ *   40 (established < 2400), 28 (2400+)
  * - Per-game 10-match Novice Protection (each chess type tracked independently):
  *   1. Opponent protection: when facing an opponent with < 10 ranked games in this chess type,
  *      both gain and loss are strictly capped at ±10 Elo.
  *   2. Novice self protection: when the player has < 10 ranked games in this chess type,
  *      losses are softened to at most -10 Elo, while wins against established players still earn
- *      full provisional K=32 gains so hidden masters climb out of 布網一段 rapidly.
+ *      full provisional K=52 gains so hidden masters climb out of 布網一段 rapidly.
  *   3. After 10 ranked games in that chess type, both sides settle purely by standard ELO.
  */
 export function calculateEloDelta(params: {
@@ -170,11 +171,11 @@ export function calculateEloDelta(params: {
   const { playerElo, opponentElo, result, totalGames, opponentTotalGames } = params;
   const expectedScore = 1 / (1 + Math.pow(10, (opponentElo - playerElo) / 400));
   const actualScore = result === 'win' ? 1 : result === 'draw' ? 0.5 : 0;
-  const kFactor = playerElo >= 2400 ? 16 : totalGames < 30 ? 32 : 24;
+  const kFactor = playerElo >= 2400 ? 28 : totalGames < 30 ? 52 : 40;
 
   let delta = Math.round(kFactor * (actualScore - expectedScore));
-  if (result === 'win' && delta < 1) delta = 1;
-  if (result === 'loss' && delta > -1) delta = -1;
+  if (result === 'win' && delta < 2) delta = 2;
+  if (result === 'loss' && delta > -2) delta = -2;
 
   const isPlayerNovice = totalGames < NOVICE_PROTECTION_GAMES;
   const isOpponentNovice =

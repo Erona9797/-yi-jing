@@ -223,7 +223,7 @@ function RuleMiniDiagramView({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="material-symbols-outlined text-primary text-[19px] shrink-0">
-              auto_awesome_motion
+              menu_book
             </span>
             <span className="font-label text-label-md text-ink truncate">{diagram.title}</span>
           </div>

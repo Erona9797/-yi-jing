@@ -121,129 +121,129 @@
       "goldReached": "금계 달성 ({{value}} {{unit}})",
       "ratio": "{{value}} / {{target}} {{unit}}",
       "allRounderGold": "금계 달성 ({{total}} / {{total}} 종목)",
-      "allRounderSilver": "{{current}} / {{total}} 종목 10승 달성",
-      "allRounderBronze": "{{current}} / {{target}} 종목 5승 달성",
-      "allRounderLocked": "{{current}} / {{target}} 종목 3승 달성"
+      "allRounderSilver": "{{current}} / {{total}} 종목 35승 달성",
+      "allRounderBronze": "{{current}} / {{target}} 종목 18승 달성",
+      "allRounderLocked": "{{current}} / {{target}} 종목 8승 달성"
     },
     "items": {
       "badge-fast-blade": {
         "title": "쾌도난마",
         "desc": "번개 같은 판단과 속전속결로 승부를 가르다",
-        "bronze": "한 판 평균 착수 5초 이내로 승리 (누적 3회)",
-        "silver": "누적 15회 달성",
-        "gold": "누적 50회 달성",
+        "bronze": "한 판 평균 착수 4초 이내로 승리 (누적 8회)",
+        "silver": "누적 30회 달성",
+        "gold": "누적 100회 달성",
         "unit": "회"
       },
       "badge-giant-slayer": {
         "title": "하극상",
         "desc": "자신보다 높은 단위나 고득점 강자를 꺾다",
-        "bronze": "상위 1계급 이상 상대에게 1승",
-        "silver": "누적 5승 (또는 2계급 상위 상대 1승)",
-        "gold": "누적 15승 (또는 최고 단위 격파)",
+        "bronze": "상위 1계급 이상 상대에게 누적 3승 (2계급 차 2회·최고 단위 3회 인정)",
+        "silver": "누적 12회 달성",
+        "gold": "누적 35회 달성",
         "unit": "회"
       },
       "badge-unyielding": {
         "title": "불굴불요",
         "desc": "연패와 역경 속에서도 꺾이지 않고 승리를 되찾다",
-        "bronze": "3연패 직후 다음 대국 승리 (누적 1회)",
-        "silver": "누적 5회 달성",
-        "gold": "누적 15회 달성",
+        "bronze": "3연패 직후 다음 대국 승리 (누적 3회)",
+        "silver": "누적 12회 달성",
+        "gold": "누적 30회 달성",
         "unit": "회"
       },
       "badge-comeback": {
         "title": "기사회생",
         "desc": "극심한 기물 열세를 딛고 벼랑 끝에서 반전을 이루다",
-        "bronze": "명백한 열세에서 역전승 1회",
-        "silver": "누적 5회 달성",
-        "gold": "누적 15회 달성",
+        "bronze": "명백한 열세에서 역전승 (누적 3회)",
+        "silver": "누적 12회 달성",
+        "gold": "누적 30회 달성",
         "unit": "회"
       },
       "badge-win-streak": {
         "title": "연전연승",
         "desc": "파죽지세로 승리를 이어 가는 연승 행진",
-        "bronze": "3연승 달성",
-        "silver": "6연승 달성",
-        "gold": "10연승 달성",
+        "bronze": "5연승 달성",
+        "silver": "10연승 달성",
+        "gold": "18연승 달성",
         "unit": "연승"
       },
       "badge-flawless": {
         "title": "완전무결",
         "desc": "치명적 실수 없이 상대를 완벽히 압도하다",
-        "bronze": "핵심 대기물(차·퀸·비차 등) 손실 없이 승리 1회",
-        "silver": "누적 5회 달성",
-        "gold": "누적 15회 달성",
+        "bronze": "핵심 대기물(차·퀸·비차 등) 손실 없이 승리 (누적 3회)",
+        "silver": "누적 12회 달성",
+        "gold": "누적 35회 달성",
         "unit": "회"
       },
       "badge-all-rounder": {
         "title": "만능 기사",
         "desc": "다양한 보드 종목을 넘나들며 승리를 거두다",
-        "bronze": "2개 종목 이상에서 각 3승",
-        "silver": "4개 종목 이상에서 각 5승",
-        "gold": "전 8종목에서 각 10승",
+        "bronze": "3개 종목 이상에서 각 8승",
+        "silver": "5개 종목 이상에서 각 18승",
+        "gold": "전 8종목에서 각 35승",
         "unit": "종목"
       },
       "badge-ever-victorious": {
         "title": "상승장군",
         "desc": "수많은 승전보로 쌓아 올린 누적 승리의 훈장",
-        "bronze": "누적 10승 달성",
-        "silver": "누적 50승 달성",
-        "gold": "누적 200승 달성",
+        "bronze": "누적 25승 달성",
+        "silver": "누적 120승 달성",
+        "gold": "누적 400승 달성",
         "unit": "승"
       },
       "badge-endgame-master": {
         "title": "난국 타개자",
         "desc": "고난도 종반과 고단 기사 대결을 돌파하다",
-        "bronze": "고단 기사(1500+점) 1회 격파",
-        "silver": "누적 5승 (또는 1800+점 고단 기사 1회 격파)",
-        "gold": "누적 10승 (또는 2100+점 최정상 기사 1회 격파)",
+        "bronze": "고단 기사(1500+점) 누적 3회 격파 (1800+ 2회·2100+ 3회 인정)",
+        "silver": "누적 12회 달성",
+        "gold": "누적 30회 달성",
         "unit": "회"
       },
       "badge-dark-chess-god": {
         "title": "암기의 승부사",
         "desc": "암기에서만 만날 수 있는 하늘이 내린 승부운",
-        "bronze": "초반 아군 대기물(수/장/사/상) 3연속 뒤집기 성공",
-        "silver": "누적 5회 달성",
-        "gold": "누적 15회 달성",
+        "bronze": "초반 아군 대기물(수/장/사/상) 3연속 뒤집기 성공 (누적 3회)",
+        "silver": "누적 10회 달성",
+        "gold": "누적 25회 달성",
         "unit": "회"
       },
       "badge-perseverance": {
         "title": "꾸준한 정진",
         "desc": "하루도 거르지 않고 반상과 마주하는 수행의 길",
-        "bronze": "3일 연속 최소 1국 완주",
-        "silver": "14일 연속 최소 1국 완주",
-        "gold": "30일 연속 최소 1국 완주",
+        "bronze": "7일 연속 최소 1국 완주",
+        "silver": "21일 연속 최소 1국 완주",
+        "gold": "60일 연속 최소 1국 완주",
         "unit": "일"
       },
       "badge-indomitable": {
         "title": "백절불굴",
         "desc": "패배에도 물러서지 않고 끊임없이 대국을 이어 가다",
-        "bronze": "누적 20국 완주 (승패 무관)",
-        "silver": "누적 100국 완주",
-        "gold": "누적 500국 완주",
+        "bronze": "누적 50국 완주 (승패 무관)",
+        "silver": "누적 250국 완주",
+        "gold": "누적 1000국 완주",
         "unit": "국"
       },
       "badge-deep-thinker": {
         "title": "심사숙고",
         "desc": "깊은 수읽기와 치밀한 장기전으로 승리를 빚어내다",
-        "bronze": "총 60수 이상의 장기전에서 승리 (누적 3회)",
-        "silver": "누적 15회 달성",
-        "gold": "누적 40회 달성",
+        "bronze": "총 70수 이상의 장기전에서 승리 (누적 8회)",
+        "silver": "누적 30회 달성",
+        "gold": "누적 80회 달성",
         "unit": "회"
       },
       "badge-night-owl": {
         "title": "심야의 기사",
         "desc": "깊은 밤 고요한 등불 아래 반상을 지키다",
-        "bronze": "밤 11시~새벽 3시 사이 3국 완주",
-        "silver": "누적 15국 달성",
-        "gold": "누적 50국 달성",
+        "bronze": "밤 11시~새벽 3시 사이 8국 완주",
+        "silver": "누적 35국 달성",
+        "gold": "누적 100국 달성",
         "unit": "국"
       },
       "badge-worthy-rival": {
         "title": "호적수",
         "desc": "친구 또는 2인 대국으로 맞수와 실력을 겨루다",
-        "bronze": "친구·2인 대전 3국 완주",
-        "silver": "누적 15국 달성",
-        "gold": "누적 50국 달성",
+        "bronze": "친구·2인 대전 8국 완주",
+        "silver": "누적 30국 달성",
+        "gold": "누적 100국 달성",
         "unit": "국"
       }
     },
@@ -478,11 +478,11 @@
     "legal": {
       "sectionTitle": "약관 및 계정 관리",
       "privacyTitle": "개인정보 처리방침",
-      "privacyDesc": "Firebase 인증 및 전적 저장 안내 (/privacy)",
+      "privacyDesc": "계정 정보 보호 및 대국 기록 안내",
       "termsTitle": "서비스 이용약관",
-      "termsDesc": "이용 수칙 및 공정 경기 정책 (/terms)",
+      "termsDesc": "이용 약관 및 공정 경기 원칙",
       "deleteAccountTitle": "계정 삭제",
-      "deleteAccountDesc": "계정 정보 및 모든 클라우드 전적 영구 삭제 (/delete-account)"
+      "deleteAccountDesc": "계정과 모든 대국 기록을 영구 삭제"
     }
   },
   "academy": {
@@ -490,7 +490,7 @@
     "fullBoardTag": "실제 규격 보드 인터랙티브 훈련",
     "practicedCount": "{{done}}/{{total}} 완료",
     "academySuffix": "{{name}} 학당",
-    "overviewDesc": "기본 규칙과 기물 이동, 정석 포석, 실전 전술과 끝내기까지 단계별로 익히고 언제든 AI와 실전 연습을 진행하세요.",
+    "overviewDesc": "기초 규칙, 기물 행마, 정석 포석, 전술과 종반 기술을 차근차근 익히고 언제든 실전 연습을 시작할 수 있습니다.",
     "progressText": "훈련 진도 {{done}} / {{total}} ({{pct}}%)",
     "enterHall": "{{name}}관 입장",
     "modules": {
@@ -501,7 +501,7 @@
       "openingsSub": "정석 진형과 초반 전개",
       "openingsCount": "{{count}}개 정석 오프닝",
       "practice": "AI 대국 연습",
-      "practiceSub": "AI 실전 대련",
+      "practiceSub": "비랭크 실전 연습",
       "practiceCount": "점수 변동 없는 실전",
       "tactics": "핵심 전술",
       "tacticsSub": "결정타 및 수읽기 패턴",
@@ -512,8 +512,8 @@
       "tacticsEndgame": "전술·종반"
     },
     "practiceBadge": "연습 모드 · 랭크 점수 미반영",
-    "practiceHeading": "{{name}} · AI 실전 대국 연습",
-    "practiceDesc": "표준 반상「{{boardSpec}}」에서 정석 포석과 공방을 구사하는 AI와 대국합니다. 종료 후 즉시 기보 복기가 가능하며 레이팅 변동이 없습니다 (Elo ±0).",
+    "practiceHeading": "{{name}} · 실전 연습 대국",
+    "practiceDesc": "표준 「{{boardSpec}}」에서 점수 변동 없이 실전 연습을 진행합니다. 대국 후 기보 복기를 바로 확인할 수 있습니다.",
     "startPracticeNow": "지금 AI 연습 대국 시작",
     "winRulesTitle": "대국 전 필수 확인: 승패 조건",
     "coachTipsTitle": "사범의 실전 핵심 조언",
@@ -542,14 +542,14 @@
       "openings": "정석 오프닝 선택",
       "tactics": "전술 테마 선택",
       "endgame": "종반 문제 선택",
-      "quickPractice": "바로 AI와 대국 연습",
+      "quickPractice": "바로 실전 연습하기",
       "completedBadge": "훈련 완료",
       "keyTakeaway": "핵심 요점: ",
       "tacticsEndgame": "전술/종반 주제 선택"
     },
     "practiceModes": {
       "guided": "가이드 실전 연습",
-      "bot": "AI 자유 대련"
+      "bot": "자유 실전 연습"
     },
     "handbook": {
       "manualTitle": "{{name}} · 인터랙티브 애니메이션 학당",
@@ -577,8 +577,8 @@
       "ch4Goal": "규칙에 익숙해졌다면 대표 포석, 중반 전술, 종반 마무리를 자유롭게 골라 감상해 보세요.",
       "ch5Num": "제 5 장",
       "ch5Title": "단계별 실전 연습",
-      "ch5Desc": "코치 안내 대국 후 부담 없는 AI 자유 대련",
-      "ch5Goal": "먼저 코치 안내에 따라 한 판을 완주한 뒤, 익숙해지면 점수 변동 없는 AI와 대련하세요.",
+      "ch5Desc": "코치 안내 대국을 마친 뒤 자유 실전 연습으로 이어집니다",
+      "ch5Goal": "먼저 안내에 따라 한 판을 끝까지 두고, 익숙해지면 점수 부담 없는 자유 대국으로 연습해 보세요.",
       "ch6Num": "부록",
       "ch6Title": "용어 사전",
       "ch6Desc": "자주 쓰이는 보드게임 용어를 알기 쉽게 풀어둔 사전",
@@ -590,7 +590,7 @@
       "stepALabel": "단계 A · 입문자 추천",
       "stepADesc": "매 수마다 추천 위치와 이유를 안내하며 첫 대국을 끝까지 함께 둡니다.",
       "stepBLabel": "단계 B · 자유 대련",
-      "stepBDesc": "규칙에 익숙해졌다면 랭크 변동 없이 AI와 자유롭게 대국해 보세요.",
+      "stepBDesc": "규칙과 승패가 익숙해졌다면 랭크 점수 변동 없는 전체 대국을 두어 보세요.",
       "prevChapter": "이전 장",
       "nextChapter": "다음 장"
     },
@@ -768,7 +768,7 @@
     "tipGeneral": "위 그래프에서 승률이 급락한 지점을 클릭해 더 안전한 수비 대안을 직접 확인해 보세요.",
     "tipKeepSharp": "날카로운 판단력이었습니다! 다음에는 한 단계 높은 상대로 종반 마무리를 다져보세요.",
     "tipEndgameConvert": "비슷한 종반에서는 이중 위협으로 약점을 흔들면 무승부를 승리로 바꿀 수 있습니다.",
-    "initializingAnalysis": "분석 초기화 중 ...",
+    "initializingAnalysis": "대국 분석 중…",
     "playerColLabel": "플레이어",
     "performanceColLabel": "점수",
     "qBest": "정수",
@@ -990,8 +990,8 @@
     "email": "이메일",
     "password": "비밀번호",
     "passwordPlaceholder": "6자 이상 입력",
-    "loginAndSync": "로그인 및 동기화",
-    "signupAndSync": "계정 생성 및 동기화",
+    "loginAndSync": "로그인",
+    "signupAndSync": "계정 만들기",
     "errEmailRequired": "이메일을 입력해 주세요.",
     "errPasswordLength": "비밀번호는 6자 이상이어야 합니다.",
     "errNameRequired": "닉네임을 입력해 주세요.",
@@ -1183,16 +1183,16 @@
     "quickGreet3": "잘 부탁드립니다!",
     "readLabel": "읽음",
     "playerNotFoundTitle": "가입된 계정을 찾을 수 없음",
-    "playerNotFoundDesc": "{{name}} 님은 AI 상대이거나 미가입 계정입니다. 닉네임 검색으로 다른 기사를 찾아보세요.",
+    "playerNotFoundDesc": "지금은 「{{name}}」님을 친구로 추가할 수 없습니다. 친구 요청을 받지 않거나 공개 프로필이 없을 수 있습니다.",
     "goSearchPlayers": "기우 검색",
     "searchingPlayer": "프로필 조회 중…",
     "toastRequestSent": "{{name}} 님께 친구 신청을 보냈습니다",
     "toastRequestAccepted": "{{name}} 님과 친구가 되었습니다!",
     "toastRequestDisallowed": "상대가 친구 신청을 허용하지 않습니다",
     "toastMsgDisallowed": "상대의 메시지 설정으로 인해 보낼 수 없습니다",
-    "toastPermissionHint": "최신 firestore.rules를 Firebase Console에 게시하면 실시간 기능이 활성화됩니다.",
-    "rulesBannerTitle": "Firestore 보안 규칙 게시 필요",
-    "rulesBannerDesc": "firestore.rules를 Firebase Console에 복사해 게시하면 친구와 실시간 채팅이 활성화됩니다."
+    "toastPermissionHint": "친구 및 채팅 연결을 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "rulesBannerTitle": "커뮤니티 연결이 잠시 중단되었습니다",
+    "rulesBannerDesc": "현재 친구 및 채팅 데이터를 동기화할 수 없습니다. 잠시 후 다시 시도해 주세요."
   },
   "feedback": {
     "sectionTitle": "건의 및 피드백",
@@ -1210,7 +1210,7 @@
     "submitBtn": "피드백 보내기",
     "submitting": "전송 중…",
     "submitSuccess": "소중한 의견 감사합니다! 관리자에게 정상적으로 전달되었습니다.",
-    "submitPermissionErr": "현재 피드백 권한 설정이 필요합니다. 잠시 후 다시 시도해 주세요.",
+    "submitPermissionErr": "피드백 전송을 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "submitErr": "전송에 실패했습니다. 네트워크 상태를 확인 후 다시 시도해 주세요.",
     "myHistoryTitle": "내 피드백 및 답변 내역",
     "adminReplyLabel": "관리자 답변",
@@ -1262,21 +1262,21 @@
   },
   "pwa": {
     "cardTitle": "홈 화면에 설치",
-    "cardDescDirect": "한 번의 탭으로 설치해 전체 화면 세로 모드로 대국하세요",
-    "cardDescIOS": "iPhone / iPad 홈 화면에 추가해 전체 화면으로 실행",
-    "cardDescManual": "홈 화면에 추가해 네이티브 앱처럼 전체 화면으로 즐기세요",
+    "cardDescDirect": "홈 화면에 추가하고 바로 대국을 시작하세요",
+    "cardDescIOS": "iPhone / iPad 홈 화면에 추가",
+    "cardDescManual": "《弈境》을 홈 화면에 추가해 간편하게 열어보세요",
     "installBtn": "설치하기",
     "guideBtn": "설치 안내",
     "guideTitle": "홈 화면에 弈境 추가",
-    "guideSubtitleIOS": "iOS Safari 전체 화면 설치 방법",
+    "guideSubtitleIOS": "iOS Safari 홈 화면 추가 방법",
     "guideSubtitleGeneral": "브라우저 설치 안내",
     "iosStep1": "Safari 하단의 \"공유\" 버튼을 누르세요",
     "iosStep2": "아래로 스크롤해 \"홈 화면에 추가\"를 선택하세요",
-    "iosStep3": "우측 상단 \"추가\"를 누르면 전체 화면으로 실행할 수 있습니다",
+    "iosStep3": "우측 상단의 「추가」를 누르면 홈 화면에서 《弈境》을 바로 열 수 있습니다",
     "generalStep1": "브라우저 메뉴(⋮ 또는 ⋯) 또는 주소창의 설치 아이콘을 여세요",
-    "generalStep2": "\"앱 설치\" 또는 \"홈 화면에 추가\"를 선택하세요",
+    "generalStep2": "「앱 설치」 또는 「홈 화면에 추가」를 선택하면 완료됩니다",
     "gotIt": "확인",
-    "offlineNotice": "오프라인 상태입니다 — 로컬 캐시 리소스를 사용 중입니다"
+    "offlineNotice": "현재 오프라인 상태입니다"
   },
   "interactiveTutorial": {
     "tabInteractive": "인터랙티브 튜토리얼",
@@ -1290,7 +1290,7 @@
     "reset": "초기화",
     "next": "다음",
     "retry": "다시 연습",
-    "startPractice": "AI와 실전 연습",
+    "startPractice": "실전 연습 시작",
     "games": {
       "xiangqi": {
         "s1": {
@@ -1473,17 +1473,17 @@
     "selectPieceFirst": "먼저 기물을 눌러 이동할 수 있는 모든 칸을 확인하세요!"
   },
   "practiceBot": {
-    "rankLabel": "연습 CPU",
-    "subLine": "기본 대련 로봇 · CPU",
+    "rankLabel": "아카데미 연습",
+    "subLine": "비랭크 실전 연습",
     "names": {
-      "xiangqi": "연습 로봇 BOT-01",
-      "dark-chess": "연습 로봇 BOT-02",
-      "go": "연습 로봇 BOT-03",
-      "chess": "연습 로봇 BOT-04",
-      "shogi": "연습 로봇 BOT-05",
-      "checkers": "연습 로봇 BOT-06",
-      "othello": "연습 로봇 BOT-07",
-      "gomoku": "연습 로봇 BOT-08"
+      "xiangqi": "샹치 연습 대국 상대",
+      "dark-chess": "암기 연습 대국 상대",
+      "go": "바둑 연습 대국 상대",
+      "chess": "체스 연습 대국 상대",
+      "shogi": "쇼기 연습 대국 상대",
+      "checkers": "체커 연습 대국 상대",
+      "othello": "오셀로 연습 대국 상대",
+      "gomoku": "오목 연습 대국 상대"
     }
   },
   "rematch": {

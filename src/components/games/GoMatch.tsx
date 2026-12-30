@@ -31,9 +31,9 @@ import {
 import {
   ActionBeaconSvg,
   CaptureBurstSvg,
-  CheckThreatHaloSvg,
   FatalMoveWarningModal,
   getBoardFitClass,
+  GoAtariGroupHaloSvg,
   OrnateBoardFrame,
   RippleBurstSvg,
   SharedVfxDefs,
@@ -748,8 +748,8 @@ export function GoMatch({
   const playerCaptures = playerSide === 'black' ? blackCaptures : whiteCaptures;
   const oppCaptures = aiSide === 'black' ? blackCaptures : whiteCaptures;
 
-  // Find any player stone group (size >= 2) currently in Atari (only 1 liberty left!)
-  const atariMarkers: GoPos[] = [];
+  // Find all player stone groups (size >= 2) currently in Atari (only 1 liberty left!)
+  const atariGroups: GoPos[][] = [];
   if (!gameOver) {
     const seen = new Set<string>();
     for (let rr = 0; rr < GO_SIZE; rr++) {
@@ -760,7 +760,7 @@ export function GoMatch({
         const grp = getGroupAndLiberties(board, rr, cc);
         grp.stones.forEach((s) => seen.add(`${s.r}-${s.c}`));
         if (grp.liberties === 1 && grp.stones.length >= 2) {
-          atariMarkers.push(grp.stones[0]);
+          atariGroups.push(grp.stones);
         }
       }
     }
@@ -1075,12 +1075,16 @@ export function GoMatch({
                 />
               )}
 
-              {/* Crimson Atari Warning Circles on Endangered Black Groups */}
-              {atariMarkers.map((pt, idx) => (
-                <CheckThreatHaloSvg
-                  key={`go-atari-${idx}-${pt.r}-${pt.c}`}
-                  x={24 + pt.c * 26}
-                  y={24 + pt.r * 26}
+              {/* Crimson Atari Warning Region covering EVERY stone in each endangered group */}
+              {atariGroups.map((group, idx) => (
+                <GoAtariGroupHaloSvg
+                  key={`go-atari-grp-${idx}-${group[0].r}-${group[0].c}`}
+                  stones={group.map((pt) => ({
+                    r: pt.r,
+                    c: pt.c,
+                    x: 24 + pt.c * 26,
+                    y: 24 + pt.r * 26,
+                  }))}
                   prefix="go"
                   radius={12.5}
                   label="叫吃!"

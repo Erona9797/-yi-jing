@@ -383,7 +383,7 @@ export function CultivationPavilionScreen({
               >
               <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#FFF2C6] via-[#E5BC64] to-[#B07921] text-[#0B162C] flex items-center justify-center shadow-[0_8px_24px_rgba(229,188,100,0.42)] mb-4">
                 <span className="material-symbols-outlined material-symbols-filled text-[36px]">
-                  {showGraduation ? 'military_tech' : 'auto_awesome'}
+                  {showGraduation ? 'military_tech' : 'workspace_premium'}
                 </span>
               </div>
 

@@ -81,10 +81,7 @@ export function ActiveMatchResumeCard({
 
       <div className="relative z-10 flex items-center justify-between gap-2.5 flex-wrap">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="relative flex h-2.5 w-2.5 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
-          </span>
+          <span className="inline-flex rounded-full h-2 w-2 bg-[#E5B85B] shrink-0" />
           <span className="font-title text-[14px] sm:text-[15px] font-bold tracking-wide text-[#FCE4A6]">
             {t('resumeMatch.badge', { defaultValue: '對局進行中' })}
           </span>
@@ -96,7 +93,7 @@ export function ActiveMatchResumeCard({
         <span
           className={`inline-flex items-center gap-1 text-[11.5px] font-semibold px-2.5 py-0.5 rounded-md tabular-nums ${
             isTurnUrgent
-              ? 'bg-[#B91C1C]/35 border border-[#F87171]/60 text-[#FECACA] animate-pulse'
+              ? 'bg-[#B91C1C]/35 border border-[#F87171]/60 text-[#FECACA]'
               : 'bg-white/10 border border-[#D7A64E]/35 text-[#F8E2A8]'
           }`}
         >
