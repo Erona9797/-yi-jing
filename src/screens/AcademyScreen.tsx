@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { FullBoardDemoPlayer } from '../components/FullBoardDemoPlayer';
 import { GuidedPlaythroughPlayer } from '../components/GuidedPlaythroughPlayer';
 import { InitialBoardExplorer } from '../components/InitialBoardExplorer';
-import { ZeroBasisRulesLesson } from '../components/ZeroBasisRulesLesson';
+import { StreamerCoachPlaybook } from '../components/StreamerCoachPlaybook';
 import { ACADEMY_CURRICULA } from '../data/academyCurricula';
 import type { FullAcademyItem } from '../data/academyFullTypes';
 import { ACADEMY_OPENINGS } from '../data/academyOpenings';
 import { BEGINNER_BOARD_GUIDES } from '../data/beginnerBoardGuide';
 import { GAME_META, GAME_ORDER } from '../data/initialData';
+import { STREAMER_PLAYBOOKS } from '../data/streamerPlaybook';
 import { TIME_CONTROL_PRESETS, getTimeControlPreset } from '../data/timeControls';
 import { getLocalizedRankTitle } from '../i18n/gameTerms';
 import type { ActiveRoute, GameProfileStats, GameType, TimeControlId, UserSettings } from '../types';
@@ -27,9 +28,6 @@ interface AcademyScreenProps {
 }
 
 type AcademyStageId = 'rules' | 'pieces' | 'strategy' | 'practice';
-type RulesSubTab = 'basics' | 'special' | 'glossary';
-type StrategyFilter = 'all' | 'openings' | 'tactics' | 'endgame';
-type PracticeMode = 'guided' | 'bot';
 
 interface AcademyStageMeta {
   id: AcademyStageId;
@@ -42,30 +40,30 @@ interface AcademyStageMeta {
 const ACADEMY_STAGES: AcademyStageMeta[] = [
   {
     id: 'rules',
-    stepNum: '01',
+    stepNum: '1',
     titleKey: 'academy.stages.rules',
-    defaultTitle: '入門規則',
+    defaultTitle: '入門必懂',
     icon: 'menu_book',
   },
   {
     id: 'pieces',
-    stepNum: '02',
+    stepNum: '2',
     titleKey: 'academy.stages.pieces',
     defaultTitle: '棋子試走',
     icon: 'grid_on',
   },
   {
     id: 'strategy',
-    stepNum: '03',
+    stepNum: '3',
     titleKey: 'academy.stages.strategy',
-    defaultTitle: '開局戰術',
+    defaultTitle: '開局殺法',
     icon: 'swords',
   },
   {
     id: 'practice',
-    stepNum: '04',
+    stepNum: '4',
     titleKey: 'academy.stages.practice',
-    defaultTitle: '實戰演練',
+    defaultTitle: '實戰練習',
     icon: 'school',
   },
 ];
@@ -73,6 +71,7 @@ const ACADEMY_STAGES: AcademyStageMeta[] = [
 export function AcademyScreen({
   gameStats,
   settings,
+  completedLessons,
   initialGame = 'xiangqi',
   onCompleteLesson,
   onOpenGameHub,
@@ -85,9 +84,6 @@ export function AcademyScreen({
   const [selectedGame, setSelectedGame] = useState<GameType>(initialGame);
   const [activeStage, setActiveStage] = useState<AcademyStageId>('rules');
   const [stageDir, setStageDir] = useState<'next' | 'prev'>('next');
-  const [rulesSubTab, setRulesSubTab] = useState<RulesSubTab>('basics');
-  const [strategyFilter, setStrategyFilter] = useState<StrategyFilter>('all');
-  const [practiceMode, setPracticeMode] = useState<PracticeMode>('guided');
   const [selectedItemId, setSelectedItemId] = useState<string>('');
 
   const gameStripRef = useRef<HTMLDivElement>(null);
@@ -96,40 +92,45 @@ export function AcademyScreen({
   useEffect(() => {
     setSelectedGame(initialGame);
     setActiveStage('rules');
-    setRulesSubTab('basics');
-    setStrategyFilter('all');
     setSelectedItemId('');
   }, [initialGame]);
 
   const curriculum = ACADEMY_CURRICULA[selectedGame];
+  const playbook = STREAMER_PLAYBOOKS[selectedGame];
   const meta = GAME_META[selectedGame];
   const stats = gameStats[selectedGame];
   const localizedRank = getLocalizedRankTitle(t, stats.rankTitle, stats.elo);
   const openingItems = ACADEMY_OPENINGS[selectedGame];
   const pieceCount = BEGINNER_BOARD_GUIDES[selectedGame].pieces.length;
 
-  const strategyItems = useMemo(() => {
-    if (strategyFilter === 'openings') return openingItems;
-    if (strategyFilter === 'tactics') return curriculum.tacticsItems;
-    if (strategyFilter === 'endgame') return curriculum.endgameItems;
-    return [...openingItems, ...curriculum.tacticsItems, ...curriculum.endgameItems];
-  }, [openingItems, curriculum.tacticsItems, curriculum.endgameItems, strategyFilter]);
+  const completedSet = useMemo(() => new Set(completedLessons), [completedLessons]);
+  const drillsLessonId = `${selectedGame}-streamer-drills`;
 
-  const activeDemoItems: FullAcademyItem[] = useMemo(() => {
-    if (activeStage === 'strategy') return strategyItems;
-    return [];
-  }, [activeStage, strategyItems]);
+  const allDemoItems: FullAcademyItem[] = useMemo(
+    () => [...openingItems, ...curriculum.tacticsItems, ...curriculum.endgameItems],
+    [openingItems, curriculum.tacticsItems, curriculum.endgameItems]
+  );
+
+  const allGameLessonIds = useMemo(
+    () => [drillsLessonId, ...allDemoItems.map((i) => i.id)],
+    [drillsLessonId, allDemoItems]
+  );
+
+  const completedGameLessonsCount = useMemo(
+    () => allGameLessonIds.filter((id) => completedSet.has(id)).length,
+    [allGameLessonIds, completedSet]
+  );
 
   const activeDemoItem: FullAcademyItem | undefined = useMemo(() => {
-    if (activeDemoItems.length === 0) return undefined;
-    return activeDemoItems.find((i) => i.id === selectedItemId) ?? activeDemoItems[0];
-  }, [activeDemoItems, selectedItemId]);
+    if (allDemoItems.length === 0) return undefined;
+    return allDemoItems.find((i) => i.id === selectedItemId) ?? allDemoItems[0];
+  }, [allDemoItems, selectedItemId]);
 
   useEffect(() => {
-    if (activeDemoItems.length > 0 && !activeDemoItems.some((i) => i.id === selectedItemId)) {
-      setSelectedItemId(activeDemoItems[0].id);
+    if (allDemoItems.length > 0 && !allDemoItems.some((i) => i.id === selectedItemId)) {
+      setSelectedItemId(allDemoItems[0].id);
     }
-  }, [activeDemoItems, selectedItemId]);
+  }, [allDemoItems, selectedItemId]);
 
   const activeStageIndex = ACADEMY_STAGES.findIndex((s) => s.id === activeStage);
   const prevStageMeta = activeStageIndex > 0 ? ACADEMY_STAGES[activeStageIndex - 1] : null;
@@ -152,7 +153,7 @@ export function AcademyScreen({
 
   return (
     <div className="flex flex-col gap-3.5 sm:gap-4">
-      {/* 1. Balanced 8-Game Switcher Grid (2x4 mobile, 4x2 tablet/desktop — zero orphans or clipping) */}
+      {/* 1. 8-Game Switcher Grid */}
       <nav
         aria-label={t('academy.selectGameTitle')}
         ref={gameStripRef}
@@ -171,8 +172,6 @@ export function AcademyScreen({
               onClick={() => {
                 setSelectedGame(g);
                 setSelectedItemId('');
-                setStrategyFilter('all');
-                setRulesSubTab('basics');
                 setActiveStage('rules');
               }}
               className={`w-full min-h-[42px] px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-2 min-w-0 ${
@@ -198,12 +197,11 @@ export function AcademyScreen({
         })}
       </nav>
 
-      {/* 2. Unified Slim Game Header + 4-Step Learning Navigation */}
+      {/* 2. Unified Game Header + Single Flat 4-Step Learning Bar (Zero Nested Sub-Tabs) */}
       <section
         ref={stageTopRef}
         className="scroll-mt-4 rounded-2xl imperial-card overflow-hidden"
       >
-        {/* Slim Imperial Header Strip */}
         <div className="relative overflow-hidden imperial-obsidian px-4 py-3 sm:px-5 sm:py-3.5 text-[#FFF6DE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div
             aria-hidden="true"
@@ -223,12 +221,12 @@ export function AcademyScreen({
                 <h2 className="font-headline text-title-lg sm:text-headline-sm text-[#FFF9E8] leading-tight truncate">
                   {gameName}學堂
                 </h2>
-                <span className="font-label text-[11.5px] text-[#FCE2A6]/85 whitespace-nowrap">
-                  {curriculum.boardSpec} · {pieceCount} 種棋子
+                <span className="font-label text-[11.5px] text-[#FCE2A6]/85 whitespace-nowrap tabular-nums">
+                  {curriculum.boardSpec} · {pieceCount} 種棋子 · 已修 {completedGameLessonsCount}/{allGameLessonIds.length} 課
                 </span>
               </div>
               <p className="font-body text-[12px] text-[#DFCDB0]/90 mt-0.5 truncate">
-                規則 → 試走 → 戰術 → 實戰，按步驟輕鬆上手
+                照順序四步走完：看懂口訣 → 棋盤試走 → 經典套路 → 實戰上手
               </p>
             </div>
           </div>
@@ -259,11 +257,11 @@ export function AcademyScreen({
           </div>
         </div>
 
-        {/* Clean 4-Step Learning Tab Bar */}
+        {/* Single Clear 4-Step Bar */}
         <div
           role="tablist"
           aria-label={t('academy.handbook.tocTitle', { defaultValue: '學習階段' })}
-          className="grid grid-cols-4 bg-surface border-t border-line/70"
+          className="grid grid-cols-4 gap-1.5 p-1.5 sm:p-2 bg-[#EFE6D5] border-t border-[#D8C7A8]/80"
         >
           {ACADEMY_STAGES.map((stage) => {
             const isActive = activeStage === stage.id;
@@ -274,99 +272,47 @@ export function AcademyScreen({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => goToStage(stage.id, false)}
-                className={`relative min-h-[52px] px-1.5 sm:px-3 py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`relative min-h-[52px] px-1.5 sm:px-3 py-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-all cursor-pointer whitespace-nowrap border ${
                   isActive
-                    ? 'bg-primary-soft/55 text-primary font-semibold'
-                    : 'text-ink-2 hover:text-ink hover:bg-surface-2/40'
+                    ? 'bg-gradient-to-b from-[#3B2816] to-[#23160B] border-[#CFA04E]/80 text-[#FCE7B5] font-bold shadow-[0_3px_10px_rgba(32,19,7,0.22)]'
+                    : 'bg-transparent border-transparent text-[#6E5B45] hover:text-[#2D1D0F] hover:bg-[#FAF4E8]/80 font-medium'
                 }`}
               >
                 <span
                   className={`material-symbols-outlined text-[19px] shrink-0 ${
-                    isActive ? 'material-symbols-filled text-primary' : 'text-ink-2/80'
+                    isActive ? 'material-symbols-filled text-[#F5D388]' : 'text-[#8C775E]'
                   }`}
                 >
                   {stage.icon}
                 </span>
                 <span className="font-label text-[12px] sm:text-label-lg leading-tight">
-                  {t(stage.titleKey, { defaultValue: stage.defaultTitle })}
+                  {stage.defaultTitle}
                 </span>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 left-3 right-3 h-[2.5px] rounded-full bg-primary"
-                  />
-                )}
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* 3. FOCUSED SINGLE-STAGE WORKSPACE */}
+      {/* 3. SINGLE-LAYER STAGE WORKSPACE (NO SUB-TABS) */}
       <div
         key={`${selectedGame}-${activeStage}`}
         className={stageDir === 'next' ? 'animate-academy-next' : 'animate-academy-prev'}
       >
-        {/* STAGE 1: UNIFIED RULES HANDBOOK (Basics + Special Rules + Glossary) */}
+        {/* STEP 1: ONE UNIFIED BEGINNER GUIDE */}
         {activeStage === 'rules' && (
-          <div className="flex flex-col gap-3">
-            <div
-              role="tablist"
-              aria-label="規則分類"
-              className="grid grid-cols-3 sm:inline-flex sm:self-start p-1 rounded-xl bg-surface border border-line gap-1"
-            >
-              {(
-                [
-                  { id: 'basics' as RulesSubTab, label: '基本玩法' },
-                  { id: 'special' as RulesSubTab, label: '特殊與禁忌' },
-                  { id: 'glossary' as RulesSubTab, label: '術語辭典' },
-                ] as const
-              ).map((tab) => {
-                const active = rulesSubTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setRulesSubTab(tab.id)}
-                    className={`min-h-[38px] px-3 sm:px-4 py-1.5 rounded-lg font-label text-[13px] transition-all cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'btn-imperial-walnut shadow-xs'
-                        : 'text-ink-2 hover:text-ink hover:bg-surface-2/60'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {rulesSubTab === 'basics' && (
-              <ZeroBasisRulesLesson
-                gameType={selectedGame}
-                section="chapter1"
-                onContinueNextStage={() => setRulesSubTab('special')}
-                nextStageLabel="看特殊規則與禁忌"
-              />
-            )}
-
-            {rulesSubTab === 'special' && (
-              <ZeroBasisRulesLesson
-                gameType={selectedGame}
-                section="chapter3-rules"
-                onContinueNextStage={() => goToStage('pieces')}
-                nextStageLabel="進入棋子試走"
-              />
-            )}
-
-            {rulesSubTab === 'glossary' && (
-              <ZeroBasisRulesLesson gameType={selectedGame} section="appendix" />
-            )}
-          </div>
+          <StreamerCoachPlaybook
+            gameType={selectedGame}
+            gameName={gameName}
+            playerElo={stats.elo}
+            drillsCompleted={completedSet.has(drillsLessonId)}
+            onCompleteDrills={() => onCompleteLesson(drillsLessonId)}
+            onGoToPieces={() => goToStage('pieces')}
+            onGoToPractice={() => goToStage('practice')}
+          />
         )}
 
-        {/* STAGE 2: INTERACTIVE PIECE GUIDE & SANDBOX */}
+        {/* STEP 2: INTERACTIVE PIECE SANDBOX */}
         {activeStage === 'pieces' && (
           <InitialBoardExplorer
             gameType={selectedGame}
@@ -377,48 +323,24 @@ export function AcademyScreen({
           />
         )}
 
-        {/* STAGE 3: OPENINGS, TACTICS & ENDGAME STUDIES */}
+        {/* STEP 3: ONE ORDERED PLAYLIST OF OPENINGS → TACTICS → ENDGAMES */}
         {activeStage === 'strategy' && activeDemoItem && (
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            {/* Compact Filter + Topic Picker (Horizontal rail on mobile, sidebar on desktop) */}
             <aside className="lg:col-span-4 rounded-2xl imperial-card p-3.5 flex flex-col gap-2.5">
-              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-surface-2/70 border border-line/70">
-                {(
-                  [
-                    { id: 'all' as StrategyFilter, label: t('common.all', { defaultValue: '全部' }) },
-                    {
-                      id: 'openings' as StrategyFilter,
-                      label: t('academy.handbook.filterOpenings', { defaultValue: '開局' }),
-                    },
-                    {
-                      id: 'tactics' as StrategyFilter,
-                      label: t('academy.handbook.filterTactics', { defaultValue: '戰術' }),
-                    },
-                    {
-                      id: 'endgame' as StrategyFilter,
-                      label: t('academy.handbook.filterEndgame', { defaultValue: '殘局' }),
-                    },
-                  ] as const
-                ).map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setStrategyFilter(f.id)}
-                    className={`min-h-[36px] px-1.5 py-1 rounded-lg font-label text-[12px] transition-all cursor-pointer truncate ${
-                      strategyFilter === f.id
-                        ? 'bg-primary text-on-primary shadow-xs'
-                        : 'text-ink-2 hover:text-ink'
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
+              <div className="flex items-baseline justify-between gap-2 px-0.5">
+                <span className="font-headline text-[14.5px] text-ink">
+                  精選課程順序（開局 → 戰術 → 殘局）
+                </span>
+                <span className="font-label text-[11.5px] text-ink-2 tabular-nums shrink-0">
+                  共 {allDemoItems.length} 課
+                </span>
               </div>
 
-              {/* Mobile: Compact horizontal snap rail so the board stays immediately visible */}
+              {/* Mobile: Horizontal snap strip */}
               <div className="flex lg:hidden items-stretch gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-0.5">
-                {activeDemoItems.map((it, idx) => {
+                {allDemoItems.map((it, idx) => {
                   const selected = it.id === activeDemoItem.id;
+                  const done = completedSet.has(it.id);
                   return (
                     <button
                       key={it.id}
@@ -431,11 +353,18 @@ export function AcademyScreen({
                       }`}
                     >
                       <span
-                        className={`font-label text-[11px] tabular-nums truncate ${
+                        className={`font-label text-[11px] tabular-nums truncate flex items-center justify-between gap-1 ${
                           selected ? 'text-[#FCE2A6]' : 'text-primary'
                         }`}
                       >
-                        {String(idx + 1).padStart(2, '0')} · {it.badge}
+                        <span className="truncate">
+                          {String(idx + 1).padStart(2, '0')} · {it.badge}
+                        </span>
+                        {done && (
+                          <span className="material-symbols-outlined text-[15px] text-emerald-500 shrink-0">
+                            check_circle
+                          </span>
+                        )}
                       </span>
                       <span className="font-headline text-[13.5px] leading-snug line-clamp-2">
                         {it.title}
@@ -445,10 +374,11 @@ export function AcademyScreen({
                 })}
               </div>
 
-              {/* Desktop: Vertical scrollable curriculum list */}
-              <div className="hidden lg:flex flex-col gap-1.5 max-h-[560px] overflow-y-auto overscroll-contain pr-1">
-                {activeDemoItems.map((it, idx) => {
+              {/* Desktop: Vertical ordered list */}
+              <div className="hidden lg:flex flex-col gap-1.5 max-h-[580px] overflow-y-auto overscroll-contain pr-1">
+                {allDemoItems.map((it, idx) => {
                   const selected = it.id === activeDemoItem.id;
+                  const done = completedSet.has(it.id);
                   return (
                     <button
                       key={it.id}
@@ -474,11 +404,17 @@ export function AcademyScreen({
                       </div>
                       <span
                         className={`material-symbols-outlined text-[18px] shrink-0 ${
-                          selected ? 'text-[#FCE2A6]/90' : 'text-ink-2/45'
+                          done
+                            ? selected
+                              ? 'text-[#7EE2A8]'
+                              : 'text-[#267044]'
+                            : selected
+                            ? 'text-[#FCE2A6]/90'
+                            : 'text-ink-2/45'
                         }`}
                         aria-hidden="true"
                       >
-                        play_circle
+                        {done ? 'check_circle' : 'play_circle'}
                       </span>
                     </button>
                   );
@@ -486,7 +422,6 @@ export function AcademyScreen({
               </div>
             </aside>
 
-            {/* Main Board Player Stage */}
             <div className="lg:col-span-8 rounded-2xl imperial-card p-4 sm:p-5 flex flex-col gap-4">
               <div className="pb-3 border-b border-line/80">
                 <div className="font-label text-caption text-primary">
@@ -505,166 +440,79 @@ export function AcademyScreen({
                 gameType={selectedGame}
                 item={activeDemoItem}
                 settings={settings}
-                isCompleted={false}
+                isCompleted={completedSet.has(activeDemoItem.id)}
                 onComplete={() => onCompleteLesson(activeDemoItem.id)}
               />
             </div>
           </section>
         )}
 
-        {/* STAGE 4: PRACTICAL PLAY (Compact 2-Way Switch: Guided vs Free AI) */}
+        {/* STEP 4: UNIFIED PRACTICAL PLAY (Direct Practice Launch Bar + Guided Walkthrough Below) */}
         {activeStage === 'practice' && (
-          <div className="flex flex-col gap-3">
-            <div
-              role="tablist"
-              aria-label="實戰演練模式"
-              className="grid grid-cols-2 sm:inline-flex sm:self-start p-1 rounded-xl bg-surface border border-line gap-1"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={practiceMode === 'guided'}
-                onClick={() => setPracticeMode('guided')}
-                className={`min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-lg font-label text-[13px] inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                  practiceMode === 'guided'
-                    ? 'btn-imperial-walnut shadow-xs'
-                    : 'text-ink-2 hover:text-ink hover:bg-surface-2/60'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[17px]">school</span>
-                <span>{t('academy.practiceModes.guided', { defaultValue: '手把手引導實戰' })}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={practiceMode === 'bot'}
-                onClick={() => setPracticeMode('bot')}
-                className={`min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-lg font-label text-[13px] inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                  practiceMode === 'bot'
-                    ? 'btn-imperial-walnut shadow-xs'
-                    : 'text-ink-2 hover:text-ink hover:bg-surface-2/60'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[17px]">swords</span>
-                <span>{t('academy.practiceModes.bot', { defaultValue: '自由實戰對練' })}</span>
-              </button>
-            </div>
-
-            {practiceMode === 'guided' ? (
-              <GuidedPlaythroughPlayer
-                gameType={selectedGame}
-                settings={settings}
-                onStartPractice={onStartPractice}
-                onOpenPieceGuide={() => goToStage('pieces')}
-              />
-            ) : (
-              <section className="rounded-2xl imperial-card p-4 sm:p-6 flex flex-col gap-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line/80">
-                  <div className="min-w-0">
-                    <span className="font-label text-caption text-primary">
-                      {t('academy.practiceBadge')}
-                    </span>
-                    <h3 className="font-headline text-headline-sm sm:text-headline-md text-ink mt-0.5">
-                      {t('academy.practiceHeading', { name: gameName })}
-                    </h3>
-                    <p className="font-body text-body-sm sm:text-body-md text-ink-2 mt-1 max-w-[60ch] leading-relaxed">
-                      {t('academy.practiceDesc', { boardSpec: curriculum.boardSpec })}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onStartPractice(selectedGame)}
-                    className="min-h-[46px] px-6 py-2.5 rounded-xl btn-imperial-gold font-label text-title-md font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 whitespace-nowrap"
-                  >
-                    <span className="material-symbols-outlined material-symbols-filled text-[21px]">
-                      play_arrow
-                    </span>
-                    <span>{t('academy.startPracticeNow')}</span>
-                  </button>
+          <div className="flex flex-col gap-4">
+            {/* Direct Unrated Practice Card with Time Control + Chant Reminder */}
+            <section className="rounded-2xl imperial-card p-4 sm:p-5 flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="font-label text-caption text-primary">
+                    不計分自由對練 · 不影響排位積分
+                  </span>
+                  <h3 className="font-headline text-title-lg sm:text-headline-sm text-ink mt-0.5">
+                    準備好了？直接跟學堂陪練實戰一盤
+                  </h3>
+                  <p className="font-body text-body-sm text-ink-2 mt-0.5">
+                    上場口訣：「{playbook.mantra}」
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => onStartPractice(selectedGame)}
+                  className="min-h-[46px] px-6 py-2.5 rounded-xl btn-imperial-gold font-label text-title-md font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <span className="material-symbols-outlined material-symbols-filled text-[21px]">
+                    play_arrow
+                  </span>
+                  <span>{t('academy.startPracticeNow')}</span>
+                </button>
+              </div>
 
-                {onSelectTimeControl && (
-                  <div className="flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-label text-label-md text-ink inline-flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[17px] text-primary">
-                          schedule
-                        </span>
-                        <span>{t('timeControl.title', { defaultValue: '對局時間設定' })}</span>
-                      </span>
-                      <span className="font-label text-caption text-primary tabular-nums">
-                        {t(activeTimeControl.labelKey, {
-                          defaultValue: activeTimeControl.defaultLabel,
-                        })}{' '}
-                        ·{' '}
-                        {t(activeTimeControl.subKey, {
-                          defaultValue: activeTimeControl.defaultSub,
-                        })}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {TIME_CONTROL_PRESETS.map((preset) => {
-                        const selected = preset.id === activeTimeControl.id;
-                        return (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            onClick={() => onSelectTimeControl(preset.id)}
-                            className={`min-h-[46px] px-2.5 py-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
-                              selected
-                                ? 'btn-imperial-walnut border-gold/60'
-                                : 'bg-surface-2/40 border-line text-ink hover:bg-primary-soft/50'
-                            }`}
-                          >
-                            <span className="font-label text-label-md font-bold tabular-nums leading-tight">
-                              {t(preset.labelKey, { defaultValue: preset.defaultLabel })}
-                            </span>
-                            <span
-                              className={`font-body text-[11px] tabular-nums leading-tight ${
-                                selected ? 'text-[#FCE2A6]' : 'text-ink-2'
-                              }`}
-                            >
-                              {t(preset.subKey, { defaultValue: preset.defaultSub })}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
+              {onSelectTimeControl && (
+                <div className="pt-3 border-t border-line/75 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <span className="font-label text-[12.5px] text-ink-2 shrink-0">
+                    對局時間：
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 flex-1 max-w-xl">
+                    {TIME_CONTROL_PRESETS.map((preset) => {
+                      const selected = preset.id === activeTimeControl.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => onSelectTimeControl(preset.id)}
+                          className={`min-h-[38px] px-2.5 py-1.5 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                            selected
+                              ? 'bg-gradient-to-b from-[#3B2816] to-[#23160B] border-[#CFA04E]/80 text-[#FCE7B5] font-bold'
+                              : 'bg-surface-2/40 border-line text-ink hover:bg-primary-soft/50'
+                          }`}
+                        >
+                          <span className="font-label text-[12px] tabular-nums leading-tight">
+                            {t(preset.labelKey, { defaultValue: preset.defaultLabel })}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                )}
-
-                <div className="pt-4 border-t border-line/80 flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-headline text-title-md text-ink flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-primary text-[19px]">
-                        tips_and_updates
-                      </span>
-                      <span>{t('academy.coachTipsTitle')}</span>
-                    </h4>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStrategyFilter('openings');
-                        goToStage('strategy');
-                      }}
-                      className="font-label text-caption text-primary hover:underline cursor-pointer whitespace-nowrap"
-                    >
-                      {t('academy.learnOpeningsFirst')} →
-                    </button>
-                  </div>
-                  <ol className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
-                    {curriculum.practiceCoachTips.map((tip, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 py-1">
-                        <span className="w-5 h-5 rounded-md bg-primary-soft text-primary font-label text-[11px] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
-                          {idx + 1}
-                        </span>
-                        <p className="font-body text-body-sm text-ink leading-relaxed">{tip}</p>
-                      </li>
-                    ))}
-                  </ol>
                 </div>
-              </section>
-            )}
+              )}
+            </section>
+
+            {/* Guided Walkthrough directly underneath for absolute beginners */}
+            <GuidedPlaythroughPlayer
+              gameType={selectedGame}
+              settings={settings}
+              onStartPractice={onStartPractice}
+              onOpenPieceGuide={() => goToStage('pieces')}
+            />
           </div>
         )}
       </div>
@@ -678,9 +526,7 @@ export function AcademyScreen({
             className="min-h-[44px] px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-2 border border-line text-ink transition-colors cursor-pointer inline-flex items-center gap-1.5 font-label text-label-md whitespace-nowrap"
           >
             <span className="material-symbols-outlined text-[18px] text-primary">arrow_back</span>
-            <span>
-              {t(prevStageMeta.titleKey, { defaultValue: prevStageMeta.defaultTitle })}
-            </span>
+            <span>{prevStageMeta.defaultTitle}</span>
           </button>
         ) : (
           <div />
@@ -692,9 +538,7 @@ export function AcademyScreen({
             onClick={() => goToStage(nextStageMeta.id)}
             className="min-h-[44px] px-4 py-2 rounded-xl btn-imperial-walnut font-label text-label-md inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
-            <span>
-              下一步：{t(nextStageMeta.titleKey, { defaultValue: nextStageMeta.defaultTitle })}
-            </span>
+            <span>下一步：{nextStageMeta.defaultTitle}</span>
             <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
           </button>
         ) : (

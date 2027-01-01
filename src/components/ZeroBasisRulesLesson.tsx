@@ -43,7 +43,7 @@ type CellFeedback = {
  * - Continuously animates piece focus -> arrow trajectory + gliding ghost piece -> target ripple / blocked wobble
  * - Lets learners click any highlighted square/step/rank for immediate tactile feedback
  */
-function RuleMiniDiagramView({
+export function RuleMiniDiagramView({
   diagram,
   compact = false,
   stageMode = false,
