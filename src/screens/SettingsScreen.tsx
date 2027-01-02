@@ -46,7 +46,7 @@ interface SettingsScreenProps {
   onOpenOnboardingGuide?: () => void;
   onOpenLegalPage?: (slug: LegalPageSlug) => void;
   onSignOut: () => void;
-  onUpdateProfile: (patch: Partial<UserProfile>) => void;
+  onUpdateProfile: (patch: Partial<UserProfile>) => void | Promise<boolean | void>;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
 }
 
@@ -234,37 +234,50 @@ export function SettingsScreen({
     e.preventDefault();
     if (profileSaving) return;
 
-    const nextName = normalizeNickname(editName) || profile.name;
-    let finalName = nextName;
-
-    if (userUid && normalizeNicknameLower(nextName) !== normalizeNicknameLower(profile.name)) {
-      setProfileSaving(true);
-      setNameError(null);
-      const claim = await claimUniqueNickname(userUid, nextName, profile.name);
-      setProfileSaving(false);
-      if (!claim.ok) {
-        if (claim.code === 'taken') {
-          setNameError(t('profile.nicknameTaken'));
-          setNameStatus('taken');
-        } else {
-          setNameError(t('profile.nicknameSaveErr'));
-        }
-        return;
-      }
-      finalName = claim.normalizedName;
+    const nextName = normalizeNickname(editName);
+    if (!nextName) {
+      setNameError(t('profile.nicknameRequired'));
+      return;
     }
 
-    onUpdateProfile({
-      name: finalName,
-      rankTitle: editRank.trim() || profile.rankTitle,
-      preferredGame: editPreferred.trim(),
-      birthday: editBirthday || undefined,
-      gender: editGender || undefined,
-      nationality: editNationality || undefined,
-      bio: editBio.trim() || undefined,
-      avatarUrl: editAvatar || profile.avatarUrl,
-    });
-    setEditOpen(false);
+    let finalName = nextName;
+    const isNameChanged =
+      normalizeNicknameLower(nextName) !== normalizeNicknameLower(profile.name) ||
+      nextName !== profile.name;
+
+    setProfileSaving(true);
+    setNameError(null);
+    try {
+      if (userUid && isNameChanged) {
+        const claim = await claimUniqueNickname(userUid, nextName, profile.name);
+        if (!claim.ok) {
+          if (claim.code === 'taken') {
+            setNameError(t('profile.nicknameTaken'));
+            setNameStatus('taken');
+          } else if (claim.code === 'invalid') {
+            setNameError(t('profile.nicknameRequired'));
+          } else {
+            setNameError(t('profile.nicknameSaveErr'));
+          }
+          return;
+        }
+        finalName = claim.normalizedName;
+      }
+
+      await onUpdateProfile({
+        name: finalName,
+        rankTitle: editRank.trim() || profile.rankTitle,
+        preferredGame: editPreferred.trim(),
+        birthday: editBirthday || undefined,
+        gender: editGender || undefined,
+        nationality: editNationality || undefined,
+        bio: editBio.trim() || undefined,
+        avatarUrl: editAvatar || profile.avatarUrl,
+      });
+      setEditOpen(false);
+    } finally {
+      setProfileSaving(false);
+    }
   };
 
   return (
@@ -387,6 +400,28 @@ export function SettingsScreen({
             </span>
             <span className="font-label text-label-md sm:text-label-lg text-ink tabular-nums text-right">
               {profile.registeredDate}
+            </span>
+          </div>
+
+          <div className="px-4 py-3.5 flex items-start justify-between gap-3 bg-surface-2/35">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <span
+                className="material-symbols-outlined text-[18px] text-primary mt-0.5 shrink-0"
+                aria-hidden="true"
+              >
+                verified_user
+              </span>
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <span className="font-label text-label-md text-ink">
+                  {t('settings.uniqueNamePolicyTitle')}
+                </span>
+                <span className="font-body text-body-sm text-ink-2 leading-snug">
+                  {t('settings.uniqueNamePolicyDesc')}
+                </span>
+              </div>
+            </div>
+            <span className="font-label text-[12px] font-semibold text-emerald-700 shrink-0 pt-0.5">
+              {t('settings.uniqueNamePolicyActive')}
             </span>
           </div>
         </div>
@@ -1331,7 +1366,11 @@ export function SettingsScreen({
                   </span>
                   <span>{t('profile.nicknameTaken')}</span>
                 </span>
-              ) : null}
+              ) : (
+                <span className="font-body text-[12px] text-ink-2 leading-snug">
+                  {t('profile.nicknameUniqueRule')}
+                </span>
+              )}
             </label>
 
             <label className="flex flex-col gap-1">

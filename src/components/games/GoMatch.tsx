@@ -183,7 +183,7 @@ export function GoMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
+      ? '隨機抽籤：您執【黑子・先手】，請先落子（開局第一步限時 1 分鐘）'
       : `隨機抽籤：您執【白子・後手】，${oppName} 執黑先落子（白方貼目 6.5）`
   );
   const [gameOver, setGameOver] = useState<{
@@ -208,6 +208,8 @@ export function GoMatch({
     turnClock,
     timedOutSide,
     timeoutReason,
+    isOpeningFirstMove,
+    openingAbortedSide,
     resetClocks,
     getElapsedMetrics,
     getClockSnapshot,
@@ -252,7 +254,7 @@ export function GoMatch({
   useActiveMatchPersistence({
     sessionId,
     isPractice,
-    finished: Boolean(gameOver),
+    finished: Boolean(gameOver || openingAbortedSide),
     payload: persistedPayload,
     getClockSnapshot,
   });
@@ -324,7 +326,7 @@ export function GoMatch({
 
   // Timeout handler
   useEffect(() => {
-    if (!timedOutSide || gameOver) return;
+    if (!timedOutSide || gameOver || timeoutReason === 'opening-abort') return;
     if (timeoutReason === 'move') {
       if (timedOutSide === 'player') {
         finishMatch('loss', '單步超時判負', '單步思考超過 2 分鐘，依規則判負', moves);
@@ -349,7 +351,7 @@ export function GoMatch({
     botId: oppId ?? oppName,
     opponentName: oppName,
     isPractice,
-    gameEnded: Boolean(gameOver),
+    gameEnded: Boolean(gameOver || openingAbortedSide),
     onAcceptDraw: () =>
       finishMatch('draw', '協議和棋', `雙方同意握手言和（共 ${movesRef.current.length} 手）`, movesRef.current),
     onRageQuitTimeout: () =>
@@ -358,7 +360,7 @@ export function GoMatch({
 
   // Opponent Turn
   useEffect(() => {
-    if (turn !== aiSide || gameOver) return;
+    if (turn !== aiSide || gameOver || openingAbortedSide) return;
 
     const isCritical = isGoSideInAtari(board, aiSide) || moves.length >= 68;
     const plan = botPsych.planTurn({
@@ -512,6 +514,7 @@ export function GoMatch({
     oppName,
     koForbiddenHash,
     moves,
+    openingAbortedSide,
     playerColorLabel,
     playerSide,
     settings.alertSound,
@@ -526,7 +529,7 @@ export function GoMatch({
   ]);
 
   const handleIntersectionClick = (r: number, c: number) => {
-    if (turn !== playerSide || gameOver) return;
+    if (turn !== playerSide || gameOver || openingAbortedSide) return;
     if (board[r][c] !== null) return;
 
     const attempt = tryPlaceGoStone(board, r, c, playerSide, koForbiddenHash);
@@ -614,7 +617,7 @@ export function GoMatch({
   };
 
   const handlePass = () => {
-    if (turn !== playerSide || gameOver) return;
+    if (turn !== playerSide || gameOver || openingAbortedSide) return;
     const nextPasses = consecutivePasses + 1;
     const nextMoves: ReviewMove[] = [
       ...moves,
@@ -728,7 +731,7 @@ export function GoMatch({
     setDrawCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您執【黑子・先手】，請先落子（單步限時 2 分鐘）'
+        ? '隨機抽籤：您執【黑子・先手】，請先落子（開局第一步限時 1 分鐘）'
         : `隨機抽籤：您執【白子・後手】，${oppName} 執黑先落子（白方貼目 6.5）`
     );
     resetClocks();
@@ -809,6 +812,14 @@ export function GoMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
+        openingCountdown={{
+          active: isOpeningFirstMove && !gameOver && !openingAbortedSide,
+          secondsLeft: turnClock,
+          isPlayerTurn: turn === playerSide,
+          abortedSide: openingAbortedSide,
+          opponentName: oppDisplayName,
+          onContinueMatch,
+        }}
         statusBanner={statusBanner}
         extraNotices={extraNotices}
         incomingDrawOffer={botPsych.incomingDrawOfferProps}
@@ -825,8 +836,9 @@ export function GoMatch({
             badges={oppBadges}
             clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === aiSide && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === aiSide && !gameOver && !openingAbortedSide}
           />
         }
         playerStrip={
@@ -839,8 +851,9 @@ export function GoMatch({
             avatarAlt={profile.name}
             clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === playerSide && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === playerSide && !gameOver && !openingAbortedSide}
           />
         }
         actions={[
@@ -848,28 +861,28 @@ export function GoMatch({
             label: '虛手',
             icon: 'skip_next',
             variant: 'primary',
-            disabled: turn !== playerSide || !!gameOver,
+            disabled: turn !== playerSide || !!gameOver || !!openingAbortedSide,
             onClick: handlePass,
           },
           {
             label: territoryView ? '隱藏點目' : '點目',
             icon: 'calculate',
             variant: 'neutral',
-            disabled: !!gameOver,
+            disabled: !!gameOver || !!openingAbortedSide,
             onClick: handleEstimateScore,
           },
           {
             label: drawPending ? '提和中…' : '提和',
             icon: 'handshake',
             variant: 'neutral',
-            disabled: !!gameOver || drawPending,
+            disabled: !!gameOver || !!openingAbortedSide || drawPending,
             onClick: handleOfferDraw,
           },
           {
             label: '認輸',
             icon: 'flag',
             variant: 'danger',
-            disabled: !!gameOver,
+            disabled: !!gameOver || !!openingAbortedSide,
             onClick: handleResign,
           },
         ]}

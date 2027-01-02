@@ -761,24 +761,23 @@ export function useAppStore() {
   }, []);
 
   const updateProfile = useCallback(
-    (patch: Partial<UserProfile>) => {
+    async (patch: Partial<UserProfile>): Promise<void> => {
       if (typeof patch.name === 'string' && patch.name.trim() && auth.currentUser) {
         void updateFirebaseAuthProfile(auth.currentUser, {
           displayName: patch.name.trim().slice(0, 40),
         }).catch(() => {});
       }
-      setState((prev) => {
-        const next: StoredState = {
-          ...prev,
-          profile: { ...prev.profile, ...patch },
-          localUpdatedAt: new Date().toISOString(),
-        };
-        const uid = uidRef.current;
-        if (uid) {
-          void persistAccount(uid, next);
-        }
-        return next;
-      });
+      const next: StoredState = {
+        ...stateRef.current,
+        profile: { ...stateRef.current.profile, ...patch },
+        localUpdatedAt: new Date().toISOString(),
+      };
+      stateRef.current = next;
+      setState(next);
+      const uid = uidRef.current;
+      if (uid) {
+        await persistAccount(uid, next);
+      }
     },
     [persistAccount]
   );

@@ -10,7 +10,11 @@ import {
   type DocumentReference,
 } from 'firebase/firestore';
 import { db } from '../firebase';
-import { normalizeNickname, normalizeNicknameLower, releaseNicknameByName } from './usernameService';
+import {
+  normalizeNickname,
+  normalizeNicknameLower,
+  releaseAllNicknamesForUser,
+} from './usernameService';
 
 export interface PurgeCloudResult {
   deletedRecords: number;
@@ -198,12 +202,12 @@ export async function purgeAllUserCloudData(
 
   const directResults = await Promise.allSettled([
     ...directRefs.map((ref) => deleteDoc(ref)),
-    ...Array.from(candidateNames.values()).map((name) => releaseNicknameByName(name)),
+    releaseAllNicknamesForUser(cleanUid, Array.from(candidateNames.values())),
   ]);
 
   for (const res of directResults) {
     if (res.status === 'fulfilled') {
-      deletedDocs += 1;
+      deletedDocs += typeof res.value === 'number' ? res.value : 1;
     }
   }
 

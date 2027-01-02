@@ -215,6 +215,7 @@ interface PlayerStripProps {
   totalClockUrgent?: boolean;
   turnClockText?: string;
   turnClockUrgent?: boolean;
+  isOpeningClock?: boolean;
   isActiveTurn: boolean;
   badges?: BotEquippedBadge[];
 }
@@ -235,6 +236,7 @@ export function PlayerStrip({
   totalClockUrgent,
   turnClockText,
   turnClockUrgent = false,
+  isOpeningClock = false,
   isActiveTurn,
   badges,
 }: PlayerStripProps) {
@@ -255,14 +257,18 @@ export function PlayerStrip({
   const totalClockSec = parseClockSeconds(clockText);
   const turnClockSec = parseClockSeconds(turnClockText);
   const isTotalLow =
-    isActiveTurn && (totalClockUrgent ?? (totalClockSec !== null && totalClockSec <= 120));
+    !isOpeningClock &&
+    isActiveTurn &&
+    (totalClockUrgent ?? (totalClockSec !== null && totalClockSec <= 120));
+  const turnUrgentThreshold = isOpeningClock ? 10 : 30;
   const isTurnLow =
-    isActiveTurn && (turnClockUrgent || (turnClockSec !== null && turnClockSec <= 30));
+    isActiveTurn &&
+    (turnClockUrgent || (turnClockSec !== null && turnClockSec <= turnUrgentThreshold));
   const isTimeCritical = isTotalLow || isTurnLow;
   const isFinalCountdown =
     isTimeCritical &&
     ((turnClockSec !== null && turnClockSec <= 10) ||
-      (totalClockSec !== null && totalClockSec <= 30));
+      (!isOpeningClock && totalClockSec !== null && totalClockSec <= 30));
   const stripUrgentClass = isFinalCountdown
     ? 'animate-strip-urgent-ring-fast'
     : 'animate-strip-urgent-ring';
@@ -341,10 +347,17 @@ export function PlayerStrip({
             className={`font-label text-[clamp(9.5px,2.5vw,11.5px)] tabular-nums px-2 py-0.5 rounded-full border transition-all ${
               isTurnLow
                 ? `bg-surface/95 text-ink font-semibold border-[#DC2626] ${clockUrgentClass}`
+                : isOpeningClock
+                ? 'border-[#C89643]/55 bg-[#FBF2DC]/85 text-[#6B4310] font-medium'
                 : 'border-transparent text-ink-2 pr-1'
             }`}
           >
-            {t('match.turnClockPrefix', { clock: turnClockText })}
+            {isOpeningClock
+              ? t('match.openingClockPrefix', {
+                  clock: turnClockText,
+                  defaultValue: `開局倒數 ${turnClockText}`,
+                })
+              : t('match.turnClockPrefix', { clock: turnClockText })}
           </span>
         )}
       </div>
@@ -902,6 +915,15 @@ export interface MatchNoticeItem {
   dismissLabel?: string;
 }
 
+export interface OpeningCountdownProps {
+  active: boolean;
+  secondsLeft: number;
+  isPlayerTurn: boolean;
+  abortedSide: 'player' | 'opponent' | null;
+  opponentName?: string;
+  onContinueMatch?: () => void;
+}
+
 interface MatchLayoutProps {
   title: string;
   profile: UserProfile;
@@ -921,6 +943,7 @@ interface MatchLayoutProps {
   incomingDrawOffer?: IncomingDrawOfferProps | null;
   externalOpponentBubble?: string | null;
   onAbort?: () => void;
+  openingCountdown?: OpeningCountdownProps | null;
 }
 
 export function MatchLayout({
@@ -941,6 +964,7 @@ export function MatchLayout({
   incomingDrawOffer = null,
   externalOpponentBubble = null,
   onAbort,
+  openingCountdown = null,
 }: MatchLayoutProps) {
   const { t } = useTranslation();
   const [quickChatOpen, setQuickChatOpen] = useState(false);
@@ -950,6 +974,8 @@ export function MatchLayout({
   const [pendingAbortConfirm, setPendingAbortConfirm] = useState(false);
   const [activeInfoNoticeIdx, setActiveInfoNoticeIdx] = useState(0);
   const prevInfoIdsRef = useRef<string[]>([]);
+  const lastOpeningWarnSecRef = useRef<number | null>(null);
+  const playedOpeningAbortSoundRef = useRef(false);
 
   useBackHandler(quickChatOpen, () => setQuickChatOpen(false));
   useBackHandler(menuOpen, () => setMenuOpen(false));
@@ -1052,16 +1078,105 @@ export function MatchLayout({
     { defaultValue: tcPreset.defaultSub }
   )}`;
 
+  const openingAbortedSide = openingCountdown?.abortedSide ?? null;
+  const openingWarningVisible = Boolean(
+    openingCountdown &&
+      openingCountdown.active &&
+      !openingAbortedSide &&
+      openingCountdown.secondsLeft > 0 &&
+      openingCountdown.secondsLeft <= 10
+  );
+
   // Voluntary abort is allowed when neither side has moved yet OR only one side has played 1 ply,
   // and the match is still in progress (no Elo deduction, no opponent approval required).
-  const isMatchEnded = actions.length > 0 && actions.every((a) => Boolean(a.disabled));
+  const isMatchEnded =
+    Boolean(openingAbortedSide) || (actions.length > 0 && actions.every((a) => Boolean(a.disabled)));
   const canAbort = (moveLog?.length ?? 0) <= 1 && !isMatchEnded;
   const nonDangerActions = actions.filter((a) => a.variant !== 'danger');
   const dangerActions = actions.filter((a) => a.variant === 'danger');
   const abortHandler = onAbort ?? onBack;
 
-  // Merge structured extraNotices (e.g. Go territory estimate, disconnect warning) with statusBanner
+  // Audio alert at 50s elapsed (10s remaining) and final 3-second countdown during opening phase
+  useEffect(() => {
+    if (!openingWarningVisible || !openingCountdown) {
+      lastOpeningWarnSecRef.current = null;
+      return;
+    }
+    const sec = openingCountdown.secondsLeft;
+    if (lastOpeningWarnSecRef.current === sec) return;
+    lastOpeningWarnSecRef.current = sec;
+
+    if (!settings.soundEnabled) return;
+    if (sec === 10) {
+      soundEngine.play('check', {
+        enabled: true,
+        volume: settings.volume,
+        style: settings.soundStyle,
+        boardTheme: settings.boardTheme,
+      });
+    } else if (sec <= 3 && sec >= 1) {
+      soundEngine.play('click', {
+        enabled: true,
+        volume: settings.volume,
+        style: settings.soundStyle,
+        boardTheme: settings.boardTheme,
+      });
+    }
+  }, [
+    openingWarningVisible,
+    openingCountdown,
+    settings.soundEnabled,
+    settings.volume,
+    settings.soundStyle,
+    settings.boardTheme,
+  ]);
+
+  // Play subtle match-end chime and clear overlays once opening auto-abort fires
+  useEffect(() => {
+    if (!openingAbortedSide) {
+      playedOpeningAbortSoundRef.current = false;
+      return;
+    }
+    setMenuOpen(false);
+    setQuickChatOpen(false);
+    setPendingDangerAction(null);
+    setPendingAbortConfirm(false);
+    if (!playedOpeningAbortSoundRef.current) {
+      playedOpeningAbortSoundRef.current = true;
+      soundEngine.play('draw', {
+        enabled: settings.soundEnabled,
+        volume: settings.volume,
+        style: settings.soundStyle,
+        boardTheme: settings.boardTheme,
+      });
+    }
+  }, [
+    openingAbortedSide,
+    settings.soundEnabled,
+    settings.volume,
+    settings.soundStyle,
+    settings.boardTheme,
+  ]);
+
+  // Merge opening 50s warning, structured extraNotices (e.g. Go territory estimate, disconnect warning), and statusBanner
   const infoNotices: MatchNoticeItem[] = [];
+  if (openingWarningVisible && openingCountdown) {
+    infoNotices.push({
+      id: 'opening-timeout-warning',
+      tone: 'warning',
+      icon: 'timer',
+      text: openingCountdown.isPlayerTurn
+        ? t('match.openingWarnPlayer', {
+            seconds: openingCountdown.secondsLeft,
+            defaultValue: `開局第一步僅剩 ${openingCountdown.secondsLeft} 秒！未落子將自動判定棄局（不計積分）`,
+          })
+        : t('match.openingWarnOpponent', {
+            name: openingCountdown.opponentName || t('common.opponent', { defaultValue: '對手' }),
+            seconds: openingCountdown.secondsLeft,
+            defaultValue: `對手開局第一步僅剩 ${openingCountdown.secondsLeft} 秒，超時將自動判定棄局`,
+          }),
+    });
+  }
   if (extraNotices && extraNotices.length > 0) {
     for (const item of extraNotices) {
       if (item && item.text.trim().length > 0) {
@@ -1722,6 +1837,73 @@ export function MatchLayout({
           >
             {t('match.abortConfirmBtn', { defaultValue: '確定棄局' })}
           </button>
+        </div>
+      </AnimatedModal>
+
+      {/* Opening First-Move Timeout Auto-Abort Modal (0 Elo Penalty) */}
+      <AnimatedModal
+        open={Boolean(openingAbortedSide)}
+        backdropClassName="fixed inset-0 z-50 bg-[#1B1108]/65 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+        cardClassName="w-full max-w-[380px] my-auto imperial-card rounded-3xl border-2 border-[#C89B4C] p-6 pb-7 shadow-2xl text-center"
+        role="alertdialog"
+        ariaLabelledBy="opening-abort-title"
+        ariaDescribedBy="opening-abort-desc"
+      >
+        <div className="w-13 h-13 mx-auto rounded-2xl bg-[#FCECE7] border border-[#D98878] text-[#9A2B1D] flex items-center justify-center mb-3.5 shadow-xs">
+          <span className="material-symbols-outlined text-[28px]" aria-hidden="true">
+            timer_off
+          </span>
+        </div>
+        <h3
+          id="opening-abort-title"
+          className="font-serif text-[20px] font-bold text-ink"
+        >
+          {t('match.openingAbortTitle', { defaultValue: '開局超時・自動判定棄局' })}
+        </h3>
+        <p
+          id="opening-abort-desc"
+          className="mt-2 font-body text-[14px] text-ink-2 leading-relaxed"
+        >
+          {openingAbortedSide === 'player'
+            ? t('match.openingAbortBodyPlayer', {
+                defaultValue: '您於開局後 1 分鐘內尚未走出第一步，系統已自動判定本局棄局。',
+              })
+            : t('match.openingAbortBodyOpponent', {
+                name:
+                  openingCountdown?.opponentName ||
+                  t('common.opponent', { defaultValue: '對手' }),
+                defaultValue: '對手於開局後 1 分鐘內尚未走出第一步，系統已自動判定本局棄局。',
+              })}
+        </p>
+        <div className="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FBF2DC] border border-[#D4A857]/75 text-[#6B4310] font-label text-[12px] font-semibold">
+          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+            verified_user
+          </span>
+          <span>
+            {t('match.openingAbortNoPenaltyBadge', { defaultValue: '不計勝負・積分無變動' })}
+          </span>
+        </div>
+        <div
+          className={`mt-6 ${
+            openingCountdown?.onContinueMatch ? 'grid grid-cols-2 gap-2.5' : 'flex justify-center'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => abortHandler()}
+            className="min-h-[44px] w-full px-4 rounded-xl bg-surface border border-line text-ink font-title text-[14.5px] font-bold hover:bg-surface-2 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            {t('match.openingAbortReturnBtn', { defaultValue: '返回專館' })}
+          </button>
+          {openingCountdown?.onContinueMatch && (
+            <button
+              type="button"
+              onClick={() => openingCountdown.onContinueMatch?.()}
+              className="min-h-[44px] w-full px-4 rounded-xl btn-imperial-gold font-title text-[14.5px] font-bold hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer shadow-md"
+            >
+              {t('match.openingAbortRematchBtn', { defaultValue: '再配一局' })}
+            </button>
+          )}
         </div>
       </AnimatedModal>
 

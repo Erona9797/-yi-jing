@@ -483,7 +483,10 @@
       "termsDesc": "對局規範與公平競技準則",
       "deleteAccountTitle": "刪除帳號",
       "deleteAccountDesc": "永久刪除帳號與全部對局紀錄"
-    }
+    },
+    "uniqueNamePolicyTitle": "唯一姓名機制",
+    "uniqueNamePolicyDesc": "所有用戶姓名皆不可重複；改名或註銷帳號後，只要無人使用相同姓名即可釋出",
+    "uniqueNamePolicyActive": "已啟用"
   },
   "academy": {
     "selectGameTitle": "選擇棋種・完整實戰學堂",
@@ -949,7 +952,7 @@
       "prefer_not_to_say": "不願透露"
     },
     "noActivities": "目前尚無近期對局動態，完成對局後將自動記錄。",
-    "nicknameTaken": "此棋手暱稱已被其他玩家使用，請換一個名稱。",
+    "nicknameTaken": "該姓名已有人使用",
     "nicknameSaveErr": "更新暱稱時發生連線異常，請稍後再試。",
     "lost": "失落 {{count}}",
     "avatarGalleryTitle": "精選頭像庫",
@@ -975,7 +978,9 @@
       "classicMaster": "書齋國手"
     },
     "crossGameHonors": "跨棋種綜合榮譽",
-    "perGameHonors": "各棋種獨立勳章"
+    "perGameHonors": "各棋種獨立勳章",
+    "nicknameRequired": "請輸入姓名。",
+    "nicknameUniqueRule": "所有用戶姓名不可重複；改名或註銷帳號後原姓名將自動讓出。"
   },
   "auth": {
     "loginTitle": "登入弈境帳號",
@@ -1008,13 +1013,14 @@
     "confirmPassword": "重複輸入密碼",
     "confirmPasswordPlaceholder": "請再次輸入密碼",
     "errPasswordMismatch": "兩次輸入的密碼不一致，請重新確認。",
-    "errNameTaken": "此棋手暱稱已被其他玩家使用，請換一個獨一無二的名稱。",
+    "errNameTaken": "該姓名已有人使用",
     "nameChecking": "正在檢查暱稱是否可用…",
     "nameAvailable": "此暱稱可以使用",
-    "nameTakenHint": "此暱稱已被使用，請更換其他名稱",
+    "nameTakenHint": "該姓名已有人使用",
     "errAccountNotRegistered": "此帳號尚未註冊（或已被刪除），請先前往「註冊帳號」建立新帳號。",
     "errInvalidCredential": "此帳號尚未註冊或密碼不正確，請重新確認或先前往註冊。",
-    "signupGoogle": "使用 Google 帳號註冊"
+    "signupGoogle": "使用 Google 帳號註冊",
+    "nameUniqueRule": "所有用戶姓名皆不可重複；改名或註銷帳號後原姓名將自動讓出。"
   },
   "match": {
     "toggleSoundOn": "開啟對局音效",
@@ -1063,7 +1069,17 @@
     "resignConfirmBtn": "確定認輸",
     "noviceProtectionSelf": "本棋種新手定級保護（第 {{count}}/{{limit}} 局）：敗局扣分上限 -{{cap}}，對手加減分上限 ±{{cap}}",
     "noviceProtectionOpponent": "對手處於該棋種新手定級期（前 {{limit}} 局）：本局加減分上限 ±{{cap}}",
-    "noviceProtectionBoth": "本棋種新手定級保護（第 {{count}}/{{limit}} 局）：雙方加減分上限 ±{{cap}}"
+    "noviceProtectionBoth": "本棋種新手定級保護（第 {{count}}/{{limit}} 局）：雙方加減分上限 ±{{cap}}",
+    "openingClockPrefix": "開局倒數 {{clock}}",
+    "openingWarnPlayer": "開局第一步僅剩 {{seconds}} 秒！未落子將自動判定棄局（不計積分）",
+    "openingWarnOpponent": "{{name}} 開局第一步僅剩 {{seconds}} 秒，超時將自動判定棄局",
+    "openingAbortTitle": "開局超時・自動判定棄局",
+    "openingAbortBodyPlayer": "您於開局後 1 分鐘內尚未走出第一步，系統已自動判定本局棄局。",
+    "openingAbortBodyOpponent": "{{name}} 於開局後 1 分鐘內尚未走出第一步，系統已自動判定本局棄局。",
+    "openingAbortNoPenaltyBadge": "不計勝負・積分無變動",
+    "openingAbortReturnBtn": "返回專館",
+    "openingAbortRematchBtn": "再配一局",
+    "openingAutoAbortToast": "對局開局超過 1 分鐘未落子，已自動判定棄局（不計積分）"
   },
   "welcome": {
     "realmsCaption": "八大經典棋藝殿堂",
@@ -1503,7 +1519,9 @@
     "yourClock": "你的剩餘 {{clock}}",
     "oppClock": "對手 {{clock}}",
     "cta": "繼續對局",
-    "timeoutHint": "離開或重新載入後對局仍會持續計時，若未於時限內返回將自動判負。"
+    "timeoutHint": "離開或重新載入後對局仍會持續計時，若未於時限內返回將自動判負。",
+    "openingClock": "開局倒數 {{clock}}",
+    "openingTimeoutHint": "開局第一步倒數 1 分鐘內未落子將自動判定棄局（不計勝負與積分）。"
   },
   "cultivation": {
     "title": "潛修閣",

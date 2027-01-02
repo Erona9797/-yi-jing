@@ -191,7 +191,7 @@ export function ShogiMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您執【先手 ▲】，請先落子（單步限時 2 分鐘）'
+      ? '隨機抽籤：您執【先手 ▲】，請先落子（開局第一步限時 1 分鐘）'
       : `隨機抽籤：您執【後手 △】，${oppName} 執先手落子`
   );
   const [gameOver, setGameOver] = useState<{
@@ -219,6 +219,8 @@ export function ShogiMatch({
     turnClock,
     timedOutSide,
     timeoutReason,
+    isOpeningFirstMove,
+    openingAbortedSide,
     resetClocks,
     getElapsedMetrics,
     getClockSnapshot,
@@ -248,7 +250,7 @@ export function ShogiMatch({
   useActiveMatchPersistence({
     sessionId,
     isPractice,
-    finished: Boolean(gameOver),
+    finished: Boolean(gameOver || openingAbortedSide),
     payload: persistedPayload,
     getClockSnapshot,
   });
@@ -326,7 +328,7 @@ export function ShogiMatch({
 
   // Timeout handler
   useEffect(() => {
-    if (!timedOutSide || gameOver) return;
+    if (!timedOutSide || gameOver || timeoutReason === 'opening-abort') return;
     if (timeoutReason === 'move') {
       if (timedOutSide === 'player') {
         finishMatch('loss', '單步超時判負', '單步思考超過 2 分鐘，依規則判負', moves);
@@ -493,7 +495,7 @@ export function ShogiMatch({
     botId: oppId ?? oppName,
     opponentName: oppName,
     isPractice,
-    gameEnded: Boolean(gameOver),
+    gameEnded: Boolean(gameOver || openingAbortedSide),
     onAcceptDraw: () =>
       finishMatch('draw', '協議和棋', `雙方同意握手言和（共 ${movesRef.current.length} 手）`, movesRef.current),
     onRageQuitTimeout: () =>
@@ -502,7 +504,7 @@ export function ShogiMatch({
 
   // Opponent Turn
   useEffect(() => {
-    if (turn !== aiSide || gameOver) return;
+    if (turn !== aiSide || gameOver || openingAbortedSide) return;
     const isCritical =
       isShogiKingInCheck(board, aiSide) || moves.length >= 48 || Boolean(lastMove?.isCapture);
     const plan = botPsych.planTurn({
@@ -551,12 +553,13 @@ export function ShogiMatch({
     hands,
     lastMove?.isCapture,
     moves,
+    openingAbortedSide,
     oppDisplayName,
     turn,
   ]);
 
   const handleSelectDrop = (pieceType: Exclude<ShogiPieceType, 'K'>) => {
-    if (turn !== playerSide || gameOver || hands[playerSide][pieceType] <= 0) return;
+    if (turn !== playerSide || gameOver || openingAbortedSide || hands[playerSide][pieceType] <= 0) return;
     if (selectedDrop === pieceType) {
       setSelectedDrop(null);
       setLegalTargets([]);
@@ -581,7 +584,7 @@ export function ShogiMatch({
   };
 
   const handleSquareClick = (r: number, c: number) => {
-    if (turn !== playerSide || gameOver || pendingPromote) return;
+    if (turn !== playerSide || gameOver || openingAbortedSide || pendingPromote) return;
 
     // 1. Completing a Drop
     if (selectedDrop) {
@@ -789,7 +792,7 @@ export function ShogiMatch({
     setDrawCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您執【先手 ▲】，請先落子（單步限時 2 分鐘）'
+        ? '隨機抽籤：您執【先手 ▲】，請先落子（開局第一步限時 1 分鐘）'
         : `隨機抽籤：您執【後手 △】，${oppName} 執先手落子`
     );
     resetClocks();
@@ -855,7 +858,7 @@ export function ShogiMatch({
                 <button
                   key={`player-h-${t}`}
                   type="button"
-                  disabled={turn !== playerSide || !!gameOver}
+                  disabled={turn !== playerSide || !!gameOver || !!openingAbortedSide}
                   onClick={() => handleSelectDrop(t)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-headline text-sm transition-all cursor-pointer tabular-nums ${
                     active
@@ -888,6 +891,14 @@ export function ShogiMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
+        openingCountdown={{
+          active: isOpeningFirstMove && !gameOver && !openingAbortedSide,
+          secondsLeft: turnClock,
+          isPlayerTurn: turn === playerSide,
+          abortedSide: openingAbortedSide,
+          opponentName: oppDisplayName,
+          onContinueMatch,
+        }}
         statusBanner={statusBanner}
         extraNotices={
           botPsych.disconnectStatusBanner
@@ -907,8 +918,9 @@ export function ShogiMatch({
             avatarAlt={oppName}
             clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === aiSide && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === aiSide && !gameOver && !openingAbortedSide}
             badges={oppBadges}
           />
         }
@@ -920,8 +932,9 @@ export function ShogiMatch({
             avatarAlt={profile.name}
             clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === playerSide && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === playerSide && !gameOver && !openingAbortedSide}
           />
         }
         actions={[
@@ -930,22 +943,22 @@ export function ShogiMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length === 0 || turn !== playerSide || !!gameOver
-              : moves.length === 0 || !!gameOver || undoPending,
+              ? history.length === 0 || turn !== playerSide || !!gameOver || !!openingAbortedSide
+              : moves.length === 0 || !!gameOver || !!openingAbortedSide || undoPending,
             onClick: handleUndo,
           },
           {
             label: drawPending ? '提和中…' : '提和',
             icon: 'handshake',
             variant: 'neutral',
-            disabled: !!gameOver || drawPending,
+            disabled: !!gameOver || !!openingAbortedSide || drawPending,
             onClick: handleOfferDraw,
           },
           {
             label: '投了',
             icon: 'flag',
             variant: 'danger',
-            disabled: !!gameOver,
+            disabled: !!gameOver || !!openingAbortedSide,
             onClick: handleResign,
           },
         ]}

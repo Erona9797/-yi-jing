@@ -184,7 +184,7 @@ export function XiangqiMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您執【紅棋・先手】，請先落子（單步限時 2 分鐘）'
+      ? '隨機抽籤：您執【紅棋・先手】，請先落子（開局第一步限時 1 分鐘）'
       : `隨機抽籤：您執【黑棋・後手】，${oppName} 執紅先行`
   );
   const [seal, setSeal] = useState<BattleSeal | null>(null);
@@ -218,6 +218,8 @@ export function XiangqiMatch({
     turnClock,
     timedOutSide,
     timeoutReason,
+    isOpeningFirstMove,
+    openingAbortedSide,
     resetClocks,
     getElapsedMetrics,
     getClockSnapshot,
@@ -246,7 +248,7 @@ export function XiangqiMatch({
   useActiveMatchPersistence({
     sessionId,
     isPractice,
-    finished: Boolean(gameOver || finishing),
+    finished: Boolean(gameOver || finishing || openingAbortedSide),
     payload: persistedPayload,
     getClockSnapshot,
   });
@@ -333,7 +335,7 @@ export function XiangqiMatch({
 
   // Timeout handler
   useEffect(() => {
-    if (!timedOutSide || gameOver || finishing) return;
+    if (!timedOutSide || gameOver || finishing || timeoutReason === 'opening-abort') return;
     if (timeoutReason === 'move') {
       if (timedOutSide === 'player') {
         finishMatch('loss', '單步超時判負', '單步思考超過 2 分鐘，依規則判負', moveList);
@@ -358,7 +360,7 @@ export function XiangqiMatch({
     botId: oppId ?? oppName,
     opponentName: oppName,
     isPractice,
-    gameEnded: Boolean(gameOver || finishing),
+    gameEnded: Boolean(gameOver || finishing || openingAbortedSide),
     onAcceptDraw: () =>
       finishMatch('draw', '協議和棋', `雙方同意握手言和（共 ${movesRef.current.length} 手）`, movesRef.current),
     onRageQuitTimeout: () =>
@@ -367,7 +369,7 @@ export function XiangqiMatch({
 
   // Opponent Turn
   useEffect(() => {
-    if (turn !== aiSide || gameOver || finishing) return;
+    if (turn !== aiSide || gameOver || finishing || openingAbortedSide) return;
     const isCritical =
       isKingInCheck(board, aiSide) ||
       moveList.length >= 44 ||
@@ -502,6 +504,7 @@ export function XiangqiMatch({
     gameOver,
     lastMove,
     moveList,
+    openingAbortedSide,
     playerColorLabel,
     playerKingLabel,
     playerSide,
@@ -517,7 +520,7 @@ export function XiangqiMatch({
   ]);
 
   const handleIntersectionClick = (r: number, c: number) => {
-    if (turn !== playerSide || gameOver || finishing) return;
+    if (turn !== playerSide || gameOver || finishing || openingAbortedSide) return;
 
     const clickedPiece = board[r][c];
     const isTarget = legalTargets.some((t) => t.r === r && t.c === c);
@@ -768,7 +771,7 @@ export function XiangqiMatch({
     setMoveList([]);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您執【紅棋・先手】，請先落子（單步限時 2 分鐘）'
+        ? '隨機抽籤：您執【紅棋・先手】，請先落子（開局第一步限時 1 分鐘）'
         : `隨機抽籤：您執【黑棋・後手】，${oppName} 執紅先行`
     );
     setSeal(null);
@@ -805,6 +808,14 @@ export function XiangqiMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
+        openingCountdown={{
+          active: isOpeningFirstMove && !gameOver && !finishing && !openingAbortedSide,
+          secondsLeft: turnClock,
+          isPlayerTurn: turn === playerSide,
+          abortedSide: openingAbortedSide,
+          opponentName: oppDisplayName,
+          onContinueMatch,
+        }}
         statusBanner={statusBanner}
         extraNotices={
           botPsych.disconnectStatusBanner
@@ -824,8 +835,9 @@ export function XiangqiMatch({
             badges={oppBadges}
             clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === aiSide && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === aiSide && !gameOver && !finishing && !openingAbortedSide}
           />
         }
         playerStrip={
@@ -838,8 +850,9 @@ export function XiangqiMatch({
             avatarAlt={profile.name}
             clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === playerSide && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === playerSide && !gameOver && !finishing && !openingAbortedSide}
           />
         }
         actions={[
@@ -848,22 +861,22 @@ export function XiangqiMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length < 2 || turn !== playerSide || !!gameOver || finishing
-              : moveList.length === 0 || !!gameOver || finishing || undoPending,
+              ? history.length < 2 || turn !== playerSide || !!gameOver || finishing || !!openingAbortedSide
+              : moveList.length === 0 || !!gameOver || finishing || !!openingAbortedSide || undoPending,
             onClick: handleUndo,
           },
           {
             label: drawPending ? '提和中…' : '提和',
             icon: 'handshake',
             variant: 'neutral',
-            disabled: !!gameOver || finishing || drawPending,
+            disabled: !!gameOver || finishing || !!openingAbortedSide || drawPending,
             onClick: handleOfferDraw,
           },
           {
             label: '認輸',
             icon: 'flag',
             variant: 'danger',
-            disabled: !!gameOver,
+            disabled: !!gameOver || finishing || !!openingAbortedSide,
             onClick: handleResign,
           },
         ]}

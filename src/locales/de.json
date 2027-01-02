@@ -483,7 +483,10 @@
       "termsDesc": "Nutzungsregeln und Fair-Play-Grundsätze",
       "deleteAccountTitle": "Konto löschen",
       "deleteAccountDesc": "Konto und alle Partieaufzeichnungen dauerhaft löschen"
-    }
+    },
+    "uniqueNamePolicyTitle": "Eindeutige Namen",
+    "uniqueNamePolicyDesc": "Jeder Benutzername ist eindeutig. Beim Umbenennen oder Löschen des Kontos wird der alte Name wieder freigegeben.",
+    "uniqueNamePolicyActive": "Aktiv"
   },
   "academy": {
     "selectGameTitle": "Spiel wählen · Interaktive Akademie",
@@ -949,7 +952,7 @@
       "prefer_not_to_say": "Keine Angabe"
     },
     "noActivities": "Noch keine aktuellen Aktivitäten. Abgeschlossene Partien erscheinen hier.",
-    "nicknameTaken": "Dieser Spielername ist bereits vergeben. Bitte wähle einen anderen.",
+    "nicknameTaken": "Dieser Name wird bereits verwendet",
     "nicknameSaveErr": "Der Name konnte derzeit nicht geprüft werden. Bitte versuche es erneut.",
     "lost": "Verloren {{count}}",
     "avatarGalleryTitle": "Avatar-Galerie",
@@ -975,7 +978,9 @@
       "classicMaster": "Großmeister"
     },
     "crossGameHonors": "Spielübergreifende Ehren",
-    "perGameHonors": "Medaillen pro Spiel"
+    "perGameHonors": "Medaillen pro Spiel",
+    "nicknameRequired": "Bitte gib einen Namen ein.",
+    "nicknameUniqueRule": "Namen dürfen nicht doppelt vergeben werden. Nach Umbenennung oder Kontolöschung wird der alte Name freigegeben."
   },
   "auth": {
     "loginTitle": "Bei Yijing anmelden",
@@ -1008,13 +1013,14 @@
     "confirmPassword": "Passwort wiederholen",
     "confirmPasswordPlaceholder": "Passwort erneut eingeben",
     "errPasswordMismatch": "Die Passwörter stimmen nicht überein. Bitte prüfen.",
-    "errNameTaken": "Dieser Spielername ist bereits vergeben. Bitte wähle einen eindeutigen Namen.",
+    "errNameTaken": "Dieser Name wird bereits verwendet",
     "nameChecking": "Verfügbarkeit wird geprüft…",
     "nameAvailable": "Name ist verfügbar",
-    "nameTakenHint": "Dieser Name ist bereits vergeben",
+    "nameTakenHint": "Dieser Name wird bereits verwendet",
     "errAccountNotRegistered": "Dieses Konto ist noch nicht registriert (oder wurde gelöscht). Bitte registriere dich zuerst.",
     "errInvalidCredential": "Konto nicht registriert oder falsches Passwort. Bitte prüfe deine Eingaben oder registriere dich zuerst.",
-    "signupGoogle": "Mit Google registrieren"
+    "signupGoogle": "Mit Google registrieren",
+    "nameUniqueRule": "Jeder Benutzername muss eindeutig sein und wird nach Umbenennung oder Kontolöschung wieder freigegeben."
   },
   "match": {
     "toggleSoundOn": "Spielton einschalten",
@@ -1063,7 +1069,17 @@
     "resignConfirmBtn": "Aufgabe bestätigen",
     "noviceProtectionSelf": "Anfängerschutz (Partie {{count}}/{{limit}} in diesem Spiel): max. -{{cap}} bei Niederlage, Gegner max. ±{{cap}}",
     "noviceProtectionOpponent": "Gegner in den ersten {{limit}} Partien dieses Spiels: Änderung auf ±{{cap}} begrenzt",
-    "noviceProtectionBoth": "Anfängerschutz (Partie {{count}}/{{limit}} in diesem Spiel): beide Seiten auf ±{{cap}} begrenzt"
+    "noviceProtectionBoth": "Anfängerschutz (Partie {{count}}/{{limit}} in diesem Spiel): beide Seiten auf ±{{cap}} begrenzt",
+    "openingClockPrefix": "Eröffnung {{clock}}",
+    "openingWarnPlayer": "Noch {{seconds}} Sek. für den ersten Zug! Ohne Zug wird die Partie wertungsfrei abgebrochen.",
+    "openingWarnOpponent": "Noch {{seconds}} Sek. für {{name}}s ersten Zug vor dem automatischen Abbruch.",
+    "openingAbortTitle": "Eröffnungszeit abgelaufen · Abgebrochen",
+    "openingAbortBodyPlayer": "Sie haben innerhalb von 1 Minute nach Spielbeginn keinen ersten Zug gemacht. Die Partie wurde automatisch abgebrochen.",
+    "openingAbortBodyOpponent": "{{name}} hat innerhalb von 1 Minute nach Spielbeginn keinen ersten Zug gemacht. Die Partie wurde automatisch abgebrochen.",
+    "openingAbortNoPenaltyBadge": "Ungewertet · Keine Elo-Änderung",
+    "openingAbortReturnBtn": "Zurück zur Halle",
+    "openingAbortRematchBtn": "Neue Partie",
+    "openingAutoAbortToast": "Partie nach 1 Minute ohne ersten Zug automatisch abgebrochen (keine Elo-Änderung)."
   },
   "welcome": {
     "realmsCaption": "Acht klassische Brettspiel-Hallen",
@@ -1503,7 +1519,9 @@
     "yourClock": "Du {{clock}}",
     "oppClock": "Gegner {{clock}}",
     "cta": "Partie fortsetzen",
-    "timeoutHint": "Die Uhr läuft beim Verlassen oder Neuladen weiter; bei Zeitüberschreitung erfolgt eine automatische Niederlage."
+    "timeoutHint": "Die Uhr läuft beim Verlassen oder Neuladen weiter; bei Zeitüberschreitung erfolgt eine automatische Niederlage.",
+    "openingClock": "Eröffnung {{clock}}",
+    "openingTimeoutHint": "Wird der erste Zug nicht innerhalb von 1 Minute gespielt, wird die Partie ohne Wertung abgebrochen."
   },
   "cultivation": {
     "title": "Kultivierungspavillon",

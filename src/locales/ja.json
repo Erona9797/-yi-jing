@@ -483,7 +483,10 @@
       "termsDesc": "利用規約とフェアプレー方針",
       "deleteAccountTitle": "アカウント削除",
       "deleteAccountDesc": "アカウントとすべての対局記録を完全に削除"
-    }
+    },
+    "uniqueNamePolicyTitle": "重複不可の名前ルール",
+    "uniqueNamePolicyDesc": "すべてのユーザー名は重複できません。改名や退会後は元の名前が自動的に解放されます。",
+    "uniqueNamePolicyActive": "有効"
   },
   "academy": {
     "selectGameTitle": "棋種選択・実践道場",
@@ -949,7 +952,7 @@
       "prefer_not_to_say": "回答しない"
     },
     "noActivities": "最近の対局履歴はまだありません。対局を終えると自動で記録されます。",
-    "nicknameTaken": "この対局者名はすでに使用されています。別の名前をお試しください。",
+    "nicknameTaken": "この名前はすでに使用されています",
     "nicknameSaveErr": "対局者名の確認に失敗しました。しばらくしてからお試しください。",
     "lost": "喪失 {{count}}",
     "avatarGalleryTitle": "アバターギャラリー",
@@ -975,7 +978,9 @@
       "classicMaster": "書斎の師範"
     },
     "crossGameHonors": "全競技総合栄誉",
-    "perGameHonors": "競技別勲章"
+    "perGameHonors": "競技別勲章",
+    "nicknameRequired": "名前を入力してください。",
+    "nicknameUniqueRule": "名前は全ユーザー間で重複不可です。改名または退会すると元の名前が解放されます。"
   },
   "auth": {
     "loginTitle": "アカウントログイン",
@@ -1008,13 +1013,14 @@
     "confirmPassword": "パスワード（確認）",
     "confirmPasswordPlaceholder": "もう一度パスワードを入力",
     "errPasswordMismatch": "入力されたパスワードが一致しません。",
-    "errNameTaken": "この対局者名はすでに使用されています。別の名前を入力してください。",
+    "errNameTaken": "この名前はすでに使用されています",
     "nameChecking": "対局者名の利用可否を確認中…",
     "nameAvailable": "この対局者名は使用できます",
-    "nameTakenHint": "この対局者名はすでに使用されています",
+    "nameTakenHint": "この名前はすでに使用されています",
     "errAccountNotRegistered": "このアカウントはまだ登録されていないか、削除されています。先に新規登録を行ってください。",
     "errInvalidCredential": "アカウントが未登録か、パスワードが正しくありません。ご確認のうえ再度お試しください。",
-    "signupGoogle": "Google アカウントで新規登録"
+    "signupGoogle": "Google アカウントで新規登録",
+    "nameUniqueRule": "ユーザー名は重複できません。改名またはアカウント削除後に元の名前は解放されます。"
   },
   "match": {
     "toggleSoundOn": "対局サウンドをオン",
@@ -1063,7 +1069,17 @@
     "resignConfirmBtn": "投了を確定",
     "noviceProtectionSelf": "初心者保護期間（この競技 {{count}}/{{limit}} 局目）：敗戦減点上限 -{{cap}}、相手増減上限 ±{{cap}}",
     "noviceProtectionOpponent": "対戦相手はこの競技の初心者保護期間中（最初の{{limit}}局）：本局の増減上限 ±{{cap}}",
-    "noviceProtectionBoth": "初心者保護期間（この競技 {{count}}/{{limit}} 局目）：双方の増減上限 ±{{cap}}"
+    "noviceProtectionBoth": "初心者保護期間（この競技 {{count}}/{{limit}} 局目）：双方の増減上限 ±{{cap}}",
+    "openingClockPrefix": "初手カウント {{clock}}",
+    "openingWarnPlayer": "初手まで残り {{seconds}} 秒！着手しないと自動無効局（レート変動なし）になります",
+    "openingWarnOpponent": "{{name}} の初手まで残り {{seconds}} 秒。時間切れで自動無効局になります",
+    "openingAbortTitle": "初手時間切れ・自動棄局",
+    "openingAbortBodyPlayer": "対局開始から1分以内に初手が指されなかったため、自動的に棄局となりました。",
+    "openingAbortBodyOpponent": "{{name}} が対局開始から1分以内に初手を指さなかったため、自動的に棄局となりました。",
+    "openingAbortNoPenaltyBadge": "勝敗なし・レート変動なし",
+    "openingAbortReturnBtn": "対局室へ戻る",
+    "openingAbortRematchBtn": "次の対局へ",
+    "openingAutoAbortToast": "開始から1分以内に初手が指されず、自動棄局となりました（レート変動なし）"
   },
   "welcome": {
     "realmsCaption": "八大古典盤上競技の殿堂",
@@ -1503,7 +1519,9 @@
     "yourClock": "残り {{clock}}",
     "oppClock": "相手 {{clock}}",
     "cta": "対局を再開",
-    "timeoutHint": "画面を離れたり再読み込みしても持ち時間は進み続け、時間切れになると自動的に負けとなります。"
+    "timeoutHint": "画面を離れたり再読み込みしても持ち時間は進み続け、時間切れになると自動的に負けとなります。",
+    "openingClock": "初手 {{clock}}",
+    "openingTimeoutHint": "開始から1分以内に初手が指されない場合、勝敗・レート変動なしで自動棄局となります。"
   },
   "cultivation": {
     "title": "潜修閣",

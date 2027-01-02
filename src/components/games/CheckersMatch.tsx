@@ -168,7 +168,7 @@ export function CheckersMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您執【象牙白・先手】，請先落子（單步限時 2 分鐘）'
+      ? '隨機抽籤：您執【象牙白・先手】，請先落子（開局第一步限時 1 分鐘）'
       : `隨機抽籤：您執【烏木黑・後手】，${oppName} 執白先行`
   );
   const [gameOver, setGameOver] = useState<{
@@ -195,6 +195,8 @@ export function CheckersMatch({
     turnClock,
     timedOutSide,
     timeoutReason,
+    isOpeningFirstMove,
+    openingAbortedSide,
     resetClocks,
     getElapsedMetrics,
     getClockSnapshot,
@@ -235,7 +237,7 @@ export function CheckersMatch({
   useActiveMatchPersistence({
     sessionId,
     isPractice,
-    finished: Boolean(gameOver),
+    finished: Boolean(gameOver || openingAbortedSide),
     payload: persistedPayload,
     getClockSnapshot,
   });
@@ -313,7 +315,7 @@ export function CheckersMatch({
 
   // Timeout handler
   useEffect(() => {
-    if (!timedOutSide || gameOver) return;
+    if (!timedOutSide || gameOver || timeoutReason === 'opening-abort') return;
     if (timeoutReason === 'move') {
       if (timedOutSide === 'player') {
         finishMatch('loss', '單步超時判負', '單步思考超過 2 分鐘，依規則判負', moves);
@@ -509,7 +511,7 @@ export function CheckersMatch({
     botId: oppId ?? oppName,
     opponentName: oppName,
     isPractice,
-    gameEnded: Boolean(gameOver),
+    gameEnded: Boolean(gameOver || openingAbortedSide),
     onAcceptDraw: () =>
       finishMatch('draw', '協議和棋', `雙方同意握手言和（共 ${movesRef.current.length} 手）`, movesRef.current),
     onRageQuitTimeout: () =>
@@ -518,7 +520,7 @@ export function CheckersMatch({
 
   // Opponent Turn (handles both single moves and multi-jump chain ticks)
   useEffect(() => {
-    if (turn !== aiSide || gameOver) return;
+    if (turn !== aiSide || gameOver || openingAbortedSide) return;
     let delayMs: number;
     let effectiveSkill = botSkill;
     let planAction: 'move' | 'resign' | 'rage_quit_disconnect' = 'move';
@@ -586,12 +588,13 @@ export function CheckersMatch({
     jumpCombo,
     lockedJumpPos,
     moves,
+    openingAbortedSide,
     oppDisplayName,
     turn,
   ]);
 
   const legalPlayerMoves =
-    turn === playerSide && !gameOver
+    turn === playerSide && !gameOver && !openingAbortedSide
       ? getAllLegalCheckersMoves(board, playerSide, lockedJumpPos)
       : [];
   const mustCapture = legalPlayerMoves.some((m) => Boolean(m.captured));
@@ -600,7 +603,7 @@ export function CheckersMatch({
     : [];
 
   const handleSquareClick = (r: number, c: number) => {
-    if (turn !== playerSide || gameOver) return;
+    if (turn !== playerSide || gameOver || openingAbortedSide) return;
 
     // 1. Click a legal destination for the selected piece
     const chosen = selectedMoves.find((m) => m.to.r === r && m.to.c === c);
@@ -767,7 +770,7 @@ export function CheckersMatch({
     setDrawCooldownUntilPly(0);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您執【象牙白・先手】，請先落子（單步限時 2 分鐘）'
+        ? '隨機抽籤：您執【象牙白・先手】，請先落子（開局第一步限時 1 分鐘）'
         : `隨機抽籤：您執【烏木黑・後手】，${oppName} 執白先行`
     );
     resetClocks();
@@ -802,6 +805,14 @@ export function CheckersMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
+        openingCountdown={{
+          active: isOpeningFirstMove && !gameOver && !openingAbortedSide,
+          secondsLeft: turnClock,
+          isPlayerTurn: turn === playerSide,
+          abortedSide: openingAbortedSide,
+          opponentName: oppDisplayName,
+          onContinueMatch,
+        }}
         statusBanner={statusBanner}
         extraNotices={
           botPsych.disconnectStatusBanner
@@ -819,8 +830,9 @@ export function CheckersMatch({
             avatarAlt={oppName}
             clockText={formatClock(opponentClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === aiSide && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === aiSide && !gameOver && !openingAbortedSide}
             badges={oppBadges}
           />
         }
@@ -834,8 +846,9 @@ export function CheckersMatch({
             avatarAlt={profile.name}
             clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === playerSide && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === playerSide && !gameOver && !openingAbortedSide}
           />
         }
         actions={[
@@ -844,22 +857,22 @@ export function CheckersMatch({
             icon: 'undo',
             variant: 'primary',
             disabled: isPractice
-              ? history.length === 0 || turn !== playerSide || !!gameOver
-              : moves.length === 0 || !!gameOver || undoPending,
+              ? history.length === 0 || turn !== playerSide || !!gameOver || !!openingAbortedSide
+              : moves.length === 0 || !!gameOver || !!openingAbortedSide || undoPending,
             onClick: handleUndo,
           },
           {
             label: drawPending ? '提和中…' : '提和',
             icon: 'handshake',
             variant: 'neutral',
-            disabled: !!gameOver || drawPending,
+            disabled: !!gameOver || !!openingAbortedSide || drawPending,
             onClick: handleOfferDraw,
           },
           {
             label: '認輸',
             icon: 'flag',
             variant: 'danger',
-            disabled: !!gameOver,
+            disabled: !!gameOver || !!openingAbortedSide,
             onClick: handleResign,
           },
         ]}

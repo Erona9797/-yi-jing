@@ -483,7 +483,10 @@
       "termsDesc": "Règles d’utilisation et fair-play",
       "deleteAccountTitle": "Supprimer le compte",
       "deleteAccountDesc": "Supprimer définitivement le compte et l’historique"
-    }
+    },
+    "uniqueNamePolicyTitle": "Unicité des noms",
+    "uniqueNamePolicyDesc": "Chaque utilisateur doit avoir un nom unique. Tout changement de nom ou suppression de compte libère l’ancien nom.",
+    "uniqueNamePolicyActive": "Actif"
   },
   "academy": {
     "selectGameTitle": "Choisir un jeu · Académie Interactive",
@@ -949,7 +952,7 @@
       "prefer_not_to_say": "Ne pas préciser"
     },
     "noActivities": "Aucune activité récente pour le moment. Vos parties terminées apparaîtront ici.",
-    "nicknameTaken": "Ce pseudo est déjà utilisé par un autre joueur. Veuillez en choisir un autre.",
+    "nicknameTaken": "Ce nom est déjà utilisé",
     "nicknameSaveErr": "Impossible de vérifier le pseudo pour le moment. Veuillez réessayer.",
     "lost": "Perdues {{count}}",
     "avatarGalleryTitle": "Galerie d’avatars",
@@ -975,7 +978,9 @@
       "classicMaster": "Grand maître"
     },
     "crossGameHonors": "Honneurs multi-jeux",
-    "perGameHonors": "Médailles par jeu"
+    "perGameHonors": "Médailles par jeu",
+    "nicknameRequired": "Veuillez saisir un nom.",
+    "nicknameUniqueRule": "Les noms d’utilisateur sont uniques sur la plateforme ; un changement de nom ou une suppression libère l’ancien nom."
   },
   "auth": {
     "loginTitle": "Connexion à Yijing",
@@ -1008,13 +1013,14 @@
     "confirmPassword": "Confirmer le mot de passe",
     "confirmPasswordPlaceholder": "Saisissez à nouveau le mot de passe",
     "errPasswordMismatch": "Les mots de passe ne correspondent pas. Veuillez vérifier.",
-    "errNameTaken": "Ce pseudo est déjà utilisé par un autre joueur. Veuillez en choisir un unique.",
+    "errNameTaken": "Ce nom est déjà utilisé",
     "nameChecking": "Vérification de la disponibilité…",
     "nameAvailable": "Ce pseudo est disponible",
-    "nameTakenHint": "Ce pseudo est déjà pris",
+    "nameTakenHint": "Ce nom est déjà utilisé",
     "errAccountNotRegistered": "Ce compte n'est pas encore inscrit (ou a été supprimé). Veuillez d'abord créer un compte.",
     "errInvalidCredential": "Compte non inscrit ou mot de passe incorrect. Veuillez vérifier ou vous inscrire d'abord.",
-    "signupGoogle": "S'inscrire avec Google"
+    "signupGoogle": "S'inscrire avec Google",
+    "nameUniqueRule": "Les noms d’utilisateur doivent être uniques et sont libérés après changement de nom ou suppression du compte."
   },
   "match": {
     "toggleSoundOn": "Activer le son",
@@ -1063,7 +1069,17 @@
     "resignConfirmBtn": "Confirmer l’abandon",
     "noviceProtectionSelf": "Protection débutant (Partie {{count}}/{{limit}} sur ce jeu) : perte max -{{cap}}, adversaire plafonné à ±{{cap}}",
     "noviceProtectionOpponent": "L’adversaire est dans ses {{limit}} premières parties sur ce jeu : variation plafonnée à ±{{cap}}",
-    "noviceProtectionBoth": "Protection débutant (Partie {{count}}/{{limit}} sur ce jeu) : les deux joueurs plafonnés à ±{{cap}}"
+    "noviceProtectionBoth": "Protection débutant (Partie {{count}}/{{limit}} sur ce jeu) : les deux joueurs plafonnés à ±{{cap}}",
+    "openingClockPrefix": "Ouverture {{clock}}",
+    "openingWarnPlayer": "{{seconds}} s restantes pour jouer le premier coup ! La partie sera annulée sans perte de points.",
+    "openingWarnOpponent": "{{seconds}} s restantes pour le premier coup de {{name}} avant annulation automatique.",
+    "openingAbortTitle": "Temps d'ouverture écoulé · Partie annulée",
+    "openingAbortBodyPlayer": "Vous n'avez pas joué votre premier coup dans la minute suivant le début. La partie a été annulée automatiquement.",
+    "openingAbortBodyOpponent": "{{name}} n'a pas joué son premier coup dans la minute suivant le début. La partie a été annulée automatiquement.",
+    "openingAbortNoPenaltyBadge": "Non classée · Aucun changement Elo",
+    "openingAbortReturnBtn": "Retour au hall",
+    "openingAbortRematchBtn": "Nouvelle partie",
+    "openingAutoAbortToast": "Partie annulée automatiquement après 1 minute sans premier coup (aucun changement Elo)."
   },
   "welcome": {
     "realmsCaption": "Huit Salons Classiques de Jeux de Plateau",
@@ -1503,7 +1519,9 @@
     "yourClock": "Vous {{clock}}",
     "oppClock": "Adversaire {{clock}}",
     "cta": "Reprendre la partie",
-    "timeoutHint": "Le chronomètre continue de tourner même après un rechargement ; le temps écoulé entraîne une défaite automatique."
+    "timeoutHint": "Le chronomètre continue de tourner même après un rechargement ; le temps écoulé entraîne une défaite automatique.",
+    "openingClock": "Ouverture {{clock}}",
+    "openingTimeoutHint": "Si le premier coup n'est pas joué dans la minute, la partie est annulée automatiquement sans impact Elo."
   },
   "cultivation": {
     "title": "Pavillon de Culture",

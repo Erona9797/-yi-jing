@@ -488,18 +488,24 @@ async function startServer() {
     res.status(200).json({ ok: true });
   });
 
+  let activeViteServer: { close: () => Promise<void> } | null = null;
+
   if (!IS_PROD) {
     // Kick off Vite initialization in parallel so port 3000 binds immediately on cold starts
     const viteReadyPromise = (async () => {
       const { createServer: createViteServer } = await import('vite');
-      return createViteServer({
+      const vite = await createViteServer({
         server: {
           middlewareMode: true,
           hmr: false,
+          ws: false,
           watch: null,
+          allowedHosts: true,
         },
         appType: 'spa',
       });
+      activeViteServer = vite;
+      return vite;
     })();
 
     viteReadyPromise.catch((err) => {
@@ -532,6 +538,18 @@ async function startServer() {
   httpServer.listen(PORT, HOST, () => {
     console.log(`Server listening on http://${HOST}:${PORT} (${IS_PROD ? 'production' : 'dev'})`);
   });
+
+  const shutdown = () => {
+    const forceExit = setTimeout(() => process.exit(0), 1500);
+    forceExit.unref();
+    Promise.resolve(activeViteServer?.close())
+      .catch(() => {})
+      .finally(() => {
+        httpServer.close(() => process.exit(0));
+      });
+  };
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 }
 
 startServer().catch((err) => {

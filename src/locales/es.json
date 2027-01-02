@@ -483,7 +483,10 @@
       "termsDesc": "Normas de uso y juego limpio",
       "deleteAccountTitle": "Eliminar cuenta",
       "deleteAccountDesc": "Eliminar permanentemente la cuenta y el historial"
-    }
+    },
+    "uniqueNamePolicyTitle": "Nombres únicos",
+    "uniqueNamePolicyDesc": "Ningún usuario puede repetir nombre. Al cambiar de nombre o eliminar la cuenta, el nombre anterior queda libre.",
+    "uniqueNamePolicyActive": "Activo"
   },
   "academy": {
     "selectGameTitle": "Elegir Juego · Academia Interactiva",
@@ -949,7 +952,7 @@
       "prefer_not_to_say": "Prefiero no decirlo"
     },
     "noActivities": "Aún no hay actividad reciente. Tus partidas completadas aparecerán aquí.",
-    "nicknameTaken": "Este apodo ya está en uso por otro jugador. Elige otro nombre.",
+    "nicknameTaken": "Este nombre ya está en uso",
     "nicknameSaveErr": "No se pudo verificar el apodo en este momento. Inténtalo de nuevo.",
     "lost": "Perdidas {{count}}",
     "avatarGalleryTitle": "Galería de avatares",
@@ -975,7 +978,9 @@
       "classicMaster": "Gran maestro"
     },
     "crossGameHonors": "Honores multijuego",
-    "perGameHonors": "Medallas por juego"
+    "perGameHonors": "Medallas por juego",
+    "nicknameRequired": "Introduce un nombre.",
+    "nicknameUniqueRule": "Los nombres son únicos en la plataforma; al cambiar de nombre o eliminar tu cuenta, el anterior queda disponible."
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -1008,13 +1013,14 @@
     "confirmPassword": "Confirmar contraseña",
     "confirmPasswordPlaceholder": "Vuelve a escribir la contraseña",
     "errPasswordMismatch": "Las contraseñas no coinciden. Por favor, verifícalas.",
-    "errNameTaken": "Este apodo ya está en uso por otro jugador. Elige un nombre único.",
+    "errNameTaken": "Este nombre ya está en uso",
     "nameChecking": "Comprobando disponibilidad del apodo…",
     "nameAvailable": "Apodo disponible",
-    "nameTakenHint": "Este apodo ya está en uso",
+    "nameTakenHint": "Este nombre ya está en uso",
     "errAccountNotRegistered": "Esta cuenta aún no está registrada (o ha sido eliminada). Regístrate primero.",
     "errInvalidCredential": "Cuenta no registrada o contraseña incorrecta. Verifica los datos o regístrate primero.",
-    "signupGoogle": "Registrarse con Google"
+    "signupGoogle": "Registrarse con Google",
+    "nameUniqueRule": "Los nombres de usuario no pueden repetirse y se liberan al renombrar o eliminar la cuenta."
   },
   "match": {
     "toggleSoundOn": "Activar sonido",
@@ -1063,7 +1069,17 @@
     "resignConfirmBtn": "Confirmar rendición",
     "noviceProtectionSelf": "Protección de novato (Partida {{count}}/{{limit}} en este juego): pérdida máx. -{{cap}}, rival limitado a ±{{cap}}",
     "noviceProtectionOpponent": "Tu rival está en sus primeras {{limit}} partidas de este juego: cambio limitado a ±{{cap}}",
-    "noviceProtectionBoth": "Protección de novato (Partida {{count}}/{{limit}} en este juego): ambos limitados a ±{{cap}}"
+    "noviceProtectionBoth": "Protección de novato (Partida {{count}}/{{limit}} en este juego): ambos limitados a ±{{cap}}",
+    "openingClockPrefix": "Apertura {{clock}}",
+    "openingWarnPlayer": "¡Quedan {{seconds}} s para tu primer movimiento! Si no juegas, la partida se cancelará sin penalización.",
+    "openingWarnOpponent": "Quedan {{seconds}} s para el primer movimiento de {{name}} antes de la cancelación automática.",
+    "openingAbortTitle": "Tiempo de apertura agotado · Cancelada",
+    "openingAbortBodyPlayer": "No realizaste tu primer movimiento en el minuto inicial. La partida se ha cancelado automáticamente.",
+    "openingAbortBodyOpponent": "{{name}} no realizó su primer movimiento en el minuto inicial. La partida se ha cancelado automáticamente.",
+    "openingAbortNoPenaltyBadge": "Sin resultado · Sin cambio de Elo",
+    "openingAbortReturnBtn": "Volver a la sala",
+    "openingAbortRematchBtn": "Nueva partida",
+    "openingAutoAbortToast": "Partida cancelada automáticamente tras 1 minuto sin primer movimiento (sin cambio de Elo)."
   },
   "welcome": {
     "realmsCaption": "Ocho Salones Clásicos de Tablero",
@@ -1503,7 +1519,9 @@
     "yourClock": "Tuyo {{clock}}",
     "oppClock": "Rival {{clock}}",
     "cta": "Continuar partida",
-    "timeoutHint": "El reloj sigue corriendo al salir o recargar; si se agota el tiempo, pierdes automáticamente."
+    "timeoutHint": "El reloj sigue corriendo al salir o recargar; si se agota el tiempo, pierdes automáticamente.",
+    "openingClock": "Apertura {{clock}}",
+    "openingTimeoutHint": "Si no se realiza el primer movimiento en 1 minuto, la partida se cancela automáticamente sin afectar tu Elo."
   },
   "cultivation": {
     "title": "Pabellón de Cultivo",

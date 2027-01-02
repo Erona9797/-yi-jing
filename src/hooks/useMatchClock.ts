@@ -2,13 +2,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getTimeControlPreset } from '../data/timeControls';
 import type { ReviewMove, TimeControlId } from '../types';
 import {
+  OPENING_MOVE_LIMIT_SEC,
+  OPENING_MOVE_WARN_REMAINING_SEC,
+  TURN_TIME_LIMIT_SEC,
+  clearPersistedActiveMatch,
   computeLiveClockFromSnapshot,
+  notifyOpeningAutoAbort,
   updatePersistedMatchClock,
   type PersistedClockSnapshot,
 } from '../utils/activeMatchPersistence';
 import { formatExactDuration } from '../utils/timeFormat';
 
-export const TURN_TIME_LIMIT_SECONDS = 120; // 2 minutes max per single move
+export const TURN_TIME_LIMIT_SECONDS = TURN_TIME_LIMIT_SEC; // 2 minutes max per single move
+export const OPENING_MOVE_LIMIT_SECONDS = OPENING_MOVE_LIMIT_SEC; // 1 minute max for each side's first move
+export const OPENING_MOVE_WARN_REMAINING_SECONDS = OPENING_MOVE_WARN_REMAINING_SEC; // Warn after 50s elapsed (<= 10s left)
 
 interface UseMatchClockOptions {
   timeControl?: TimeControlId;
@@ -35,6 +42,21 @@ export function useMatchClock({
   }
   const hydrated = hydratedRef.current;
 
+  const hasPlayerMoved = moves.some((m) => m.actor === 'player');
+  const hasOpponentMoved = moves.some((m) => m.actor === 'opponent');
+
+  // Once both sides have played at least one move (or restored from a non-opening snapshot),
+  // never re-enter the opening first-move abort countdown even if moves are undone later.
+  const bothSidesMovedRef = useRef(
+    (hasPlayerMoved && hasOpponentMoved) || initialClock?.openingMovePending === false
+  );
+  if (hasPlayerMoved && hasOpponentMoved) {
+    bothSidesMovedRef.current = true;
+  }
+
+  const isOpeningFirstMove =
+    !bothSidesMovedRef.current && (isPlayerTurn ? !hasPlayerMoved : !hasOpponentMoved);
+
   const [playerClock, setPlayerClock] = useState(
     () => hydrated?.playerClock ?? preset.baseSeconds
   );
@@ -42,12 +64,14 @@ export function useMatchClock({
     () => hydrated?.opponentClock ?? preset.baseSeconds
   );
   const [turnClock, setTurnClock] = useState(
-    () => hydrated?.turnClock ?? TURN_TIME_LIMIT_SECONDS
+    () =>
+      hydrated?.turnClock ??
+      (isOpeningFirstMove ? OPENING_MOVE_LIMIT_SECONDS : TURN_TIME_LIMIT_SECONDS)
   );
   const [timedOutSide, setTimedOutSide] = useState<'player' | 'opponent' | null>(
     () => hydrated?.timedOutSide ?? null
   );
-  const [timeoutReason, setTimeoutReason] = useState<'match' | 'move' | null>(
+  const [timeoutReason, setTimeoutReason] = useState<'match' | 'move' | 'opening-abort' | null>(
     () => hydrated?.timeoutReason ?? null
   );
 
@@ -56,18 +80,21 @@ export function useMatchClock({
   const playerElapsedRef = useRef(hydrated?.playerElapsedSec ?? 0);
   const skipFirstTurnResetRef = useRef(Boolean(hydrated));
   const lastSavedWallRef = useRef(Date.now());
+  const notifiedOpeningAbortRef = useRef(false);
 
   const liveClockRef = useRef({
     playerClock,
     opponentClock,
     turnClock,
     isPlayerTurn,
+    isOpeningFirstMove,
   });
   liveClockRef.current = {
     playerClock,
     opponentClock,
     turnClock,
     isPlayerTurn,
+    isOpeningFirstMove,
   };
 
   const getClockSnapshot = useCallback((): PersistedClockSnapshot => {
@@ -78,13 +105,15 @@ export function useMatchClock({
       opponentClock: c.opponentClock,
       turnClock: c.turnClock,
       isPlayerTurn: c.isPlayerTurn,
+      openingMovePending: c.isOpeningFirstMove,
       matchStartedAt: matchStartRef.current,
       playerElapsedSec: playerElapsedRef.current,
       savedAt: Date.now(),
     };
   }, [timeControl, initialClock?.timeControl]);
 
-  // Reset per-move 2-minute timer whenever the active turn changes or a move is played
+  // Reset per-move timer whenever the active turn changes or a move is played:
+  // 60 seconds during either side's opening first move, 120 seconds thereafter.
   // (Skip once on initial mount when hydrated from a saved match so remaining turn time is preserved.)
   useEffect(() => {
     if (!active || timedOutSide) return;
@@ -92,8 +121,8 @@ export function useMatchClock({
       skipFirstTurnResetRef.current = false;
       return;
     }
-    setTurnClock(TURN_TIME_LIMIT_SECONDS);
-  }, [isPlayerTurn, moves.length, active, timedOutSide]);
+    setTurnClock(isOpeningFirstMove ? OPENING_MOVE_LIMIT_SECONDS : TURN_TIME_LIMIT_SECONDS);
+  }, [isPlayerTurn, moves.length, active, timedOutSide, isOpeningFirstMove]);
 
   // Apply Fischer per-move increment (+5s / +10s) when a move is added (never on undo or reset)
   useEffect(() => {
@@ -123,6 +152,20 @@ export function useMatchClock({
       const now = Date.now();
       const deltaSec = Math.max(1, Math.floor((now - lastTickAt) / 1000));
       lastTickAt += deltaSec * 1000;
+
+      if (isOpeningFirstMove) {
+        // Opening first-move countdown (60s): pause main match clocks and only count down opening limit.
+        setTurnClock((tc) => {
+          const next = tc - deltaSec;
+          if (next <= 0) {
+            setTimeoutReason((prev) => prev ?? 'opening-abort');
+            setTimedOutSide((prev) => prev ?? (isPlayerTurn ? 'player' : 'opponent'));
+            return 0;
+          }
+          return next;
+        });
+        return;
+      }
 
       if (isPlayerTurn) {
         playerElapsedRef.current += deltaSec;
@@ -158,7 +201,19 @@ export function useMatchClock({
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [active, isPlayerTurn, timedOutSide]);
+  }, [active, isPlayerTurn, timedOutSide, isOpeningFirstMove]);
+
+  // Immediately clear persisted match & notify App shell once an opening auto-abort fires
+  useEffect(() => {
+    if (timeoutReason !== 'opening-abort' || !timedOutSide) return;
+    if (notifiedOpeningAbortRef.current) return;
+    notifiedOpeningAbortRef.current = true;
+    if (sessionId) {
+      notifyOpeningAutoAbort(sessionId);
+    } else {
+      clearPersistedActiveMatch();
+    }
+  }, [timeoutReason, timedOutSide, sessionId]);
 
   // Broadcast live clock updates to the Resume Match UI & persist to localStorage
   useEffect(() => {
@@ -176,6 +231,7 @@ export function useMatchClock({
         opponentClock,
         turnClock,
         isPlayerTurn,
+        openingMovePending: isOpeningFirstMove,
         matchStartedAt: matchStartRef.current,
         playerElapsedSec: playerElapsedRef.current,
         savedAt: now,
@@ -190,14 +246,17 @@ export function useMatchClock({
     opponentClock,
     turnClock,
     isPlayerTurn,
+    isOpeningFirstMove,
     timeControl,
     initialClock?.timeControl,
   ]);
 
   const resetClocks = useCallback(() => {
+    bothSidesMovedRef.current = false;
+    notifiedOpeningAbortRef.current = false;
     setPlayerClock(preset.baseSeconds);
     setOpponentClock(preset.baseSeconds);
-    setTurnClock(TURN_TIME_LIMIT_SECONDS);
+    setTurnClock(OPENING_MOVE_LIMIT_SECONDS);
     setTimedOutSide(null);
     setTimeoutReason(null);
     prevMovesLenRef.current = 0;
@@ -215,12 +274,24 @@ export function useMatchClock({
     };
   }, []);
 
+  const openingWarningActive =
+    active &&
+    !timedOutSide &&
+    isOpeningFirstMove &&
+    turnClock > 0 &&
+    turnClock <= OPENING_MOVE_WARN_REMAINING_SECONDS;
+
+  const openingAbortedSide = timeoutReason === 'opening-abort' ? timedOutSide : null;
+
   return {
     playerClock,
     opponentClock,
     turnClock,
     timedOutSide,
     timeoutReason,
+    isOpeningFirstMove,
+    openingWarningActive,
+    openingAbortedSide,
     preset,
     resetClocks,
     getElapsedMetrics,

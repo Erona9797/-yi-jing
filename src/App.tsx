@@ -110,10 +110,12 @@ import {
 } from './utils/rematchManager';
 import {
   clearPersistedActiveMatch,
+  computeLiveClockFromSnapshot,
   createInitialClockSnapshot,
   loadPersistedActiveMatch,
   savePersistedActiveMatch,
   setActiveMatchStorageUid,
+  subscribeOpeningAutoAbort,
   type PersistedClockSnapshot,
 } from './utils/activeMatchPersistence';
 import { pickBalancedPlayerGoesFirst } from './utils/turnRotation';
@@ -422,37 +424,6 @@ export default function App() {
     return preloadImages(coreUrls);
   }, [profile.avatarUrl, siteConfig.logoUrl, records.length]);
 
-  // Restore any unfinished ranked match saved before a page reload / disconnect.
-  // The match component mounts immediately (hidden on Lobby) so clocks keep counting down
-  // and timeout losses are adjudicated automatically if the player does not return in time.
-  const restoredForUidRef = useRef<string | null>(null);
-  useEffect(() => {
-    const uid = user?.uid ?? null;
-    setActiveMatchStorageUid(uid);
-    if (!uid) {
-      restoredForUidRef.current = null;
-      setActiveOnlineMatch(null);
-      return;
-    }
-    if (restoredForUidRef.current === uid) return;
-    restoredForUidRef.current = uid;
-
-    const saved = loadPersistedActiveMatch(uid);
-    if (!saved) return;
-    setActiveOnlineMatch((prev) => {
-      if (prev && !prev.finished) return prev;
-      return {
-        sessionId: saved.sessionId,
-        gameType: saved.gameType,
-        opponent: saved.opponent,
-        playerGoesFirst: saved.playerGoesFirst,
-        finished: false,
-        initialSnapshot: saved.gamePayload ?? null,
-        initialClock: saved.clock,
-      };
-    });
-  }, [user?.uid]);
-
   // Friends & Real-time Chat state
   const [socialTab, setSocialTab] = useState<SocialTab>('chats');
   const [activeChatTarget, setActiveChatTarget] = useState<PublicPlayerProfile | null>(null);
@@ -486,6 +457,74 @@ export default function App() {
       setSocialToast(null);
     }, 3200);
   }, []);
+
+  // Restore any unfinished ranked match saved before a page reload / disconnect.
+  // The match component mounts immediately (hidden on Lobby) so clocks keep counting down
+  // and timeout losses or opening auto-aborts are adjudicated automatically if the player does not return in time.
+  const restoredForUidRef = useRef<string | null>(null);
+  useEffect(() => {
+    const uid = user?.uid ?? null;
+    setActiveMatchStorageUid(uid);
+    if (!uid) {
+      restoredForUidRef.current = null;
+      setActiveOnlineMatch(null);
+      return;
+    }
+    if (restoredForUidRef.current === uid) return;
+    restoredForUidRef.current = uid;
+
+    const saved = loadPersistedActiveMatch(uid);
+    if (!saved) return;
+    const liveClock = computeLiveClockFromSnapshot(saved.clock);
+    if (liveClock.timeoutReason === 'opening-abort') {
+      clearPersistedActiveMatch(uid);
+      showSocialToast(
+        'error',
+        t('match.openingAutoAbortToast', {
+          defaultValue: '對局開局超過 1 分鐘未落子，已自動判定棄局（不計積分）',
+        })
+      );
+      return;
+    }
+    setActiveOnlineMatch((prev) => {
+      if (prev && !prev.finished) return prev;
+      return {
+        sessionId: saved.sessionId,
+        gameType: saved.gameType,
+        opponent: saved.opponent,
+        playerGoesFirst: saved.playerGoesFirst,
+        finished: false,
+        initialSnapshot: saved.gamePayload ?? null,
+        initialClock: saved.clock,
+      };
+    });
+  }, [user?.uid, showSocialToast, t]);
+
+  // Synchronize activeOnlineMatch when an active match auto-aborts due to opening 60s timeout
+  useEffect(() => {
+    return subscribeOpeningAutoAbort((abortedSessionId) => {
+      let abortedInBackground = false;
+      setActiveOnlineMatch((prev) => {
+        if (!prev || prev.sessionId !== abortedSessionId || prev.finished) return prev;
+        const viewing = routeRef.current === GAME_META[prev.gameType].matchRoute;
+        if (viewing) {
+          // Keep mounted with finished: true so the in-match opening auto-abort modal stays interactive
+          return { ...prev, finished: true };
+        }
+        abortedInBackground = true;
+        return null;
+      });
+      if (abortedInBackground) {
+        setUnfinishedMatchModalOpen(false);
+        showSocialToast(
+          'error',
+          t('match.openingAutoAbortToast', {
+            defaultValue: '對局開局超過 1 分鐘未落子，已自動判定棄局（不計積分）',
+          })
+        );
+      }
+    });
+  }, [showSocialToast, t]);
 
   const navHistoryRef = useRef<NavHistorySnapshot[]>([]);
   const lastRootBackAtRef = useRef<number>(0);
@@ -1275,6 +1314,23 @@ export default function App() {
 
   const handleResumeActiveMatch = () => {
     if (!activeOnlineMatch) return;
+    const persisted = loadPersistedActiveMatch(user?.uid);
+    const clockToCheck =
+      persisted && persisted.sessionId === activeOnlineMatch.sessionId
+        ? persisted.clock
+        : activeOnlineMatch.initialClock;
+    if (clockToCheck && computeLiveClockFromSnapshot(clockToCheck).timeoutReason === 'opening-abort') {
+      clearPersistedActiveMatch(user?.uid);
+      setActiveOnlineMatch(null);
+      setUnfinishedMatchModalOpen(false);
+      showSocialToast(
+        'error',
+        t('match.openingAutoAbortToast', {
+          defaultValue: '對局開局超過 1 分鐘未落子，已自動判定棄局（不計積分）',
+        })
+      );
+      return;
+    }
     silentlyDismissIncomingRematch(true);
     setUnfinishedMatchModalOpen(false);
     setIsPracticeMatch(false);

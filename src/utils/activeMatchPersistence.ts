@@ -4,6 +4,8 @@ import { getTimeControlPreset } from '../data/timeControls';
 import type { GameType, TimeControlId } from '../types';
 
 export const TURN_TIME_LIMIT_SEC = 120;
+export const OPENING_MOVE_LIMIT_SEC = 60;
+export const OPENING_MOVE_WARN_REMAINING_SEC = 10;
 const STORAGE_KEY_PREFIX = 'yijing_active_match_v1';
 const BOT_OFFLINE_MOVE_ALLOWANCE_SEC = 3;
 
@@ -13,6 +15,7 @@ export interface PersistedClockSnapshot {
   opponentClock: number;
   turnClock: number;
   isPlayerTurn: boolean;
+  openingMovePending?: boolean;
   matchStartedAt: number;
   playerElapsedSec: number;
   savedAt: number;
@@ -35,14 +38,16 @@ export interface LiveClockMetrics {
   opponentClock: number;
   turnClock: number;
   isPlayerTurn: boolean;
+  openingMovePending: boolean;
   timedOutSide: 'player' | 'opponent' | null;
-  timeoutReason: 'match' | 'move' | null;
+  timeoutReason: 'match' | 'move' | 'opening-abort' | null;
   playerElapsedSec: number;
   matchStartedAt: number;
 }
 
 let activeStorageUid = 'guest';
 const clockListeners = new Set<(sessionId: string, snapshot: PersistedClockSnapshot) => void>();
+const openingAbortListeners = new Set<(sessionId: string) => void>();
 
 export function setActiveMatchStorageUid(uid?: string | null): void {
   activeStorageUid = uid && uid.trim() ? uid.trim() : 'guest';
@@ -63,8 +68,9 @@ export function createInitialClockSnapshot(
     timeControl,
     playerClock: preset.baseSeconds,
     opponentClock: preset.baseSeconds,
-    turnClock: TURN_TIME_LIMIT_SEC,
+    turnClock: OPENING_MOVE_LIMIT_SEC,
     isPlayerTurn: playerGoesFirst,
+    openingMovePending: true,
     matchStartedAt: now,
     playerElapsedSec: 0,
     savedAt: now,
@@ -84,10 +90,32 @@ export function computeLiveClockFromSnapshot(
   let opponentClock = Math.max(0, Math.floor(snapshot.opponentClock));
   let turnClock = Math.max(0, Math.floor(snapshot.turnClock));
   let playerElapsedSec = Math.max(0, Math.floor(snapshot.playerElapsedSec));
+  const openingMovePending = snapshot.openingMovePending === true;
   let timedOutSide: 'player' | 'opponent' | null = null;
-  let timeoutReason: 'match' | 'move' | null = null;
+  let timeoutReason: 'match' | 'move' | 'opening-abort' | null = null;
 
-  if (snapshot.isPlayerTurn) {
+  if (openingMovePending) {
+    // Opening first-move countdown (60s): main match clocks stay paused.
+    // Failing to make the first move within 60s automatically aborts the match with 0 Elo penalty.
+    if (snapshot.isPlayerTurn) {
+      const rawTurn = turnClock - elapsedSec;
+      turnClock = Math.max(0, rawTurn);
+      if (rawTurn <= 0) {
+        timedOutSide = 'player';
+        timeoutReason = 'opening-abort';
+      }
+    } else if (elapsedSec <= 8) {
+      turnClock = Math.max(1, turnClock - elapsedSec);
+    } else {
+      const awayOnPlayerSec = Math.max(0, elapsedSec - BOT_OFFLINE_MOVE_ALLOWANCE_SEC);
+      const rawTurn = OPENING_MOVE_LIMIT_SEC - awayOnPlayerSec;
+      turnClock = Math.max(0, rawTurn);
+      if (rawTurn <= 0) {
+        timedOutSide = 'player';
+        timeoutReason = 'opening-abort';
+      }
+    }
+  } else if (snapshot.isPlayerTurn) {
     playerElapsedSec += elapsedSec;
     const rawPlayer = playerClock - elapsedSec;
     const rawTurn = turnClock - elapsedSec;
@@ -139,6 +167,7 @@ export function computeLiveClockFromSnapshot(
     opponentClock,
     turnClock,
     isPlayerTurn: snapshot.isPlayerTurn,
+    openingMovePending,
     timedOutSide,
     timeoutReason,
     playerElapsedSec,
@@ -232,6 +261,24 @@ export function subscribeActiveMatchClock(
   clockListeners.add(listener);
   return () => {
     clockListeners.delete(listener);
+  };
+}
+
+export function notifyOpeningAutoAbort(sessionId: string): void {
+  clearPersistedActiveMatch();
+  for (const listener of openingAbortListeners) {
+    try {
+      listener(sessionId);
+    } catch {
+      // Ignore listener errors
+    }
+  }
+}
+
+export function subscribeOpeningAutoAbort(listener: (sessionId: string) => void): () => void {
+  openingAbortListeners.add(listener);
+  return () => {
+    openingAbortListeners.delete(listener);
   };
 }
 

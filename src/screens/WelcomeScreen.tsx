@@ -508,6 +508,11 @@ export function WelcomeScreen({
                       : 'border-line focus:border-primary'
                   }`}
                 />
+                {nameStatus === 'idle' && (
+                  <span className="font-body text-[12px] text-ink-2 leading-snug">
+                    {t('auth.nameUniqueRule')}
+                  </span>
+                )}
                 {nameStatus === 'checking' && (
                   <span className="font-label text-[12px] text-ink-2">
                     {t('auth.nameChecking')}
@@ -696,7 +701,7 @@ export function WelcomeScreen({
 
               <button
                 type="submit"
-                disabled={authBusy}
+                disabled={authBusy || nameStatus === 'taken'}
                 className="mt-1 w-full min-h-[48px] py-3 px-4 rounded-xl btn-imperial-gold font-label text-label-lg font-bold cursor-pointer disabled:opacity-60"
               >
                 {authBusy ? t('common.processing') : t('welcome.completeRegister')}

@@ -64,8 +64,10 @@ export function ActiveMatchResumeCard({
   const gameName = t(`games.${match.gameType}.name`, {
     defaultValue: GAME_META[match.gameType].name,
   });
-  const isTurnUrgent = live.isPlayerTurn && live.turnClock <= 30;
-  const isPlayerClockUrgent = live.playerClock <= 60;
+  const isTurnUrgent = live.openingMovePending
+    ? live.turnClock <= 10
+    : live.isPlayerTurn && live.turnClock <= 30;
+  const isPlayerClockUrgent = !live.openingMovePending && live.playerClock <= 60;
 
   return (
     <section
@@ -105,10 +107,15 @@ export function ActiveMatchResumeCard({
           </span>
           <span className="opacity-65">·</span>
           <span>
-            {t('resumeMatch.moveClock', {
-              clock: formatSec(live.turnClock),
-              defaultValue: `單步 ${formatSec(live.turnClock)}`,
-            })}
+            {live.openingMovePending
+              ? t('resumeMatch.openingClock', {
+                  clock: formatSec(live.turnClock),
+                  defaultValue: `開局倒數 ${formatSec(live.turnClock)}`,
+                })
+              : t('resumeMatch.moveClock', {
+                  clock: formatSec(live.turnClock),
+                  defaultValue: `單步 ${formatSec(live.turnClock)}`,
+                })}
           </span>
         </span>
       </div>
@@ -166,9 +173,13 @@ export function ActiveMatchResumeCard({
       </div>
 
       <p className="relative z-10 text-[11.5px] text-[#D8BE90]/90 leading-snug">
-        {t('resumeMatch.timeoutHint', {
-          defaultValue: '離開或重新載入後對局仍會持續計時，若未於時限內返回將自動判負。',
-        })}
+        {live.openingMovePending
+          ? t('resumeMatch.openingTimeoutHint', {
+              defaultValue: '開局第一步倒數 1 分鐘內未落子將自動判定棄局（不計勝負與積分）。',
+            })
+          : t('resumeMatch.timeoutHint', {
+              defaultValue: '離開或重新載入後對局仍會持續計時，若未於時限內返回將自動判負。',
+            })}
       </p>
     </section>
   );

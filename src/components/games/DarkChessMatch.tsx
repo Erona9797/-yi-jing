@@ -195,7 +195,7 @@ export function DarkChessMatch({
     snap?.statusBanner !== undefined
       ? snap.statusBanner
       : playerGoesFirst
-      ? '隨機抽籤：您為【先手】，請翻開任一暗棋決定陣營（單步限時 2 分鐘）'
+      ? '隨機抽籤：您為【先手】，請翻開任一暗棋決定陣營（開局第一步限時 1 分鐘）'
       : `隨機抽籤：${oppName} 為【先手】，等待對手首翻決定陣營`
   );
   const [gameOver, setGameOver] = useState<{
@@ -229,6 +229,8 @@ export function DarkChessMatch({
     turnClock,
     timedOutSide,
     timeoutReason,
+    isOpeningFirstMove,
+    openingAbortedSide,
     resetClocks,
     getElapsedMetrics,
     getClockSnapshot,
@@ -271,7 +273,7 @@ export function DarkChessMatch({
   useActiveMatchPersistence({
     sessionId,
     isPractice,
-    finished: Boolean(gameOver || finishing),
+    finished: Boolean(gameOver || finishing || openingAbortedSide),
     payload: persistedPayload,
     getClockSnapshot,
   });
@@ -361,7 +363,7 @@ export function DarkChessMatch({
 
   // Timeout handler
   useEffect(() => {
-    if (!timedOutSide || gameOver || finishing) return;
+    if (!timedOutSide || gameOver || finishing || timeoutReason === 'opening-abort') return;
     if (timeoutReason === 'move') {
       if (timedOutSide === 'player') {
         finishMatch('loss', '單步超時判負', '單步思考超過 2 分鐘，依規則判負', moves);
@@ -386,7 +388,7 @@ export function DarkChessMatch({
     botId: oppId ?? oppName,
     opponentName: oppName,
     isPractice,
-    gameEnded: Boolean(gameOver || finishing),
+    gameEnded: Boolean(gameOver || finishing || openingAbortedSide),
     onAcceptDraw: () =>
       finishMatch('draw', '協議和棋', `雙方同意握手言和（共 ${movesRef.current.length} 手）`, movesRef.current),
     onRageQuitTimeout: () =>
@@ -395,7 +397,7 @@ export function DarkChessMatch({
 
   // AI turn
   useEffect(() => {
-    if (turn !== 'opponent' || gameOver || finishing) return;
+    if (turn !== 'opponent' || gameOver || finishing || openingAbortedSide) return;
 
     // Opponent goes first on ply 0 before colors are assigned: flip a random unrevealed tile
     if (!oppSide || !playerSide) {
@@ -640,6 +642,7 @@ export function DarkChessMatch({
     finishing,
     gameOver,
     moves,
+    openingAbortedSide,
     oppSide,
     playerSide,
     quietPlies,
@@ -655,7 +658,7 @@ export function DarkChessMatch({
   ]);
 
   const handleSquareClick = (r: number, c: number) => {
-    if (turn !== 'player' || gameOver || finishing) return;
+    if (turn !== 'player' || gameOver || finishing || openingAbortedSide) return;
     setHintPos(null);
 
     const cell = board[r][c];
@@ -1014,7 +1017,7 @@ export function DarkChessMatch({
     setMoves([]);
     setStatusBanner(
       nextFirst
-        ? '隨機抽籤：您為【先手】，請翻開任一暗棋決定陣營（單步限時 2 分鐘）'
+        ? '隨機抽籤：您為【先手】，請翻開任一暗棋決定陣營（開局第一步限時 1 分鐘）'
         : `隨機抽籤：${oppName} 為【先手】，等待對手首翻決定陣營`
     );
     resetClocks();
@@ -1071,6 +1074,14 @@ export function DarkChessMatch({
         onToggleSound={onToggleSound}
         onBack={onBack}
         onAbort={onAbort}
+        openingCountdown={{
+          active: isOpeningFirstMove && !gameOver && !finishing && !openingAbortedSide,
+          secondsLeft: turnClock,
+          isPlayerTurn: turn === 'player',
+          abortedSide: openingAbortedSide,
+          opponentName: oppDisplayName,
+          onContinueMatch,
+        }}
         statusBanner={statusBanner}
         extraNotices={
           botPsych.disconnectStatusBanner
@@ -1090,8 +1101,9 @@ export function DarkChessMatch({
             badges={oppBadges}
             clockText={formatClock(oppClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'opponent' && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === 'opponent' && !gameOver && !finishing && !openingAbortedSide}
           />
         }
         playerStrip={
@@ -1104,8 +1116,9 @@ export function DarkChessMatch({
             avatarAlt={profile.name}
             clockText={formatClock(playerClock)}
             turnClockText={formatClock(turnClock)}
-            turnClockUrgent={turnClock <= 30}
-            isActiveTurn={turn === 'player' && !gameOver}
+            turnClockUrgent={isOpeningFirstMove ? turnClock <= 10 : turnClock <= 30}
+            isOpeningClock={isOpeningFirstMove}
+            isActiveTurn={turn === 'player' && !gameOver && !finishing && !openingAbortedSide}
           />
         }
         extraTray={
@@ -1132,21 +1145,21 @@ export function DarkChessMatch({
             label: '長捉提示',
             icon: 'lightbulb',
             variant: 'primary',
-            disabled: turn !== 'player' || !!gameOver,
+            disabled: turn !== 'player' || !!gameOver || finishing || !!openingAbortedSide,
             onClick: handleHint,
           },
           {
             label: drawPending ? '提和中…' : '提和',
             icon: 'handshake',
             variant: 'neutral',
-            disabled: !!gameOver || finishing || drawPending,
+            disabled: !!gameOver || finishing || !!openingAbortedSide || drawPending,
             onClick: handleOfferDraw,
           },
           {
             label: '認輸',
             icon: 'flag',
             variant: 'danger',
-            disabled: !!gameOver,
+            disabled: !!gameOver || finishing || !!openingAbortedSide,
             onClick: handleResign,
           },
         ]}

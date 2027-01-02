@@ -483,7 +483,10 @@
       "termsDesc": "Quy định sử dụng và nguyên tắc thi đấu công bằng",
       "deleteAccountTitle": "Xóa tài khoản",
       "deleteAccountDesc": "Xóa vĩnh viễn tài khoản và toàn bộ lịch sử ván đấu"
-    }
+    },
+    "uniqueNamePolicyTitle": "Quy định tên duy nhất",
+    "uniqueNamePolicyDesc": "Tên người dùng không được trùng nhau. Khi đổi tên hoặc xóa tài khoản, tên cũ sẽ tự động được nhường lại.",
+    "uniqueNamePolicyActive": "Đang bật"
   },
   "academy": {
     "selectGameTitle": "Chọn Môn Cờ · Học Viện Thực Chiến",
@@ -949,7 +952,7 @@
       "prefer_not_to_say": "Không muốn tiết lộ"
     },
     "noActivities": "Chưa có hoạt động gần đây. Các ván đấu hoàn thành sẽ được ghi lại tại đây.",
-    "nicknameTaken": "Biệt danh này đã có người chơi khác sử dụng. Vui lòng chọn tên khác.",
+    "nicknameTaken": "Tên này đã có người sử dụng",
     "nicknameSaveErr": "Không thể xác minh biệt danh lúc này. Vui lòng thử lại sau.",
     "lost": "Mất {{count}}",
     "avatarGalleryTitle": "Thư viện ảnh đại diện",
@@ -975,7 +978,9 @@
       "classicMaster": "Quốc thủ thư phòng"
     },
     "crossGameHonors": "Vinh danh đa môn cờ",
-    "perGameHonors": "Huy chương riêng từng môn"
+    "perGameHonors": "Huy chương riêng từng môn",
+    "nicknameRequired": "Vui lòng nhập tên.",
+    "nicknameUniqueRule": "Mỗi người dùng có một tên duy nhất; khi đổi tên hoặc xóa tài khoản, tên cũ sẽ được giải phóng."
   },
   "auth": {
     "loginTitle": "Đăng nhập tài khoản",
@@ -1008,13 +1013,14 @@
     "confirmPassword": "Nhập lại mật khẩu",
     "confirmPasswordPlaceholder": "Nhập lại mật khẩu để xác nhận",
     "errPasswordMismatch": "Mật khẩu nhập lại không khớp. Vui lòng kiểm tra lại.",
-    "errNameTaken": "Biệt danh này đã có người chơi khác sử dụng. Vui lòng chọn tên duy nhất.",
+    "errNameTaken": "Tên này đã có người sử dụng",
     "nameChecking": "Đang kiểm tra tính khả dụng của biệt danh…",
     "nameAvailable": "Biệt danh này có thể sử dụng",
-    "nameTakenHint": "Biệt danh này đã được sử dụng",
+    "nameTakenHint": "Tên này đã có người sử dụng",
     "errAccountNotRegistered": "Tài khoản này chưa được đăng ký (hoặc đã bị xóa). Vui lòng đăng ký tài khoản mới trước.",
     "errInvalidCredential": "Tài khoản chưa đăng ký hoặc mật khẩu không đúng. Vui lòng kiểm tra lại hoặc đăng ký mới.",
-    "signupGoogle": "Đăng ký bằng Google"
+    "signupGoogle": "Đăng ký bằng Google",
+    "nameUniqueRule": "Tên người dùng không được trùng lặp và sẽ tự động nhường lại khi đổi tên hoặc xóa tài khoản."
   },
   "match": {
     "toggleSoundOn": "Bật âm thanh ván đấu",
@@ -1063,7 +1069,17 @@
     "resignConfirmBtn": "Xác nhận đầu hàng",
     "noviceProtectionSelf": "Bảo vệ tân thủ (Ván {{count}}/{{limit}} môn này): thua tối đa -{{cap}}, đối thủ giới hạn ±{{cap}}",
     "noviceProtectionOpponent": "Đối thủ đang trong {{limit}} ván đầu của môn này: điểm cộng/trừ giới hạn ±{{cap}}",
-    "noviceProtectionBoth": "Bảo vệ tân thủ (Ván {{count}}/{{limit}} môn này): cả hai bên giới hạn ±{{cap}}"
+    "noviceProtectionBoth": "Bảo vệ tân thủ (Ván {{count}}/{{limit}} môn này): cả hai bên giới hạn ±{{cap}}",
+    "openingClockPrefix": "Khai cuộc {{clock}}",
+    "openingWarnPlayer": "Còn {{seconds}} giây cho nước đi đầu tiên! Nếu không đi, ván đấu sẽ tự hủy (không trừ điểm).",
+    "openingWarnOpponent": "Còn {{seconds}} giây cho nước đi đầu tiên của {{name}} trước khi tự động hủy ván.",
+    "openingAbortTitle": "Hết giờ khai cuộc · Tự động hủy ván",
+    "openingAbortBodyPlayer": "Bạn chưa thực hiện nước đi đầu tiên trong 1 phút sau khi khai cuộc. Hệ thống đã tự động hủy ván đấu.",
+    "openingAbortBodyOpponent": "{{name}} chưa thực hiện nước đi đầu tiên trong 1 phút sau khi khai cuộc. Hệ thống đã tự động hủy ván đấu.",
+    "openingAbortNoPenaltyBadge": "Không tính thắng thua · Không đổi Elo",
+    "openingAbortReturnBtn": "Quay lại phòng",
+    "openingAbortRematchBtn": "Ghép ván mới",
+    "openingAutoAbortToast": "Ván đấu đã tự động hủy do quá 1 phút chưa có nước đi đầu tiên (không đổi Elo)."
   },
   "welcome": {
     "realmsCaption": "Bát Đại Kỳ Điện Kinh Điển",
@@ -1503,7 +1519,9 @@
     "yourClock": "Bạn còn {{clock}}",
     "oppClock": "Đối thủ {{clock}}",
     "cta": "Tiếp tục ván đấu",
-    "timeoutHint": "Đồng hồ vẫn tiếp tục đếm ngược khi rời trang hoặc tải lại; hết giờ sẽ tự động xử thua."
+    "timeoutHint": "Đồng hồ vẫn tiếp tục đếm ngược khi rời trang hoặc tải lại; hết giờ sẽ tự động xử thua.",
+    "openingClock": "Khai cuộc {{clock}}",
+    "openingTimeoutHint": "Nếu không có nước đi đầu tiên trong 1 phút, ván đấu sẽ tự động hủy và không ảnh hưởng Elo."
   },
   "cultivation": {
     "title": "Tiềm Tu Các",

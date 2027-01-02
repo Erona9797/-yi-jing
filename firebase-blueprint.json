@@ -716,6 +716,11 @@
           "type": "string",
           "format": "date-time",
           "maxLength": 64
+        },
+        "claimedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp used to protect newly claimed names during initial signup while allowing stale orphaned reservations to be reclaimed."
         }
       },
       "required": ["uid", "name", "nameLower", "createdAt", "updatedAt"]
@@ -865,7 +870,7 @@
     },
     "/usernames/{nameKey}": {
       "schema": { "$ref": "#/entities/UsernameReservation" },
-      "description": "Globally unique nickname reservation index keyed by SHA-256 hex hash of normalized lowercase nickname; single-document get allowed for pre-signup uniqueness checks, list denied."
+      "description": "Globally unique nickname reservation index keyed by SHA-256 hex hash of normalized lowercase nickname; single-document get allowed for pre-signup uniqueness checks, owner/admin-scoped list allowed for complete release on rename or account deletion, and stale reservations from renamed/deleted accounts can be reclaimed atomically."
     },
     "/polls/{pollId}": {
       "schema": { "$ref": "#/entities/SitePoll" },

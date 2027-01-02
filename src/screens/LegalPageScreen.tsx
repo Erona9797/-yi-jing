@@ -411,7 +411,7 @@ export function LegalPageScreen({
                   <strong className="text-ink">全部個人對局棋譜紀錄</strong>（雲端對局紀錄與本機瀏覽器快取）。
                 </li>
                 <li>
-                  <strong className="text-ink">公開棋手名片與排行榜資料</strong>（自棋手搜尋與排行榜中徹底移除）。
+                  <strong className="text-ink">公開棋手名片、排行榜與唯一姓名佔用</strong>（自棋手搜尋與排行榜中徹底移除，並立即釋出原姓名供其他用戶使用）。
                 </li>
               </ul>
               <p className="text-body-sm text-ink-2">

@@ -297,18 +297,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
 
-      // Atomically claim the nickname (also verifies legacy publicProfiles now that user is signed in)
+      // Atomically claim the nickname (also verifies publicProfiles & legacy leaderboard now that user is signed in)
       const claim = await claimUniqueNickname(cred.user.uid, cleaned.name);
-      if (!claim.ok && claim.code === 'taken') {
+      if (!claim.ok) {
         pendingRegistrationRef.current = null;
         pendingNewAccountUidRef.current = null;
         await deleteUser(cred.user).catch(() => signOut(auth));
         setUser(null);
-        setAuthError(t('auth.errNameTaken'));
+        setAuthError(
+          claim.code === 'taken'
+            ? t('auth.errNameTaken')
+            : claim.code === 'invalid'
+            ? t('auth.errNameRequired')
+            : t('profile.nicknameSaveErr')
+        );
         return false;
       }
 
-      const finalName = claim.ok ? claim.normalizedName : cleaned.name;
+      const finalName = claim.normalizedName;
       pendingRegistrationRef.current = { ...cleaned, name: finalName };
       pendingNewAccountUidRef.current = cred.user.uid;
       if (finalName) {

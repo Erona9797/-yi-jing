@@ -483,7 +483,10 @@
       "termsDesc": "Platform rules and fair-play standards",
       "deleteAccountTitle": "Delete Account",
       "deleteAccountDesc": "Permanently delete your account and match history"
-    }
+    },
+    "uniqueNamePolicyTitle": "Unique Name Policy",
+    "uniqueNamePolicyDesc": "Every user must have a unique name. Renaming or deleting an account frees the old name for others.",
+    "uniqueNamePolicyActive": "Active"
   },
   "academy": {
     "selectGameTitle": "Select Board · Full Interactive Academy",
@@ -949,7 +952,7 @@
       "prefer_not_to_say": "Prefer not to say"
     },
     "noActivities": "No recent match activity yet. Completed games will appear here.",
-    "nicknameTaken": "This player nickname is already taken. Please choose another name.",
+    "nicknameTaken": "This name is already taken",
     "nicknameSaveErr": "Unable to verify nickname right now. Please try again.",
     "lost": "Lost {{count}}",
     "avatarGalleryTitle": "Avatar Gallery",
@@ -975,7 +978,9 @@
       "classicMaster": "Grandmaster"
     },
     "crossGameHonors": "Cross-Game Honors",
-    "perGameHonors": "Per-Game Medals"
+    "perGameHonors": "Per-Game Medals",
+    "nicknameRequired": "Please enter a name.",
+    "nicknameUniqueRule": "User names must be unique across the platform. Renaming or deleting your account releases your previous name."
   },
   "auth": {
     "loginTitle": "Sign In to Yijing",
@@ -1008,13 +1013,14 @@
     "confirmPassword": "Confirm Password",
     "confirmPasswordPlaceholder": "Re-enter your password",
     "errPasswordMismatch": "Passwords do not match. Please try again.",
-    "errNameTaken": "This player nickname is already taken. Please choose a unique name.",
+    "errNameTaken": "This name is already taken",
     "nameChecking": "Checking nickname availability…",
     "nameAvailable": "Nickname is available",
-    "nameTakenHint": "This nickname is already taken",
+    "nameTakenHint": "This name is already taken",
     "errAccountNotRegistered": "This account is not registered yet (or has been deleted). Please sign up first.",
     "errInvalidCredential": "Account not registered or incorrect password. Please check and try again, or sign up first.",
-    "signupGoogle": "Sign up with Google"
+    "signupGoogle": "Sign up with Google",
+    "nameUniqueRule": "User names must be unique across the platform and are freed if renamed or deleted."
   },
   "match": {
     "toggleSoundOn": "Enable match sound",
@@ -1063,7 +1069,17 @@
     "resignConfirmBtn": "Confirm Resign",
     "noviceProtectionSelf": "Novice protection (Game {{count}}/{{limit}} in this board game): max loss -{{cap}}, opponent capped at ±{{cap}}",
     "noviceProtectionOpponent": "Opponent is in their first {{limit}} ranked games of this board game: gain/loss capped at ±{{cap}}",
-    "noviceProtectionBoth": "Novice protection (Game {{count}}/{{limit}} in this board game): both sides capped at ±{{cap}}"
+    "noviceProtectionBoth": "Novice protection (Game {{count}}/{{limit}} in this board game): both sides capped at ±{{cap}}",
+    "openingClockPrefix": "Opening {{clock}}",
+    "openingWarnPlayer": "{{seconds}}s left for your first move! Match will auto-abort with no rating change.",
+    "openingWarnOpponent": "{{seconds}}s left for {{name}} to make the first move before auto-abort.",
+    "openingAbortTitle": "Opening Timeout · Match Aborted",
+    "openingAbortBodyPlayer": "You did not make your first move within 1 minute of the match starting. The match has been automatically aborted.",
+    "openingAbortBodyOpponent": "{{name}} did not make their first move within 1 minute of the match starting. The match has been automatically aborted.",
+    "openingAbortNoPenaltyBadge": "Unrated · No Elo Change",
+    "openingAbortReturnBtn": "Back to Hall",
+    "openingAbortRematchBtn": "New Match",
+    "openingAutoAbortToast": "Match auto-aborted after 1 minute without a first move (no rating change)."
   },
   "welcome": {
     "realmsCaption": "Eight Classical Board Realms",
@@ -1503,7 +1519,9 @@
     "yourClock": "You {{clock}}",
     "oppClock": "Opponent {{clock}}",
     "cta": "Resume Match",
-    "timeoutHint": "Your clock continues running while away or after reload; running out of time results in an automatic loss."
+    "timeoutHint": "Your clock continues running while away or after reload; running out of time results in an automatic loss.",
+    "openingClock": "Opening {{clock}}",
+    "openingTimeoutHint": "If the first move is not played within 1 minute, the match is automatically aborted without rating impact."
   },
   "cultivation": {
     "title": "Cultivation Pavilion",
