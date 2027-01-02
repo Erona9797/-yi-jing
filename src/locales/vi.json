@@ -329,7 +329,10 @@
     "privacy": "Chính sách quyền riêng tư",
     "terms": "Điều khoản dịch vụ",
     "deleteAccount": "Xóa tài khoản",
-    "cultivation": "Tiềm Tu Các"
+    "cultivation": "Tiềm Tu Các",
+    "player-profile": "Trang người chơi",
+    "game-replay": "Phát lại ván đấu",
+    "profile-tags": "Profile Tags"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "Tên này đã có người sử dụng",
     "nicknameSaveErr": "Không thể xác minh biệt danh lúc này. Vui lòng thử lại sau.",
     "lost": "Mất {{count}}",
-    "avatarGalleryTitle": "Thư viện ảnh đại diện",
-    "avatarGalleryHint": "Chọn ảnh anime hoặc cổ điển bên dưới, hoặc tải lên ảnh của bạn",
+    "avatarGalleryTitle": "Chân Dung Kỳ Phong",
+    "avatarGalleryHint": "Chọn hình tượng hợp với phong cách cờ của bạn hoặc tải ảnh riêng lên",
     "avatarTabAnime": "Anime chọn lọc",
     "avatarTabClassic": "Cổ điển & Thú cưng",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "Cổ lâu hoàng hôn",
       "classicCat": "Mèo tam thể",
       "classicFox": "Cáo khăn choàng",
-      "classicMaster": "Quốc thủ thư phòng"
+      "classicMaster": "Quốc thủ thư phòng",
+      "tkZhugeLiang": "Bậc Thầy Mưu Lược",
+      "tkZhaoYun": "Tiên Phong Giáp Bạc",
+      "tkGuanYu": "Võ Thánh Kiên Trung",
+      "tkDiaoChan": "Mưu Sĩ Ánh Trăng",
+      "tkXiaoQiao": "Linh Động Tài Hoa",
+      "tkZhouYu": "Hỏa Diễm Kỳ Tài",
+      "tkCaoCao": "Bá Chủ Thế Cuộc",
+      "tkDaQiao": "Giai Nhân Tĩnh Tại",
+      "tkZhenJi": "Nguyệt Ảnh Nữ Vương",
+      "tkHuangYueying": "Tài Nữ Kỳ Xảo"
     },
     "crossGameHonors": "Vinh danh đa môn cờ",
     "perGameHonors": "Huy chương riêng từng môn",
     "nicknameRequired": "Vui lòng nhập tên.",
-    "nicknameUniqueRule": "Mỗi người dùng có một tên duy nhất; khi đổi tên hoặc xóa tài khoản, tên cũ sẽ được giải phóng."
+    "nicknameUniqueRule": "Mỗi người dùng có một tên duy nhất; khi đổi tên hoặc xóa tài khoản, tên cũ sẽ được giải phóng.",
+    "avatarTabAll": "Tất cả",
+    "avatarTabMale": "Danh Tướng & Quân Sư",
+    "avatarTabFemale": "Nữ Kiệt",
+    "tagsTitle": "Profile Tags",
+    "addTagBtn": "Add Tags",
+    "tagsEmptyHint": "Tap \"Add Tags\" to pick tags showcasing your playstyle and personality",
+    "avatarSelectedBadge": "Đang dùng",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "Gia Cát Lượng",
+        "tagline": "Tính toán sâu xa, làm chủ thế trận"
+      },
+      "tkZhaoYun": {
+        "subtitle": "Triệu Vân",
+        "tagline": "Đột phá quả cảm, công thủ toàn diện"
+      },
+      "tkGuanYu": {
+        "subtitle": "Quan Vũ",
+        "tagline": "Khí phách uy nghiêm, áp đảo chính diện"
+      },
+      "tkZhouYu": {
+        "subtitle": "Chu Du",
+        "tagline": "Kỳ chiêu thanh thoát, tấn công rực lửa"
+      },
+      "tkCaoCao": {
+        "subtitle": "Tào Tháo",
+        "tagline": "Bản lĩnh quyết đoán, giành thế tiên thủ"
+      },
+      "tkDiaoChan": {
+        "subtitle": "Điêu Thuyền",
+        "tagline": "Cạm bẫy tinh tế, lật ngược thế cờ"
+      },
+      "tkDaQiao": {
+        "subtitle": "Đại Kiều",
+        "tagline": "Điềm tĩnh ung dung, lấy nhu thắng cương"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "Tiểu Kiều",
+        "tagline": "Nhịp cờ linh hoạt, diệu thủ bất ngờ"
+      },
+      "tkZhenJi": {
+        "subtitle": "Chân Cơ",
+        "tagline": "Chuẩn xác lạnh lùng, kiểm soát kín kẽ"
+      },
+      "tkHuangYueying": {
+        "subtitle": "Hoàng Nguyệt Anh",
+        "tagline": "Khai cuộc độc đáo, sáng tạo bất ngờ"
+      }
+    }
   },
   "auth": {
     "loginTitle": "Đăng nhập tài khoản",
@@ -1292,7 +1354,14 @@
     "generalStep1": "Mở menu trình duyệt (⋮ hoặc ⋯) hoặc biểu tượng cài đặt trên thanh địa chỉ",
     "generalStep2": "Chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\" để hoàn tất",
     "gotIt": "Đã hiểu",
-    "offlineNotice": "Hiện đang ngoại tuyến"
+    "offlineNotice": "Hiện đang ngoại tuyến",
+    "cardTitleDesktop": "Cài đặt lên màn hình máy tính",
+    "cardDescDesktopDirect": "Tạo biểu tượng trên máy tính để mở ván cờ chỉ bằng một cú nhấp",
+    "cardDescDesktopManual": "Cài đặt ứng dụng lên màn hình máy tính để truy cập nhanh",
+    "guideTitleDesktop": "Cài đặt lên màn hình máy tính",
+    "guideSubtitleDesktop": "Hướng dẫn trên trình duyệt máy tính (Chrome / Edge / Safari)",
+    "desktopStep1": "Chrome / Edge: Nhấn biểu tượng cài đặt ở góc phải thanh địa chỉ, hoặc mở menu (⋮ / ⋯) → Ứng dụng / Lưu và chia sẻ → Cài đặt.",
+    "desktopStep2": "macOS Safari: Chọn Tệp (File) trên thanh menu → Thêm vào Dock."
   },
   "interactiveTutorial": {
     "tabInteractive": "Học Tương Tác Từng Bước",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "Trừ danh hiệu toàn năng, các huân chương đều tính riêng cho từng môn cờ và mọi ván đấu đều lưu lại để phân tích.",
       "reopenHint": "Bạn luôn có thể mở lại hướng dẫn này trong Cài đặt, đồng thời tùy chỉnh âm thanh và âm lượng."
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · Phát lại ván đấu",
+    "headerSub": "Phát lại ván đấu đã lưu",
+    "badge": "Phát lại",
+    "backToProfile": "Quay lại hồ sơ",
+    "stepProgress": "Nước {{current}} / {{total}}",
+    "play": "Tự động phát",
+    "pause": "Tạm dừng",
+    "replayAgain": "Phát lại",
+    "speedLabel": "Tốc độ phát",
+    "startPosition": "Thế cờ ban đầu",
+    "scrubEnd": "Tàn cuộc"
+  },
+  "profileTags": {
+    "pageTitle": "Choose Profile Tags",
+    "selectedCount": "{{count}} / {{max}} selected",
+    "saveButton": "Save Tags",
+    "myTagsTitle": "Displayed Profile Tags",
+    "clearAll": "Clear All",
+    "emptySelectedHint": "Pick tags below so other players can recognize your playstyle and personality (up to 6).",
+    "maxReachedHint": "You can select up to {{max}} tags. Remove one before adding another.",
+    "searchPlaceholder": "Search tags (e.g. Aggressive, Night Owl, Tea, Go...)",
+    "categoryAll": "All Tags",
+    "noMatches": "No matching tags found. Try another keyword."
   }
 }

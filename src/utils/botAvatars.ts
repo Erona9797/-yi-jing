@@ -18,6 +18,16 @@ import avatarFlowerSakuraImg from '../assets/images/avatar_flower_sakura_1797155
 import avatarStarPortraitImg from '../assets/images/avatar_star_portrait_1797155448184.jpg';
 import avatarZhimingImg from '../assets/images/avatar_zhiming_1796991653888.jpg';
 import avatarLinImg from '../assets/images/avatar_lin_master_1796991656508.jpg';
+import tkZhugeLiangImg from '../assets/images/tk_zhuge_liang_1798861664887.jpg';
+import tkZhaoYunImg from '../assets/images/tk_zhao_yun_1798861666125.jpg';
+import tkGuanYuImg from '../assets/images/tk_guan_yu_1798861666796.jpg';
+import tkZhouYuImg from '../assets/images/tk_zhou_yu_1798862605265.jpg';
+import tkCaoCaoImg from '../assets/images/tk_cao_cao_1798862605934.jpg';
+import tkDiaoChanImg from '../assets/images/tk_diao_chan_1798861667078.jpg';
+import tkXiaoQiaoImg from '../assets/images/tk_xiao_qiao_1798861668253.jpg';
+import tkDaQiaoImg from '../assets/images/tk_da_qiao_1798862606011.jpg';
+import tkZhenJiImg from '../assets/images/tk_zhen_ji_1798862607205.jpg';
+import tkHuangYueyingImg from '../assets/images/tk_huang_yueying_1798862608142.jpg';
 import { buildProceduralAvatarGallery } from './proceduralAvatars';
 
 export const GENERATED_BOT_AVATARS = {
@@ -92,9 +102,38 @@ const UNIQUE_HIGH_RES_AVATARS: string[] = [
   GENERATED_BOT_AVATARS.portraitZhiming,
 ];
 
-const HIGH_RES_AVATAR_SET = new Set<string>(UNIQUE_HIGH_RES_AVATARS);
+export const THREE_KINGDOMS_AVATARS = {
+  zhugeLiang: tkZhugeLiangImg,
+  zhaoYun: tkZhaoYunImg,
+  guanYu: tkGuanYuImg,
+  zhouYu: tkZhouYuImg,
+  caoCao: tkCaoCaoImg,
+  diaoChan: tkDiaoChanImg,
+  xiaoQiao: tkXiaoQiaoImg,
+  daQiao: tkDaQiaoImg,
+  zhenJi: tkZhenJiImg,
+  huangYueying: tkHuangYueyingImg,
+} as const;
 
-/** Returns true if the avatar is one of the 116 genuine high-resolution photographic / painterly JPGs. */
+const THREE_KINGDOMS_PRESET_URLS: readonly string[] = [
+  THREE_KINGDOMS_AVATARS.zhugeLiang,
+  THREE_KINGDOMS_AVATARS.zhaoYun,
+  THREE_KINGDOMS_AVATARS.guanYu,
+  THREE_KINGDOMS_AVATARS.zhouYu,
+  THREE_KINGDOMS_AVATARS.caoCao,
+  THREE_KINGDOMS_AVATARS.diaoChan,
+  THREE_KINGDOMS_AVATARS.xiaoQiao,
+  THREE_KINGDOMS_AVATARS.daQiao,
+  THREE_KINGDOMS_AVATARS.zhenJi,
+  THREE_KINGDOMS_AVATARS.huangYueying,
+];
+
+const HIGH_RES_AVATAR_SET = new Set<string>([
+  ...UNIQUE_HIGH_RES_AVATARS,
+  ...THREE_KINGDOMS_PRESET_URLS,
+]);
+
+/** Returns true if the avatar is one of the high-resolution photographic / painterly JPGs. */
 export function isPhotorealisticAvatarUrl(url: string): boolean {
   return HIGH_RES_AVATAR_SET.has(url) || url.startsWith('/assets/avatars/');
 }
@@ -102,262 +141,131 @@ export function isPhotorealisticAvatarUrl(url: string): boolean {
 export interface PresetAvatarItem {
   id: string;
   url: string;
-  category: 'anime' | 'classic';
+  category: 'male' | 'female';
   labelKey: string;
   defaultLabel: string;
+  subtitleKey: string;
+  defaultSubtitle: string;
+  taglineKey: string;
+  defaultTagline: string;
 }
 
 /**
- * 100% photorealistic & high-detail painterly preset avatar gallery (zero flat minimalist SVGs).
+ * Default player preset avatar gallery featuring 10 iconic Three Kingdoms figures (5 male & 5 female).
+ * Bot custom avatars in BOT_AVATAR_POOL remain completely separate and intact.
  */
 export const PRESET_AVATAR_GALLERY: PresetAvatarItem[] = [
-  // Curated High-Detail Painterly & Semi-Realistic Character Portraits
+  // 5 Male Figures
   {
-    id: 'fineart-empress',
-    url: '/assets/avatars/fineart_cinematic_01.jpg',
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.fineartEmpress',
-    defaultLabel: '雪境銀鎧',
+    id: 'tk-zhuge-liang',
+    url: THREE_KINGDOMS_AVATARS.zhugeLiang,
+    category: 'male',
+    labelKey: 'profile.avatarPresets.tkZhugeLiang',
+    defaultLabel: '諸葛亮',
+    subtitleKey: 'profile.avatarPresetMeta.tkZhugeLiang.subtitle',
+    defaultSubtitle: '臥龍策士',
+    taglineKey: 'profile.avatarPresetMeta.tkZhugeLiang.tagline',
+    defaultTagline: '深謀遠慮・全局算無遺策',
   },
   {
-    id: 'fineart-swordswoman',
-    url: '/assets/avatars/fineart_cinematic_02.jpg',
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.fineartSwordswoman',
-    defaultLabel: '紅衣劍客',
+    id: 'tk-zhao-yun',
+    url: THREE_KINGDOMS_AVATARS.zhaoYun,
+    category: 'male',
+    labelKey: 'profile.avatarPresets.tkZhaoYun',
+    defaultLabel: '趙雲',
+    subtitleKey: 'profile.avatarPresetMeta.tkZhaoYun.subtitle',
+    defaultSubtitle: '銀鎧先鋒',
+    taglineKey: 'profile.avatarPresetMeta.tkZhaoYun.tagline',
+    defaultTagline: '孤膽突圍・攻守兼備無懈',
   },
   {
-    id: 'fineart-guqin',
-    url: '/assets/avatars/fineart_cinematic_04.jpg',
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.fineartGuqin',
-    defaultLabel: '飛瀑撫琴',
+    id: 'tk-guan-yu',
+    url: THREE_KINGDOMS_AVATARS.guanYu,
+    category: 'male',
+    labelKey: 'profile.avatarPresets.tkGuanYu',
+    defaultLabel: '關羽',
+    subtitleKey: 'profile.avatarPresetMeta.tkGuanYu.subtitle',
+    defaultSubtitle: '威震武聖',
+    taglineKey: 'profile.avatarPresetMeta.tkGuanYu.tagline',
+    defaultTagline: '勢如破竹・堂堂正正壓境',
   },
   {
-    id: 'fineart-astronomer',
-    url: '/assets/avatars/fineart_cinematic_06.jpg',
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.fineartAstronomer',
-    defaultLabel: '觀星儀師',
+    id: 'tk-zhou-yu',
+    url: THREE_KINGDOMS_AVATARS.zhouYu,
+    category: 'male',
+    labelKey: 'profile.avatarPresets.tkZhouYu',
+    defaultLabel: '周瑜',
+    subtitleKey: 'profile.avatarPresetMeta.tkZhouYu.subtitle',
+    defaultSubtitle: '赤壁都督',
+    taglineKey: 'profile.avatarPresetMeta.tkZhouYu.tagline',
+    defaultTagline: '優雅奇襲・烈焰攻勢破局',
   },
   {
-    id: 'fineart-shrine',
-    url: '/assets/avatars/fineart_cinematic_11.jpg',
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.fineartShrine',
-    defaultLabel: '月下紙傘',
+    id: 'tk-cao-cao',
+    url: THREE_KINGDOMS_AVATARS.caoCao,
+    category: 'male',
+    labelKey: 'profile.avatarPresets.tkCaoCao',
+    defaultLabel: '曹操',
+    subtitleKey: 'profile.avatarPresetMeta.tkCaoCao.subtitle',
+    defaultSubtitle: '亂世梟雄',
+    taglineKey: 'profile.avatarPresetMeta.tkCaoCao.tagline',
+    defaultTagline: '霸氣主導・步步進逼奪先',
+  },
+  // 5 Female Figures
+  {
+    id: 'tk-diao-chan',
+    url: THREE_KINGDOMS_AVATARS.diaoChan,
+    category: 'female',
+    labelKey: 'profile.avatarPresets.tkDiaoChan',
+    defaultLabel: '貂蟬',
+    subtitleKey: 'profile.avatarPresetMeta.tkDiaoChan.subtitle',
+    defaultSubtitle: '閉月奇謀',
+    taglineKey: 'profile.avatarPresetMeta.tkDiaoChan.tagline',
+    defaultTagline: '柔中帶剛・巧設陷阱逆轉',
   },
   {
-    id: 'fineart-samurai',
-    url: '/assets/avatars/fineart_cinematic_16.jpg',
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.fineartSamurai',
-    defaultLabel: '紅椿武士',
+    id: 'tk-da-qiao',
+    url: THREE_KINGDOMS_AVATARS.daQiao,
+    category: 'female',
+    labelKey: 'profile.avatarPresets.tkDaQiao',
+    defaultLabel: '大喬',
+    subtitleKey: 'profile.avatarPresetMeta.tkDaQiao.subtitle',
+    defaultSubtitle: '江東靜姝',
+    taglineKey: 'profile.avatarPresetMeta.tkDaQiao.tagline',
+    defaultTagline: '沉靜從容・以柔克剛守勢',
   },
   {
-    id: 'anime-strategist',
-    url: GENERATED_BOT_AVATARS.animeStrategist,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeStrategist',
-    defaultLabel: '銀髮策士',
+    id: 'tk-xiao-qiao',
+    url: THREE_KINGDOMS_AVATARS.xiaoQiao,
+    category: 'female',
+    labelKey: 'profile.avatarPresets.tkXiaoQiao',
+    defaultLabel: '小喬',
+    subtitleKey: 'profile.avatarPresetMeta.tkXiaoQiao.subtitle',
+    defaultSubtitle: '靈動芳華',
+    taglineKey: 'profile.avatarPresetMeta.tkXiaoQiao.tagline',
+    defaultTagline: '輕快靈巧・妙手出奇制勝',
   },
   {
-    id: 'anime-cyber-girl',
-    url: GENERATED_BOT_AVATARS.animeCyberGirl,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeCyberGirl',
-    defaultLabel: '雨夜霓虹',
+    id: 'tk-zhen-ji',
+    url: THREE_KINGDOMS_AVATARS.zhenJi,
+    category: 'female',
+    labelKey: 'profile.avatarPresets.tkZhenJi',
+    defaultLabel: '甄姬',
+    subtitleKey: 'profile.avatarPresetMeta.tkZhenJi.subtitle',
+    defaultSubtitle: '洛神冰韻',
+    taglineKey: 'profile.avatarPresetMeta.tkZhenJi.tagline',
+    defaultTagline: '冷峻精準・滴水不漏控場',
   },
   {
-    id: 'anime-sakura',
-    url: GENERATED_BOT_AVATARS.animeSakuraGirl,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeSakura',
-    defaultLabel: '櫻吹雪',
-  },
-  {
-    id: 'anime-samurai',
-    url: GENERATED_BOT_AVATARS.animeSamurai,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeSamurai',
-    defaultLabel: '楓影棋士',
-  },
-  {
-    id: 'anime-kitsune',
-    url: GENERATED_BOT_AVATARS.animeKitsune,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeKitsune',
-    defaultLabel: '白狐巫女',
-  },
-  {
-    id: 'anime-dragon-mage',
-    url: GENERATED_BOT_AVATARS.animeDragonMage,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeDragonMage',
-    defaultLabel: '星辰策師',
-  },
-  {
-    id: 'anime-catgirl',
-    url: GENERATED_BOT_AVATARS.animeCatgirl,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeCatgirl',
-    defaultLabel: '黑貓夜燈',
-  },
-  {
-    id: 'anime-scholar',
-    url: GENERATED_BOT_AVATARS.animeScholar,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeScholar',
-    defaultLabel: '茗茶少年',
-  },
-  {
-    id: 'anime-hero',
-    url: GENERATED_BOT_AVATARS.animeHero,
-    category: 'anime',
-    labelKey: 'profile.avatarPresets.animeHero',
-    defaultLabel: '星夜棋手',
-  },
-
-  // Photorealistic Portraits, Wildlife, World Landscapes & Atmospheric Still Life
-  {
-    id: 'photo-chess-table',
-    url: '/assets/avatars/urban_stilllife_03.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoChessTable',
-    defaultLabel: '胡桃木棋盤',
-  },
-  {
-    id: 'photo-gongfu-tea',
-    url: '/assets/avatars/urban_stilllife_04.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoGongfuTea',
-    defaultLabel: '青瓷茗茶',
-  },
-  {
-    id: 'photo-inkstone',
-    url: '/assets/avatars/urban_stilllife_16.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoInkstone',
-    defaultLabel: '文房墨韻',
-  },
-  {
-    id: 'photo-fuji-maple',
-    url: '/assets/avatars/landscapes_world_08.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoFujiMaple',
-    defaultLabel: '楓映富士',
-  },
-  {
-    id: 'photo-kyoto-shrine',
-    url: '/assets/avatars/landscapes_world_02.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoKyotoShrine',
-    defaultLabel: '古社燈影',
-  },
-  {
-    id: 'photo-guilin-mist',
-    url: '/assets/avatars/landscapes_world_07.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoGuilinMist',
-    defaultLabel: '灕江煙嵐',
-  },
-  {
-    id: 'photo-koi-pond',
-    url: '/assets/avatars/pets_wildlife_06.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoKoiPond',
-    defaultLabel: '墨池錦鯉',
-  },
-  {
-    id: 'photo-british-cat',
-    url: '/assets/avatars/pets_wildlife_01.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoBritishCat',
-    defaultLabel: '窗畔英短',
-  },
-  {
-    id: 'photo-red-fox',
-    url: '/assets/avatars/pets_wildlife_04.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoRedFox',
-    defaultLabel: '雪原赤狐',
-  },
-  {
-    id: 'photo-golden-retriever',
-    url: '/assets/avatars/pets_wildlife_02.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoGoldenRetriever',
-    defaultLabel: '秋葉金毛',
-  },
-  {
-    id: 'photo-tokyo-rain',
-    url: '/assets/avatars/urban_stilllife_01.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoTokyoRain',
-    defaultLabel: '雨夜霓街',
-  },
-  {
-    id: 'photo-tea-elder',
-    url: '/assets/avatars/portraits_asia_05.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoTeaElder',
-    defaultLabel: '茶館棋翁',
-  },
-  {
-    id: 'photo-sunlit-portrait',
-    url: '/assets/avatars/portraits_asia_01.jpg',
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.photoSunlitPortrait',
-    defaultLabel: '暖陽微笑',
-  },
-  {
-    id: 'classic-aurora',
-    url: GENERATED_BOT_AVATARS.scenicAurora,
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.classicAurora',
-    defaultLabel: '極光峽灣',
-  },
-  {
-    id: 'classic-autumn-maple',
-    url: GENERATED_BOT_AVATARS.scenicAutumnMaple,
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.classicAutumnMaple',
-    defaultLabel: '秋楓朱橋',
-  },
-  {
-    id: 'classic-ocean-cliff',
-    url: GENERATED_BOT_AVATARS.scenicOceanCliff,
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.classicOceanCliff',
-    defaultLabel: '愛琴海色',
-  },
-  {
-    id: 'classic-ragdoll-cat',
-    url: GENERATED_BOT_AVATARS.petRagdollCat,
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.classicRagdollCat',
-    defaultLabel: '窗畔布偶貓',
-  },
-  {
-    id: 'classic-lake',
-    url: GENERATED_BOT_AVATARS.scenicLake,
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.classicLake',
-    defaultLabel: '湖光山色',
-  },
-  {
-    id: 'classic-pagoda',
-    url: GENERATED_BOT_AVATARS.archPagoda,
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.classicPagoda',
-    defaultLabel: '古閣斜陽',
-  },
-  {
-    id: 'classic-master',
-    url: GENERATED_BOT_AVATARS.portraitLin,
-    category: 'classic',
-    labelKey: 'profile.avatarPresets.classicMaster',
-    defaultLabel: '書齋國手',
+    id: 'tk-huang-yueying',
+    url: THREE_KINGDOMS_AVATARS.huangYueying,
+    category: 'female',
+    labelKey: 'profile.avatarPresets.tkHuangYueying',
+    defaultLabel: '黃月英',
+    subtitleKey: 'profile.avatarPresetMeta.tkHuangYueying.subtitle',
+    defaultSubtitle: '奇巧才女',
+    taglineKey: 'profile.avatarPresetMeta.tkHuangYueying.tagline',
+    defaultTagline: '機巧佈局・出其不意巧勝',
   },
 ];
 
@@ -401,10 +309,16 @@ function hashString(input: string): number {
 }
 
 /**
- * Deterministic 1-to-1 unique avatar assignment for every bot in the 580+ global roster.
- * Because BOT_AVATAR_POOL (636 unique images) exceeds BOT_POOL length, no two bots ever share an avatar.
+ * Deterministic avatar assignment for the 580+ global roster:
+ * - ~6% of bots naturally wear one of the default Three Kingdoms preset avatars (just like real players who pick defaults).
+ * - All other bots keep their unique custom high-res / fine-art avatars from BOT_AVATAR_POOL.
  */
 export function resolveBotAvatar(seedId: string, index?: number): string {
+  const presetRoll = hashString(`${seedId}::tk-default-preset`) % 13;
+  if (presetRoll === 0) {
+    const pickIdx = hashString(`${seedId}::tk-pick`) % THREE_KINGDOMS_PRESET_URLS.length;
+    return THREE_KINGDOMS_PRESET_URLS[pickIdx];
+  }
   const idx =
     typeof index === 'number'
       ? index % BOT_AVATAR_POOL.length

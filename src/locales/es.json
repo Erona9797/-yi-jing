@@ -329,7 +329,10 @@
     "privacy": "Política de privacidad",
     "terms": "Términos de servicio",
     "deleteAccount": "Eliminar cuenta",
-    "cultivation": "Pabellón de Cultivo"
+    "cultivation": "Pabellón de Cultivo",
+    "player-profile": "Perfil del jugador",
+    "game-replay": "Repetición",
+    "profile-tags": "Profile Tags"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "Este nombre ya está en uso",
     "nicknameSaveErr": "No se pudo verificar el apodo en este momento. Inténtalo de nuevo.",
     "lost": "Perdidas {{count}}",
-    "avatarGalleryTitle": "Galería de avatares",
-    "avatarGalleryHint": "Elige un avatar anime o clásico abajo, o sube tu propia foto",
+    "avatarGalleryTitle": "Retratos de Estilo",
+    "avatarGalleryHint": "Elige un arquetipo que refleje tu estilo de juego o sube tu propia foto",
     "avatarTabAnime": "Estilo anime",
     "avatarTabClassic": "Clásicos y mascotas",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "Pagoda al ocaso",
       "classicCat": "Gato tricolor",
       "classicFox": "Zorro con bufanda",
-      "classicMaster": "Gran maestro"
+      "classicMaster": "Gran maestro",
+      "tkZhugeLiang": "El Estratega",
+      "tkZhaoYun": "La Vanguardia de Plata",
+      "tkGuanYu": "El Guardián de Hierro",
+      "tkDiaoChan": "La Estratega Velada",
+      "tkXiaoQiao": "La Musa Veloz",
+      "tkZhouYu": "El Táctico de Fuego",
+      "tkCaoCao": "El Gran Soberano",
+      "tkDaQiao": "La Noble Serena",
+      "tkZhenJi": "La Emperatriz Lunar",
+      "tkHuangYueying": "La Sabia Ingeniosa"
     },
     "crossGameHonors": "Honores multijuego",
     "perGameHonors": "Medallas por juego",
     "nicknameRequired": "Introduce un nombre.",
-    "nicknameUniqueRule": "Los nombres son únicos en la plataforma; al cambiar de nombre o eliminar tu cuenta, el anterior queda disponible."
+    "nicknameUniqueRule": "Los nombres son únicos en la plataforma; al cambiar de nombre o eliminar tu cuenta, el anterior queda disponible.",
+    "avatarTabAll": "Todos",
+    "avatarTabMale": "Estrategas",
+    "avatarTabFemale": "Heroínas",
+    "tagsTitle": "Profile Tags",
+    "addTagBtn": "Add Tags",
+    "tagsEmptyHint": "Tap \"Add Tags\" to pick tags showcasing your playstyle and personality",
+    "avatarSelectedBadge": "Elegido",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "Zhuge Liang",
+        "tagline": "Cálculo profundo, control total"
+      },
+      "tkZhaoYun": {
+        "subtitle": "Zhao Yun",
+        "tagline": "Ataque audaz, defensa impecable"
+      },
+      "tkGuanYu": {
+        "subtitle": "Guan Yu",
+        "tagline": "Fuerza noble, presión decisiva"
+      },
+      "tkZhouYu": {
+        "subtitle": "Zhou Yu",
+        "tagline": "Gambito elegante, ataque ardiente"
+      },
+      "tkCaoCao": {
+        "subtitle": "Cao Cao",
+        "tagline": "Ambición firme, iniciativa implacable"
+      },
+      "tkDiaoChan": {
+        "subtitle": "Diao Chan",
+        "tagline": "Trampas sutiles, giros magistrales"
+      },
+      "tkDaQiao": {
+        "subtitle": "Da Qiao",
+        "tagline": "Calma absoluta, defensa inquebrantable"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "Xiao Qiao",
+        "tagline": "Ritmo ágil, táctica chispeante"
+      },
+      "tkZhenJi": {
+        "subtitle": "Lady Zhen",
+        "tagline": "Precisión fría, dominio sereno"
+      },
+      "tkHuangYueying": {
+        "subtitle": "Huang Yueying",
+        "tagline": "Aperturas astutas, jugadas creativas"
+      }
+    }
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -1292,7 +1354,14 @@
     "generalStep1": "Abre el menú del navegador (⋮ o ⋯) o el icono de instalación",
     "generalStep2": "Selecciona \"Instalar aplicación\" o \"Añadir a pantalla de inicio\" para terminar",
     "gotIt": "Entendido",
-    "offlineNotice": "Sin conexión en este momento"
+    "offlineNotice": "Sin conexión en este momento",
+    "cardTitleDesktop": "Instalar en el escritorio",
+    "cardDescDesktopDirect": "Crea un acceso directo en tu computadora para jugar al instante",
+    "cardDescDesktopManual": "Instala la aplicación en el escritorio de tu computadora",
+    "guideTitleDesktop": "Instalar en tu computadora",
+    "guideSubtitleDesktop": "Pasos en navegador de escritorio (Chrome / Edge / Safari)",
+    "desktopStep1": "Chrome / Edge: haz clic en el icono de instalar a la derecha de la barra de direcciones, o abre el menú (⋮ / ⋯) → Aplicaciones / Guardar y compartir → Instalar.",
+    "desktopStep2": "macOS Safari: haz clic en Archivo en la barra superior → Añadir al Dock."
   },
   "interactiveTutorial": {
     "tabInteractive": "Tutorial Interactivo",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "Salvo los logros globales, cada medalla se calcula por juego y todas tus partidas quedan guardadas para repasarlas.",
       "reopenHint": "Puedes volver a abrir esta guía cuando quieras en Ajustes, donde también ajustas el sonido y el volumen."
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · Repetición",
+    "headerSub": "Repetición de partida grabada",
+    "badge": "Repetición",
+    "backToProfile": "Volver al perfil",
+    "stepProgress": "Jugada {{current}} / {{total}}",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "replayAgain": "Repetir",
+    "speedLabel": "Velocidad",
+    "startPosition": "Posición inicial",
+    "scrubEnd": "Final"
+  },
+  "profileTags": {
+    "pageTitle": "Choose Profile Tags",
+    "selectedCount": "{{count}} / {{max}} selected",
+    "saveButton": "Save Tags",
+    "myTagsTitle": "Displayed Profile Tags",
+    "clearAll": "Clear All",
+    "emptySelectedHint": "Pick tags below so other players can recognize your playstyle and personality (up to 6).",
+    "maxReachedHint": "You can select up to {{max}} tags. Remove one before adding another.",
+    "searchPlaceholder": "Search tags (e.g. Aggressive, Night Owl, Tea, Go...)",
+    "categoryAll": "All Tags",
+    "noMatches": "No matching tags found. Try another keyword."
   }
 }

@@ -488,6 +488,43 @@ async function startServer() {
     res.status(200).json({ ok: true });
   });
 
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    const candidates = [
+      path.resolve(__dirname, 'dist', 'robots.txt'),
+      path.resolve(__dirname, 'public', 'robots.txt'),
+    ];
+    const filePath = candidates.find((p) => fs.existsSync(p));
+    res.type('text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    if (filePath) {
+      res.sendFile(filePath);
+      return;
+    }
+    res.send('User-agent: *\nAllow: /\n\nSitemap: https://service-821367776124.ai.studio/sitemap.xml\n');
+  });
+
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    const candidates = [
+      path.resolve(__dirname, 'dist', 'sitemap.xml'),
+      path.resolve(__dirname, 'public', 'sitemap.xml'),
+    ];
+    const filePath = candidates.find((p) => fs.existsSync(p));
+    res.type('application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    if (filePath) {
+      res.sendFile(filePath);
+      return;
+    }
+    res.send(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        '  <url><loc>https://service-821367776124.ai.studio/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n' +
+        '  <url><loc>https://service-821367776124.ai.studio/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>\n' +
+        '  <url><loc>https://service-821367776124.ai.studio/terms</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>\n' +
+        '</urlset>\n'
+    );
+  });
+
   let activeViteServer: { close: () => Promise<void> } | null = null;
 
   if (!IS_PROD) {

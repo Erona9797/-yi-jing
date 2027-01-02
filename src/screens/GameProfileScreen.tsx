@@ -25,12 +25,16 @@ interface GameProfileHeaderProps {
   gameType: GameType;
   onBack: () => void;
   onStartMatch: () => void;
+  isVisitor?: boolean;
+  ownerName?: string;
 }
 
 export function GameProfileHeader({
   gameType,
   onBack,
   onStartMatch,
+  isVisitor = false,
+  ownerName,
 }: GameProfileHeaderProps) {
   const { t } = useTranslation();
   const gameName = t(`games.${gameType}.name`, { defaultValue: GAME_META[gameType].name });
@@ -59,21 +63,25 @@ export function GameProfileHeader({
             {t('gameProfile.headerTitle', { name: gameName })}
           </h1>
           <span className="font-label text-[11.5px] sm:text-label-md text-[#855C22] tracking-[0.03em] truncate mt-0.5">
-            {t('gameProfile.headerSub')}
+            {isVisitor && ownerName
+              ? `${ownerName} · ${t('gameProfile.headerSub')}`
+              : t('gameProfile.headerSub')}
           </span>
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onStartMatch}
-        className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full btn-imperial-gold font-label text-label-md font-bold cursor-pointer shrink-0 whitespace-nowrap"
-      >
-        <span className="material-symbols-outlined material-symbols-filled text-[17px]">
-          play_arrow
-        </span>
-        <span>{t('gameProfile.playShort')}</span>
-      </button>
+      {!isVisitor && (
+        <button
+          type="button"
+          onClick={onStartMatch}
+          className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full btn-imperial-gold font-label text-label-md font-bold cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <span className="material-symbols-outlined material-symbols-filled text-[17px]">
+            play_arrow
+          </span>
+          <span>{t('gameProfile.playShort')}</span>
+        </button>
+      )}
     </header>
   );
 }
@@ -89,6 +97,7 @@ interface GameProfileScreenProps {
   onStartMatch: () => void;
   onOpenReview: (record: MatchRecord) => void;
   onInspectOpponent?: (opponentName: string, opponentUid?: string) => void;
+  isVisitor?: boolean;
 }
 
 export function GameProfileScreen({
@@ -102,6 +111,7 @@ export function GameProfileScreen({
   onStartMatch,
   onOpenReview,
   onInspectOpponent,
+  isVisitor = false,
 }: GameProfileScreenProps) {
   const { t, i18n } = useTranslation();
   const [badgeCategory, setBadgeCategory] = useState<'all' | BadgeCategory>('all');
@@ -504,14 +514,16 @@ export function GameProfileScreen({
               {t('gameProfile.recordsTitle', { name: gameShortName })}
             </h3>
           </div>
-          <button
-            type="button"
-            onClick={onStartMatch}
-            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface border border-line text-ink font-label text-label-md hover:bg-primary-soft cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>{t('gameProfile.playAgain')}</span>
-            <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-          </button>
+          {!isVisitor && (
+            <button
+              type="button"
+              onClick={onStartMatch}
+              className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface border border-line text-ink font-label text-label-md hover:bg-primary-soft cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>{t('gameProfile.playAgain')}</span>
+              <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+            </button>
+          )}
         </div>
 
         {gameRecords.length === 0 ? (

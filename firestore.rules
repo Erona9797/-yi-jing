@@ -259,6 +259,7 @@ service cloud.firestore {
           'preferredGame',
           'nationality',
           'bio',
+          'tags',
           'gameRanks',
           'allowFriendRequests',
           'allowMessagesFrom',
@@ -278,6 +279,7 @@ service cloud.firestore {
         && (!('goldBadges' in data) || (data.goldBadges is number && data.goldBadges >= 0 && data.goldBadges <= 64))
         && (!('silverBadges' in data) || (data.silverBadges is number && data.silverBadges >= 0 && data.silverBadges <= 64))
         && (!('bronzeBadges' in data) || (data.bronzeBadges is number && data.bronzeBadges >= 0 && data.bronzeBadges <= 64))
+        && (!('tags' in data) || (data.tags is list && data.tags.size() <= 8))
         && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 350000))
         && (!('preferredGame' in data) || (data.preferredGame is string && data.preferredGame.size() <= 40))
         && (!('nationality' in data) || (data.nationality is string && data.nationality.size() <= 40))

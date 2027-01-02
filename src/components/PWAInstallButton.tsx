@@ -12,11 +12,11 @@ import { AnimatedModal, TOAST_BOTTOM_MOTION } from './AnimatedOverlay';
  */
 export function PWAInstallCard() {
   const { t } = useTranslation();
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isDesktop, install } = usePWAInstall();
   const [guideOpen, setGuideOpen] = useState(false);
   const [installing, setInstalling] = useState(false);
 
-  if (isInstalled) {
+  if (isInstalled || (!isInstallable && !isIOS)) {
     return null;
   }
 
@@ -33,25 +33,38 @@ export function PWAInstallCard() {
     setGuideOpen(true);
   };
 
+  const cardTitle = isDesktop ? t('pwa.cardTitleDesktop') : t('pwa.cardTitle');
+  const cardDesc = isDesktop
+    ? isInstallable
+      ? t('pwa.cardDescDesktopDirect')
+      : t('pwa.cardDescDesktopManual')
+    : isInstallable
+      ? t('pwa.cardDescDirect')
+      : isIOS
+        ? t('pwa.cardDescIOS')
+        : t('pwa.cardDescManual');
+  const guideTitle = isDesktop ? t('pwa.guideTitleDesktop') : t('pwa.guideTitle');
+  const guideSubtitle = isDesktop
+    ? t('pwa.guideSubtitleDesktop')
+    : isIOS
+      ? t('pwa.guideSubtitleIOS')
+      : t('pwa.guideSubtitleGeneral');
+
   return (
     <>
-      <section aria-label={t('pwa.cardTitle')} className="imperial-card rounded-2xl p-4 flex items-center justify-between gap-3">
+      <section aria-label={cardTitle} className="imperial-card rounded-2xl p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="w-10 h-10 rounded-xl bg-[#0B132B] border border-[#D8B467]/50 text-[#F4D58D] inline-flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[20px]">
-              {isIOS ? 'ios_share' : 'install_mobile'}
+              {isDesktop ? 'install_desktop' : isIOS ? 'ios_share' : 'install_mobile'}
             </span>
           </span>
           <div className="flex flex-col gap-0.5 min-w-0">
             <span className="font-title text-title-md text-ink truncate">
-              {t('pwa.cardTitle')}
+              {cardTitle}
             </span>
             <span className="font-body text-[12px] text-ink-2 leading-snug">
-              {isInstallable
-                ? t('pwa.cardDescDirect')
-                : isIOS
-                ? t('pwa.cardDescIOS')
-                : t('pwa.cardDescManual')}
+              {cardDesc}
             </span>
           </div>
         </div>
@@ -63,7 +76,7 @@ export function PWAInstallCard() {
           className="min-h-[40px] px-3.5 py-2 rounded-xl btn-imperial-gold font-label text-label-sm font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-60"
         >
           <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
-            {isInstallable ? 'download' : 'add_to_home_screen'}
+            {isInstallable ? 'download' : isDesktop ? 'desktop_windows' : 'add_to_home_screen'}
           </span>
           <span>{isInstallable ? t('pwa.installBtn') : t('pwa.guideBtn')}</span>
         </button>
@@ -73,7 +86,7 @@ export function PWAInstallCard() {
         open={guideOpen}
         onBackdropClick={() => setGuideOpen(false)}
         role="dialog"
-        ariaLabel={t('pwa.guideTitle')}
+        ariaLabel={guideTitle}
         backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
         cardClassName="w-full max-w-sm rounded-2xl imperial-card bg-surface border border-line px-5 pt-5 pb-7 shadow-2xl flex flex-col gap-4 max-h-[86dvh] overflow-y-auto overscroll-contain"
       >
@@ -82,14 +95,14 @@ export function PWAInstallCard() {
                 <img
                   src="/pwa-192x192.png?v=3"
                   alt="弈境"
-                  className="w-10 h-10 rounded-[10px] shrink-0"
+                  className="w-10 h-10 object-contain shrink-0"
                 />
                 <div className="flex flex-col min-w-0">
                   <h3 className="font-headline text-title-md text-ink truncate">
-                    {t('pwa.guideTitle')}
+                    {guideTitle}
                   </h3>
                   <span className="font-label text-[11px] text-ink-2 truncate">
-                    {isIOS ? t('pwa.guideSubtitleIOS') : t('pwa.guideSubtitleGeneral')}
+                    {guideSubtitle}
                   </span>
                 </div>
               </div>
@@ -103,7 +116,22 @@ export function PWAInstallCard() {
               </button>
             </div>
 
-            {isIOS ? (
+            {isDesktop ? (
+              <ol className="flex flex-col gap-2.5 text-body-sm text-ink">
+                <li className="flex items-start gap-2.5 rounded-xl bg-background/80 border border-line/75 px-3 py-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#0B132B] text-[#F4D58D] font-label text-[12px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
+                    1
+                  </span>
+                  <span className="leading-relaxed">{t('pwa.desktopStep1')}</span>
+                </li>
+                <li className="flex items-start gap-2.5 rounded-xl bg-background/80 border border-line/75 px-3 py-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#0B132B] text-[#F4D58D] font-label text-[12px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
+                    2
+                  </span>
+                  <span className="leading-relaxed">{t('pwa.desktopStep2')}</span>
+                </li>
+              </ol>
+            ) : isIOS ? (
               <ol className="flex flex-col gap-2.5 text-body-sm text-ink">
                 <li className="flex items-start gap-2.5 rounded-xl bg-background/80 border border-line/75 px-3 py-2.5">
                   <span className="w-6 h-6 rounded-full bg-[#0B132B] text-[#F4D58D] font-label text-[12px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">

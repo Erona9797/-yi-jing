@@ -329,7 +329,10 @@
     "privacy": "Политика конфиденциальности",
     "terms": "Условия использования",
     "deleteAccount": "Удалить аккаунт",
-    "cultivation": "Павильон Закалки"
+    "cultivation": "Павильон Закалки",
+    "player-profile": "Профиль игрока",
+    "game-replay": "Повтор партии",
+    "profile-tags": "Profile Tags"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "Это имя уже используется",
     "nicknameSaveErr": "Не удалось проверить никнейм. Пожалуйста, попробуйте позже.",
     "lost": "Утрач. {{count}}",
-    "avatarGalleryTitle": "Галерея аватаров",
-    "avatarGalleryHint": "Выберите аниме- или классический аватар ниже либо загрузите своё фото",
+    "avatarGalleryTitle": "Портреты стилей игры",
+    "avatarGalleryHint": "Выберите образ под свой стиль игры или загрузите собственное фото",
     "avatarTabAnime": "Аниме",
     "avatarTabClassic": "Классика и питомцы",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "Пагода на закате",
       "classicCat": "Котёнок в чашке",
       "classicFox": "Лисица в шарфе",
-      "classicMaster": "Гроссмейстер"
+      "classicMaster": "Гроссмейстер",
+      "tkZhugeLiang": "Великий стратег",
+      "tkZhaoYun": "Серебряный авангард",
+      "tkGuanYu": "Железный страж",
+      "tkDiaoChan": "Бархатный стратег",
+      "tkXiaoQiao": "Стремительная муза",
+      "tkZhouYu": "Пламенный тактик",
+      "tkCaoCao": "Великий владыка",
+      "tkDaQiao": "Безмятежная леди",
+      "tkZhenJi": "Лунная императрица",
+      "tkHuangYueying": "Изобретательный мудрец"
     },
     "crossGameHonors": "Межигровые награды",
     "perGameHonors": "Медали по каждой игре",
     "nicknameRequired": "Введите имя.",
-    "nicknameUniqueRule": "Имена уникальны на всей платформе; при смене имени или удалении аккаунта прежнее имя освобождается."
+    "nicknameUniqueRule": "Имена уникальны на всей платформе; при смене имени или удалении аккаунта прежнее имя освобождается.",
+    "avatarTabAll": "Все",
+    "avatarTabMale": "Стратеги",
+    "avatarTabFemale": "Героини",
+    "tagsTitle": "Profile Tags",
+    "addTagBtn": "Add Tags",
+    "tagsEmptyHint": "Tap \"Add Tags\" to pick tags showcasing your playstyle and personality",
+    "avatarSelectedBadge": "Выбран",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "Чжугэ Лян",
+        "tagline": "Глубокий расчёт, полный контроль"
+      },
+      "tkZhaoYun": {
+        "subtitle": "Чжао Юнь",
+        "tagline": "Смелый натиск, безупречная защита"
+      },
+      "tkGuanYu": {
+        "subtitle": "Гуань Юй",
+        "tagline": "Благородная мощь, решительный напор"
+      },
+      "tkZhouYu": {
+        "subtitle": "Чжоу Юй",
+        "tagline": "Изящные гамбиты, яркие атаки"
+      },
+      "tkCaoCao": {
+        "subtitle": "Цао Цао",
+        "tagline": "Смелые замыслы, постоянная инициатива"
+      },
+      "tkDiaoChan": {
+        "subtitle": "Дяочань",
+        "tagline": "Тонкие ловушки, изящный перелом"
+      },
+      "tkDaQiao": {
+        "subtitle": "Да Цяо",
+        "tagline": "Спокойная выдержка, стойкая оборона"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "Сяо Цяо",
+        "tagline": "Живой темп, искромётная тактика"
+      },
+      "tkZhenJi": {
+        "subtitle": "Леди Чжэнь",
+        "tagline": "Холодная точность, уверенный контроль"
+      },
+      "tkHuangYueying": {
+        "subtitle": "Хуан Юэин",
+        "tagline": "Хитрые дебюты, нестандартные ходы"
+      }
+    }
   },
   "auth": {
     "loginTitle": "Вход в аккаунт",
@@ -1292,7 +1354,14 @@
     "generalStep1": "Откройте меню браузера (⋮ или ⋯) или значок установки в адресной строке",
     "generalStep2": "Выберите «Установить приложение» или «На экран Домой» для завершения",
     "gotIt": "Понятно",
-    "offlineNotice": "Нет подключения к сети"
+    "offlineNotice": "Нет подключения к сети",
+    "cardTitleDesktop": "Установить на рабочий стол",
+    "cardDescDesktopDirect": "Создайте ярлык на компьютере для быстрого запуска партий",
+    "cardDescDesktopManual": "Установите приложение на рабочий стол компьютера",
+    "guideTitleDesktop": "Установка на компьютер",
+    "guideSubtitleDesktop": "Инструкция для браузеров ПК (Chrome / Edge / Safari)",
+    "desktopStep1": "Chrome / Edge: нажмите значок установки справа в адресной строке или откройте меню (⋮ / ⋯) → Приложения / Сохранить и поделиться → Установить.",
+    "desktopStep2": "macOS Safari: выберите Файл в верхней строке меню → Добавить в Dock."
   },
   "interactiveTutorial": {
     "tabInteractive": "Интерактивный урок",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "Кроме универсальных званий, медали учитываются отдельно по каждой игре, а все партии сохраняются для разбора.",
       "reopenHint": "Этот гид всегда можно открыть снова в Настройках — там же регулируются звук и громкость."
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · Повтор партии",
+    "headerSub": "Запись трансляции партии",
+    "badge": "Повтор партии",
+    "backToProfile": "Назад к профилю",
+    "stepProgress": "Ход {{current}} / {{total}}",
+    "play": "Воспроизвести",
+    "pause": "Пауза",
+    "replayAgain": "Повторить",
+    "speedLabel": "Скорость",
+    "startPosition": "Начальная позиция",
+    "scrubEnd": "Финал"
+  },
+  "profileTags": {
+    "pageTitle": "Choose Profile Tags",
+    "selectedCount": "{{count}} / {{max}} selected",
+    "saveButton": "Save Tags",
+    "myTagsTitle": "Displayed Profile Tags",
+    "clearAll": "Clear All",
+    "emptySelectedHint": "Pick tags below so other players can recognize your playstyle and personality (up to 6).",
+    "maxReachedHint": "You can select up to {{max}} tags. Remove one before adding another.",
+    "searchPlaceholder": "Search tags (e.g. Aggressive, Night Owl, Tea, Go...)",
+    "categoryAll": "All Tags",
+    "noMatches": "No matching tags found. Try another keyword."
   }
 }

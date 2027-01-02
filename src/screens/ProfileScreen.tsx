@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GAME_META, GAME_ORDER } from '../data/initialData';
+import { getLocalizedProfileTagLabel, sanitizeProfileTags } from '../data/profileTags';
 import {
   getLocalizedProfileHonorTitle,
   getLocalizedRankTitle,
@@ -36,6 +37,9 @@ interface ProfileScreenProps {
   onOpenGameProfile: (gameType: GameType) => void;
   onOpenReview: (record: MatchRecord) => void;
   onInspectOpponent?: (opponentName: string, opponentUid?: string) => void;
+  showOnlineStatus?: boolean;
+  isOnline?: boolean;
+  visitorActionSlot?: ReactNode;
 }
 
 export function ProfileScreen({
@@ -47,6 +51,9 @@ export function ProfileScreen({
   onOpenGameProfile,
   onOpenReview,
   onInspectOpponent,
+  showOnlineStatus = false,
+  isOnline = false,
+  visitorActionSlot,
 }: ProfileScreenProps) {
   const { t, i18n } = useTranslation();
   const mostPlayedGame =
@@ -119,28 +126,78 @@ export function ProfileScreen({
           className="pointer-events-none absolute bottom-2 right-2 w-3.5 h-3.5 border-b border-r border-[#E9C479]/70 rounded-br-sm"
         />
 
-        <div className="relative z-10 flex items-center gap-3.5 min-w-0">
-          <div className="shrink-0 p-[2.5px] rounded-full bg-gradient-to-br from-[#F3D180] via-[#C18931] to-[#6E4916] shadow-md">
-            <ResilientImage
-              src={profile.avatarUrl}
-              alt={profile.name}
-              className="w-15 h-15 sm:w-16 sm:h-16 rounded-full object-cover border border-[#FFF4D6]/60"
-            />
-          </div>
-          <div className="flex flex-col gap-0.5 min-w-0">
-            <h2 className="font-headline text-headline-md sm:text-headline-lg text-[#FFF9E8] truncate leading-tight">
-              {profile.name}
-            </h2>
-            <p className="font-body text-body-sm sm:text-body-md text-[#E3CFAF] truncate">
-              {t('common.brandDefault')} · {getLocalizedProfileHonorTitle(t, profile.rankTitle)}
-              {nationalityLabel ? ` · ${nationalityLabel}` : ''}
-            </p>
-            {profile.bio && (
-              <p className="font-body text-[13px] text-[#CDB792] leading-snug line-clamp-2 pt-0.5">
-                {profile.bio}
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-4 md:gap-6 min-w-0">
+          {/* Left: Avatar + Name + Rank & Nationality */}
+          <div className="flex items-center gap-3.5 min-w-0 md:shrink-0 md:max-w-[44%]">
+            <div className="relative shrink-0">
+              <div className="p-[2.5px] rounded-full bg-gradient-to-br from-[#F3D180] via-[#C18931] to-[#6E4916] shadow-md">
+                <ResilientImage
+                  src={profile.avatarUrl}
+                  alt={profile.name}
+                  className="w-15 h-15 sm:w-16 sm:h-16 rounded-full object-cover border border-[#FFF4D6]/60"
+                />
+              </div>
+              {showOnlineStatus && (
+                <span
+                  title={isOnline ? t('social.online') : t('social.offline')}
+                  className={`absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full ring-2 ring-[#1A120A] ${
+                    isOnline ? 'bg-emerald-400' : 'bg-[#8E7B62]'
+                  }`}
+                />
+              )}
+            </div>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="font-headline text-headline-md sm:text-headline-lg text-[#FFF9E8] truncate leading-tight">
+                  {profile.name}
+                </h2>
+                {showOnlineStatus && (
+                  <span
+                    className={`px-2 py-0.5 rounded text-[11px] font-label font-semibold shrink-0 ${
+                      isOnline
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                        : 'bg-white/10 text-[#C9B391]'
+                    }`}
+                  >
+                    {isOnline ? t('social.online') : t('social.offline')}
+                  </span>
+                )}
+              </div>
+              <p className="font-body text-body-sm sm:text-body-md text-[#E3CFAF] truncate">
+                {t('common.brandDefault')} · {getLocalizedProfileHonorTitle(t, profile.rankTitle)}
+                {nationalityLabel ? ` · ${nationalityLabel}` : ''}
               </p>
-            )}
+            </div>
           </div>
+
+          {/* Right: Bio + Personality Tags */}
+          {(() => {
+            const validTags = sanitizeProfileTags(profile.tags);
+            const hasBio = Boolean(profile.bio && profile.bio.trim());
+            const hasTags = validTags.length > 0;
+            if (!hasBio && !hasTags) return null;
+            return (
+              <div className="flex-1 min-w-0 flex flex-col justify-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-[#E9C479]/22 md:pl-6">
+                {hasBio && (
+                  <p className="font-body text-[13.5px] sm:text-[14px] text-[#E6D3B3] leading-relaxed line-clamp-3">
+                    {profile.bio}
+                  </p>
+                )}
+                {hasTags && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {validTags.map((tagId) => (
+                      <span
+                        key={tagId}
+                        className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#E9C479]/12 border border-[#E9C479]/35 text-[#F6DFA8] font-label text-[11.5px] leading-snug"
+                      >
+                        # {getLocalizedProfileTagLabel(tagId, i18n.language)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Career Totals Across 8 Games */}
@@ -171,6 +228,8 @@ export function ProfileScreen({
           </div>
         </div>
       </section>
+
+      {visitorActionSlot}
 
       {/* 2. Per-Game Ranks */}
       <section className="flex flex-col gap-2.5">

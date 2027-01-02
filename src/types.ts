@@ -16,6 +16,9 @@ export type ActiveRoute =
   | 'settings'
   | 'admin'
   | 'game-review'
+  | 'game-replay'
+  | 'player-profile'
+  | 'profile-tags'
   | 'game-hub'
   | 'game-profile'
   | 'cultivation'
@@ -116,6 +119,7 @@ export interface UserProfile {
   gender?: GenderOption;
   nationality?: string;
   bio?: string;
+  tags?: string[];
 }
 
 export type MessagePrivacy = 'everyone' | 'friends' | 'none';
@@ -264,6 +268,7 @@ export interface PublicPlayerProfile {
   preferredGame?: string;
   nationality?: string;
   bio?: string;
+  tags?: string[];
   gameRanks?: Partial<Record<GameType, PublicGameRankSummary>>;
   allowFriendRequests: boolean;
   allowMessagesFrom: MessagePrivacy;

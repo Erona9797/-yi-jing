@@ -15,6 +15,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from '../firebase';
+import { sanitizeProfileTags } from '../data/profileTags';
 import type {
   ChatMessageItem,
   ChatThreadItem,
@@ -90,6 +91,7 @@ function normalizePublicProfile(uid: string, raw: Record<string, unknown>): Publ
     preferredGame: typeof raw.preferredGame === 'string' ? raw.preferredGame : undefined,
     nationality: typeof raw.nationality === 'string' ? raw.nationality : undefined,
     bio: typeof raw.bio === 'string' ? raw.bio : undefined,
+    tags: Array.isArray(raw.tags) ? sanitizeProfileTags(raw.tags) : undefined,
     gameRanks:
       raw.gameRanks && typeof raw.gameRanks === 'object'
         ? (raw.gameRanks as PublicPlayerProfile['gameRanks'])

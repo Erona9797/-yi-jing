@@ -329,7 +329,10 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "deleteAccount": "Delete Account",
-    "cultivation": "Cultivation Pavilion"
+    "cultivation": "Cultivation Pavilion",
+    "player-profile": "Player Profile",
+    "game-replay": "Match Replay",
+    "profile-tags": "Profile Tags"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "This name is already taken",
     "nicknameSaveErr": "Unable to verify nickname right now. Please try again.",
     "lost": "Lost {{count}}",
-    "avatarGalleryTitle": "Avatar Gallery",
-    "avatarGalleryHint": "Pick an anime or classic avatar below, or upload your own photo",
+    "avatarGalleryTitle": "Archetype Portraits",
+    "avatarGalleryHint": "Choose a portrait matching your playstyle, or upload your own photo",
     "avatarTabAnime": "Anime Picks",
     "avatarTabClassic": "Classic & Pets",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "Sunset Pagoda",
       "classicCat": "Teacup Calico",
       "classicFox": "Scarf Fox",
-      "classicMaster": "Grandmaster"
+      "classicMaster": "Grandmaster",
+      "tkZhugeLiang": "The Mastermind",
+      "tkZhaoYun": "The Silver Vanguard",
+      "tkGuanYu": "The Iron Guardian",
+      "tkDiaoChan": "The Velvet Strategist",
+      "tkXiaoQiao": "The Swift Muse",
+      "tkZhouYu": "The Flame Tactician",
+      "tkCaoCao": "The Grand Sovereign",
+      "tkDaQiao": "The Serene Noble",
+      "tkZhenJi": "The Moonlit Empress",
+      "tkHuangYueying": "The Ingenious Scholar"
     },
     "crossGameHonors": "Cross-Game Honors",
     "perGameHonors": "Per-Game Medals",
     "nicknameRequired": "Please enter a name.",
-    "nicknameUniqueRule": "User names must be unique across the platform. Renaming or deleting your account releases your previous name."
+    "nicknameUniqueRule": "User names must be unique across the platform. Renaming or deleting your account releases your previous name.",
+    "avatarTabAll": "All",
+    "avatarTabMale": "Strategists & Lords",
+    "avatarTabFemale": "Heroines",
+    "tagsTitle": "Profile Tags",
+    "addTagBtn": "Add Tags",
+    "tagsEmptyHint": "Tap \"Add Tags\" to pick tags showcasing your playstyle and personality",
+    "avatarSelectedBadge": "Selected",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "Zhuge Liang",
+        "tagline": "Deep calculation, total board control"
+      },
+      "tkZhaoYun": {
+        "subtitle": "Zhao Yun",
+        "tagline": "Fearless strikes, flawless defense"
+      },
+      "tkGuanYu": {
+        "subtitle": "Guan Yu",
+        "tagline": "Honorable strength, decisive pressure"
+      },
+      "tkZhouYu": {
+        "subtitle": "Zhou Yu",
+        "tagline": "Elegant gambits, blazing attacks"
+      },
+      "tkCaoCao": {
+        "subtitle": "Cao Cao",
+        "tagline": "Bold ambition, relentless initiative"
+      },
+      "tkDiaoChan": {
+        "subtitle": "Diao Chan",
+        "tagline": "Subtle traps, graceful reversals"
+      },
+      "tkDaQiao": {
+        "subtitle": "Da Qiao",
+        "tagline": "Calm composure, unshakable grace"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "Xiao Qiao",
+        "tagline": "Lively tempo, sparkling tactics"
+      },
+      "tkZhenJi": {
+        "subtitle": "Lady Zhen",
+        "tagline": "Cool precision, commanding poise"
+      },
+      "tkHuangYueying": {
+        "subtitle": "Huang Yueying",
+        "tagline": "Clever openings, inventive plays"
+      }
+    }
   },
   "auth": {
     "loginTitle": "Sign In to Yijing",
@@ -1292,7 +1354,14 @@
     "generalStep1": "Open your browser menu (⋮ or ⋯) or the install icon in the address bar",
     "generalStep2": "Select \"Install App\" or \"Add to Home Screen\" to finish",
     "gotIt": "Got It",
-    "offlineNotice": "You are currently offline"
+    "offlineNotice": "You are currently offline",
+    "cardTitleDesktop": "Install to Desktop",
+    "cardDescDesktopDirect": "Add a desktop icon to launch and play anytime",
+    "cardDescDesktopManual": "Install ChessVerse to your computer desktop for one-click launch",
+    "guideTitleDesktop": "Install ChessVerse on Desktop",
+    "guideSubtitleDesktop": "Desktop browser steps (Chrome / Edge / Safari)",
+    "desktopStep1": "Chrome / Edge: Click the Install icon on the right side of the address bar, or open the menu (⋮ / ⋯) → Apps / Save and Share → Install.",
+    "desktopStep2": "macOS Safari: Click File in the top menu bar → Add to Dock to create a desktop app icon."
   },
   "interactiveTutorial": {
     "tabInteractive": "Interactive Tutorial",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "Aside from All-Rounder honors, badges are earned and tracked independently per game. Every finished match is saved for step-by-step replay.",
       "reopenHint": "You can reopen this guide anytime in Settings, where you can also tune piece sound effects and volume."
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · Match Replay",
+    "headerSub": "Recorded Match Broadcast Replay",
+    "badge": "Match Replay",
+    "backToProfile": "Back to Profile",
+    "stepProgress": "Move {{current}} / {{total}}",
+    "play": "Auto Replay",
+    "pause": "Pause",
+    "replayAgain": "Replay Again",
+    "speedLabel": "Playback Speed",
+    "startPosition": "Starting Position",
+    "scrubEnd": "Final"
+  },
+  "profileTags": {
+    "pageTitle": "Choose Profile Tags",
+    "selectedCount": "{{count}} / {{max}} selected",
+    "saveButton": "Save Tags",
+    "myTagsTitle": "Displayed Profile Tags",
+    "clearAll": "Clear All",
+    "emptySelectedHint": "Pick tags below so other players can recognize your playstyle and personality (up to 6).",
+    "maxReachedHint": "You can select up to {{max}} tags. Remove one before adding another.",
+    "searchPlaceholder": "Search tags (e.g. Aggressive, Night Owl, Tea, Go...)",
+    "categoryAll": "All Tags",
+    "noMatches": "No matching tags found. Try another keyword."
   }
 }

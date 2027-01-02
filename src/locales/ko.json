@@ -329,7 +329,10 @@
     "privacy": "개인정보 처리방침",
     "terms": "서비스 이용약관",
     "deleteAccount": "계정 삭제",
-    "cultivation": "잠수각"
+    "cultivation": "잠수각",
+    "player-profile": "플레이어 프로필",
+    "game-replay": "대국 다시보기",
+    "profile-tags": "Profile Tags"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "이미 사용 중인 이름입니다",
     "nicknameSaveErr": "닉네임을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "lost": "상실 {{count}}",
-    "avatarGalleryTitle": "아바타 갤러리",
-    "avatarGalleryHint": "아래 애니메이션 또는 클래식 아바타를 선택하거나 사진을 업로드하세요",
+    "avatarGalleryTitle": "기풍 아바타 (삼국 영걸)",
+    "avatarGalleryHint": "자신의 기풍과 어울리는 칭호 아바타를 선택하거나 사진을 업로드하세요",
     "avatarTabAnime": "애니메이션",
     "avatarTabClassic": "풍경·반려동물",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "석양 누각",
       "classicCat": "삼색 고양이",
       "classicFox": "목도리 여우",
-      "classicMaster": "서재 국수"
+      "classicMaster": "서재 국수",
+      "tkZhugeLiang": "천재 책사",
+      "tkZhaoYun": "은빛 선봉장",
+      "tkGuanYu": "불굴의 무성",
+      "tkDiaoChan": "매혹의 전략가",
+      "tkXiaoQiao": "경쾌한 재원",
+      "tkZhouYu": "화염의 지장",
+      "tkCaoCao": "패도의 군주",
+      "tkDaQiao": "고요한 귀인",
+      "tkZhenJi": "달빛의 여제",
+      "tkHuangYueying": "기교의 학자"
     },
     "crossGameHonors": "종목 통합 영예",
     "perGameHonors": "종목별 독립 훈장",
     "nicknameRequired": "이름을 입력해 주세요.",
-    "nicknameUniqueRule": "모든 사용자 이름은 중복할 수 없으며, 이름 변경 또는 계정 삭제 후 기존 이름이 반환됩니다."
+    "nicknameUniqueRule": "모든 사용자 이름은 중복할 수 없으며, 이름 변경 또는 계정 삭제 후 기존 이름이 반환됩니다.",
+    "avatarTabAll": "전체",
+    "avatarTabMale": "무장·책사",
+    "avatarTabFemale": "여걸",
+    "tagsTitle": "Profile Tags",
+    "addTagBtn": "Add Tags",
+    "tagsEmptyHint": "Tap \"Add Tags\" to pick tags showcasing your playstyle and personality",
+    "avatarSelectedBadge": "선택됨",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "제갈량",
+        "tagline": "깊은 수읽기・판세를 지배하는 지략"
+      },
+      "tkZhaoYun": {
+        "subtitle": "조운",
+        "tagline": "과감한 돌파・빈틈없는 공수 조화"
+      },
+      "tkGuanYu": {
+        "subtitle": "관우",
+        "tagline": "정공법의 위엄・압도적인 압박"
+      },
+      "tkZhouYu": {
+        "subtitle": "주유",
+        "tagline": "우아한 기습・불꽃 같은 공세"
+      },
+      "tkCaoCao": {
+        "subtitle": "조조",
+        "tagline": "대담한 야망・끝없는 주도권 장악"
+      },
+      "tkDiaoChan": {
+        "subtitle": "초선",
+        "tagline": "정교한 함정・우아한 역전의 묘수"
+      },
+      "tkDaQiao": {
+        "subtitle": "대교",
+        "tagline": "차분한 평정심・부드럽고 단단한 수비"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "소교",
+        "tagline": "빠른 템포・반짝이는 기지"
+      },
+      "tkZhenJi": {
+        "subtitle": "견희",
+        "tagline": "냉철한 정확도・흐트러짐 없는 장악력"
+      },
+      "tkHuangYueying": {
+        "subtitle": "황월영",
+        "tagline": "기발한 포석・창의적인 승부수"
+      }
+    }
   },
   "auth": {
     "loginTitle": "계정 로그인",
@@ -1292,7 +1354,14 @@
     "generalStep1": "브라우저 메뉴(⋮ 또는 ⋯) 또는 주소창의 설치 아이콘을 여세요",
     "generalStep2": "「앱 설치」 또는 「홈 화면에 추가」를 선택하면 완료됩니다",
     "gotIt": "확인",
-    "offlineNotice": "현재 오프라인 상태입니다"
+    "offlineNotice": "현재 오프라인 상태입니다",
+    "cardTitleDesktop": "컴퓨터 바탕화면에 설치",
+    "cardDescDesktopDirect": "바탕화면 아이콘을 추가해 언제든 바로 대국하세요",
+    "cardDescDesktopManual": "컴퓨터 바탕화면에 설치해 한 번의 클릭으로 바로 실행하세요",
+    "guideTitleDesktop": "컴퓨터 바탕화면에 설치",
+    "guideSubtitleDesktop": "PC 브라우저 설치 안내 (Chrome / Edge / Safari)",
+    "desktopStep1": "Chrome / Edge: 주소창 오른쪽의 설치 아이콘을 클릭하거나 오른쪽 상단 메뉴 → 앱 / 저장 및 공유 → 설치를 선택하세요.",
+    "desktopStep2": "macOS Safari: 상단 메뉴 막대에서 파일 → Dock에 추가를 클릭하세요."
   },
   "interactiveTutorial": {
     "tabInteractive": "인터랙티브 튜토리얼",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "종합 훈장을 제외한 모든 훈장은 종목별로 따로 집계되며, 모든 대국은 기보로 남아 한 수씩 복기할 수 있습니다.",
       "reopenHint": "언제든 설정에서 이 가이드를 다시 열고 착수 효과음과 음량을 조절할 수 있습니다."
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · 대국 다시보기",
+    "headerSub": "기록 대국 중계 리플레이",
+    "badge": "대국 다시보기",
+    "backToProfile": "프로필로 돌아가기",
+    "stepProgress": "{{current}} / {{total}} 수",
+    "play": "자동 재생",
+    "pause": "일시정지",
+    "replayAgain": "다시 재생",
+    "speedLabel": "재생 속도",
+    "startPosition": "초기 국면",
+    "scrubEnd": "종국"
+  },
+  "profileTags": {
+    "pageTitle": "Choose Profile Tags",
+    "selectedCount": "{{count}} / {{max}} selected",
+    "saveButton": "Save Tags",
+    "myTagsTitle": "Displayed Profile Tags",
+    "clearAll": "Clear All",
+    "emptySelectedHint": "Pick tags below so other players can recognize your playstyle and personality (up to 6).",
+    "maxReachedHint": "You can select up to {{max}} tags. Remove one before adding another.",
+    "searchPlaceholder": "Search tags (e.g. Aggressive, Night Owl, Tea, Go...)",
+    "categoryAll": "All Tags",
+    "noMatches": "No matching tags found. Try another keyword."
   }
 }

@@ -22,6 +22,7 @@ import type {
 } from '../types';
 import type { CloudBotLearningSnapshot } from '../utils/botSelfLearning';
 import { MAX_RECORDS_PER_GAME, pruneRecordsPerGame } from '../utils/recordRetention';
+import { sanitizeProfileTags } from '../data/profileTags';
 import { normalizeNickname, normalizeNicknameLower } from './usernameService';
 
 export interface CloudUserPayload {
@@ -78,6 +79,7 @@ function sanitizeProfileForCloud(profile: UserProfile) {
       profile.gender && validGenders.includes(profile.gender) ? profile.gender : undefined,
     nationality: profile.nationality ? profile.nationality.trim().slice(0, 40) : undefined,
     bio: profile.bio ? profile.bio.trim().slice(0, 160) : undefined,
+    tags: sanitizeProfileTags(profile.tags),
     elo: Math.max(0, Math.min(4000, Number(profile.elo) || 0)),
     winRate: Math.max(0, Math.min(100, Number(profile.winRate) || 0)),
     totalGames: Math.max(0, Number(profile.totalGames) || 0),
@@ -384,6 +386,7 @@ export async function saveUserAccountToCloud(
     preferredGame: safeProfile.preferredGame || undefined,
     nationality: safeProfile.nationality || undefined,
     bio: safeProfile.bio || undefined,
+    tags: safeProfile.tags && safeProfile.tags.length > 0 ? safeProfile.tags : undefined,
     gameRanks,
     allowFriendRequests: safeSettings.allowFriendRequests !== false,
     allowMessagesFrom: validMsgPrivacy,
@@ -395,6 +398,16 @@ export async function saveUserAccountToCloud(
   try {
     await setDoc(doc(db, 'publicProfiles', uid), publicProfileDoc);
   } catch (error) {
+    if ('tags' in publicProfileDoc) {
+      try {
+        const { tags: _omitTags, ...fallbackDoc } = publicProfileDoc;
+        await setDoc(doc(db, 'publicProfiles', uid), fallbackDoc);
+        return now;
+      } catch (fallbackError) {
+        console.warn('publicProfiles sync skipped:', fallbackError);
+        return now;
+      }
+    }
     // Do not fail core account save if user has not yet published updated publicProfiles rules
     console.warn('publicProfiles sync skipped:', error);
   }

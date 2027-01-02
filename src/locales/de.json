@@ -329,7 +329,10 @@
     "privacy": "Datenschutzrichtlinie",
     "terms": "Nutzungsbedingungen",
     "deleteAccount": "Konto löschen",
-    "cultivation": "Kultivierungspavillon"
+    "cultivation": "Kultivierungspavillon",
+    "player-profile": "Spielerprofil",
+    "game-replay": "Partiewiederholung",
+    "profile-tags": "Profile Tags"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "Dieser Name wird bereits verwendet",
     "nicknameSaveErr": "Der Name konnte derzeit nicht geprüft werden. Bitte versuche es erneut.",
     "lost": "Verloren {{count}}",
-    "avatarGalleryTitle": "Avatar-Galerie",
-    "avatarGalleryHint": "Wähle unten einen Anime- oder Klassik-Avatar oder lade ein eigenes Foto hoch",
+    "avatarGalleryTitle": "Spielstil-Porträts",
+    "avatarGalleryHint": "Wähle ein Porträt passend zu deinem Spielstil oder lade dein eigenes Foto hoch",
     "avatarTabAnime": "Anime-Auswahl",
     "avatarTabClassic": "Klassik & Tiere",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "Abendpagode",
       "classicCat": "Glückskatze",
       "classicFox": "Schal-Fuchs",
-      "classicMaster": "Großmeister"
+      "classicMaster": "Großmeister",
+      "tkZhugeLiang": "Der Meisterstratege",
+      "tkZhaoYun": "Die Silberne Vorhut",
+      "tkGuanYu": "Der Eiserne Wächter",
+      "tkDiaoChan": "Die Samt-Strategin",
+      "tkXiaoQiao": "Die Flinke Muse",
+      "tkZhouYu": "Der Flammentaktiker",
+      "tkCaoCao": "Der Große Herrscher",
+      "tkDaQiao": "Die Stille Edle",
+      "tkZhenJi": "Die Mondkaiserin",
+      "tkHuangYueying": "Die Findige Gelehrte"
     },
     "crossGameHonors": "Spielübergreifende Ehren",
     "perGameHonors": "Medaillen pro Spiel",
     "nicknameRequired": "Bitte gib einen Namen ein.",
-    "nicknameUniqueRule": "Namen dürfen nicht doppelt vergeben werden. Nach Umbenennung oder Kontolöschung wird der alte Name freigegeben."
+    "nicknameUniqueRule": "Namen dürfen nicht doppelt vergeben werden. Nach Umbenennung oder Kontolöschung wird der alte Name freigegeben.",
+    "avatarTabAll": "Alle",
+    "avatarTabMale": "Strategen",
+    "avatarTabFemale": "Heldinnen",
+    "tagsTitle": "Profile Tags",
+    "addTagBtn": "Add Tags",
+    "tagsEmptyHint": "Tap \"Add Tags\" to pick tags showcasing your playstyle and personality",
+    "avatarSelectedBadge": "Gewählt",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "Zhuge Liang",
+        "tagline": "Tiefe Berechnung, volle Brettkontrolle"
+      },
+      "tkZhaoYun": {
+        "subtitle": "Zhao Yun",
+        "tagline": "Furchtloser Angriff, tadellose Abwehr"
+      },
+      "tkGuanYu": {
+        "subtitle": "Guan Yu",
+        "tagline": "Ehrenhafte Stärke, konsequenter Druck"
+      },
+      "tkZhouYu": {
+        "subtitle": "Zhou Yu",
+        "tagline": "Elegante Gambits, feurige Vorstöße"
+      },
+      "tkCaoCao": {
+        "subtitle": "Cao Cao",
+        "tagline": "Kühner Ehrgeiz, stete Initiative"
+      },
+      "tkDiaoChan": {
+        "subtitle": "Diao Chan",
+        "tagline": "Feine Fallen, elegante Wendungen"
+      },
+      "tkDaQiao": {
+        "subtitle": "Da Qiao",
+        "tagline": "Ruhige Gelassenheit, feste Balance"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "Xiao Qiao",
+        "tagline": "Lebhaftes Tempo, brillante Taktik"
+      },
+      "tkZhenJi": {
+        "subtitle": "Lady Zhen",
+        "tagline": "Kühle Präzision, souveräne Führung"
+      },
+      "tkHuangYueying": {
+        "subtitle": "Huang Yueying",
+        "tagline": "Kluge Eröffnungen, kreative Züge"
+      }
+    }
   },
   "auth": {
     "loginTitle": "Bei Yijing anmelden",
@@ -1292,7 +1354,14 @@
     "generalStep1": "Öffne das Browser-Menü (⋮ oder ⋯) oder das Installationssymbol",
     "generalStep2": "Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“ zum Abschließen",
     "gotIt": "Verstanden",
-    "offlineNotice": "Derzeit offline"
+    "offlineNotice": "Derzeit offline",
+    "cardTitleDesktop": "Auf Desktop installieren",
+    "cardDescDesktopDirect": "Desktop-Symbol erstellen und jederzeit mit einem Klick spielen",
+    "cardDescDesktopManual": "Auf dem Computer-Desktop installieren für schnellen Start",
+    "guideTitleDesktop": "Auf dem Computer installieren",
+    "guideSubtitleDesktop": "Anleitung für Desktop-Browser (Chrome / Edge / Safari)",
+    "desktopStep1": "Chrome / Edge: Klicken Sie rechts in der Adressleiste auf das Installieren-Symbol oder öffnen Sie das Menü (⋮ / ⋯) → Apps / Speichern und teilen → Installieren.",
+    "desktopStep2": "macOS Safari: Klicken Sie oben in der Menüleiste auf Ablage → Zum Dock hinzufügen."
   },
   "interactiveTutorial": {
     "tabInteractive": "Interaktives Tutorial",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "Bis auf Allround-Abzeichen werden alle Medaillen pro Spiel gezählt. Jede Partie bleibt für die Analyse gespeichert.",
       "reopenHint": "Diesen Guide kannst du jederzeit in den Einstellungen erneut öffnen und dort auch Lautstärke sowie Klänge anpassen."
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · Wiederholung",
+    "headerSub": "Aufgezeichnete Partiewiederholung",
+    "badge": "Wiederholung",
+    "backToProfile": "Zurück zum Profil",
+    "stepProgress": "Zug {{current}} / {{total}}",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "replayAgain": "Erneut abspielen",
+    "speedLabel": "Geschwindigkeit",
+    "startPosition": "Startstellung",
+    "scrubEnd": "Ende"
+  },
+  "profileTags": {
+    "pageTitle": "Choose Profile Tags",
+    "selectedCount": "{{count}} / {{max}} selected",
+    "saveButton": "Save Tags",
+    "myTagsTitle": "Displayed Profile Tags",
+    "clearAll": "Clear All",
+    "emptySelectedHint": "Pick tags below so other players can recognize your playstyle and personality (up to 6).",
+    "maxReachedHint": "You can select up to {{max}} tags. Remove one before adding another.",
+    "searchPlaceholder": "Search tags (e.g. Aggressive, Night Owl, Tea, Go...)",
+    "categoryAll": "All Tags",
+    "noMatches": "No matching tags found. Try another keyword."
   }
 }

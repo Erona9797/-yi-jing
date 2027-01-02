@@ -329,7 +329,10 @@
     "privacy": "隱私權政策",
     "terms": "服務條款",
     "deleteAccount": "刪除帳號",
-    "cultivation": "潛修閣"
+    "cultivation": "潛修閣",
+    "player-profile": "玩家主頁",
+    "game-replay": "對局重播",
+    "profile-tags": "個人標籤"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "該姓名已有人使用",
     "nicknameSaveErr": "更新暱稱時發生連線異常，請稍後再試。",
     "lost": "失落 {{count}}",
-    "avatarGalleryTitle": "精選頭像庫",
-    "avatarGalleryHint": "點選下方動漫或典雅頭像立即套用，也可上傳自訂照片",
+    "avatarGalleryTitle": "三國預設頭像",
+    "avatarGalleryHint": "選擇代表你棋風的三國人物頭像，或上傳自訂照片",
     "avatarTabAnime": "動漫精選",
     "avatarTabClassic": "典雅與萌寵",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "古閣斜陽",
       "classicCat": "茶杯三花貓",
       "classicFox": "圍巾赤狐",
-      "classicMaster": "書齋國手"
+      "classicMaster": "書齋國手",
+      "tkZhugeLiang": "諸葛亮",
+      "tkZhaoYun": "趙雲",
+      "tkGuanYu": "關羽",
+      "tkDiaoChan": "貂蟬",
+      "tkXiaoQiao": "小喬",
+      "tkZhouYu": "周瑜",
+      "tkCaoCao": "曹操",
+      "tkDaQiao": "大喬",
+      "tkZhenJi": "甄姬",
+      "tkHuangYueying": "黃月英"
     },
     "crossGameHonors": "跨棋種綜合榮譽",
     "perGameHonors": "各棋種獨立勳章",
     "nicknameRequired": "請輸入姓名。",
-    "nicknameUniqueRule": "所有用戶姓名不可重複；改名或註銷帳號後原姓名將自動讓出。"
+    "nicknameUniqueRule": "所有用戶姓名不可重複；改名或註銷帳號後原姓名將自動讓出。",
+    "avatarTabAll": "全部",
+    "avatarTabMale": "男將謀士",
+    "avatarTabFemale": "巾幗紅顏",
+    "tagsTitle": "個人標籤",
+    "addTagBtn": "新增標籤",
+    "tagsEmptyHint": "點擊「新增標籤」前往標籤庫挑選你的棋風與個人特色",
+    "avatarSelectedBadge": "已選用",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "臥龍策士",
+        "tagline": "深謀遠慮・全局算無遺策"
+      },
+      "tkZhaoYun": {
+        "subtitle": "銀鎧先鋒",
+        "tagline": "孤膽突圍・攻守兼備無懈"
+      },
+      "tkGuanYu": {
+        "subtitle": "威震武聖",
+        "tagline": "勢如破竹・堂堂正正壓境"
+      },
+      "tkZhouYu": {
+        "subtitle": "赤壁都督",
+        "tagline": "優雅奇襲・烈焰攻勢破局"
+      },
+      "tkCaoCao": {
+        "subtitle": "亂世梟雄",
+        "tagline": "霸氣主導・步步進逼奪先"
+      },
+      "tkDiaoChan": {
+        "subtitle": "閉月奇謀",
+        "tagline": "柔中帶剛・巧設陷阱逆轉"
+      },
+      "tkDaQiao": {
+        "subtitle": "江東靜姝",
+        "tagline": "沉靜從容・以柔克剛守勢"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "靈動芳華",
+        "tagline": "輕快靈巧・妙手出奇制勝"
+      },
+      "tkZhenJi": {
+        "subtitle": "洛神冰韻",
+        "tagline": "冷峻精準・滴水不漏控場"
+      },
+      "tkHuangYueying": {
+        "subtitle": "奇巧才女",
+        "tagline": "機巧佈局・出其不意巧勝"
+      }
+    }
   },
   "auth": {
     "loginTitle": "登入弈境帳號",
@@ -1292,7 +1354,14 @@
     "generalStep1": "開啟瀏覽器右上角選單（⋮ 或 ⋯）或網址列右側安裝圖示",
     "generalStep2": "點選「安裝應用程式」或「加入主畫面」即可完成",
     "gotIt": "我知道了",
-    "offlineNotice": "目前處於離線狀態"
+    "offlineNotice": "目前處於離線狀態",
+    "cardTitleDesktop": "安裝到電腦桌面",
+    "cardDescDesktopDirect": "建立電腦桌面圖示，隨時點開對弈",
+    "cardDescDesktopManual": "將《弈境》安裝至電腦桌面，點開即可對弈",
+    "guideTitleDesktop": "將《弈境》安裝到電腦桌面",
+    "guideSubtitleDesktop": "電腦瀏覽器安裝步驟（Chrome / Edge / Safari）",
+    "desktopStep1": "Chrome / Edge：點擊網址列右側的「安裝」圖示，或開啟右上角選單 →「應用程式 / 投放、儲存及分享」→「安裝《弈境》」",
+    "desktopStep2": "macOS Safari：點擊瀏覽器上方選單列「檔案」→「加入 Dock」即可建立桌面圖示"
   },
   "interactiveTutorial": {
     "tabInteractive": "互動學堂・一步步動手學",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "除跨棋種的「全能棋手」外，各項榮譽勳章皆依棋種獨立計算；每盤對局皆可於個人紀錄中逐手複盤，精進棋藝。",
       "reopenHint": "日後隨時可前往「設定」重新開啟此新手引導，並調整落子音效與音量。"
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · 對局重播",
+    "headerSub": "歷史對局實況重播",
+    "badge": "對局重播",
+    "backToProfile": "返回主頁",
+    "stepProgress": "第 {{current}} / {{total}} 手",
+    "play": "自動重播",
+    "pause": "暫停重播",
+    "replayAgain": "重新播放",
+    "speedLabel": "播放速度",
+    "startPosition": "開局初始盤面",
+    "scrubEnd": "終局"
+  },
+  "profileTags": {
+    "pageTitle": "選擇個人標籤",
+    "selectedCount": "已選 {{count}} / {{max}} 個標籤",
+    "saveButton": "完成儲存",
+    "myTagsTitle": "目前展示的個人標籤",
+    "clearAll": "全部清除",
+    "emptySelectedHint": "點選下方任意標籤，讓其他棋友一眼認識你的棋風與個性（最多可選 6 個）",
+    "maxReachedHint": "最多可選擇 {{max}} 個標籤，請先移除一個再加入新標籤",
+    "searchPlaceholder": "搜尋標籤（如：快攻、夜貓、三國、品茗、圍棋…）",
+    "categoryAll": "全部標籤",
+    "noMatches": "找不到符合條件的標籤，試試其他關鍵字吧"
   }
 }

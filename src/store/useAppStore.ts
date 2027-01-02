@@ -694,6 +694,7 @@ export function useAppStore() {
             gender: pendingReg?.gender ?? preservedProfile?.gender,
             nationality: pendingReg?.nationality ?? preservedProfile?.nationality,
             bio: pendingReg?.bio ?? preservedProfile?.bio,
+            tags: preservedProfile?.tags,
             registeredDate: today,
             avatarUrl:
               preservedProfile?.avatarUrl && !isBrokenLegacyAssetUrl(preservedProfile.avatarUrl)
@@ -1485,6 +1486,7 @@ export function useAppStore() {
       gender: cur.profile.gender,
       nationality: cur.profile.nationality,
       bio: cur.profile.bio,
+      tags: cur.profile.tags,
       avatarUrl: cur.profile.avatarUrl,
       registeredDate: cur.profile.registeredDate,
     };

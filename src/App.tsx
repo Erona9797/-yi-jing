@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowRight, Clock, Swords } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
@@ -18,7 +18,6 @@ import {
   hasSeenOnboardingGuide,
   markOnboardingGuideSeen,
 } from './components/NewPlayerGuideModal';
-import { PlayerProfileModal } from './components/PlayerProfileModal';
 import { useAuth } from './contexts/AuthContext';
 import { CheckersMatch } from './components/games/CheckersMatch';
 import { ChessMatch } from './components/games/ChessMatch';
@@ -38,6 +37,7 @@ import {
   type BotPoolProfile,
 } from './data/botPool';
 import { GAME_META, GAME_ORDER } from './data/initialData';
+import { sanitizeProfileTags } from './data/profileTags';
 import { useSocial } from './hooks/useSocial';
 import { getLocalizedSiteBrand } from './i18n/gameTerms';
 import { AcademyScreen } from './screens/AcademyScreen';
@@ -55,12 +55,20 @@ import {
   type LegalPageSlug,
 } from './screens/LegalPageScreen';
 import { LobbyHeader, LobbyScreen } from './screens/LobbyScreen';
+import {
+  MatchReplayHeader,
+  MatchReplayScreen,
+  type ReplaySubjectInfo,
+} from './screens/MatchReplayScreen';
+import { PlayerProfileHeader, PlayerProfilePage } from './screens/PlayerProfilePage';
 import { PollVoteHeader, PollVoteScreen } from './screens/PollVoteScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
-import { SettingsScreen } from './screens/SettingsScreen';
+import { ProfileTagsHeader, ProfileTagsScreen } from './screens/ProfileTagsScreen';
+import { SettingsScreen, type ProfileEditDraft } from './screens/SettingsScreen';
 import { SocialScreen, type SocialTab } from './screens/SocialScreen';
 import { SpectateHeader, SpectateScreen } from './screens/SpectateScreen';
 import { AuthLoadingSplash, WelcomeScreen } from './screens/WelcomeScreen';
+import { buildVisitedPlayerProfileData } from './utils/visitedPlayerProfile';
 import { subscribeAllFeedback } from './services/feedbackService';
 import {
   hasUserVotedOnPoll,
@@ -251,6 +259,9 @@ const ROUTE_LABEL_MAP: Record<ActiveRoute, string> = {
   settings: '設定',
   admin: '管理後台',
   'game-review': '棋譜複盤',
+  'game-replay': '對局重播',
+  'player-profile': '玩家主頁',
+  'profile-tags': '個人標籤',
   'game-hub': '棋館',
   'game-profile': '段位與勳章',
   spectate: '現場觀戰',
@@ -273,6 +284,9 @@ interface NavHistorySnapshot {
   returnRoute: ActiveRoute;
   selectedRecordId: string;
   socialTab: SocialTab;
+  visitedPlayer: PublicPlayerProfile | null;
+  visitedSource: FriendRequestSource;
+  gameProfileIsVisitor: boolean;
 }
 
 const MAX_NAV_HISTORY = 40;
@@ -284,7 +298,9 @@ function isSameNavSnapshot(a: NavHistorySnapshot, b: NavHistorySnapshot): boolea
     a.selectedGame === b.selectedGame &&
     a.academyGame === b.academyGame &&
     a.selectedRecordId === b.selectedRecordId &&
-    a.socialTab === b.socialTab
+    a.socialTab === b.socialTab &&
+    (a.visitedPlayer?.uid ?? null) === (b.visitedPlayer?.uid ?? null) &&
+    a.gameProfileIsVisitor === b.gameProfileIsVisitor
   );
 }
 
@@ -335,6 +351,9 @@ export default function App() {
   );
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [onboardingGuideOpen, setOnboardingGuideOpen] = useState(false);
+  const [pendingProfileDraft, setPendingProfileDraft] = useState<ProfileEditDraft | null>(null);
+  const [draftProfileTags, setDraftProfileTags] = useState<string[]>([]);
+  const [savingProfileTags, setSavingProfileTags] = useState(false);
   const onboardingCheckedUidRef = useRef<string | null>(null);
   const [isPracticeMatch, setIsPracticeMatch] = useState(false);
   const [practiceSession, setPracticeSession] = useState<{
@@ -427,8 +446,7 @@ export default function App() {
   // Friends & Real-time Chat state
   const [socialTab, setSocialTab] = useState<SocialTab>('chats');
   const [activeChatTarget, setActiveChatTarget] = useState<PublicPlayerProfile | null>(null);
-  const [modalPlayerState, setModalPlayerState] = useState<{
-    open: boolean;
+  const [visitedPlayerState, setVisitedPlayerState] = useState<{
     loading: boolean;
     player: PublicPlayerProfile | null;
     notFoundName: string | null;
@@ -436,7 +454,6 @@ export default function App() {
     busy: boolean;
     feedback: { tone: 'success' | 'error'; text: string } | null;
   }>({
-    open: false,
     loading: false,
     player: null,
     notFoundName: null,
@@ -444,6 +461,11 @@ export default function App() {
     busy: false,
     feedback: null,
   });
+  const [gameProfileIsVisitor, setGameProfileIsVisitor] = useState(false);
+  const [replaySession, setReplaySession] = useState<{
+    record: MatchRecord;
+    subject: ReplaySubjectInfo;
+  } | null>(null);
   const [socialToast, setSocialToast] = useState<{
     tone: 'success' | 'error';
     text: string;
@@ -544,8 +566,21 @@ export default function App() {
       returnRoute,
       selectedRecordId,
       socialTab,
+      visitedPlayer: visitedPlayerState.player,
+      visitedSource: visitedPlayerState.source,
+      gameProfileIsVisitor,
     }),
-    [route, selectedGame, academyGame, returnRoute, selectedRecordId, socialTab]
+    [
+      route,
+      selectedGame,
+      academyGame,
+      returnRoute,
+      selectedRecordId,
+      socialTab,
+      visitedPlayerState.player,
+      visitedPlayerState.source,
+      gameProfileIsVisitor,
+    ]
   );
 
   const pushNavSnapshot = useCallback((snap: NavHistorySnapshot) => {
@@ -788,7 +823,15 @@ export default function App() {
       setActiveOnlineMatch(null);
       setUnfinishedMatchModalOpen(false);
       setActiveChatTarget(null);
-      setModalPlayerState((prev) => ({ ...prev, open: false, player: null, notFoundName: null }));
+      setVisitedPlayerState((prev) => ({
+        ...prev,
+        loading: false,
+        player: null,
+        notFoundName: null,
+        feedback: null,
+      }));
+      setGameProfileIsVisitor(false);
+      setReplaySession(null);
       return;
     }
     if (route === 'admin' && !isAdmin) {
@@ -947,6 +990,17 @@ export default function App() {
       setReturnRoute(top.returnRoute);
       setSelectedRecordId(top.selectedRecordId);
       setSocialTab(top.socialTab);
+      setGameProfileIsVisitor(top.gameProfileIsVisitor);
+      if (top.visitedPlayer) {
+        setVisitedPlayerState((prev) => ({
+          ...prev,
+          loading: false,
+          player: top.visitedPlayer,
+          notFoundName: null,
+          source: top.visitedSource,
+          feedback: null,
+        }));
+      }
       setRoute(top.route);
       ensureHistoryGuard();
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -962,6 +1016,17 @@ export default function App() {
         setReturnRoute(target.returnRoute);
         setSelectedRecordId(target.selectedRecordId);
         setSocialTab(target.socialTab);
+        setGameProfileIsVisitor(target.gameProfileIsVisitor);
+        if (target.visitedPlayer) {
+          setVisitedPlayerState((prev) => ({
+            ...prev,
+            loading: false,
+            player: target.visitedPlayer,
+            notFoundName: null,
+            source: target.visitedSource,
+            feedback: null,
+          }));
+        }
         setRoute(target.route);
         ensureHistoryGuard();
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -980,11 +1045,20 @@ export default function App() {
     navigate('game-hub', { recordHistory: false });
   };
 
-  const handleOpenGameProfile = (gameType: GameType, from: ActiveRoute) => {
+  const handleOpenGameProfile = (
+    gameType: GameType,
+    from: ActiveRoute,
+    isVisitor = false
+  ) => {
     silentlyDismissIncomingRematch();
-    if (route !== 'game-profile' || selectedGame !== gameType) {
+    if (
+      route !== 'game-profile' ||
+      selectedGame !== gameType ||
+      gameProfileIsVisitor !== isVisitor
+    ) {
       pushNavSnapshot(getCurrentNavSnapshot());
     }
+    setGameProfileIsVisitor(isVisitor);
     setSelectedGame(gameType);
     setReturnRoute(from);
     navigate('game-profile', { recordHistory: false });
@@ -1576,8 +1650,12 @@ export default function App() {
   // ===== SOCIAL & CHAT HANDLERS =====
   const handleOpenPlayerProfile = useCallback(
     (player: PublicPlayerProfile, source: FriendRequestSource) => {
-      setModalPlayerState({
-        open: true,
+      if (user && player.uid === user.uid) {
+        navigate('profile');
+        return;
+      }
+      pushNavSnapshot(getCurrentNavSnapshot());
+      setVisitedPlayerState({
         loading: false,
         player,
         notFoundName: null,
@@ -1585,23 +1663,32 @@ export default function App() {
         busy: false,
         feedback: null,
       });
+      setRoute('player-profile');
+      window.scrollTo({ top: 0, behavior: 'auto' });
       void social.refreshPlayerProfile(player.uid).then((fresh) => {
         if (!fresh) return;
-        setModalPlayerState((prev) =>
-          prev.open && prev.player?.uid === fresh.uid ? { ...prev, player: fresh } : prev
+        setVisitedPlayerState((prev) =>
+          prev.player?.uid === fresh.uid ? { ...prev, player: fresh } : prev
         );
       });
     },
-    [social]
+    [getCurrentNavSnapshot, pushNavSnapshot, social, user]
   );
 
   const handleInspectOpponentFromHistory = useCallback(
     (opponentName: string, opponentUid?: string) => {
       if (!user) return;
+      if (
+        (opponentUid && opponentUid === user.uid) ||
+        opponentName.trim().toLowerCase() === profile.name.trim().toLowerCase()
+      ) {
+        navigate('profile');
+        return;
+      }
       const virtualPlayer = findBotProfileByIdOrName(opponentUid, opponentName);
       if (virtualPlayer) {
-        setModalPlayerState({
-          open: true,
+        pushNavSnapshot(getCurrentNavSnapshot());
+        setVisitedPlayerState({
           loading: false,
           player: botToPublicPlayerProfile(virtualPlayer),
           notFoundName: null,
@@ -1609,10 +1696,12 @@ export default function App() {
           busy: false,
           feedback: null,
         });
+        setRoute('player-profile');
+        window.scrollTo({ top: 0, behavior: 'auto' });
         return;
       }
-      setModalPlayerState({
-        open: true,
+      pushNavSnapshot(getCurrentNavSnapshot());
+      setVisitedPlayerState({
         loading: true,
         player: null,
         notFoundName: opponentName,
@@ -1620,12 +1709,13 @@ export default function App() {
         busy: false,
         feedback: null,
       });
+      setRoute('player-profile');
+      window.scrollTo({ top: 0, behavior: 'auto' });
       void findPlayerByNameOrUid(opponentName, opponentUid, user.uid).then((res) => {
         if (res.permissionBlocked) {
           showSocialToast('error', t('social.toastPermissionHint'));
         }
-        setModalPlayerState((prev) => {
-          if (!prev.open) return prev;
+        setVisitedPlayerState((prev) => {
           if (res.player) {
             return { ...prev, loading: false, player: res.player, notFoundName: null };
           }
@@ -1633,12 +1723,22 @@ export default function App() {
         });
       });
     },
-    [user, showSocialToast, t]
+    [getCurrentNavSnapshot, profile.name, pushNavSnapshot, showSocialToast, t, user]
+  );
+
+  const handleOpenMatchReplay = useCallback(
+    (record: MatchRecord, subject: ReplaySubjectInfo, from: ActiveRoute) => {
+      pushNavSnapshot(getCurrentNavSnapshot());
+      setReplaySession({ record, subject });
+      setReturnRoute(from);
+      setRoute('game-replay');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [getCurrentNavSnapshot, pushNavSnapshot]
   );
 
   const handleStartChatWithPlayer = useCallback(
     (player: PublicPlayerProfile) => {
-      setModalPlayerState((prev) => ({ ...prev, open: false }));
       if (route !== 'social') {
         pushNavSnapshot(getCurrentNavSnapshot());
       } else {
@@ -1660,12 +1760,16 @@ export default function App() {
         setBotFriendVersion((v) => v + 1);
         const text = t('matchmaking.friendInviteSent', { defaultValue: '好友邀請已送出' });
         showSocialToast('success', text);
-        setModalPlayerState((prev) =>
-          prev.open ? { ...prev, busy: false, feedback: { tone: 'success', text } } : prev
+        setVisitedPlayerState((prev) =>
+          prev.player?.uid === player.uid
+            ? { ...prev, busy: false, feedback: { tone: 'success', text } }
+            : prev
         );
         return;
       }
-      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      setVisitedPlayerState((prev) =>
+        prev.player?.uid === player.uid ? { ...prev, busy: true, feedback: null } : prev
+      );
       const res = await social.sendFriendRequest(player, source);
       let tone: 'success' | 'error' = 'success';
       let text = '';
@@ -1686,8 +1790,10 @@ export default function App() {
         }
       }
       showSocialToast(tone, text);
-      setModalPlayerState((prev) =>
-        prev.open ? { ...prev, busy: false, feedback: { tone, text } } : prev
+      setVisitedPlayerState((prev) =>
+        prev.player?.uid === player.uid
+          ? { ...prev, busy: false, feedback: { tone, text } }
+          : prev
       );
     },
     [social, showSocialToast, t]
@@ -1695,13 +1801,17 @@ export default function App() {
 
   const handleAcceptRequest = useCallback(
     async (req: FriendRequestItem) => {
-      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      setVisitedPlayerState((prev) =>
+        prev.player?.uid === req.fromUid ? { ...prev, busy: true, feedback: null } : prev
+      );
       const res = await social.acceptFriendRequest(req);
       if (res.ok) {
         const text = t('social.toastRequestAccepted', { name: req.fromName });
         showSocialToast('success', text);
-        setModalPlayerState((prev) =>
-          prev.open ? { ...prev, busy: false, feedback: { tone: 'success', text } } : prev
+        setVisitedPlayerState((prev) =>
+          prev.player?.uid === req.fromUid
+            ? { ...prev, busy: false, feedback: { tone: 'success', text } }
+            : prev
         );
       } else {
         const text =
@@ -1709,8 +1819,10 @@ export default function App() {
             ? t('social.toastPermissionHint')
             : t('social.toastRequestDisallowed');
         showSocialToast('error', text);
-        setModalPlayerState((prev) =>
-          prev.open ? { ...prev, busy: false, feedback: { tone: 'error', text } } : prev
+        setVisitedPlayerState((prev) =>
+          prev.player?.uid === req.fromUid
+            ? { ...prev, busy: false, feedback: { tone: 'error', text } }
+            : prev
         );
       }
     },
@@ -1719,9 +1831,9 @@ export default function App() {
 
   const handleDeclineRequest = useCallback(
     async (requestId: string) => {
-      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      setVisitedPlayerState((prev) => ({ ...prev, busy: true, feedback: null }));
       await social.declineFriendRequest(requestId);
-      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: false } : prev));
+      setVisitedPlayerState((prev) => ({ ...prev, busy: false }));
     },
     [social]
   );
@@ -1731,21 +1843,21 @@ export default function App() {
       if (requestId.startsWith('bot-req-')) {
         clearBotFriendRequest(requestId.replace('bot-req-', ''));
         setBotFriendVersion((v) => v + 1);
-        setModalPlayerState((prev) => (prev.open ? { ...prev, busy: false, feedback: null } : prev));
+        setVisitedPlayerState((prev) => ({ ...prev, busy: false, feedback: null }));
         return;
       }
-      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      setVisitedPlayerState((prev) => ({ ...prev, busy: true, feedback: null }));
       await social.cancelFriendRequest(requestId);
-      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: false } : prev));
+      setVisitedPlayerState((prev) => ({ ...prev, busy: false }));
     },
     [social]
   );
 
   const handleRemoveFriend = useCallback(
     async (targetUid: string) => {
-      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: true, feedback: null } : prev));
+      setVisitedPlayerState((prev) => ({ ...prev, busy: true, feedback: null }));
       await social.removeFriend(targetUid);
-      setModalPlayerState((prev) => (prev.open ? { ...prev, busy: false } : prev));
+      setVisitedPlayerState((prev) => ({ ...prev, busy: false }));
     },
     [social]
   );
@@ -1786,6 +1898,9 @@ export default function App() {
     returnRoute,
     selectedRecordId,
     socialTab,
+    visitedPlayer: visitedPlayerState.player,
+    visitedSource: visitedPlayerState.source,
+    gameProfileIsVisitor,
     isPracticeMatch,
     activeOnlineMatch,
     handleMatchBack,
@@ -1803,6 +1918,9 @@ export default function App() {
     returnRoute,
     selectedRecordId,
     socialTab,
+    visitedPlayer: visitedPlayerState.player,
+    visitedSource: visitedPlayerState.source,
+    gameProfileIsVisitor,
     isPracticeMatch,
     activeOnlineMatch,
     handleMatchBack,
@@ -1866,6 +1984,9 @@ export default function App() {
         returnRoute: live.returnRoute,
         selectedRecordId: live.selectedRecordId,
         socialTab: live.socialTab,
+        visitedPlayer: live.visitedPlayer,
+        visitedSource: live.visitedSource,
+        gameProfileIsVisitor: live.gameProfileIsVisitor,
       };
       const stack = navHistoryRef.current;
       while (stack.length > 0) {
@@ -1885,6 +2006,17 @@ export default function App() {
         setReturnRoute(prev.returnRoute);
         setSelectedRecordId(prev.selectedRecordId);
         setSocialTab(prev.socialTab);
+        setGameProfileIsVisitor(prev.gameProfileIsVisitor);
+        if (prev.visitedPlayer) {
+          setVisitedPlayerState((p) => ({
+            ...p,
+            loading: false,
+            player: prev.visitedPlayer,
+            notFoundName: null,
+            source: prev.visitedSource,
+            feedback: null,
+          }));
+        }
         setRoute(prev.route);
         window.scrollTo({ top: 0, behavior: 'auto' });
         return;
@@ -1923,6 +2055,17 @@ export default function App() {
       window.removeEventListener('popstate', handlePopState);
     };
   }, []);
+
+  const visitedLivePlayer = visitedPlayerState.player
+    ? social.profileCache[visitedPlayerState.player.uid] ?? visitedPlayerState.player
+    : null;
+  const visitedPlayerBundle = useMemo(
+    () =>
+      visitedLivePlayer
+        ? buildVisitedPlayerProfileData(visitedLivePlayer, profile, records, user?.uid)
+        : null,
+    [visitedLivePlayer, profile, records, user?.uid]
+  );
 
   // Public static routes (/privacy, /terms, /delete-account) must remain accessible without login
   if (legalSlug) {
@@ -2174,15 +2317,24 @@ export default function App() {
       ? 'admin'
       : route === 'academy'
       ? 'academy'
-      : route === 'social'
+      : route === 'social' || route === 'player-profile' || route === 'game-replay'
       ? 'social'
       : route === 'profile' || route === 'game-profile' || route === 'game-review'
       ? 'profile'
-      : route === 'settings'
+      : route === 'settings' || route === 'profile-tags'
       ? 'settings'
       : 'lobby';
 
   const activeRecord = records.find((r) => r.id === selectedRecordId) ?? records[0];
+
+  const handleLeavePlayerProfile = () => {
+    const stack = navHistoryRef.current;
+    const prev = stack[stack.length - 1];
+    navigateBackTo(prev ? prev.route : 'social');
+  };
+
+  const isVisitorGameProfileActive =
+    route === 'game-profile' && gameProfileIsVisitor && Boolean(visitedPlayerBundle);
 
   const headerNode =
     route === 'lobby' ? (
@@ -2217,11 +2369,26 @@ export default function App() {
         onBack={() => navigateBackTo('game-hub')}
         onOpenSettings={() => navigate('settings')}
       />
+    ) : route === 'player-profile' ? (
+      <PlayerProfileHeader
+        player={visitedLivePlayer}
+        loading={visitedPlayerState.loading}
+        onBack={handleLeavePlayerProfile}
+      />
+    ) : route === 'game-replay' && replaySession ? (
+      <MatchReplayHeader
+        record={replaySession.record}
+        soundEnabled={settings.soundEnabled}
+        onBack={() => navigateBackTo(returnRoute)}
+        onToggleSound={toggleSound}
+      />
     ) : route === 'game-profile' ? (
       <GameProfileHeader
         gameType={selectedGame}
         onBack={() => navigateBackTo(returnRoute)}
         onStartMatch={() => handleStartMatch(selectedGame)}
+        isVisitor={isVisitorGameProfileActive}
+        ownerName={isVisitorGameProfileActive ? visitedPlayerBundle?.profile.name : undefined}
       />
     ) : route === 'academy' ? (
       <SimpleTitleHeader
@@ -2258,6 +2425,23 @@ export default function App() {
         onOpenAdmin={() => navigate('admin')}
         onOpenNotifications={handleOpenNotifications}
         onNavigateSettings={() => navigate('settings')}
+      />
+    ) : route === 'profile-tags' ? (
+      <ProfileTagsHeader
+        selectedCount={draftProfileTags.length}
+        saving={savingProfileTags}
+        onBack={() => navigateBackTo('settings')}
+        onSave={() => {
+          void (async () => {
+            setSavingProfileTags(true);
+            try {
+              await updateProfile({ tags: sanitizeProfileTags(draftProfileTags) });
+              navigateBackTo('settings');
+            } finally {
+              setSavingProfileTags(false);
+            }
+          })();
+        }}
       />
     ) : route === 'settings' ? (
       <SimpleTitleHeader
@@ -2307,35 +2491,32 @@ export default function App() {
       />
     );
 
-  const modalLivePlayer = modalPlayerState.player
-    ? social.profileCache[modalPlayerState.player.uid] ?? modalPlayerState.player
-    : null;
   void botFriendVersion;
-  const modalRelationship = !modalLivePlayer
+  const visitedRelationship = !visitedLivePlayer
     ? { status: 'none' as const }
-    : isBotProfileUid(modalLivePlayer.uid)
-    ? hasSentBotFriendRequest(modalLivePlayer.uid)
+    : isBotProfileUid(visitedLivePlayer.uid)
+    ? hasSentBotFriendRequest(visitedLivePlayer.uid)
       ? {
           status: 'outgoing_pending' as const,
           request: {
-            id: `bot-req-${modalLivePlayer.uid}`,
+            id: `bot-req-${visitedLivePlayer.uid}`,
             fromUid: user.uid,
             fromName: profile.name,
             fromAvatar: profile.avatarUrl,
             fromRank: profile.rankTitle,
-            toUid: modalLivePlayer.uid,
-            toName: modalLivePlayer.name,
-            toAvatar: modalLivePlayer.avatarUrl,
-            toRank: modalLivePlayer.rankTitle,
+            toUid: visitedLivePlayer.uid,
+            toName: visitedLivePlayer.name,
+            toAvatar: visitedLivePlayer.avatarUrl,
+            toRank: visitedLivePlayer.rankTitle,
             status: 'pending' as const,
-            source: modalPlayerState.source,
-            participants: [user.uid, modalLivePlayer.uid] as [string, string],
+            source: visitedPlayerState.source,
+            participants: [user.uid, visitedLivePlayer.uid] as [string, string],
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           },
         }
       : { status: 'none' as const }
-    : social.getRelationship(modalLivePlayer.uid);
+    : social.getRelationship(visitedLivePlayer.uid);
 
   const activeMatchResumeInfo: ActiveMatchResumeInfo | null =
     activeOnlineMatch && !activeOnlineMatch.finished
@@ -2504,11 +2685,32 @@ export default function App() {
         {route === 'game-profile' && (
           <GameProfileScreen
             gameType={selectedGame}
-            stats={gameStats[selectedGame]}
-            badges={badges}
-            records={records}
-            playerAvatar={profile.avatarUrl}
-            playerName={profile.name}
+            stats={
+              isVisitorGameProfileActive && visitedPlayerBundle
+                ? visitedPlayerBundle.gameStats[selectedGame]
+                : gameStats[selectedGame]
+            }
+            badges={
+              isVisitorGameProfileActive && visitedPlayerBundle
+                ? visitedPlayerBundle.badges
+                : badges
+            }
+            records={
+              isVisitorGameProfileActive && visitedPlayerBundle
+                ? visitedPlayerBundle.records
+                : records
+            }
+            playerAvatar={
+              isVisitorGameProfileActive && visitedPlayerBundle
+                ? visitedPlayerBundle.profile.avatarUrl
+                : profile.avatarUrl
+            }
+            playerName={
+              isVisitorGameProfileActive && visitedPlayerBundle
+                ? visitedPlayerBundle.profile.name
+                : profile.name
+            }
+            isVisitor={isVisitorGameProfileActive}
             onSwitchGame={(next) => {
               if (next !== selectedGame) {
                 pushNavSnapshot(getCurrentNavSnapshot());
@@ -2516,8 +2718,73 @@ export default function App() {
               }
             }}
             onStartMatch={() => handleStartMatch(selectedGame)}
-            onOpenReview={(rec) => handleOpenReview(rec, 'game-profile')}
+            onOpenReview={(rec) => {
+              if (isVisitorGameProfileActive && visitedPlayerBundle) {
+                handleOpenMatchReplay(
+                  rec,
+                  {
+                    name: visitedPlayerBundle.profile.name,
+                    avatarUrl: visitedPlayerBundle.profile.avatarUrl,
+                    rankTitle: visitedPlayerBundle.gameStats[rec.gameType]?.rankTitle ?? visitedPlayerBundle.profile.rankTitle,
+                    elo: visitedPlayerBundle.gameStats[rec.gameType]?.elo ?? visitedPlayerBundle.profile.elo,
+                  },
+                  'game-profile'
+                );
+              } else {
+                handleOpenReview(rec, 'game-profile');
+              }
+            }}
             onInspectOpponent={handleInspectOpponentFromHistory}
+          />
+        )}
+        {route === 'player-profile' && (
+          <PlayerProfilePage
+            loading={visitedPlayerState.loading}
+            player={visitedLivePlayer}
+            bundle={visitedPlayerBundle}
+            notFoundName={visitedPlayerState.notFoundName}
+            source={visitedPlayerState.source}
+            relationship={visitedRelationship}
+            busy={visitedPlayerState.busy}
+            feedback={visitedPlayerState.feedback}
+            onAddFriend={(p, src) => void handleAddFriend(p, src)}
+            onAcceptRequest={(req) => void handleAcceptRequest(req)}
+            onDeclineRequest={(reqId) => void handleDeclineRequest(reqId)}
+            onCancelRequest={(reqId) => void handleCancelRequest(reqId)}
+            onRemoveFriend={(uid) => void handleRemoveFriend(uid)}
+            onStartChat={handleStartChatWithPlayer}
+            onGoSearch={() => {
+              setActiveChatTarget(null);
+              setSocialTab('discover');
+              navigate('social');
+            }}
+            onOpenGameProfile={(g) => handleOpenGameProfile(g, 'player-profile', true)}
+            onOpenReplay={(rec) => {
+              if (!visitedPlayerBundle) return;
+              handleOpenMatchReplay(
+                rec,
+                {
+                  name: visitedPlayerBundle.profile.name,
+                  avatarUrl: visitedPlayerBundle.profile.avatarUrl,
+                  rankTitle:
+                    visitedPlayerBundle.gameStats[rec.gameType]?.rankTitle ??
+                    visitedPlayerBundle.profile.rankTitle,
+                  elo:
+                    visitedPlayerBundle.gameStats[rec.gameType]?.elo ??
+                    visitedPlayerBundle.profile.elo,
+                },
+                'player-profile'
+              );
+            }}
+            onInspectOpponent={handleInspectOpponentFromHistory}
+          />
+        )}
+        {route === 'game-replay' && replaySession && (
+          <MatchReplayScreen
+            record={replaySession.record}
+            subject={replaySession.subject}
+            settings={effectiveSettings}
+            onBack={() => navigateBackTo(returnRoute)}
           />
         )}
         {route === 'academy' && (
@@ -2589,12 +2856,38 @@ export default function App() {
             authBusy={authBusy}
             isAdmin={isAdmin}
             adminOpenFeedbackCount={adminOpenFeedbackCount}
+            pendingEditDraft={pendingProfileDraft}
+            onConsumePendingEditDraft={() => setPendingProfileDraft(null)}
+            onOpenTagPicker={(draft) => {
+              setPendingProfileDraft(draft);
+              setDraftProfileTags(sanitizeProfileTags(profile.tags));
+              navigate('profile-tags');
+            }}
             onOpenAdmin={() => navigate('admin')}
             onOpenOnboardingGuide={() => setOnboardingGuideOpen(true)}
             onOpenLegalPage={openLegalPage}
             onSignOut={() => void signOutUser()}
             onUpdateProfile={updateProfile}
             onUpdateSettings={updateSettings}
+          />
+        )}
+        {route === 'profile-tags' && (
+          <ProfileTagsScreen
+            selectedTags={draftProfileTags}
+            onChangeTags={setDraftProfileTags}
+            saving={savingProfileTags}
+            onBack={() => navigateBackTo('settings')}
+            onSave={() => {
+              void (async () => {
+                setSavingProfileTags(true);
+                try {
+                  await updateProfile({ tags: sanitizeProfileTags(draftProfileTags) });
+                  navigateBackTo('settings');
+                } finally {
+                  setSavingProfileTags(false);
+                }
+              })();
+            }}
           />
         )}
         {route === 'admin' && isAdmin && (
@@ -2622,32 +2915,6 @@ export default function App() {
           />
         )}
       </AppShell>
-
-      <PlayerProfileModal
-        open={modalPlayerState.open}
-        loading={modalPlayerState.loading}
-        player={modalLivePlayer}
-        notFoundName={modalPlayerState.notFoundName}
-        source={modalPlayerState.source}
-        relationship={modalRelationship}
-        busy={modalPlayerState.busy}
-        feedback={modalPlayerState.feedback}
-        onClose={() =>
-          setModalPlayerState((prev) => ({ ...prev, open: false, feedback: null }))
-        }
-        onAddFriend={(p, src) => void handleAddFriend(p, src)}
-        onAcceptRequest={(req) => void handleAcceptRequest(req)}
-        onDeclineRequest={(reqId) => void handleDeclineRequest(reqId)}
-        onCancelRequest={(reqId) => void handleCancelRequest(reqId)}
-        onRemoveFriend={(uid) => void handleRemoveFriend(uid)}
-        onStartChat={handleStartChatWithPlayer}
-        onGoSearch={() => {
-          setModalPlayerState((prev) => ({ ...prev, open: false }));
-          setActiveChatTarget(null);
-          setSocialTab('discover');
-          navigate('social');
-        }}
-      />
 
       <AnimatePresence>
         {activeOnlineMatch && !activeOnlineMatch.finished && (

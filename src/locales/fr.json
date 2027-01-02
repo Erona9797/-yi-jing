@@ -329,7 +329,10 @@
     "privacy": "Politique de confidentialité",
     "terms": "Conditions d'utilisation",
     "deleteAccount": "Supprimer le compte",
-    "cultivation": "Pavillon de Culture"
+    "cultivation": "Pavillon de Culture",
+    "player-profile": "Profil du joueur",
+    "game-replay": "Rediffusion",
+    "profile-tags": "Profile Tags"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "Ce nom est déjà utilisé",
     "nicknameSaveErr": "Impossible de vérifier le pseudo pour le moment. Veuillez réessayer.",
     "lost": "Perdues {{count}}",
-    "avatarGalleryTitle": "Galerie d’avatars",
-    "avatarGalleryHint": "Choisissez un avatar anime ou classique ci-dessous, ou importez votre photo",
+    "avatarGalleryTitle": "Portraits d’Archétypes",
+    "avatarGalleryHint": "Choisissez un portrait fidèle à votre style de jeu ou importez votre photo",
     "avatarTabAnime": "Sélection anime",
     "avatarTabClassic": "Classiques & animaux",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "Pagode au crépuscule",
       "classicCat": "Chat calicot",
       "classicFox": "Renard à écharpe",
-      "classicMaster": "Grand maître"
+      "classicMaster": "Grand maître",
+      "tkZhugeLiang": "Le Grand Stratège",
+      "tkZhaoYun": "L’Avant-Garde d’Argent",
+      "tkGuanYu": "Le Gardien de Fer",
+      "tkDiaoChan": "La Stratège de Velours",
+      "tkXiaoQiao": "La Muse Vive",
+      "tkZhouYu": "Le Tacticien de Flamme",
+      "tkCaoCao": "Le Souverain Suprême",
+      "tkDaQiao": "La Noble Sereine",
+      "tkZhenJi": "L’Impératrice Lunaire",
+      "tkHuangYueying": "L’Érudite Ingénieuse"
     },
     "crossGameHonors": "Honneurs multi-jeux",
     "perGameHonors": "Médailles par jeu",
     "nicknameRequired": "Veuillez saisir un nom.",
-    "nicknameUniqueRule": "Les noms d’utilisateur sont uniques sur la plateforme ; un changement de nom ou une suppression libère l’ancien nom."
+    "nicknameUniqueRule": "Les noms d’utilisateur sont uniques sur la plateforme ; un changement de nom ou une suppression libère l’ancien nom.",
+    "avatarTabAll": "Tous",
+    "avatarTabMale": "Stratèges",
+    "avatarTabFemale": "Héroïnes",
+    "tagsTitle": "Profile Tags",
+    "addTagBtn": "Add Tags",
+    "tagsEmptyHint": "Tap \"Add Tags\" to pick tags showcasing your playstyle and personality",
+    "avatarSelectedBadge": "Actif",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "Zhuge Liang",
+        "tagline": "Calcul profond, maîtrise du plateau"
+      },
+      "tkZhaoYun": {
+        "subtitle": "Zhao Yun",
+        "tagline": "Assaut intrépide, défense sans faille"
+      },
+      "tkGuanYu": {
+        "subtitle": "Guan Yu",
+        "tagline": "Force noble, pression décisive"
+      },
+      "tkZhouYu": {
+        "subtitle": "Zhou Yu",
+        "tagline": "Gambits élégants, attaques fulgurantes"
+      },
+      "tkCaoCao": {
+        "subtitle": "Cao Cao",
+        "tagline": "Ambition vive, initiative implacable"
+      },
+      "tkDiaoChan": {
+        "subtitle": "Diao Chan",
+        "tagline": "Pièges subtils, renversements subtils"
+      },
+      "tkDaQiao": {
+        "subtitle": "Da Qiao",
+        "tagline": "Sang-froid calme, grâce inébranlable"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "Xiao Qiao",
+        "tagline": "Tempo alerte, tactique étincelante"
+      },
+      "tkZhenJi": {
+        "subtitle": "Lady Zhen",
+        "tagline": "Précision glacée, autorité sereine"
+      },
+      "tkHuangYueying": {
+        "subtitle": "Huang Yueying",
+        "tagline": "Ouvertures rusées, coups inventifs"
+      }
+    }
   },
   "auth": {
     "loginTitle": "Connexion à Yijing",
@@ -1292,7 +1354,14 @@
     "generalStep1": "Ouvrez le menu du navigateur (⋮ ou ⋯) ou l’icône d’installation",
     "generalStep2": "Sélectionnez « Installer l’application » ou « Sur l’écran d’accueil » pour terminer",
     "gotIt": "Compris",
-    "offlineNotice": "Vous êtes actuellement hors ligne"
+    "offlineNotice": "Vous êtes actuellement hors ligne",
+    "cardTitleDesktop": "Installer sur le bureau",
+    "cardDescDesktopDirect": "Ajoutez une icône sur votre ordinateur pour jouer en un clic",
+    "cardDescDesktopManual": "Installez l’application sur votre bureau pour un accès rapide",
+    "guideTitleDesktop": "Installer sur votre ordinateur",
+    "guideSubtitleDesktop": "Étapes sur navigateur ordinateur (Chrome / Edge / Safari)",
+    "desktopStep1": "Chrome / Edge : cliquez sur l’icône d’installation à droite de la barre d’adresse, ou ouvrez le menu (⋮ / ⋯) → Applications / Enregistrer et partager → Installer.",
+    "desktopStep2": "macOS Safari : cliquez sur Fichier dans la barre de menu → Ajouter au Dock."
   },
   "interactiveTutorial": {
     "tabInteractive": "Tutoriel Interactif",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "Hormis les titres polyvalents, chaque médaille est suivie par jeu et chaque partie reste analysable coup par coup.",
       "reopenHint": "Vous pouvez rouvrir ce guide à tout moment dans les Paramètres et y régler le volume sonore."
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · Rediffusion",
+    "headerSub": "Rediffusion de partie enregistrée",
+    "badge": "Rediffusion",
+    "backToProfile": "Retour au profil",
+    "stepProgress": "Coup {{current}} / {{total}}",
+    "play": "Lecture auto",
+    "pause": "Pause",
+    "replayAgain": "Rejouer",
+    "speedLabel": "Vitesse",
+    "startPosition": "Position initiale",
+    "scrubEnd": "Fin"
+  },
+  "profileTags": {
+    "pageTitle": "Choose Profile Tags",
+    "selectedCount": "{{count}} / {{max}} selected",
+    "saveButton": "Save Tags",
+    "myTagsTitle": "Displayed Profile Tags",
+    "clearAll": "Clear All",
+    "emptySelectedHint": "Pick tags below so other players can recognize your playstyle and personality (up to 6).",
+    "maxReachedHint": "You can select up to {{max}} tags. Remove one before adding another.",
+    "searchPlaceholder": "Search tags (e.g. Aggressive, Night Owl, Tea, Go...)",
+    "categoryAll": "All Tags",
+    "noMatches": "No matching tags found. Try another keyword."
   }
 }

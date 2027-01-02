@@ -5,6 +5,11 @@ import { BACKDROP_MOTION, SHEET_CARD_MOTION } from '../components/AnimatedOverla
 import { ResilientImage } from '../components/ResilientImage';
 import { GAME_META, GAME_ORDER } from '../data/initialData';
 import { GENDER_OPTIONS, NATIONALITY_CODES } from '../data/profileOptions';
+import {
+  getLocalizedProfileTagLabel,
+  MAX_PROFILE_TAGS,
+  sanitizeProfileTags,
+} from '../data/profileTags';
 import { applyAppLanguage, SUPPORTED_LANGUAGES } from '../i18n';
 import {
   getLocalizedPreferredGame,
@@ -34,6 +39,17 @@ import { PWAInstallCard } from '../components/PWAInstallButton';
 import { normalizeSoundStyle, soundEngine } from '../utils/sound';
 import type { LegalPageSlug } from './LegalPageScreen';
 
+export interface ProfileEditDraft {
+  name: string;
+  rankTitle: string;
+  preferredGame: string;
+  birthday: string;
+  gender: GenderOption | '';
+  nationality: string;
+  bio: string;
+  avatarUrl: string;
+}
+
 interface SettingsScreenProps {
   userUid?: string | null;
   userEmail?: string | null;
@@ -42,6 +58,9 @@ interface SettingsScreenProps {
   authBusy?: boolean;
   isAdmin?: boolean;
   adminOpenFeedbackCount?: number;
+  pendingEditDraft?: ProfileEditDraft | null;
+  onConsumePendingEditDraft?: () => void;
+  onOpenTagPicker?: (draft: ProfileEditDraft) => void;
   onOpenAdmin?: () => void;
   onOpenOnboardingGuide?: () => void;
   onOpenLegalPage?: (slug: LegalPageSlug) => void;
@@ -67,6 +86,9 @@ export function SettingsScreen({
   authBusy = false,
   isAdmin = false,
   adminOpenFeedbackCount = 0,
+  pendingEditDraft = null,
+  onConsumePendingEditDraft,
+  onOpenTagPicker,
   onOpenAdmin,
   onOpenOnboardingGuide,
   onOpenLegalPage,
@@ -74,7 +96,7 @@ export function SettingsScreen({
   onUpdateProfile,
   onUpdateSettings,
 }: SettingsScreenProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [picker, setPicker] = useState<'language' | 'sound' | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
@@ -89,13 +111,31 @@ export function SettingsScreen({
   const [editNationality, setEditNationality] = useState(profile.nationality ?? '');
   const [editBio, setEditBio] = useState(profile.bio ?? '');
   const [editAvatar, setEditAvatar] = useState(profile.avatarUrl);
-  const [avatarCategory, setAvatarCategory] = useState<'anime' | 'classic'>('anime');
+  const [avatarCategory, setAvatarCategory] = useState<'all' | 'male' | 'female'>('all');
+  const [hoveredAvatarId, setHoveredAvatarId] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [nameStatus, setNameStatus] = useState<'idle' | 'checking' | NicknameAvailability>('idle');
   const [nameError, setNameError] = useState<string | null>(null);
   const [profileSaving, setProfileSaving] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const todayIso = new Date().toISOString().slice(0, 10);
+
+  useEffect(() => {
+    if (!pendingEditDraft) return;
+    setEditName(pendingEditDraft.name);
+    setEditRank(pendingEditDraft.rankTitle);
+    setEditPreferred(pendingEditDraft.preferredGame);
+    setEditBirthday(pendingEditDraft.birthday);
+    setEditGender(pendingEditDraft.gender);
+    setEditNationality(pendingEditDraft.nationality);
+    setEditBio(pendingEditDraft.bio);
+    setEditAvatar(pendingEditDraft.avatarUrl);
+    setAvatarError(null);
+    setNameError(null);
+    setProfileSaving(false);
+    setEditOpen(true);
+    onConsumePendingEditDraft?.();
+  }, [pendingEditDraft, onConsumePendingEditDraft]);
 
   // User Feedback & Suggestions state
   const [fbCategory, setFbCategory] = useState<FeedbackCategory>('feature');
@@ -1239,7 +1279,7 @@ export function SettingsScreen({
                   </div>
                   <span className="font-body text-[11.5px] text-ink-2">
                     {t('profile.avatarGalleryHint', {
-                      defaultValue: '可直接點選下方動漫與典雅頭像，或上傳自訂照片',
+                      defaultValue: '可直接點選下方三國人物預設頭像，或上傳自訂照片',
                     })}
                   </span>
                   {avatarError && (
@@ -1248,80 +1288,173 @@ export function SettingsScreen({
                 </div>
               </div>
 
-              {/* Preset Avatar Category Tabs */}
+              {/* Three Kingdoms Preset Avatar Category Tabs */}
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-line/70">
                 <span className="font-label text-caption text-primary">
-                  {t('profile.avatarGalleryTitle', { defaultValue: '精選頭像庫' })}
+                  {t('profile.avatarGalleryTitle', { defaultValue: '三國預設頭像' })}
                 </span>
                 <div className="inline-flex p-0.5 rounded-lg bg-surface border border-line gap-0.5">
                   <button
                     type="button"
-                    onClick={() => setAvatarCategory('anime')}
+                    onClick={() => setAvatarCategory('all')}
                     className={`min-h-[30px] px-2.5 py-1 rounded-md font-label text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
-                      avatarCategory === 'anime'
+                      avatarCategory === 'all'
                         ? 'btn-imperial-walnut shadow-xs'
                         : 'text-ink-2 hover:text-ink'
                     }`}
                   >
-                    {t('profile.avatarTabAnime', { defaultValue: '動漫精選' })}
+                    {t('profile.avatarTabAll', { defaultValue: '全部' })}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setAvatarCategory('classic')}
+                    onClick={() => setAvatarCategory('male')}
                     className={`min-h-[30px] px-2.5 py-1 rounded-md font-label text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
-                      avatarCategory === 'classic'
+                      avatarCategory === 'male'
                         ? 'btn-imperial-walnut shadow-xs'
                         : 'text-ink-2 hover:text-ink'
                     }`}
                   >
-                    {t('profile.avatarTabClassic', { defaultValue: '典雅與萌寵' })}
+                    {t('profile.avatarTabMale', { defaultValue: '男將謀士' })}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAvatarCategory('female')}
+                    className={`min-h-[30px] px-2.5 py-1 rounded-md font-label text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
+                      avatarCategory === 'female'
+                        ? 'btn-imperial-walnut shadow-xs'
+                        : 'text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    {t('profile.avatarTabFemale', { defaultValue: '巾幗紅顏' })}
                   </button>
                 </div>
               </div>
 
-              {/* Preset Avatar Grid (16 & 20 items are exact multiples of 4 — zero orphan rows at any width) */}
-              <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
-                {PRESET_AVATAR_GALLERY.filter((item) => item.category === avatarCategory).map(
-                  (preset) => {
-                    const selected = editAvatar === preset.url;
-                    const label = t(preset.labelKey, { defaultValue: preset.defaultLabel });
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => {
-                          setEditAvatar(preset.url);
-                          setAvatarError(null);
-                        }}
-                        aria-label={label}
-                        title={label}
-                        className={`group flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer ${
-                          selected
-                            ? 'bg-primary-soft border-[#B98635] ring-2 ring-[#D7A74E]/60 shadow-xs'
-                            : 'bg-surface/85 border-line/70 hover:border-[#C89B4C] hover:bg-surface'
-                        }`}
-                      >
-                        <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border border-line/80 shrink-0">
-                          <ResilientImage
-                            src={preset.url}
-                            alt={label}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-150"
-                          />
-                          {selected && (
-                            <span className="absolute inset-0 bg-[#2A1907]/30 flex items-center justify-center">
-                              <span className="material-symbols-outlined material-symbols-filled text-[#FCE2A6] text-[18px] drop-shadow">
-                                check_circle
-                              </span>
+              {/* Imperial Navy & Gold Archetype Preview Plaque (updates on hover, focus, or selection) */}
+              {(() => {
+                const visiblePresets = PRESET_AVATAR_GALLERY.filter(
+                  (item) => avatarCategory === 'all' || item.category === avatarCategory
+                );
+                const previewPreset =
+                  (hoveredAvatarId
+                    ? PRESET_AVATAR_GALLERY.find((p) => p.id === hoveredAvatarId)
+                    : undefined) ??
+                  PRESET_AVATAR_GALLERY.find((p) => p.url === editAvatar) ??
+                  visiblePresets[0] ??
+                  PRESET_AVATAR_GALLERY[0];
+                const isChineseLocale = i18n.language.toLowerCase().startsWith('zh');
+                const mainTitle = t(previewPreset.labelKey, {
+                  defaultValue: previewPreset.defaultLabel,
+                });
+                const subTitle = t(previewPreset.subtitleKey, {
+                  defaultValue: previewPreset.defaultSubtitle,
+                });
+                const tagline = t(previewPreset.taglineKey, {
+                  defaultValue: previewPreset.defaultTagline,
+                });
+                const isCurrentSelected = editAvatar === previewPreset.url;
+                return (
+                  <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0F1B35] via-[#132344] to-[#0A1328] border border-[#D8B467]/60 px-3 py-2.5 flex items-center gap-3 shadow-[inset_0_1px_0_rgba(249,225,163,0.22)]">
+                    <div className="p-[1.5px] rounded-full bg-gradient-to-br from-[#F4D58D] via-[#C8963E] to-[#7A541A] shrink-0 shadow-xs">
+                      <ResilientImage
+                        src={previewPreset.url}
+                        alt={mainTitle}
+                        className="w-11 h-11 rounded-full object-cover border border-[#0B132B]"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="flex items-baseline gap-1.5 min-w-0 truncate">
+                          <span className="font-headline text-[14px] sm:text-[14.5px] font-bold text-[#FFF5DA] truncate">
+                            {mainTitle}
+                          </span>
+                          {subTitle && (
+                            <span className="font-label text-[11.5px] text-[#E9C479] truncate">
+                              {isChineseLocale ? `· ${subTitle}` : `(${subTitle})`}
                             </span>
                           )}
                         </div>
-                        <span className="font-label text-[10.5px] text-ink truncate max-w-full leading-tight">
-                          {label}
-                        </span>
-                      </button>
-                    );
-                  }
-                )}
+                        {isCurrentSelected && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#D8B467]/20 border border-[#E9C479]/45 text-[#FCE2A6] font-label text-[10px] font-semibold shrink-0">
+                            <span className="material-symbols-outlined material-symbols-filled text-[12px]">
+                              check_circle
+                            </span>
+                            <span>{t('profile.avatarSelectedBadge', { defaultValue: '已選用' })}</span>
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-body text-[12px] text-[#D7E0F2] leading-snug truncate">
+                        {tagline}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Three Kingdoms Preset Avatar Grid */}
+              <div
+                className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5"
+                onMouseLeave={() => setHoveredAvatarId(null)}
+              >
+                {PRESET_AVATAR_GALLERY.filter(
+                  (item) => avatarCategory === 'all' || item.category === avatarCategory
+                ).map((preset) => {
+                  const selected = editAvatar === preset.url;
+                  const label = t(preset.labelKey, { defaultValue: preset.defaultLabel });
+                  const subtitle = t(preset.subtitleKey, { defaultValue: preset.defaultSubtitle });
+                  const tagline = t(preset.taglineKey, { defaultValue: preset.defaultTagline });
+                  const isChineseLocale = i18n.language.toLowerCase().startsWith('zh');
+                  const fullTitle = isChineseLocale
+                    ? `${label} · ${subtitle} — ${tagline}`
+                    : `${label} (${subtitle}) — ${tagline}`;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setEditAvatar(preset.url);
+                        setHoveredAvatarId(preset.id);
+                        setAvatarError(null);
+                      }}
+                      onMouseEnter={() => setHoveredAvatarId(preset.id)}
+                      onFocus={() => setHoveredAvatarId(preset.id)}
+                      onBlur={() => setHoveredAvatarId((prev) => (prev === preset.id ? null : prev))}
+                      aria-label={fullTitle}
+                      title={fullTitle}
+                      className={`group flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer ${
+                        selected
+                          ? 'bg-[#0F1B35] border-[#D8B467] ring-2 ring-[#E9C479]/55 shadow-xs'
+                          : 'bg-surface/85 border-line/70 hover:border-[#C89B4C] hover:bg-surface'
+                      }`}
+                    >
+                      <div
+                        className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden shrink-0 border ${
+                          selected ? 'border-[#F3D180]' : 'border-line/80'
+                        }`}
+                      >
+                        <ResilientImage
+                          src={preset.url}
+                          alt={label}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-150"
+                        />
+                        {selected && (
+                          <span className="absolute inset-0 bg-[#0B132B]/30 flex items-center justify-center">
+                            <span className="material-symbols-outlined material-symbols-filled text-[#FCE2A6] text-[18px] drop-shadow">
+                              check_circle
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`font-label text-[10.5px] sm:text-[11px] truncate max-w-full leading-tight ${
+                          selected ? 'text-[#FCE2A6] font-semibold' : 'text-ink'
+                        }`}
+                      >
+                        {label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -1385,17 +1518,49 @@ export function SettingsScreen({
               />
             </label>
 
-            <label className="flex flex-col gap-1">
-              <span className="font-label text-label-md text-ink-2">
-                {t('profile.preferredGame')}
-              </span>
-              <input
-                type="text"
-                value={editPreferred}
-                onChange={(e) => setEditPreferred(e.target.value)}
-                className="min-h-[44px] rounded-xl border border-line bg-background px-3.5 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
-              />
-            </label>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-label text-label-md text-ink-2">
+                  {t('profile.preferredGame')}
+                </span>
+                {editPreferred && (
+                  <button
+                    type="button"
+                    onClick={() => setEditPreferred('')}
+                    className="font-label text-[11.5px] text-ink-2 hover:text-primary cursor-pointer transition-colors"
+                  >
+                    {t('common.clear', { defaultValue: '清除選擇' })}
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {GAME_ORDER.map((gameType) => {
+                  const meta = GAME_META[gameType];
+                  const canonicalName = meta.name;
+                  const trimmed = editPreferred.trim();
+                  const isSelected =
+                    trimmed === canonicalName ||
+                    trimmed === meta.shortName ||
+                    trimmed === gameType;
+                  return (
+                    <button
+                      key={gameType}
+                      type="button"
+                      onClick={() =>
+                        setEditPreferred(isSelected ? '' : canonicalName)
+                      }
+                      className={`min-h-[42px] px-2.5 py-2 rounded-xl font-label text-label-sm sm:text-label-md transition-all cursor-pointer border truncate ${
+                        isSelected
+                          ? 'btn-imperial-walnut border-transparent shadow-xs'
+                          : 'bg-background border-line text-ink hover:bg-surface-2 hover:border-[#C89B4C]'
+                      }`}
+                    >
+                      {t(`games.${gameType}.shortName`, { defaultValue: meta.shortName })}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="flex flex-col gap-1">
@@ -1465,6 +1630,66 @@ export function SettingsScreen({
                 className="rounded-xl border border-line bg-background px-3.5 py-2.5 text-body-md text-ink focus:border-primary focus:outline-none resize-none"
               />
             </label>
+
+            {/* Profile Tags Section -> navigates to dedicated full-page tag picker */}
+            {onOpenTagPicker && (
+              <div className="flex flex-col gap-2 rounded-2xl bg-surface-2/55 border border-line p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="material-symbols-outlined text-primary text-[17px]" aria-hidden="true">
+                      sell
+                    </span>
+                    <span className="font-label text-label-md text-ink">
+                      {t('profile.tagsTitle', { defaultValue: '個人標籤' })}
+                    </span>
+                    <span className="font-label text-[11px] text-ink-2 tabular-nums">
+                      ({sanitizeProfileTags(profile.tags).length} / {MAX_PROFILE_TAGS})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditOpen(false);
+                      onOpenTagPicker({
+                        name: editName,
+                        rankTitle: editRank,
+                        preferredGame: editPreferred,
+                        birthday: editBirthday,
+                        gender: editGender,
+                        nationality: editNationality,
+                        bio: editBio,
+                        avatarUrl: editAvatar,
+                      });
+                    }}
+                    className="min-h-[34px] px-3 py-1 rounded-xl bg-surface border border-[#C89B4C] text-primary hover:bg-primary-soft font-label text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                      add
+                    </span>
+                    <span>{t('profile.addTagBtn', { defaultValue: '新增標籤' })}</span>
+                  </button>
+                </div>
+
+                {sanitizeProfileTags(profile.tags).length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {sanitizeProfileTags(profile.tags).map((tagId) => (
+                      <span
+                        key={tagId}
+                        className="inline-flex items-center px-2.5 py-1 rounded-lg bg-primary-soft border border-[#C89B4C]/55 text-ink font-label text-[12px]"
+                      >
+                        # {getLocalizedProfileTagLabel(tagId, i18n.language)}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="font-body text-[12px] text-ink-2">
+                    {t('profile.tagsEmptyHint', {
+                      defaultValue: '點擊「新增標籤」前往標籤庫挑選你的棋風與個人特色',
+                    })}
+                  </span>
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-2.5 pt-2 pb-1">
               <button

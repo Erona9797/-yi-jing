@@ -329,7 +329,10 @@
     "privacy": "隐私权政策",
     "terms": "服务条款",
     "deleteAccount": "删除账号",
-    "cultivation": "潜修阁"
+    "cultivation": "潜修阁",
+    "player-profile": "玩家主页",
+    "game-replay": "对局重播",
+    "profile-tags": "个人标签"
   },
   "games": {
     "xiangqi": {
@@ -955,8 +958,8 @@
     "nicknameTaken": "该姓名已有人使用",
     "nicknameSaveErr": "更新昵称时发生连接异常，请稍后再试。",
     "lost": "失落 {{count}}",
-    "avatarGalleryTitle": "精选头像库",
-    "avatarGalleryHint": "点选下方动漫或典雅头像立即应用，也可上传自定义照片",
+    "avatarGalleryTitle": "三国默认头像",
+    "avatarGalleryHint": "选择代表你棋风的三国人物头像，或上传自定义照片",
     "avatarTabAnime": "动漫精选",
     "avatarTabClassic": "典雅与萌宠",
     "avatarPresets": {
@@ -975,12 +978,71 @@
       "classicPagoda": "古阁斜阳",
       "classicCat": "茶杯三花猫",
       "classicFox": "围巾赤狐",
-      "classicMaster": "书斋国手"
+      "classicMaster": "书斋国手",
+      "tkZhugeLiang": "诸葛亮",
+      "tkZhaoYun": "赵云",
+      "tkGuanYu": "关羽",
+      "tkDiaoChan": "貂蝉",
+      "tkXiaoQiao": "小乔",
+      "tkZhouYu": "周瑜",
+      "tkCaoCao": "曹操",
+      "tkDaQiao": "大乔",
+      "tkZhenJi": "甄姬",
+      "tkHuangYueying": "黄月英"
     },
     "crossGameHonors": "跨棋种综合荣誉",
     "perGameHonors": "各棋种独立勋章",
     "nicknameRequired": "请输入姓名。",
-    "nicknameUniqueRule": "所有用户姓名不可重复；改名或注销账号后原姓名将自动让出。"
+    "nicknameUniqueRule": "所有用户姓名不可重复；改名或注销账号后原姓名将自动让出。",
+    "avatarTabAll": "全部",
+    "avatarTabMale": "男将谋士",
+    "avatarTabFemale": "巾帼红颜",
+    "tagsTitle": "个人标签",
+    "addTagBtn": "新增标签",
+    "tagsEmptyHint": "点击「新增标签」前往标签库挑选你的棋风与个人特色",
+    "avatarSelectedBadge": "已选用",
+    "avatarPresetMeta": {
+      "tkZhugeLiang": {
+        "subtitle": "卧龙策士",
+        "tagline": "深谋远虑・全局算无遗策"
+      },
+      "tkZhaoYun": {
+        "subtitle": "银铠先锋",
+        "tagline": "孤胆突围・攻守兼备无懈"
+      },
+      "tkGuanYu": {
+        "subtitle": "威震武圣",
+        "tagline": "势如破竹・堂堂正正压境"
+      },
+      "tkZhouYu": {
+        "subtitle": "赤壁都督",
+        "tagline": "优雅奇袭・烈焰攻势破局"
+      },
+      "tkCaoCao": {
+        "subtitle": "乱世枭雄",
+        "tagline": "霸气主导・步步进逼夺先"
+      },
+      "tkDiaoChan": {
+        "subtitle": "闭月奇谋",
+        "tagline": "柔中带刚・巧设陷阱逆转"
+      },
+      "tkDaQiao": {
+        "subtitle": "江东静姝",
+        "tagline": "沉静从容・以柔克刚守势"
+      },
+      "tkXiaoQiao": {
+        "subtitle": "灵动芳华",
+        "tagline": "轻快灵巧・妙手出奇制胜"
+      },
+      "tkZhenJi": {
+        "subtitle": "洛神冰韵",
+        "tagline": "冷峻精准・滴水不漏控场"
+      },
+      "tkHuangYueying": {
+        "subtitle": "奇巧才女",
+        "tagline": "机巧布局・出其不意巧胜"
+      }
+    }
   },
   "auth": {
     "loginTitle": "登录弈境账号",
@@ -1292,7 +1354,14 @@
     "generalStep1": "打开浏览器右上角菜单（⋮ 或 ⋯）或地址栏右侧安装图标",
     "generalStep2": "选择「安装应用」或「添加到主屏幕」即可完成",
     "gotIt": "我知道了",
-    "offlineNotice": "当前处于离线状态"
+    "offlineNotice": "当前处于离线状态",
+    "cardTitleDesktop": "安装到电脑桌面",
+    "cardDescDesktopDirect": "创建电脑桌面图标，随时点开对弈",
+    "cardDescDesktopManual": "将《弈境》安装至电脑桌面，点开即可对弈",
+    "guideTitleDesktop": "将《弈境》安装到电脑桌面",
+    "guideSubtitleDesktop": "电脑浏览器安装步骤（Chrome / Edge / Safari）",
+    "desktopStep1": "Chrome / Edge：点击地址栏右侧的「安装」图标，或打开右上角菜单 →「应用 / 投射、保存和分享」→「安装《弈境》」",
+    "desktopStep2": "macOS Safari：点击浏览器顶部菜单栏「文件」→「添加到程序坞」即可创建桌面图标"
   },
   "interactiveTutorial": {
     "tabInteractive": "互动学堂・一步步动手学",
@@ -1648,5 +1717,30 @@
       "badgeDesc": "除跨棋种的「全能棋手」外，各项荣誉勋章皆依棋种独立计算；每盘对局皆可于个人记录中逐手复盘，精进棋艺。",
       "reopenHint": "日后随时可前往「设置」重新开启此新手引导，并调整落子音效与音量。"
     }
+  },
+  "replay": {
+    "headerTitle": "{{name}} · 对局重播",
+    "headerSub": "历史对局实况重播",
+    "badge": "对局重播",
+    "backToProfile": "返回主页",
+    "stepProgress": "第 {{current}} / {{total}} 手",
+    "play": "自动重播",
+    "pause": "暂停重播",
+    "replayAgain": "重新播放",
+    "speedLabel": "播放速度",
+    "startPosition": "开局初始盘面",
+    "scrubEnd": "终局"
+  },
+  "profileTags": {
+    "pageTitle": "选择个人标签",
+    "selectedCount": "已选 {{count}} / {{max}} 个标签",
+    "saveButton": "完成保存",
+    "myTagsTitle": "当前展示的个人标签",
+    "clearAll": "全部清除",
+    "emptySelectedHint": "点选下方任意标签，让其他棋友一眼认识你的棋风与个性（最多可选 6 个）",
+    "maxReachedHint": "最多可选择 {{max}} 个标签，请先移除一个再加入新标签",
+    "searchPlaceholder": "搜索标签（如：快攻、夜猫、三国、品茗、围棋…）",
+    "categoryAll": "全部标签",
+    "noMatches": "找不到符合条件的标签，试试其他关键词吧"
   }
 }

@@ -38,12 +38,27 @@ function detectIOS(): boolean {
   return isClassicIOS || isIPadOSDesktop;
 }
 
+function detectDesktop(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (detectIOS()) return false;
+  const ua = window.navigator.userAgent.toLowerCase();
+  if (/android|webos|blackberry|iemobile|opera mini|mobile|tablet/.test(ua)) {
+    return false;
+  }
+  const hasCoarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  if (hasCoarsePointer && window.innerWidth <= 1024) {
+    return false;
+  }
+  return true;
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
     cachedDeferredPrompt
   );
   const [isInstalled, setIsInstalled] = useState<boolean>(detectStandalone);
   const [isIOS] = useState<boolean>(detectIOS);
+  const [isDesktop] = useState<boolean>(detectDesktop);
 
   useEffect(() => {
     setIsInstalled(detectStandalone());
@@ -99,6 +114,7 @@ export function usePWAInstall() {
     isInstallable: Boolean(deferredPrompt),
     isInstalled,
     isIOS,
+    isDesktop,
     install,
   };
 }

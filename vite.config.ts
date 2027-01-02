@@ -24,7 +24,13 @@ export default defineConfig(() => {
           globIgnores: ['**/assets/aistudio/**'],
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/__\/auth/, /^\/\.well-known\//, /^\/api\//],
+          navigateFallbackDenylist: [
+            /^\/__\/auth/,
+            /^\/\.well-known\//,
+            /^\/api\//,
+            /^\/sitemap\.xml$/,
+            /^\/robots\.txt$/,
+          ],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             // Never cache Firebase Auth, Firestore, or real-time backend traffic
