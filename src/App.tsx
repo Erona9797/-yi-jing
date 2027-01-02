@@ -823,6 +823,24 @@ export default function App() {
 
   useEffect(() => {
     const brand = localizedBrand.siteName || t('common.brandDefault');
+    const canonicalOrigin = 'https://service-821367776124.ai.studio';
+    const currentPath =
+      legalSlug === 'privacy'
+        ? '/privacy'
+        : legalSlug === 'terms'
+          ? '/terms'
+          : '/';
+    const canonicalUrl = `${canonicalOrigin}${currentPath}`;
+
+    const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalLink) {
+      canonicalLink.href = canonicalUrl;
+    }
+    const ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrlMeta) {
+      ogUrlMeta.content = canonicalUrl;
+    }
+
     if (legalSlug) {
       const legalTitleMap: Record<LegalPageSlug, string> = {
         privacy: t('routes.privacy'),
@@ -833,7 +851,8 @@ export default function App() {
       return;
     }
     if (!user) {
-      document.title = brand;
+      const subtitle = localizedBrand.siteSubtitle || t('brand.siteSubtitle');
+      document.title = subtitle ? `${brand} — ${subtitle}` : brand;
       return;
     }
     const gameName = t(`games.${selectedGame}.name`);
@@ -847,7 +866,7 @@ export default function App() {
       const label = t(`routes.${route}`, { defaultValue: ROUTE_LABEL_MAP[route] });
       document.title = label ? `${label} — ${brand}` : brand;
     }
-  }, [legalSlug, route, selectedGame, localizedBrand.siteName, i18n.language, t, user]);
+  }, [legalSlug, route, selectedGame, localizedBrand.siteName, localizedBrand.siteSubtitle, i18n.language, t, user]);
 
   useEffect(() => {
     let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
